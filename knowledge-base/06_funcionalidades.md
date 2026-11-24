@@ -1,0 +1,190 @@
+# Funcionalidades
+
+Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase de entrega.
+
+## Épica 1: Cuenta, gimnasio y onboarding [F1]
+
+### US-001 — Registro e inicio de sesión
+**Como** socio **quiero** registrarme con email, Google o Apple **para** usar la app sin crear otra contraseña.
+- [ ] Puedo registrarme e iniciar sesión con las tres opciones.
+- [ ] Puedo recuperar mi contraseña por email.
+- [ ] En iOS aparece "Continuar con Apple".
+**Reglas**: RN-AU-01
+
+### US-002 — Unirme a mi gimnasio
+**Como** socio **quiero** ingresar un código o escanear un QR **para** quedar asociado a mi gimnasio.
+- [ ] Con un código válido quedo con membresía de socio y la app toma la marca del gimnasio.
+- [ ] Un código vencido o agotado muestra un error claro.
+**Reglas**: RN-AU-02, RN-AU-03, RN-TE-03
+
+### US-003 — Consentimientos y avisos legales
+**Como** socio **quiero** aceptar por separado cada uso de mis datos **para** decidir qué comparto.
+- [ ] Términos y privacidad, más consentimientos separados (nutrición, fotos IA, entrenador, profesional).
+- [ ] Puedo retirarlos desde Perfil > Privacidad.
+- [ ] Si soy menor, se pide la autorización del tutor antes de habilitar nutrición.
+**Reglas**: RN-CO-01, RN-CO-02, RN-AU-04, RN-PV-06
+
+### US-004 — Preferencias
+**Como** socio **quiero** elegir kg o lb, tema oscuro o claro y tamaño de texto **para** usar la app cómodo.
+**Reglas**: RN-EN-09, RN-GL-01
+
+## Épica 2: Biblioteca de ejercicios [F1]
+
+### US-010 — Buscar ejercicios
+- [ ] Buscador por nombre (sin distinguir acentos), filtros por equipamiento y por músculo, sección "Recientes".
+- [ ] El botón de información muestra instrucciones, errores comunes e historial personal del ejercicio.
+**Reglas**: RN-EJ-01, RN-EJ-02
+
+### US-011 — Crear ejercicio personalizado
+- [ ] Formulario con los obligatorios (nombre, equipamiento, músculo primario, tipo) y opcionales (media, secundarios).
+- [ ] Duplicar un ejercicio existente y modificar la copia.
+**Reglas**: RN-EJ-03, RN-EJ-04, RN-EJ-05, RN-EJ-06
+
+## Épica 3: Rutinas [F1]
+
+### US-020 — Crear y organizar rutinas
+- [ ] Crear una rutina con ejercicios en orden y objetivos (series, peso, reps, descanso, notas).
+- [ ] Carpetas, reordenar manteniendo presionado.
+- [ ] Agrupar ejercicios en superseries o circuitos.
+**Reglas**: RN-RU-01, RN-RU-02
+
+### US-021 — Explorar plantillas
+- [ ] Ver plantillas generales, del gimnasio y de entrenadores; copiarlas a "Mis rutinas".
+**Reglas**: RN-RU-04
+
+### US-022 — Rutina asignada por el entrenador [F1 lectura / F3 asignación desde el panel]
+- [ ] La rutina asignada aparece en "Mis rutinas" con la etiqueta del entrenador.
+**Reglas**: RN-RU-03
+
+## Épica 4: Sesión de entrenamiento en vivo [F1]
+
+### US-030 — Entrenar con una rutina o vacío
+- [ ] Cronómetro de sesión, botón de descanso y botón "Terminar".
+- [ ] Tabla por ejercicio: Serie, Anterior, Kg, Reps, check.
+- [ ] Kg y reps precargados con la sesión anterior.
+- [ ] Al marcar una serie arranca el descanso, con sonido y vibración.
+- [ ] Tipos de serie, RPE/RIR opcional, notas por ejercicio.
+- [ ] Agregar serie, agregar, reemplazar o reordenar ejercicios, descartar con confirmación.
+- [ ] Las columnas cambian según el tipo de ejercicio.
+**Reglas**: RN-EN-02 a RN-EN-08, RN-EJ-03
+
+### US-031 — Entrenar sin señal
+- [ ] Con modo avión puedo hacer toda la sesión; al volver la conexión se sincroniza sin duplicar ni perder series.
+- [ ] Si se cierra la app a mitad de sesión, al abrirla se retoma donde estaba.
+**Reglas**: RN-EN-01, RN-EN-11
+
+### US-032 — Resumen al terminar
+- [ ] Duración, volumen, series, récords nuevos y músculos trabajados.
+- [ ] Título, foto y visibilidad para el entrenador.
+**Reglas**: RN-EN-07, RN-EN-10, RN-PR-02
+
+## Épica 5: Progreso [F1 básico / F2 medidas]
+
+### US-040 — Estadísticas generales [F1]
+- [ ] Total de entrenamientos, gráfico semanal (Duración / Volumen / Repeticiones) con selector de período.
+- [ ] Calendario con días entrenados y racha semanal.
+**Reglas**: RN-PR-03
+
+### US-041 — Progreso por ejercicio [F1]
+- [ ] Mejor peso, mejor serie, volumen por sesión, total de reps, 1RM estimado, con gráfico de evolución.
+- [ ] Récords personales con fecha.
+**Reglas**: RN-PR-01, RN-PR-02
+
+### US-042 — Mapa muscular [F1]
+- [ ] Distribución semanal de series por grupo muscular, sobre un cuerpo coloreado.
+**Reglas**: RN-PR-04
+
+### US-043 — Medidas corporales y fotos de progreso [F2]
+- [ ] Cargar peso, % grasa y perímetros con fecha; ver gráfico.
+- [ ] Fotos de progreso privadas.
+**Reglas**: RN-PR-06
+
+### US-044 — Exportar historial CSV [F1]
+**Reglas**: RN-PR-05
+
+## Épica 6: Nutrición — registro [F1]
+
+### US-050 — Configurar objetivos
+- [ ] Cuestionario inicial (sexo, edad, altura, peso, actividad, objetivo), cálculo de kcal y macros, edición manual.
+- [ ] Metas distintas para días de entrenamiento y de descanso.
+**Reglas**: RN-NU-01, RN-NU-02, RN-NU-03, RN-NU-08
+
+### US-051 — Diario del día
+- [ ] Kcal consumidas y restantes, barras de P/C/G.
+- [ ] Comidas del día editables.
+- [ ] Carga manual por búsqueda y carga rápida de calorías.
+- [ ] Recientes, favoritos, comidas guardadas, copiar comida o día.
+- [ ] Registro de agua opcional.
+**Reglas**: RN-NU-04 a RN-NU-07
+
+### US-052 — Historial nutricional
+- [ ] Vista diaria, semanal y mensual; promedio semanal de calorías y macros.
+
+### US-053 — Alimentos y recetas personalizados
+- [ ] Crear alimento con validación del 15 %.
+- [ ] Crear recetas con ingredientes y porciones.
+**Reglas**: RN-AL-03, RN-AL-04, RN-AL-05
+
+## Épica 7: Nutrición — IA y compartir [F2]
+
+### US-060 — Foto del plato con IA
+- [ ] Sacar o elegir una foto y asignarla a una comida.
+- [ ] Ver la lista editable de alimentos detectados con gramos y macros, y el aviso de estimación.
+- [ ] Responder las preguntas por aceite, salsas y bebidas.
+- [ ] Guardar solo después de confirmar; la foto queda vinculada.
+- [ ] Si alcancé el límite diario, me ofrece carga manual.
+**Reglas**: RN-IA-01 a RN-IA-09
+
+### US-061 — Galería "Mis comidas"
+- [ ] Grilla por día con fecha, hora, comida, alimentos, kcal, macros y nota; filtros por fechas y por comida.
+
+### US-062 — Informe PDF y enlace para el profesional
+- [ ] Generar el PDF de un rango de fechas.
+- [ ] Crear un enlace de solo lectura de 7, 15 o 30 días y revocarlo.
+- [ ] Invitar a un profesional como usuario con permisos explícitos.
+**Reglas**: RN-CO-04, RN-CO-05, RN-CO-06
+
+## Épica 8: Panel del gimnasio [F3]
+
+### US-070 — Gestión de socios e invitaciones
+- [ ] Invitar por email, enlace o QR; dar de baja.
+### US-071 — Entrenadores y asignaciones
+### US-072 — Marca blanca (logo, colores, nombre)
+### US-073 — Biblioteca del gimnasio e inventario de máquinas con QR
+- [ ] El socio escanea el QR de la máquina y ve sus ejercicios y su último registro.
+**Reglas**: RN-EJ-08
+### US-074 — Plantillas de rutina del gimnasio y asignación a socios
+### US-075 — Desafíos y ranking
+**Reglas**: RN-GI-03
+### US-076 — Avisos y push segmentadas
+**Reglas**: RN-GI-05
+### US-077 — Métricas y socios en riesgo
+**Reglas**: RN-GI-01, RN-GI-02, RN-GI-04
+### US-078 — Vista del entrenador
+- [ ] Ver el progreso de los socios asignados que lo autorizaron y dejar comentarios.
+
+## Épica 9: Motivación y retención [F1 rachas / F3 resto]
+
+### US-080 — Rachas y logros
+### US-081 — Recordatorios configurables (entrenar, registrar comidas)
+### US-082 — Resumen semanal automático
+**Reglas**: RN-MO-01, RN-MO-02
+
+## Épica 10: Superadministración [F1 mínimo / F4 cobro]
+
+### US-090 — Alta y baja de gimnasios y planes [F1 por seed/SQL, F3 con interfaz]
+### US-091 — Base global de ejercicios y alimentos
+### US-092 — Facturación y cobro de suscripciones [F4]
+
+## Épica 11: Privacidad del titular [F1]
+
+### US-100 — Exportar todos mis datos
+### US-101 — Borrar mi cuenta
+**Reglas**: RN-PV-04
+
+## Épica 12: Integraciones [F4]
+
+### US-110 — Código de barras (Open Food Facts)
+### US-111 — Funciones sociales dentro del gimnasio
+**Reglas**: RN-MO-03
+### US-112 — Apple Salud y Google Health Connect

@@ -1,0 +1,125 @@
+# Reglas de Negocio
+
+Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
+
+## Dominio: Tenancy (RN-TE)
+- **RN-TE-01**: Los datos de un gimnasio nunca se mezclan ni son visibles desde otro. Toda tabla con datos del gimnasio lleva `gimnasio_id` y política RLS basada en `membresia`.
+- **RN-TE-02**: Los datos personales del socio (nutrición, medidas, fotos, ejercicios y rutinas personales) pertenecen al usuario, no al gimnasio. Si el socio se da de baja del gimnasio, sus datos personales se conservan.
+- **RN-TE-03**: Cada gimnasio personaliza logo, colores y nombre de la app. Los colores de acento de la app cambian según el gimnasio activo.
+- **RN-TE-04**: Un gimnasio `suspendido` deja a sus socios en modo solo lectura; ningún dato se borra (supuesto SU-05).
+
+## Dominio: Autenticación (RN-AU)
+- **RN-AU-01**: Login con email y contraseña, Google o Apple. En iOS, si se ofrece Google, también Apple.
+- **RN-AU-02**: El alta al gimnasio es por invitación: código, enlace o QR. Sin invitación válida no hay membresía.
+- **RN-AU-03**: Una invitación tiene vencimiento y cantidad de usos; al canjearla se crea la membresía con el rol de la invitación.
+- **RN-AU-04**: Si la fecha de nacimiento indica menos de 18 años, hace falta la autorización de madre, padre o tutor antes de habilitar el registro nutricional (ver PA-09).
+
+## Dominio: Ejercicios (RN-EJ)
+- **RN-EJ-01**: La biblioteca global trae al menos 300 ejercicios: todos los grupos musculares, todos los tipos de equipamiento y cardio.
+- **RN-EJ-02**: Equipamiento permitido: Ninguno (peso corporal), Banda de resistencia, Banda de suspensión, Barra, Disco, Mancuerna, Máquina, Máquina Smith, Polea o cable, Pesa rusa, Cardio, Otro. Músculos permitidos: Abdominales, Abductores, Aductores, Antebrazos, Bíceps, Cardio, Cuádriceps, Cuello, Dorsales, Espalda superior, Espalda baja, Gemelos, Glúteos, Hombros, Isquiotibiales, Pecho, Trapecios, Tríceps, Cuerpo completo.
+- **RN-EJ-03**: El tipo de ejercicio define las columnas de la serie:
+
+| Tipo | Campos |
+|---|---|
+| peso_reps | kg + reps |
+| reps_peso_corporal | reps |
+| peso_corporal_lastre | reps + kg extra |
+| peso_corporal_asistido | reps + kg de asistencia (se resta) |
+| duracion | tiempo |
+| duracion_peso | kg + tiempo |
+| distancia_duracion | km + tiempo |
+| peso_distancia | kg + metros |
+
+- **RN-EJ-04**: Para crear un ejercicio personalizado son obligatorios: nombre, equipamiento, músculo primario y tipo. Foto/video y músculos secundarios son opcionales.
+- **RN-EJ-05**: Los ejercicios personalizados son privados del socio. Los del gimnasio los crea el admin y los ven todos los socios de ese gimnasio.
+- **RN-EJ-06**: Un ejercicio se puede duplicar; la copia es personal y editable y conserva la referencia `duplicado_de`.
+- **RN-EJ-07**: Las imágenes y animaciones deben ser propias o con licencia; nunca tomadas de otras apps.
+- **RN-EJ-08**: Al escanear el QR de una máquina se muestran los ejercicios asociados a esa máquina y el último registro del socio en cada uno.
+
+## Dominio: Rutinas (RN-RU)
+- **RN-RU-01**: Una rutina tiene nombre, ejercicios en orden y, por ejercicio: series objetivo, peso y reps objetivo, descanso y notas.
+- **RN-RU-02**: Dos o más ejercicios con el mismo `grupo_superserie` forman una superserie o circuito.
+- **RN-RU-03**: Una rutina asignada por un entrenador aparece en "Mis rutinas" con la etiqueta del entrenador. El socio puede usarla y copiarla, pero no editar el original.
+- **RN-RU-04**: Las plantillas de "Explorar" se copian al usarlas; editar la copia no cambia la plantilla.
+
+## Dominio: Entrenamiento en vivo (RN-EN)
+- **RN-EN-01**: La sesión se guarda localmente en cada cambio y se sincroniza cuando hay conexión. Nunca se pierde una serie (idempotencia por UUID del cliente).
+- **RN-EN-02**: La columna "Anterior" muestra lo hecho en la misma posición de serie del mismo ejercicio en la última sesión que lo incluyó (ejemplo: "55 kg x 10").
+- **RN-EN-03**: Los campos de kg y reps vienen precargados con la sesión anterior; si no hay sesión anterior, con el objetivo de la rutina.
+- **RN-EN-04**: Al marcar una serie como hecha arranca el temporizador de descanso del ejercicio, con sonido y vibración al terminar, aunque la app esté en segundo plano (notificación local).
+- **RN-EN-05**: Tipos de serie: calentamiento, normal, al fallo y drop set. Las series de calentamiento no cuentan para récords ni para volumen (supuesto SU-06).
+- **RN-EN-06**: RPE (1–10) y RIR son opcionales y excluyentes por serie (supuesto SU-07).
+- **RN-EN-07**: Volumen = Σ (kg × reps) de las series completadas. En asistido, el kg efectivo es (peso corporal − asistencia) solo si hay peso corporal registrado; si no, el volumen se excluye (PA-11).
+- **RN-EN-08**: "Descartar entreno" pide confirmación y borra la sesión local sin sincronizarla.
+- **RN-EN-09**: Los pesos se guardan siempre en kg; las libras son solo de visualización (1 lb = 0,45359237 kg).
+- **RN-EN-10**: Por defecto el entrenamiento no es visible para el entrenador; el socio lo elige al terminar, y solo aplica si dio el consentimiento `compartir_entrenador`.
+- **RN-EN-11**: Solo puede haber una sesión en vivo activa por socio y por dispositivo.
+
+## Dominio: Progreso (RN-PR)
+- **RN-PR-01**: 1RM estimado con Epley: `peso × (1 + reps / 30)`. No se calcula para series de más de 12 reps (supuesto SU-08) ni de calentamiento.
+- **RN-PR-02**: Un récord personal se registra cuando una serie supera el mejor valor histórico de su tipo de récord; se guarda con fecha.
+- **RN-PR-03**: La racha cuenta semanas consecutivas (lunes a domingo, hora local) con al menos un entrenamiento.
+- **RN-PR-04**: La distribución por grupo muscular cuenta las series completadas: 1 por músculo primario y 0,5 por cada secundario (supuesto SU-09).
+- **RN-PR-05**: El historial se exporta en CSV con una fila por serie.
+- **RN-PR-06**: Las fotos de progreso son siempre privadas y no se comparten con nadie, salvo exportación por el propio socio.
+
+## Dominio: Nutrición (RN-NU)
+- **RN-NU-01**: Meta calórica con Mifflin-St Jeor: hombre `10·kg + 6,25·cm − 5·edad + 5`; mujer `… − 161`; multiplicado por el factor de actividad (1,2 / 1,375 / 1,55 / 1,725 / 1,9). Bajar grasa: −20 %; ganar músculo: +10 % (supuesto SU-10).
+- **RN-NU-02**: Reparto inicial de macros: proteínas 1,8 g/kg (2,0 g/kg si baja grasa), grasas 25 % de las kcal y carbohidratos el resto (supuesto SU-11).
+- **RN-NU-03**: El socio o su profesional (con permiso) pueden editar las metas a mano. Se permiten metas distintas para días de entrenamiento y de descanso; un día cuenta como "de entrenamiento" si tiene al menos un entrenamiento registrado.
+- **RN-NU-04**: Momentos de comida por defecto: Desayuno, Almuerzo, Merienda, Cena y Colaciones; se pueden editar.
+- **RN-NU-05**: Tres formas de carga: foto con IA, búsqueda manual y carga rápida de calorías sin detalle.
+- **RN-NU-06**: Los valores nutricionales del ítem se congelan al guardarlo (snapshot).
+- **RN-NU-07**: Se puede copiar una comida o un día entero a otra fecha.
+- **RN-NU-08**: Un menor de 18 años no puede elegir el objetivo "bajar grasa" (déficit calórico) por defecto; requiere habilitación explícita del tutor o de un profesional (PA-09).
+
+## Dominio: Alimentos (RN-AL)
+- **RN-AL-01**: Valores por 100 g + porciones caseras (unidad, rodaja, cucharada, taza, plato, presa).
+- **RN-AL-02**: Todo alimento guarda su fuente (ARGENFOODS, USDA, Open Food Facts, usuario).
+- **RN-AL-03**: Alimento personalizado: obligatorios nombre, porción de referencia, kcal, proteínas, carbohidratos y grasas; opcionales marca, fibra, azúcares y sodio.
+- **RN-AL-04**: Si `|kcal − (P·4 + C·4 + G·9)| / (P·4 + C·4 + G·9) > 15 %`, se muestra una advertencia (no bloquea).
+- **RN-AL-05**: Una receta suma ingredientes y se divide por la cantidad de porciones.
+
+## Dominio: IA de fotos (RN-IA)
+- **RN-IA-01**: Hace falta el consentimiento `fotos_ia` antes del primer análisis.
+- **RN-IA-02**: La imagen se comprime antes de enviarse (lado mayor ≤ 1024 px, JPEG calidad ~0,7) (supuesto SU-12).
+- **RN-IA-03**: El modelo devuelve JSON con: alimento, gramos estimados, kcal, proteínas, carbohidratos, grasas y confianza. La respuesta se valida contra un esquema.
+- **RN-IA-04**: Cada alimento detectado se cruza con la base propia; si hay coincidencia, se usan los valores de la base y no los del modelo.
+- **RN-IA-05**: La confirmación es obligatoria: el resultado es una lista editable y nada se guarda sin que el socio confirme.
+- **RN-IA-06**: Siempre se pregunta por lo que no se ve: aceite, manteca, salsas, aderezos y azúcar en bebidas.
+- **RN-IA-07**: La pantalla de resultado muestra un aviso corto de que es una estimación.
+- **RN-IA-08**: Hay un límite diario de análisis por socio según el plan del gimnasio. Al superarlo se ofrece la carga manual.
+- **RN-IA-09**: Si la API falla, el análisis queda en cola de reintentos con backoff (máximo 3 intentos) y se avisa al socio.
+
+## Dominio: Consentimientos y compartir (RN-CO)
+- **RN-CO-01**: Consentimientos explícitos y separados: registro nutricional, fotos con IA, compartir con el entrenador y compartir con profesionales externos.
+- **RN-CO-02**: Cada consentimiento se puede retirar en cualquier momento; queda registro de versión de texto, fecha, IP y dispositivo.
+- **RN-CO-03**: Al retirar un consentimiento, el acceso correspondiente se corta de inmediato (RLS consulta consentimientos vigentes).
+- **RN-CO-04**: Los enlaces de solo lectura vencen a los 7, 15 o 30 días y se pueden revocar. Se guarda solo el hash del token.
+- **RN-CO-05**: El informe PDF incluye, para un rango de fechas: fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos.
+- **RN-CO-06**: Un profesional invitado solo accede a lo que el socio compartió y por el tiempo indicado.
+
+## Dominio: Panel del gimnasio (RN-GI)
+- **RN-GI-01**: Socio en riesgo de abandono: membresía activa y sin entrenamientos registrados en los últimos 10 días (umbral configurable por gimnasio).
+- **RN-GI-02**: Métricas: socios activos por semana, entrenamientos totales y horarios pico de uso.
+- **RN-GI-03**: Desafíos mensuales con ranking opcional; en el ranking aparece solo el alias que el socio elija.
+- **RN-GI-04**: El administrador nunca ve datos de alimentación de los socios, ni siquiera agregados por socio. Solo ve métricas agregadas de uso de la app.
+- **RN-GI-05**: Las notificaciones push segmentadas respetan las preferencias de notificación del socio.
+
+## Dominio: Motivación (RN-MO)
+- **RN-MO-01**: Logros por hitos: primer entrenamiento, 50 sesiones, récord nuevo, entre otros.
+- **RN-MO-02**: El resumen semanal automático (lunes) incluye entrenamientos, volumen y promedio de calorías y proteínas contra la meta.
+- **RN-MO-03**: Las funciones sociales son opcionales, solo dentro del mismo gimnasio y privadas por defecto.
+
+## Dominio: Privacidad (RN-PV)
+- **RN-PV-01**: Los datos de salud y alimentación son datos sensibles (Ley 25.326).
+- **RN-PV-02**: Cifrado en tránsito (HTTPS) y en reposo para fotos y datos de salud.
+- **RN-PV-03**: Las fotos están en buckets privados y se sirven solo con URLs firmadas de vida corta.
+- **RN-PV-04**: El socio puede exportar todos sus datos y borrar su cuenta desde la app.
+- **RN-PV-05**: Los permisos se controlan en el backend (RLS y Edge Functions), no solo en la interfaz.
+- **RN-PV-06**: Hay un aviso visible de que la app no reemplaza la consulta con un profesional de la salud.
+
+## Dominio: Excepciones globales
+- **RN-GL-01**: Toda la interfaz está en español rioplatense, con unidades métricas por defecto.
+- **RN-GL-02**: Todo es privado por defecto: entrenamientos, fotos y perfil social.
+- **RN-GL-03**: Los datos de prueba (seed) son siempre ficticios.

@@ -1,0 +1,992 @@
+# CHANGES — Secuencia de Implementación
+
+> Índice canónico de todos los changes del proyecto **App multi-gimnasio de entrenamiento y nutrición** (nombre de plataforma pendiente, PA-17).
+> Cada change es atómico: un agente puede implementarlo en una sesión (~4-6 horas).
+> **Leer este archivo antes de invocar la skill de propuesta instalada.**
+
+Convenciones que aplican a todo el documento:
+
+- **Governance**: `BAJO` (autonomía plena si pasan los tests), `MEDIO` (implementar con checkpoints), `ALTO` (proponer y esperar revisión antes de escribir), `CRITICO` (auth, RLS/tenencia, consentimientos/privacidad, facturación: solo análisis hasta tener aprobación humana explícita).
+- **Visual**: los changes marcados con `Visual: SI` requieren un **mockup aprobado antes de `apply`** (política del proyecto `system-and-mockups`, design system rev. 1 aprobado en `design-system/`). Flujo: explore → propose → design system (ya aprobado) → design (mockup) → apply → verify → archive.
+- **Resoluciones de `10_preguntas_abiertas.md` aplicadas**: IN-01 (enlace compartido siempre solo lectura; el profesional invitado edita metas solo con `puede_editar_metas`), IN-02 (consentimiento global `compartir_entrenador` + `visible_entrenador` por entrenamiento), IN-03 (pantalla web mínima de superadmin para gimnasios e invitaciones en Fase 1, C-08), IN-04 (consentimientos, términos, privacidad, exportar y borrar cuenta en Fase 1, C-06 y C-25), IN-05 (en Fase 1 el socio ve rutinas asignadas cargadas por seed; la asignación desde el panel llega en Fase 3, C-39), IN-06 (cuatro pestañas: Inicio, Entrenamiento, Nutrición, Perfil).
+- **Supuestos de trabajo** hasta que se resuelvan las preguntas abiertas: SU-01 (un usuario puede tener varias membresías; en F1 la app opera con un gimnasio activo), SU-02 (no hay B2C), PA-06 resuelto como "nutrición solo online en F1" (offline solo para entrenamientos), PA-15 propuesto como "al borrar la cuenta quedan solo agregados anónimos".
+
+---
+
+## Cómo usar este documento
+
+1. **Identificá el change** que sigue: el primero con `[ ]` cuyas dependencias estén todas en `[x]` (ver el árbol y los GATES).
+2. **Leé la KB** de la sección "Leer antes" del change, más este documento. No arranques sin leer `knowledge-base/` correspondiente.
+3. **Corré `openspec status`** para confirmar el estado real y después invocá la skill de propuesta instalada en el cliente activo con el nombre del change (`C-NN` + kebab-case). Si el change es `Visual: SI`, generá y obtené la aprobación del mockup antes de `apply`. Respetá el nivel de governance (ALTO y CRITICO: no escribir código sin revisión humana).
+4. **Implementá, verificá y archivá** el change (`apply` → `verify` → `archive`). En `verify` de changes visuales se compara contra el mockup aprobado.
+5. **Marcá el checkbox** del Estado (`[ ]` → `[x]`) en este archivo y revisá qué GATE se destrabó.
+
+---
+
+## Árbol de dependencias
+
+```
+C-01 foundation-monorepo
+ ├── C-02 db-tenancy-identidad-rls
+ │    ├── C-09 db-ejercicios-maquinas-rls
+ │    │    ├── C-10 seed-biblioteca-ejercicios
+ │    │    ├── C-12 db-rutinas-plantillas-asignacion
+ │    │    │    └── C-14 db-entrenamiento-sync-rpc   (+ C-03)
+ │    │    │         ├── C-15 mobile-offline-sqlite-outbox  (+ C-04)
+ │    │    │         │    └── C-16 mobile-sesion-en-vivo    (+ C-13)
+ │    │    │         │         └── C-17 sesion-resumen-records
+ │    │    │         │              └── C-18 mobile-progreso-estadisticas
+ │    │    │         │                   └── C-34 medidas-fotos-progreso [F2]
+ │    │    │         ├── C-19 exportar-historial-csv
+ │    │    │         └── C-47 apple-salud-health-connect [F4]  (+ C-15)
+ │    └── C-05 auth-email-google-apple   (+ C-04)
+ ├── C-03 shared-domain-package
+ │    └── C-04 mobile-shell-theming-i18n
+ │         ├── C-05 auth-email-google-apple
+ │         │    ├── C-06 consentimientos-privacidad-legal
+ │         │    │    ├── C-20 db-nutricion-alimentos-rls   (+ C-02)
+ │         │    │    │    ├── C-21 import-alimentos-argenfoods-usda
+ │         │    │    │    ├── C-22 mobile-nutricion-objetivos-metas
+ │         │    │    │    │    └── C-23 mobile-nutricion-diario-registro   (+ C-21)
+ │         │    │    │    │         ├── C-24 alimentos-recetas-personalizados
+ │         │    │    │    │         ├── C-45 codigo-barras-open-food-facts [F4]
+ │         │    │    │    │         ├── C-30 galeria-mis-comidas [F2]   (+ C-27)
+ │         │    │    │    │         └── C-29 mobile-foto-plato-ia [F2]  (+ C-28)
+ │         │    │    │    ├── C-27 db-ia-analisis-fotos-bucket [F2]   (+ C-21)
+ │         │    │    │    │    └── C-28 edge-analizar-foto-ia
+ │         │    │    │    ├── C-31 compartir-enlace-solo-lectura [F2]  (+ C-06)
+ │         │    │    │    │    ├── C-32 informe-pdf-nutricion-entrenamiento
+ │         │    │    │    │    └── C-33 invitar-profesional-externo
+ │         │    │    │    └── C-25 exportar-datos-borrar-cuenta   (+ C-06, C-14)
+ │         │    ├── C-07 invitaciones-canje-alta
+ │         │    │    ├── C-08 superadmin-minimo-gimnasios-invitaciones
+ │         │    │    └── C-36 panel-socios-entrenadores-invitaciones  (+ C-35)
+ │         │    ├── C-11 mobile-biblioteca-ejercicios    (+ C-09)
+ │         │    │    ├── C-13 mobile-rutinas             (+ C-12)
+ │         │    │    └── C-38 panel-biblioteca-maquinas-qr  (+ C-35)
+ │         │    └── C-35 web-panel-shell-roles [F3]       (+ C-02)
+ │         │         ├── C-36 panel-socios-entrenadores-invitaciones
+ │         │         │    ├── C-39 panel-plantillas-asignacion-rutinas  (+ C-12)
+ │         │         │    └── C-40 entrenador-vista-comentarios  (+ C-06, C-14)
+ │         │         ├── C-37 panel-marca-blanca            (+ C-04)
+ │         │         ├── C-41 desafios-ranking-logros       (+ C-14)
+ │         │         │    └── C-46 funciones-sociales [F4]
+ │         │         ├── C-42 metricas-socios-en-riesgo     (+ C-14)
+ │         │         │    └── C-43 push-avisos-recordatorios-resumen  (+ C-36, C-20)
+ │         │         └── C-44 superadmin-plataforma-ui      (+ C-09, C-20)
+ │         │              └── C-48 facturacion-suscripciones-gimnasios [F4]
+ └── C-26 hardening-release-mvp   (cierra Fase 1: C-08, C-10, C-18, C-19, C-24, C-25)
+      └── C-49 go-live-produccion  (cierra Fase 4: C-26 + todo lo anterior)
+```
+
+### Paralelismo por fase
+
+```
+GATE 0: (inicio)
+  → C-01 foundation-monorepo                          [Agente A]
+
+GATE 1: C-01 ✓
+  → C-02 db-tenancy-identidad-rls                     [Agente A]
+  → C-03 shared-domain-package                        [Agente B]
+
+GATE 2: C-02 ✓ + C-03 ✓
+  → C-04 mobile-shell-theming-i18n                    [Agente C]
+  → C-09 db-ejercicios-maquinas-rls                   [Agente A]
+
+GATE 3: C-04 ✓ (y C-02 ✓)
+  → C-05 auth-email-google-apple                      [Agente B]
+
+GATE 4: C-09 ✓                                         ← FORK
+  → C-12 db-rutinas-plantillas-asignacion             [Agente A]
+  → C-10 seed-biblioteca-ejercicios                   [Agente B — cuando quede libre]
+
+GATE 5: C-05 ✓                                         ← FORK (segundo)
+  → C-06 consentimientos-privacidad-legal             [Agente B]
+  → C-07 invitaciones-canje-alta                      [Agente B — después de C-06]
+  → C-11 mobile-biblioteca-ejercicios                 [Agente C — si C-09 ✓]
+  → C-35 web-panel-shell-roles                        [Agente C — F3, solo si hay capacidad]
+
+GATE 6: C-12 ✓
+  → C-14 db-entrenamiento-sync-rpc                    [Agente A]
+  → C-13 mobile-rutinas                               [Agente C — si C-11 ✓]
+
+GATE 7: C-14 ✓
+  → C-15 mobile-offline-sqlite-outbox                 [Agente A]
+  → C-19 exportar-historial-csv                       [Agente A/B]
+  → C-25 exportar-datos-borrar-cuenta                 [Agente A — si C-06 ✓ y C-20 ✓]
+
+GATE 8: C-06 ✓                                         ← FORK (nutrición)
+  → C-20 db-nutricion-alimentos-rls                   [Agente A]
+  → C-08 superadmin-minimo-gimnasios-invitaciones     [Agente B — si C-07 ✓]
+
+GATE 9: C-20 ✓
+  → C-21 import-alimentos-argenfoods-usda             [Agente B]
+  → C-22 mobile-nutricion-objetivos-metas             [Agente C — si C-06 ✓]
+  → C-27 db-ia-analisis-fotos-bucket                  [Agente A — F2]
+  → C-31 compartir-enlace-solo-lectura                [Agente B — F2]
+
+GATE 10: C-13 ✓ + C-15 ✓
+  → C-16 mobile-sesion-en-vivo                        [Agente C]
+
+GATE 11: C-16 ✓ → C-17 → C-18                          [Agente C]
+         C-22 ✓ + C-21 ✓ → C-23 → C-24                 [Agente C]
+
+GATE 12 (RELEASE F1): C-08, C-10, C-18, C-19, C-24, C-25 ✓
+  → C-26 hardening-release-mvp                        [Agente A]
+
+GATE 13 (Fase 2 y Fase 3, ← FORK grande): C-26 ✓ (recomendado; técnicamente cada rama se destraba por sus dependencias)
+  → Rama F2 nutrición/IA:   C-27 → C-28 → C-29 / C-30     [Agente A / C]
+  → Rama F2 compartir:      C-31 → C-32 / C-33              [Agente B]
+  → Rama F2 cuerpo:         C-34                            [Agente C]
+  → Rama F3 panel:          C-35 → C-36/C-37/C-38/C-41/C-42/C-44 → C-39/C-40/C-43  [Agente B / C]
+
+GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46;  C-15 ✓ → C-47;  C-44 ✓ → C-48
+GATE 15 (Cierre): todo ✓ → C-49 go-live-produccion
+```
+
+### Camino crítico (11 changes — mínimo irreducible)
+
+```
+C-01 → C-03 → C-04 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49
+```
+
+Co-crítico (misma longitud, rama de nutrición): `C-01 → C-03 → C-04 → C-05 → C-06 → C-20 → C-22 → C-23 → C-24 → C-26`\*. También es crítico, aunque no figura en la cadena lineal, que C-02 (tenencia/RLS) y C-14 (sync) estén listos antes de C-15 y C-25. Todo lo que es CRITICO (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48) necesita aprobación humana antes de escribir código: planificá esas revisiones con anticipación porque son el verdadero cuello de botella.
+
+### Plan óptimo con 3 agentes
+
+- **Agente A**: backend core (base de datos, RLS, RPC, migraciones, Edge Functions críticas).
+- **Agente B**: backend auxiliar (auth, datos/importadores, web de superadmin/compartir, jobs).
+- **Agente C**: frontend (app móvil Expo y panel web Next.js). Cuando C está saturado, A o B toman changes de UI.
+
+| Paso | Agente A (Backend Core) | Agente B (Backend Aux / Web) | Agente C (Frontend) |
+|------|-------------------------|------------------------------|---------------------|
+| 1 | C-01 | — | — |
+| 2 | C-02 | C-03 | — |
+| 3 | C-09 | — | C-04 |
+| 4 | C-12 | C-05 | — |
+| 5 | C-14 | C-06 | C-11 |
+| 6 | C-15 | C-07 | C-13 |
+| 7 | C-20 | C-08 | C-16 |
+| 8 | C-25 | C-21 | C-17 |
+| 9 | C-19 | C-10 | C-22 |
+| 10 | C-18 | — | C-23 |
+| 11 | — | — | C-24 |
+| 12 | C-26 (release Fase 1 / MVP) | — | — |
+| 13 | C-27 | C-31 | C-35 |
+| 14 | C-28 | C-32 | C-30 |
+| 15 | C-33 | C-36 | C-29 |
+| 16 | C-42 | C-40 | C-34 |
+| 17 | C-43 | C-41 | C-37 |
+| 18 | C-44 | C-39 | C-38 |
+| 19 | C-48 | C-47 | C-46 |
+| 20 | — | — | C-45 |
+| 21 | C-49 (go-live) | — | — |
+
+Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina con una cola de UI y de revisiones; ese tiempo conviene usarlo para adelantar los mockups de Fase 2 y Fase 3 (los mockups no tienen dependencias de código, solo del design system aprobado) y para las revisiones humanas de los changes CRITICO siguientes.
+
+---
+
+## FASE 1 — Fundaciones, tenencia, identidad y consentimientos (MVP, parte 1)
+
+> C-02 y C-03 son paralelos. Los changes de UI (C-04 en adelante) requieren mockup aprobado antes de `apply`.
+
+### [C-01] `foundation-monorepo`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Monorepo pnpm + Turborepo: `apps/mobile` (Expo + Expo Router), `apps/web` (Next.js App Router), `packages/shared`, `packages/ui-tokens`, `supabase/` (`migrations/`, `functions/`, `tests/`, `seed.sql`), `data/importadores/`.
+  - TypeScript estricto, ESLint, Prettier, Vitest en `packages/shared`, alias de paths, scripts `dev`, `build`, `lint`, `test` en Turborepo.
+  - `.env.example` con las variables de `08_arquitectura_propuesta.md` (`EXPO_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VISION_*`, etc.), sin valores reales.
+  - Supabase CLI inicializado (`supabase init`, proyecto local con Docker), pgTAP habilitado y CI base (lint + test + pgTAP).
+  - Generación de tipos de la base (`supabase gen types`) consumida por `packages/shared`.
+  - Tests: `pnpm build` y `pnpm test` verdes en limpio; arranque de ambas apps con pantalla vacía.
+- **Dependencias**: ninguna
+- **Governance**: BAJO
+- **Leer antes**:
+  - `knowledge-base/08_arquitectura_propuesta.md` §Estructura de directorios, §Variables de entorno
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-01, DD-02, DD-09
+  - `knowledge-base/02_descripcion_general.md`
+
+### [C-02] `db-tenancy-identidad-rls`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 001: tablas `plan`, `gimnasio`, `perfil` (1:1 con `auth.users`), `membresia`, `invitacion`, `asignacion_entrenador`; `creado_en`/`actualizado_en`, borrado lógico donde corresponda, `zona_horaria` por gimnasio (SU-13).
+  - Constraint `unique (usuario_id, gimnasio_id, rol)`; roles `socio | entrenador | admin | profesional`; flag `es_superadmin` en `perfil`.
+  - Helpers SQL `es_miembro(gimnasio_id, rol)`, `es_superadmin()`, `es_entrenador_de(socio_id)`; stub de `tiene_consentimiento(usuario_id, tipo)` que completa C-06.
+  - Hook de claims del JWT que agrega `gimnasios` y `roles` (membresías activas).
+  - RLS (`enable` + `force` en tablas sensibles) para todas las tablas del change; gimnasio `suspendido` en modo solo lectura (RN-TE-04).
+  - Trigger de creación de `perfil` al registrarse un usuario.
+  - Seed inicial (`seed.sql`): plan "Demo", "Gimnasio Norte" y "Gimnasio Sur" con marca distinta, usuarios de prueba por rol (superadmin, admin x2, entrenador, 3 socios con uno menor, profesional), invitaciones activas. Datos siempre ficticios.
+  - Tests pgTAP: aislamiento entre gimnasios y entre roles, acceso cruzado denegado, suspensión solo lectura.
+- **Dependencias**: `C-01`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §Tenancy e identidad, §Seed data inicial
+  - `knowledge-base/03_actores_y_roles.md` §RBAC
+  - `knowledge-base/05_reglas_de_negocio.md` §Tenancy (RN-TE), §Privacidad (RN-PV-05)
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-03, DD-05, SU-01, SU-05
+
+### [C-03] `shared-domain-package`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - `packages/shared`: enums (equipamiento, músculos, tipos de ejercicio, roles, tipos de consentimiento), esquemas Zod de entidades y de input, tipos de la base generados.
+  - Cálculos de dominio puros y testeados: 1RM Epley con tope de 12 reps (RN-PR-01), volumen con regla de asistido (RN-EN-07), Mifflin-St Jeor + factor de actividad + reparto de macros (RN-NU-01, RN-NU-02), validación del 15 % de kcal vs macros (RN-AL-04), conversión kg/lb (RN-EN-09), reparto muscular 1 / 0,5 (RN-PR-04), cálculo de racha semanal (RN-PR-03).
+  - `packages/ui-tokens`: puente a `design-system/tokens.css` para móvil y web (tokens de color, tipografía, espaciado, radios, movimiento).
+  - Tests Vitest de todos los cálculos con casos borde (series de calentamiento, asistido sin peso corporal registrado, menor de 18 años).
+- **Dependencias**: `C-01`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md` §Entrenamiento (RN-EN), §Progreso (RN-PR), §Nutrición (RN-NU), §Alimentos (RN-AL)
+  - `knowledge-base/08_arquitectura_propuesta.md` §Patrones aplicados
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-07, SU-06 a SU-11
+  - `design-system/README.md` y `design-system/tokens.css`
+
+### [C-04] `mobile-shell-theming-i18n`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Estructura `apps/mobile`: Expo Router con grupos `(auth)` y `(tabs)/inicio|entrenamiento|nutricion|perfil` (cuatro pestañas, IN-06), pantallas vacías con estados vacíos.
+  - Theming por tokens: tema oscuro/claro, tamaño de texto, colores de acento del gimnasio activo inyectados en runtime (RN-TE-03) con valores por defecto de la plataforma.
+  - i18n es-AR (RN-GL-01), unidades kg/lb de presentación, preferencias del perfil (US-004).
+  - Cliente de Supabase con `anon key` y almacenamiento seguro de sesión; contexto de gimnasio activo (SU-01).
+  - Componentes base del design system (botones, inputs, tarjetas, listas, tab bar) con estados.
+  - Tests: render de tabs, cambio de tema, conversión de unidades.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply` (política `system-and-mockups`).
+- **Dependencias**: `C-01`, `C-03`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-004
+  - `knowledge-base/08_arquitectura_propuesta.md` §Patrones (theming), §Estructura de directorios
+  - `knowledge-base/10_preguntas_abiertas.md` IN-06
+  - `design-system/README.md`, `design-system/components.html`
+
+### [C-05] `auth-email-google-apple`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Supabase Auth: email y contraseña, Google OAuth, Sign in with Apple (obligatorio en iOS si hay Google, RN-AU-01); recuperar contraseña por email.
+  - Móvil: pantallas bienvenida, registro, login, recuperar contraseña (US-001); refresh de JWT y cierre de sesión.
+  - Web: `/login` y `/recuperar-clave` en `apps/web`, middleware de sesión y helper de servidor con cliente Supabase SSR.
+  - Alta de `perfil` con nombre, apellido, fecha de nacimiento (para detectar menores, RN-AU-04) y sexo.
+  - Rate limiting y mensajes de error sin filtrar información de existencia de cuentas.
+  - Tests: flujo de login por cada proveedor (mock), sesión expirada, recuperación, acceso a ruta protegida sin sesión.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-02`, `C-04`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-001
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AU-01, RN-AU-04
+  - `knowledge-base/03_actores_y_roles.md` §Rutas públicas
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad, §Variables de entorno
+
+### [C-06] `consentimientos-privacidad-legal`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración: tabla `consentimiento` con historial inmutable (`version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`); tipos `registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`.
+  - Implementación real de `tiene_consentimiento(usuario_id, tipo)` usada por RLS; retirar corta el acceso en la siguiente consulta (RN-CO-03).
+  - Onboarding móvil: términos y privacidad, consentimientos separados, aviso "no reemplaza la consulta con un profesional" (RN-PV-06); Perfil > Privacidad para retirar/otorgar.
+  - Flujo de menores: `tutor_autorizado_en`, autorización del tutor por flujo aparte (email del tutor), bloqueo del módulo de nutrición hasta autorizar (RN-AU-04); resolución provisional de PA-09 a validar con legal.
+  - Páginas web públicas `/privacidad` y `/terminos`.
+  - Auditoría: tabla/vista de lectura para superadmin (R de consentimientos).
+  - Tests pgTAP: nadie lee consentimientos ajenos, el retiro es inmediato, el historial no se puede borrar ni editar.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-05`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-003
+  - `knowledge-base/05_reglas_de_negocio.md` §Consentimientos (RN-CO), §Privacidad (RN-PV), RN-AU-04
+  - `knowledge-base/04_modelo_de_datos.md` §consentimiento
+  - `knowledge-base/10_preguntas_abiertas.md` IN-04, PA-03, PA-09
+
+### [C-07] `invitaciones-canje-alta`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Edge Function `canjear-invitacion`: valida vencimiento y usos, crea `membresia` e incrementa `usos` en una transacción; idempotente si ya es socio (Flujo 1).
+  - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; rate limit por IP y usuario.
+  - Móvil: ingreso de código y escaneo de QR (expo-camera), errores claros (vencido, agotado, inexistente), refresh de claims y aplicación de la marca del gimnasio (US-002).
+  - Web: landing pública `/invitacion/[codigo]` con la marca del gimnasio y enlaces a las tiendas.
+  - Continuación hacia el onboarding de consentimientos (C-06).
+  - Tests: carrera de dos canjes simultáneos con el último uso, código vencido, mismo usuario dos veces, aislamiento entre gimnasios.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-05`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md` §Flujo 1
+  - `knowledge-base/06_funcionalidades.md` US-002
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AU-02, RN-AU-03, RN-TE-03
+  - `knowledge-base/03_actores_y_roles.md` §Rutas públicas
+
+### [C-08] `superadmin-minimo-gimnasios-invitaciones`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Resolución de IN-03 y US-090 en F1: pantalla web mínima en `apps/web/(plataforma)` solo para superadmin, para crear/suspender gimnasios, asignar plan, crear el admin inicial y generar códigos de invitación (con QR descargable).
+  - Server Actions con service role solo en servidor; verificación de `es_superadmin` en cada acción; log de acciones de superadmin.
+  - Script CLI equivalente documentado como alternativa (`pnpm tools:crear-gimnasio`).
+  - Tests: usuario no superadmin recibe 403, creación de gimnasio e invitación end-to-end.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply` (puede ser una pantalla simple).
+- **Dependencias**: `C-07`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/10_preguntas_abiertas.md` IN-03
+  - `knowledge-base/06_funcionalidades.md` US-090
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Superadmin)
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (secretos)
+
+---
+
+## FASE 2 — Ejercicios, rutinas y entrenamiento en vivo (MVP, parte 2)
+
+> La biblioteca (C-09 a C-11) y las rutinas (C-12, C-13) se pueden avanzar en paralelo con la rama de consentimientos (C-06, C-07). La sesión en vivo (C-16) necesita rutinas y offline.
+
+### [C-09] `db-ejercicios-maquinas-rls`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 002: `ejercicio` (ámbito `global | gimnasio | personal`, check de coherencia con `gimnasio_id`/`usuario_id`, `duplicado_de`, `borrado_en`), `maquina`, `maquina_ejercicio` (`codigo_qr` único).
+  - Extensiones `pg_trgm` y `unaccent`; índices trigram sobre `nombre` y `(equipamiento, musculo_primario)`.
+  - RLS: globales lectura para todos y CRUD solo superadmin; del gimnasio CRUD admin; personales CRUD propio (RN-EJ-05).
+  - RPC de búsqueda sin acentos con filtros de equipamiento y músculo, y "recientes".
+  - Tests pgTAP de las tres ámbitos y del acceso cruzado entre gimnasios.
+- **Dependencias**: `C-02`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §ejercicio, §maquina
+  - `knowledge-base/05_reglas_de_negocio.md` §Ejercicios (RN-EJ)
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Ejercicios, Máquinas)
+
+### [C-10] `seed-biblioteca-ejercicios`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Script en `data/importadores/` que carga la biblioteca global de >= 300 ejercicios: todos los grupos musculares, todos los equipamientos y cardio, con tipo y músculos secundarios (RN-EJ-01, RN-EJ-02).
+  - Instrucciones y errores comunes en español rioplatense; `media_path` vacío hasta resolver PA-04 (imágenes propias o con licencia, RN-EJ-07: nunca copiar de otras apps).
+  - Carga idempotente (upsert por clave natural) y validación con los esquemas Zod de `packages/shared`.
+  - Tests: conteo >= 300, cobertura de todos los músculos y equipamientos, sin duplicados de nombre.
+- **Dependencias**: `C-09`
+- **Governance**: BAJO
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EJ-01, RN-EJ-02, RN-EJ-03, RN-EJ-07
+  - `knowledge-base/04_modelo_de_datos.md` §ejercicio, §Seed data inicial
+  - `knowledge-base/10_preguntas_abiertas.md` PA-04
+
+### [C-11] `mobile-biblioteca-ejercicios`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Pantallas de buscador por nombre (sin acentos) con filtros de equipamiento y músculo y sección "Recientes" (US-010); ficha del ejercicio con instrucciones, errores comunes e historial personal.
+  - Crear ejercicio personalizado con obligatorios nombre, equipamiento, músculo primario y tipo; opcionales media y secundarios; duplicar y editar la copia (US-011).
+  - Subida de media del ejercicio personal a Storage privado.
+  - Tests: búsqueda con acentos, validación de obligatorios, duplicado conserva `duplicado_de`.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-04`, `C-05`, `C-09`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-010, US-011
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EJ-02 a RN-EJ-06
+  - `knowledge-base/08_arquitectura_propuesta.md` §Estructura (features/ejercicios)
+
+### [C-12] `db-rutinas-plantillas-asignacion`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 003: `carpeta_rutina`, `rutina` (propietario `socio | entrenador | gimnasio | plataforma`, `es_plantilla`, `origen_rutina_id`), `ejercicio_de_rutina` (superseries, objetivos, rango de reps, descanso), `asignacion_rutina`.
+  - RLS: rutinas propias CRUD del socio; plantillas generales lectura; del gimnasio CRUD admin; asignadas lectura del socio y CRUD del entrenador sobre asignados.
+  - RPC de copia de plantilla a "Mis rutinas" (RN-RU-04).
+  - Seed: plantillas generales Torso/Pierna, Empuje/Tracción/Pierna, Cuerpo completo principiantes, y una rutina asignada de ejemplo (IN-05).
+  - Tests pgTAP: el socio no edita el original asignado pero sí lo copia (RN-RU-03).
+- **Dependencias**: `C-09`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §carpeta_rutina, §rutina, §ejercicio_de_rutina, §asignacion_rutina
+  - `knowledge-base/05_reglas_de_negocio.md` §Rutinas (RN-RU)
+  - `knowledge-base/10_preguntas_abiertas.md` IN-05
+
+### [C-13] `mobile-rutinas`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Crear y editar rutinas con ejercicios ordenados y objetivos, carpetas, reordenar manteniendo presionado, superseries y circuitos (US-020).
+  - "Explorar" plantillas generales, del gimnasio y de entrenadores; copiar a "Mis rutinas" (US-021).
+  - Lista de rutinas asignadas con etiqueta del entrenador, solo lectura y copiable (US-022, parte F1).
+  - Tests: reordenamiento, agrupación en superserie, copia independiente de la plantilla.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-11`, `C-12`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-020, US-021, US-022
+  - `knowledge-base/05_reglas_de_negocio.md` RN-RU-01 a RN-RU-04
+  - `knowledge-base/04_modelo_de_datos.md` §rutina, §ejercicio_de_rutina
+
+### [C-14] `db-entrenamiento-sync-rpc`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 004: `entrenamiento` (UUID del cliente, `version`, `visible_entrenador`, `borrado_en`), `ejercicio_de_entrenamiento`, `serie_registrada` (checks por tipo de ejercicio), `record_personal`, `comentario`.
+  - RPC `sync_entrenamiento`: upsert idempotente por UUID + `version`, fusión de series por UUID (SU-04), validación de campos según tipo (RN-EJ-03), recálculo autoritativo de volumen y récords (RN-PR-02) devolviendo el estado final.
+  - RLS: CRUD propio; el entrenador solo lee entrenamientos con consentimiento `compartir_entrenador` vigente y `visible_entrenador = true` (IN-02); admin y superadmin solo agregados.
+  - Bucket privado `fotos-entreno` con políticas de Storage por `usuario_id/...`.
+  - Una sola sesión en vivo activa por socio y dispositivo (RN-EN-11).
+  - Tests pgTAP y de la RPC: idempotencia ante reintento, no se pierden series, conflicto con versión mayor, acceso cruzado.
+- **Dependencias**: `C-03`, `C-06`, `C-12`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §entrenamiento, §serie_registrada, §record_personal
+  - `knowledge-base/07_flujos_principales.md` §Flujo 2
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EN-01 a RN-EN-11, RN-PR-01, RN-PR-02
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-04, SU-04
+  - `knowledge-base/10_preguntas_abiertas.md` IN-02
+
+### [C-15] `mobile-offline-sqlite-outbox`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Capa `src/offline/`: SQLite local, esquema local, caché de la última sesión por ejercicio (para "Anterior"), cola `outbox`, sincronizador con backoff y estado "pendiente de sincronizar".
+  - Detección de sesión `en_curso` al abrir la app para retomarla; descarte local sin sincronizar (RN-EN-08).
+  - Sincronización de rutinas y ejercicios necesarios para entrenar sin señal; subida diferida de la foto del entreno.
+  - Tests: modo avión completo, cierre forzado a mitad de sesión, reintentos sin duplicados, 100 % de series conservadas.
+- **Dependencias**: `C-04`, `C-14`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md` §Flujo 2
+  - `knowledge-base/08_arquitectura_propuesta.md` §Patrones (offline-first con outbox, IDs en cliente)
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-04, SU-04
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EN-01, RN-EN-11
+
+### [C-16] `mobile-sesion-en-vivo`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Pantalla de sesión: cronómetro, botón de descanso, "Terminar"; tabla por ejercicio con Serie, Anterior, Kg, Reps y check; precarga con la sesión anterior o con el objetivo de la rutina (RN-EN-02, RN-EN-03).
+  - Temporizador de descanso al marcar la serie, con sonido, vibración y notificación local en segundo plano (RN-EN-04).
+  - Tipos de serie, RPE/RIR excluyentes, notas por ejercicio, agregar/reemplazar/reordenar ejercicios, descartar con confirmación; columnas según tipo de ejercicio (US-030).
+  - Entrenar con rutina o vacío; QR de máquina fuera de alcance (llega en C-38).
+  - Tests: registrar una serie en menos de 3 segundos con una mano (verificación manual), temporizador en segundo plano, columnas por tipo.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-13`, `C-15`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-030, US-031
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EN-02 a RN-EN-07, RN-EJ-03
+  - `knowledge-base/07_flujos_principales.md` §Flujo 2
+  - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
+
+### [C-17] `sesion-resumen-records-visibilidad`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Resumen al terminar: duración, volumen, series, récords nuevos y músculos trabajados, calculados en cliente con `packages/shared` y confirmados por el servidor (US-032).
+  - Título, foto del entreno y visibilidad para el entrenador (por defecto privada, RN-EN-10); preferencia "visible por defecto" en Perfil, condicionada al consentimiento `compartir_entrenador` (IN-02).
+  - Celebración de récord nuevo con registro en `record_personal`.
+  - Tests: warm-up no cuenta para récords ni volumen, visibilidad respeta el consentimiento.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-16`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-032
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EN-05, RN-EN-07, RN-EN-10, RN-PR-02
+  - `knowledge-base/10_preguntas_abiertas.md` IN-02
+
+### [C-18] `mobile-progreso-estadisticas`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Estadísticas generales: total de entrenamientos, gráfico semanal (Duración / Volumen / Repeticiones) con selector de período, calendario con días entrenados y racha semanal (US-040, US-080 parte racha).
+  - Progreso por ejercicio: mejor peso, mejor serie, volumen por sesión, reps totales, 1RM estimado, gráfico de evolución y récords con fecha (US-041).
+  - Mapa muscular semanal sobre cuerpo coloreado, 1 por músculo primario y 0,5 por secundario (US-042).
+  - Tests: cálculo de racha en lunes a domingo hora local, 1RM con tope de 12 reps.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-17`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-040, US-041, US-042
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PR-01 a RN-PR-04
+  - `knowledge-base/09_decisiones_y_supuestos.md` SU-08, SU-09
+
+### [C-19] `exportar-historial-csv`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Exportación en CSV con una fila por serie (fecha, ejercicio, tipo de serie, kg, reps, duración, distancia, RPE/RIR) desde Perfil (US-044, RN-PR-05).
+  - Generación local en el dispositivo y compartir con la hoja nativa; unidades en kg/metros con respeto de la preferencia de presentación.
+  - Tests: cantidad de filas igual a series, codificación UTF-8 con acentos.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply` (flujo mínimo dentro de Perfil).
+- **Dependencias**: `C-14`, `C-04`
+- **Governance**: BAJO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-044
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PR-05, RN-EN-09
+
+---
+
+## FASE 3 — Nutrición, privacidad del titular y cierre del MVP
+
+> La rama de nutrición (C-20 a C-24) arranca apenas están los consentimientos (C-06) y corre en paralelo con la rama de entrenamiento. En F1 la nutrición funciona solo online (PA-06 resuelto como supuesto).
+
+### [C-20] `db-nutricion-alimentos-rls`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 005: `meta_nutricional`, `alimento` (ámbito global/personal, fuente, `verificado`), `porcion_alimento`, `receta`, `ingrediente_receta`, `comida_guardada`, `registro_comida`, `item_registro_comida` (snapshot de macros congelado), `registro_agua`.
+  - RLS: todo lo personal solo del propio socio y condicionado a consentimiento `registro_nutricional` vigente; **el admin del gimnasio y el superadmin nunca leen registros de comida** (RN-GI-04, soporte solo por PA-15).
+  - Políticas del profesional externo y del entrenador sobre nutrición en blanco (se completan en F2); `puede_editar_metas` queda como futuro.
+  - Bloqueo de objetivo de déficit para menores (RN-NU-08) como check en la base; `fecha_local` del registro además de UTC.
+  - Índices trigram + `unaccent` sobre `alimento.nombre` y por `codigo_barras`.
+  - Tests pgTAP: admin del gimnasio y otro gimnasio no ven comidas, retiro del consentimiento bloquea el acceso, snapshot no cambia al corregir un alimento.
+- **Dependencias**: `C-02`, `C-06`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §Nutrición (meta_nutricional a registro_agua)
+  - `knowledge-base/05_reglas_de_negocio.md` RN-NU-04 a RN-NU-08, RN-GI-04, RN-PV-01, RN-PV-05
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Registro de comidas)
+  - `knowledge-base/10_preguntas_abiertas.md` PA-10, PA-15
+
+### [C-21] `import-alimentos-argenfoods-usda`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Importadores en `data/importadores/` para ARGENFOODS y USDA hacia `alimento` con `fuente` y `fuente_ref`, valores por 100 g, porciones caseras (unidad, rodaja, cucharada, taza, plato, presa) y comidas típicas argentinas.
+  - Normalización de nombres (acentos, sinónimos) e idempotencia por `fuente_ref`.
+  - Bloqueo de ejecución en producción hasta confirmar la licencia de ARGENFOODS (PA-16); el seed de desarrollo usa un subconjunto.
+  - Tests: sin duplicados, macros coherentes con kcal dentro del margen, porciones con gramos > 0.
+- **Dependencias**: `C-20`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §alimento, §porcion_alimento, §Seed data inicial
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AL-01, RN-AL-02
+  - `knowledge-base/10_preguntas_abiertas.md` PA-16
+
+### [C-22] `mobile-nutricion-objetivos-metas`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Cuestionario inicial (sexo, edad, altura, peso, actividad, objetivo) con cálculo de kcal y macros por Mifflin-St Jeor y reparto inicial; edición manual; metas distintas para días de entrenamiento y descanso (US-050).
+  - Tratamiento de "otro / prefiero no decir" con fórmula de referencia (PA-08, propuesta) y aviso de validación con nutricionista pendiente (PA-07).
+  - Bloqueo del objetivo "bajar grasa" para menores salvo habilitación del tutor (RN-NU-08); solicitud del consentimiento `registro_nutricional` si falta.
+  - Tests: cálculos contra casos de referencia, menor sin habilitación, día de entreno detectado por entrenamiento registrado.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-03`, `C-04`, `C-06`, `C-20`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-050
+  - `knowledge-base/05_reglas_de_negocio.md` RN-NU-01 a RN-NU-03, RN-NU-08, RN-AU-04
+  - `knowledge-base/09_decisiones_y_supuestos.md` SU-10, SU-11
+  - `knowledge-base/10_preguntas_abiertas.md` PA-07, PA-08, PA-09
+
+### [C-23] `mobile-nutricion-diario-registro`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Diario del día: kcal consumidas y restantes, barras de P/C/G contra la meta del tipo de día, comidas editables, registro de agua opcional (US-051).
+  - Carga manual por búsqueda (trigram + `unaccent`), porciones caseras o gramos, vista previa de macros, carga rápida de calorías; recientes, favoritos, comidas guardadas, copiar comida o día (RN-NU-05, RN-NU-07).
+  - Snapshot de valores al guardar (RN-NU-06) y historial diario, semanal y mensual con promedios (US-052).
+  - Tests: snapshot inmutable, copia de día, totales vs metas.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-21`, `C-22`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-051, US-052
+  - `knowledge-base/07_flujos_principales.md` §Flujo 3
+  - `knowledge-base/05_reglas_de_negocio.md` RN-NU-04 a RN-NU-07
+
+### [C-24] `alimentos-recetas-personalizados`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Crear alimento personalizado: obligatorios nombre, porción de referencia, kcal, P, C, G; opcionales marca, fibra, azúcares, sodio; advertencia (no bloqueante) si kcal difiere más del 15 % de las macros (US-053, RN-AL-03, RN-AL-04).
+  - Recetas: ingredientes con gramos, cantidad de porciones y totales por porción (RN-AL-05).
+  - Tests: advertencia del 15 %, receta dividida por porciones, privacidad del alimento personal.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-23`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-053
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AL-03 a RN-AL-05
+  - `knowledge-base/04_modelo_de_datos.md` §alimento, §receta
+
+### [C-25] `exportar-datos-borrar-cuenta`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Edge Function de exportación completa de los datos del titular (JSON/CSV: perfil, entrenamientos, medidas, comidas, consentimientos) en un archivo con URL firmada de vida corta (US-100, RN-PV-04).
+  - Edge Function `borrar-mi-cuenta`: borra datos personales, fotos del Storage y el usuario de Auth; deja solo agregados anónimos en métricas (PA-15, propuesta) (US-101, Flujo 7).
+  - UI en Perfil > Privacidad con confirmación fuerte (reautenticación) y mensaje claro de que es irreversible.
+  - Tests: cuenta borrada sin rastros en tablas personales ni buckets, métricas agregadas conservadas, export incluye todas las tablas del titular.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-06`, `C-14`, `C-20`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-100, US-101
+  - `knowledge-base/07_flujos_principales.md` §Flujo 7
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PV-04, RN-TE-02
+  - `knowledge-base/10_preguntas_abiertas.md` IN-04, PA-15
+
+### [C-26] `hardening-release-mvp`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Matriz completa de pruebas pgTAP de RLS (cada tabla por cada rol y entre gimnasios), pruebas de humo e2e (alta por invitación, sesión offline, comida manual, export, borrado).
+  - Builds EAS (iOS y Android), configuración de tiendas, Sentry/observabilidad y pipelines de despliegue de Supabase y web; entornos staging y producción con secretos solo en Supabase/Vercel.
+  - Revisión de seguridad (checklist de `08_arquitectura_propuesta.md` §Seguridad), cifrado en reposo (decisión PA-10) y revisión del aviso de salud (RN-PV-06).
+  - Verificación visual contra mockups aprobados de todos los changes de F1.
+  - Tests: suite completa verde en CI; checklist de lanzamiento firmado por humano.
+- **Dependencias**: `C-08`, `C-10`, `C-18`, `C-19`, `C-24`, `C-25`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad, §Variables de entorno
+  - `knowledge-base/01_vision_y_objetivos.md` §Alcance v1.0, §Métricas de éxito
+  - `knowledge-base/10_preguntas_abiertas.md` PA-10, PA-13
+
+---
+
+## FASE 4 — IA de fotos, compartir con profesionales y cuerpo (Fase 2 del producto)
+
+> Las ramas son independientes: IA (C-27 a C-30), compartir (C-31 a C-33) y medidas (C-34).
+
+### [C-27] `db-ia-analisis-fotos-bucket`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 006: `foto_comida`, `analisis_ia` (estado, modelo, `respuesta_json`, intentos, costo, `creado_en`), bucket privado `fotos-comida` con rutas `usuario_id/...` y URLs firmadas <= 10 min.
+  - RLS y políticas de Storage: solo el titular; nunca admin ni superadmin; acceso condicionado a `fotos_ia` y `registro_nutricional`.
+  - Cuota diaria por socio derivada de `plan.analisis_ia_por_socio_dia` y override `limite_ia_diario` del gimnasio.
+  - Tests pgTAP y de Storage: acceso cruzado, URL vencida, retiro de consentimiento.
+- **Dependencias**: `C-20`, `C-21`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md` §foto_comida, §analisis_ia, §plan
+  - `knowledge-base/05_reglas_de_negocio.md` RN-IA-01, RN-IA-08, RN-PV-02, RN-PV-03
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (buckets)
+
+### [C-28] `edge-analizar-foto-ia`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Edge Function `analizar-foto(foto_id)`: verifica consentimiento y cuota, URL firmada corta, llamada al modelo de visión con prompt y esquema JSON, validación y un reintento con prompt de corrección si el JSON es inválido (RN-IA-03).
+  - Cruce con la base propia: con coincidencia se usan los valores de la base, sin coincidencia se marcan los del modelo (RN-IA-04); preguntas obligatorias por aceite, salsas, aderezos y bebidas (RN-IA-06).
+  - Cola de reintentos con backoff, máximo 3, y push al terminar (RN-IA-09).
+  - Benchmark previo con 50 platos argentinos para decidir proveedor y modelo (PA-05); proveedor detrás de `VISION_PROVIDER`/`VISION_MODEL`.
+  - Tests: JSON inválido, timeout, cuota agotada, foto sin comida, imagen comprimida <= 1024 px.
+- **Dependencias**: `C-27`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md` §Flujo 4
+  - `knowledge-base/05_reglas_de_negocio.md` §IA de fotos (RN-IA-01 a RN-IA-09)
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-08, SU-12
+  - `knowledge-base/10_preguntas_abiertas.md` PA-05
+
+### [C-29] `mobile-foto-plato-ia-confirmacion`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Captura o selección de foto, compresión (lado mayor <= 1024 px, JPEG ~0,7), asignación a una comida (US-060, RN-IA-02).
+  - Pantalla de resultado con lista editable (gramos y macros), aviso corto de estimación, preguntas por lo invisible; guardar solo tras confirmar, con `origen = ia` y foto vinculada (RN-IA-05, RN-IA-07).
+  - Estados: cuota agotada con acceso a carga manual, reintentando, sin alimentos detectados.
+  - Pedido del consentimiento `fotos_ia` antes del primer análisis.
+  - Tests: nada se guarda sin confirmar, edición de gramos recalcula macros.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-23`, `C-28`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-060
+  - `knowledge-base/07_flujos_principales.md` §Flujo 4
+  - `knowledge-base/05_reglas_de_negocio.md` RN-IA-02, RN-IA-05 a RN-IA-08
+
+### [C-30] `galeria-mis-comidas`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Grilla por día con fecha, hora, comida, alimentos, kcal, macros y nota; filtros por rango de fechas y por comida (US-061); fotos servidas con URL firmada.
+  - Tests: filtros combinados, comida sin foto, URL firmada renovada.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-23`, `C-27`
+- **Governance**: BAJO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-061
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PV-03
+  - `knowledge-base/04_modelo_de_datos.md` §foto_comida
+
+### [C-31] `compartir-enlace-solo-lectura`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 007: `enlace_compartido` (solo `token_hash` SHA-256, `alcance` jsonb, `vence_en` de 7, 15 o 30 días, `revocado_en`, `accesos`) y RPC `crear_enlace_compartido` con token de 32 bytes aleatorios.
+  - Web `/compartido/[token]` en Next.js: valida hash, vencimiento y revocación en el servidor y renderiza solo el alcance concedido, sin cuenta; rate limit en la verificación; el enlace es siempre solo lectura (IN-01).
+  - Móvil: elegir rango y secciones (comidas, fotos, peso, entrenamientos), crear, copiar/compartir por WhatsApp o email y revocar; respeta consentimiento `compartir_profesional`.
+  - Las fotos de progreso nunca entran en el alcance (RN-PR-06).
+  - Tests: token adivinado, enlace vencido o revocado deja de funcionar en la siguiente solicitud, alcance no excede lo concedido.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-06`, `C-20`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md` §Flujo 5
+  - `knowledge-base/05_reglas_de_negocio.md` RN-CO-01 a RN-CO-04, RN-PR-06
+  - `knowledge-base/04_modelo_de_datos.md` §enlace_compartido
+  - `knowledge-base/10_preguntas_abiertas.md` IN-01
+
+### [C-32] `informe-pdf-nutricion-entrenamiento`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Edge Function `generar-informe`: PDF para un rango de fechas con fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos (RN-CO-05).
+  - Archivo temporal con URL firmada de vida corta y limpieza programada; respeta el alcance y los consentimientos.
+  - UI móvil para generar y compartir el PDF (US-062).
+  - Tests: PDF contiene solo el rango pedido, URL vencida, sin datos si falta consentimiento.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply` (plantilla del PDF y pantalla de generación).
+- **Dependencias**: `C-31`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md` §Flujo 5
+  - `knowledge-base/05_reglas_de_negocio.md` RN-CO-05, RN-PV-03
+  - `knowledge-base/06_funcionalidades.md` US-062
+
+### [C-33] `invitar-profesional-externo`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 008: `acceso_profesional` (`alcance`, `puede_editar_metas`, `vence_en`, `revocado_en`), membresía `profesional` y políticas RLS de lectura condicionadas a consentimiento vigente (RN-CO-06).
+  - Edición de `meta_nutricional` solo si el socio activó `puede_editar_metas` (IN-01), con `origen = profesional` y `editada_por`.
+  - Flujo de invitación por email, aceptación y revocación; vista online del diario para el profesional.
+  - Tests pgTAP: profesional no ve nada fuera del alcance ni vencido, retiro del consentimiento corta el acceso, sin `puede_editar_metas` no edita.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-31`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md` RN-CO-01, RN-CO-03, RN-CO-06, RN-NU-03
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Profesional externo)
+  - `knowledge-base/10_preguntas_abiertas.md` IN-01
+  - `knowledge-base/07_flujos_principales.md` §Flujo 5 (opción invitar)
+
+### [C-34] `medidas-corporales-fotos-progreso`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración 009: `medida_corporal`, `foto_progreso`; bucket privado `fotos-progreso`, siempre privadas y fuera de cualquier alcance compartido (RN-PR-06).
+  - Carga de peso, % grasa y perímetros con fecha, gráfico de evolución, y fotos de progreso privadas (US-043).
+  - Visibilidad de medidas para el entrenador solo si el consentimiento lo incluye (PA-03, propuesta: incluidas solo con opt-in explícito).
+  - Tests pgTAP: nadie más que el titular accede a las fotos, medidas ajenas bloqueadas.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-18`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-043
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PR-06
+  - `knowledge-base/04_modelo_de_datos.md` §medida_corporal, §foto_progreso
+  - `knowledge-base/10_preguntas_abiertas.md` PA-03
+
+---
+
+## FASE 5 — Panel web del gimnasio (Fase 3 del producto)
+
+> C-35 abre el panel; después se abre un FORK con seis changes paralelos.
+
+### [C-35] `web-panel-shell-roles`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Layout de `apps/web/(panel)` para admin y entrenador y `(plataforma)` para superadmin; navegación por rol, guardas en middleware y en cada Server Action según la matriz RBAC.
+  - Selector de gimnasio activo (SU-01), theming con la marca del gimnasio, componentes base de tablas, formularios y estados vacíos del design system.
+  - Tests: acceso por rol, redirecciones sin sesión, admin de otro gimnasio no entra.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-02`, `C-05`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/03_actores_y_roles.md` §RBAC, §Rutas públicas
+  - `knowledge-base/08_arquitectura_propuesta.md` §Estructura (apps/web)
+  - `design-system/README.md`
+
+### [C-36] `panel-socios-entrenadores-invitaciones`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Gestión de socios: listado, alta por email, enlace o QR, baja (membresía `baja`) (US-070).
+  - Gestión de entrenadores y `asignacion_entrenador` de socios (US-071); el entrenador puede generar invitaciones solo si el admin lo habilita (PA-14, propuesta).
+  - Tests: admin solo ve su gimnasio, baja conserva datos personales (RN-TE-02), no se exponen datos de alimentación (RN-GI-04).
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-07`, `C-35`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-070, US-071
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Membresías, Invitaciones)
+  - `knowledge-base/10_preguntas_abiertas.md` PA-14
+
+### [C-37] `panel-marca-blanca`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Edición de nombre de la app, logo (Storage), color primario y de acento por el admin (US-072); validación de contraste accesible.
+  - La app móvil consume la marca vía tokens en runtime (C-04) y se refresca al cambiar.
+  - Tests: contraste mínimo, logo con tipo y tamaño permitidos, solo el admin del propio gimnasio edita.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-04`, `C-35`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-072
+  - `knowledge-base/05_reglas_de_negocio.md` RN-TE-03
+  - `knowledge-base/04_modelo_de_datos.md` §gimnasio
+
+### [C-38] `panel-biblioteca-maquinas-qr`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Panel: CRUD de ejercicios del gimnasio e inventario de máquinas con foto, ubicación y `codigo_qr`; asociación máquina–ejercicios; QR imprimible (US-073).
+  - Móvil: escaneo del QR de la máquina que muestra sus ejercicios y el último registro del socio en cada uno, con salto a iniciar entreno (RN-EJ-08).
+  - Tests: QR de otro gimnasio rechazado, último registro correcto por ejercicio.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-11`, `C-35`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-073
+  - `knowledge-base/05_reglas_de_negocio.md` RN-EJ-05, RN-EJ-08
+  - `knowledge-base/04_modelo_de_datos.md` §maquina, §maquina_ejercicio
+
+### [C-39] `panel-plantillas-asignacion-rutinas`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Panel: plantillas de rutina del gimnasio y del entrenador (CRUD) y asignación a socios, que aparecen en "Mis rutinas" con etiqueta del entrenador (US-074, US-022 parte F3, IN-05).
+  - Tests: asignar solo a socios del propio gimnasio y asignados, el socio no edita el original.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-12`, `C-35`, `C-36`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-022, US-074
+  - `knowledge-base/05_reglas_de_negocio.md` RN-RU-03, RN-RU-04
+  - `knowledge-base/10_preguntas_abiertas.md` IN-05
+
+### [C-40] `entrenador-vista-comentarios`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Vista del entrenador: progreso de socios asignados que dieron `compartir_entrenador`, solo entrenamientos con `visible_entrenador`; medidas solo si el consentimiento las incluye (US-078, IN-02, PA-03).
+  - Comentarios del entrenador sobre entrenamientos (`comentario`) con aviso al socio.
+  - RLS final del entrenador sobre `entrenamiento`, `serie_registrada`, `medida_corporal`; corte inmediato al retirar el consentimiento (RN-CO-03).
+  - Tests pgTAP: entrenador no asignado, sin consentimiento o con entreno no visible no ve nada; nunca ve nutrición.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-06`, `C-14`, `C-36`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-078
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Entrenamientos, Comentarios)
+  - `knowledge-base/05_reglas_de_negocio.md` RN-CO-03, RN-EN-10
+  - `knowledge-base/10_preguntas_abiertas.md` IN-02, PA-03
+
+### [C-41] `desafios-ranking-logros`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración: `desafio`, `participacion_desafio` (alias público), `logro`, `logro_usuario` con catálogo (`primer_entrenamiento`, `sesiones_50`, `nuevo_record`, ...).
+  - Panel: crear desafíos mensuales (cantidad de entrenamientos, volumen de ejercicio, racha) con ranking opcional que muestra solo el alias elegido (US-075, RN-GI-03); móvil: ver y participar.
+  - Otorgamiento automático de logros por hitos (US-080, RN-MO-01).
+  - Tests: ranking sin datos personales, desafío de otro gimnasio no visible.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-14`, `C-35`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-075, US-080
+  - `knowledge-base/05_reglas_de_negocio.md` RN-GI-03, RN-MO-01
+  - `knowledge-base/04_modelo_de_datos.md` §desafio, §logro
+
+### [C-42] `metricas-socios-en-riesgo`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - RPC `security definer` que devuelven solo agregados: socios activos por semana, entrenamientos totales, horarios pico y retención a 30/60/90 días (US-077, RN-GI-02).
+  - pg_cron diario que calcula socios en riesgo (membresía activa sin entrenar en N días, default 10, configurable por gimnasio) y muestra última actividad sin datos de nutrición (RN-GI-01, RN-GI-04, Flujo 6).
+  - Dashboard del panel con gráficos y lista de socios en riesgo.
+  - Tests: ninguna RPC devuelve filas de nutrición ni de un gimnasio ajeno, umbral configurable.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-14`, `C-35`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-077
+  - `knowledge-base/07_flujos_principales.md` §Flujo 6
+  - `knowledge-base/05_reglas_de_negocio.md` RN-GI-01, RN-GI-02, RN-GI-04
+  - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
+
+### [C-43] `push-avisos-recordatorios-resumen`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Migración: `aviso`, `notificacion`, `dispositivo_push`; registro de token Expo en el móvil y preferencias de notificación por socio.
+  - Edge Function `enviar-push` (Expo) respetando preferencias (RN-GI-05); avisos segmentados desde el panel, incluyendo el segmento de socios en riesgo (US-076).
+  - Recordatorios configurables de entrenar y registrar comidas (US-081); resumen semanal de los lunes 9:00 hora del gimnasio con entrenamientos, volumen y promedio de kcal y proteínas contra la meta, calculado solo para el propio socio (US-082, RN-MO-02, Flujo 8).
+  - Tests: respeta opt-out, zona horaria del gimnasio, el admin nunca ve los promedios nutricionales individuales.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-20`, `C-35`, `C-36`, `C-42`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-076, US-081, US-082
+  - `knowledge-base/07_flujos_principales.md` §Flujo 8
+  - `knowledge-base/05_reglas_de_negocio.md` RN-GI-05, RN-MO-02
+  - `knowledge-base/09_decisiones_y_supuestos.md` SU-13
+
+### [C-44] `superadmin-plataforma-ui`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Sección `(plataforma)` completa: alta, baja y suspensión de gimnasios con interfaz, planes y límites (`max_socios`, análisis IA por socio y día), reemplazando el flujo mínimo de C-08 (US-090).
+  - ABM de la base global de ejercicios y alimentos (US-091), con auditoría de consentimientos solo lectura.
+  - Tests: solo superadmin, un gimnasio `suspendido` queda en solo lectura sin borrar datos (RN-TE-04).
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-09`, `C-20`, `C-35`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-090, US-091
+  - `knowledge-base/03_actores_y_roles.md` §RBAC (Planes, Alimentos globales)
+  - `knowledge-base/05_reglas_de_negocio.md` RN-TE-04
+  - `knowledge-base/10_preguntas_abiertas.md` PA-18
+
+---
+
+## FASE 6 — Integraciones, cobro y salida a producción (Fase 4 del producto)
+
+### [C-45] `codigo-barras-open-food-facts`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Lector de código de barras en el registro de comida; consulta a Open Food Facts con caché en `alimento` (`fuente = open_food_facts`, `codigo_barras`) (US-110).
+  - Alimento no encontrado deriva a la carga de alimento personalizado (C-24); atribución de la fuente según licencia.
+  - Tests: código válido e inválido, producto sin macros completas, caché evita llamadas repetidas.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-23`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-110
+  - `knowledge-base/04_modelo_de_datos.md` §alimento
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AL-02
+
+### [C-46] `funciones-sociales`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Funciones sociales opcionales, solo dentro del mismo gimnasio y privadas por defecto (US-111, RN-MO-03, RN-GL-02): perfil social con alias, seguir a otros socios y compartir logros o entrenamientos de forma explícita.
+  - RLS por gimnasio y por opt-in; nada de nutrición ni fotos entra en lo social.
+  - Tests: usuario sin opt-in es invisible, no hay visibilidad entre gimnasios.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-41`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-111
+  - `knowledge-base/05_reglas_de_negocio.md` RN-MO-03, RN-GL-02, RN-TE-01
+
+### [C-47] `apple-salud-health-connect`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Integración con Apple Salud y Google Health Connect (US-112): lectura de peso y de pasos/actividad con permiso explícito y sincronización hacia `medida_corporal` (peso) y métricas del día.
+  - Dev build de Expo con módulos nativos y config plugin; permisos y textos de privacidad en español para las tiendas.
+  - Consentimiento nuevo registrado en `consentimiento` y retiro que corta la lectura.
+  - Tests: permiso denegado, duplicados evitados por UUID de origen, sin datos de salud en logs.
+- **Dependencias**: `C-15`, `C-34`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-112
+  - `knowledge-base/05_reglas_de_negocio.md` RN-PV-01, RN-CO-02
+  - `knowledge-base/01_vision_y_objetivos.md` §Fuera de alcance (wearables)
+
+### [C-48] `facturacion-suscripciones-gimnasios`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Cobro de suscripciones a gimnasios (US-092): pasarela a definir (PA-12: Mercado Pago, Stripe o factura manual) detrás de una capa de abstracción de pagos; webhooks idempotentes con verificación de firma.
+  - Estados de suscripción vinculados a `gimnasio.estado` (activo, suspendido, baja) y a los límites del `plan`; avisos de mora; pantalla de plan y facturas para el admin y administración para el superadmin.
+  - Facturación electrónica ARCA según decisión de negocio; secretos `PAYMENTS_*` solo en servidor.
+  - Suspensión por falta de pago deja a los socios en solo lectura con exportación (SU-05, PA-13).
+  - Tests: webhook duplicado, firma inválida, transición de estados, reintento de cobro.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-44`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-092
+  - `knowledge-base/05_reglas_de_negocio.md` RN-TE-04
+  - `knowledge-base/08_arquitectura_propuesta.md` §Variables de entorno (`PAYMENTS_*`)
+  - `knowledge-base/10_preguntas_abiertas.md` PA-12, PA-13, PA-18
+
+### [C-49] `go-live-produccion`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Regresión completa (pgTAP de RLS de todas las tablas nuevas de F2 a F4, e2e de las rutas críticas) y verificación visual contra todos los mockups aprobados.
+  - Carga de contenido de producción (biblioteca de ejercicios con imágenes licenciadas según PA-04, base de alimentos con licencia confirmada), monitoreo, alertas, backups y plan de restauración de Supabase.
+  - Publicación en tiendas, dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
+- **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-47`, `C-48`
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/01_vision_y_objetivos.md` §Alcance v1.0, §Métricas de éxito
+  - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad
+  - `knowledge-base/10_preguntas_abiertas.md` PA-04, PA-10, PA-16
+
+---
+
+## Resumen
+
+| Fase | Changes | Rango |
+|------|---------|-------|
+| 1 — Fundaciones, tenencia, identidad y consentimientos | 8 | C-01 a C-08 |
+| 2 — Ejercicios, rutinas y entrenamiento en vivo | 11 | C-09 a C-19 |
+| 3 — Nutrición, privacidad del titular y cierre del MVP | 7 | C-20 a C-26 |
+| 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
+| 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
+| 6 — Integraciones, cobro y producción | 5 | C-45 a C-49 |
+| **Total** | **49** | |
+
+Governance: CRITICO 11 (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48), ALTO 18, MEDIO 16, BAJO 4. Changes con `Visual: SI`: 34 (requieren mockup aprobado antes de `apply`).
+
+**Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).

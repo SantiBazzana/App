@@ -1,0 +1,102 @@
+# Flujos Principales
+
+## Flujo 1: Alta por invitación
+
+**Disparador**: el socio recibe un código, un enlace o un QR del gimnasio.
+**Actor**: socio.
+
+**Pasos**:
+1. El socio abre `/invitacion/[codigo]` (web) o la app. Si no la tiene instalada, la landing con la marca del gimnasio lo manda a la tienda.
+2. Se registra o inicia sesión (Supabase Auth).
+3. La app llama a la Edge Function `canjear-invitacion` con el código.
+4. La función valida vencimiento y usos, crea la `membresia` (rol socio) e incrementa `usos`, todo en una transacción.
+5. El hook de claims del JWT agrega `gimnasios` y `roles`; la app refresca la sesión.
+6. La app descarga la marca del gimnasio y aplica los colores.
+7. Onboarding: términos, privacidad y consentimientos separados (US-003).
+
+```
+Socio → App → Auth (login) → EF canjear-invitacion → DB (membresia)
+                                                     ← ok + gimnasio
+App → refresh JWT → aplica marca → onboarding consentimientos
+```
+
+**Casos de error**:
+- Código inexistente, vencido o sin usos → mensaje claro y opción de reintentar.
+- El usuario ya es socio de ese gimnasio → se ignora y se entra.
+
+## Flujo 2: Sesión de entrenamiento en vivo offline-first
+
+**Disparador**: el socio toca "Empezar" en una rutina o "Empezar entrenamiento vacío".
+**Actor**: socio.
+
+**Pasos**:
+1. La app crea `entrenamiento` con UUID local en SQLite (estado `en_curso`).
+2. Para cada ejercicio carga desde la caché local la última sesión que lo incluyó → columna "Anterior" y valores precargados. La caché se actualiza al abrir la app con conexión.
+3. Cada cambio (marcar serie, editar kg/reps, agregar ejercicio) se escribe en SQLite en el momento y se encola en la `outbox`.
+4. Marcar serie → temporizador de descanso + notificación local programada (para que suene en segundo plano).
+5. "Terminar" → se calculan volumen, récords y músculos (en el cliente, con la lógica de `packages/shared`), se muestra el resumen y el socio pone título, foto y visibilidad.
+6. El sincronizador procesa la outbox cuando hay red: llama a la RPC `sync_entrenamiento` con el entrenamiento completo (upsert idempotente por UUID + `version`).
+7. El servidor recalcula los récords de forma autoritativa y devuelve el estado; el cliente marca como sincronizado.
+8. La foto se sube aparte al Storage cuando hay conexión.
+
+**Casos de error**:
+- Se cierra o crashea la app → al abrirla se detecta la sesión `en_curso` y se ofrece retomarla.
+- Falla la sync → reintento con backoff; la sesión sigue visible como "pendiente de sincronizar".
+- Conflicto (misma sesión editada en dos dispositivos) → gana la `version` más alta; las series se fusionan por UUID (supuesto SU-04).
+- "Descartar" → se borra local y nunca se sincroniza.
+
+## Flujo 3: Registro manual de una comida
+
+1. El socio elige el día y la comida → "Agregar".
+2. Busca en la base (búsqueda con trigram y `unaccent`), o elige de recientes, favoritos o comidas guardadas.
+3. Elige porción casera o gramos → vista previa de kcal y macros.
+4. Al guardar se crea `registro_comida` (si no existía) + `item_registro_comida` con snapshot de valores.
+5. Se actualizan los totales del día y las barras contra la meta del tipo de día (entreno o descanso).
+
+**Casos de error**: sin consentimiento `registro_nutricional` → no se puede usar el módulo y se ofrece otorgarlo.
+
+## Flujo 4: Foto del plato con IA [F2]
+
+```
+App ──(comprime ≤1024px)──► Storage privado (foto_comida)
+App ──► EF analizar-foto(foto_id)
+          ├─ verifica consentimiento fotos_ia y cuota diaria (analisis_ia)
+          ├─ URL firmada corta → modelo de visión con prompt + esquema JSON
+          ├─ valida JSON; por cada ítem busca coincidencia en alimento
+          │     (match → valores de la base; sin match → valores del modelo, marcado)
+          └─ devuelve lista + preguntas por lo invisible
+App ◄── lista editable + aviso de estimación
+Socio edita / confirma ──► se crean items con origen=ia
+```
+
+**Casos de error**:
+- Cuota agotada → mensaje y acceso directo a carga manual.
+- Error o timeout del modelo → `analisis_ia.estado = reintentando`, reintento con backoff (máx. 3) y push cuando esté listo; el socio puede cargar a mano mientras tanto.
+- JSON inválido → se reintenta una vez con un prompt de corrección; si vuelve a fallar, error.
+- Foto sin comida → "No detectamos alimentos" + carga manual.
+
+## Flujo 5: Compartir con un profesional [F2]
+
+1. El socio elige el rango de fechas y las secciones (comidas, fotos, peso, entrenamientos).
+2. Opción PDF: la Edge Function `generar-informe` arma el PDF (con fotos firmadas), lo guarda temporalmente y devuelve una URL firmada para descargar o compartir.
+3. Opción enlace: RPC `crear_enlace_compartido` → token aleatorio (se guarda solo el hash) con vencimiento de 7, 15 o 30 días. El socio lo comparte por WhatsApp o email desde su teléfono.
+4. El profesional abre `/compartido/[token]` → Next.js valida en el servidor hash, vencimiento y revocación y renderiza solo el alcance concedido.
+5. El socio puede revocar el enlace en cualquier momento → el acceso se corta en la siguiente solicitud.
+6. Opción invitar: se crea `acceso_profesional` + membresía `profesional`; el profesional ve el diario online y, si tiene `puede_editar_metas`, ajusta las metas.
+
+## Flujo 6: Socios en riesgo y métricas [F3]
+
+1. pg_cron diario calcula los socios con membresía activa y sin entrenamientos en N días (default 10).
+2. El panel del admin muestra la lista con la última actividad (sin datos de nutrición).
+3. El admin puede mandar un aviso o push a ese segmento.
+
+## Flujo 7: Retiro de consentimiento y borrado de cuenta
+
+1. El socio retira, por ejemplo, `compartir_entrenador` → se completa `retirado_en`.
+2. Las políticas RLS del entrenador consultan consentimientos vigentes → el acceso se corta en la siguiente consulta.
+3. Borrado de cuenta: la Edge Function `borrar-mi-cuenta` borra datos personales, fotos del Storage y el usuario de Auth. En métricas del gimnasio quedan solo agregados anónimos (PA-15).
+
+## Flujo 8: Resumen semanal [F3]
+
+1. pg_cron los lunes a las 9 (hora del gimnasio) calcula, por socio: entrenamientos, volumen, promedio de kcal y proteínas contra la meta.
+2. Crea la `notificacion` y la Edge Function `enviar-push` la entrega según las preferencias del socio.

@@ -1,0 +1,76 @@
+# Arquitectura Propuesta
+
+## Patrones aplicados
+
+| Patrón | Dónde se usa | Por qué |
+|---|---|---|
+| Multi-tenant de base compartida + RLS | Todas las tablas de Postgres | Aislamiento por gimnasio aplicado en la base, no en el cliente (RN-TE-01, RN-PV-05) |
+| Offline-first con outbox | Sesión de entrenamiento en vivo (móvil) | Señal mala en los gimnasios; no perder series (RN-EN-01) |
+| IDs generados en el cliente + upsert idempotente | Entrenamientos, series, comidas | Reintentos de sync seguros sin duplicados |
+| Snapshot de valores | Ítems de comida | El historial no cambia si se corrige un alimento |
+| Lógica de dominio pura compartida | `packages/shared` (Epley, Mifflin-St Jeor, volumen, validación 15 %, conversión de unidades) | Mismo cálculo en móvil, web y servidor; fácil de testear |
+| Backend-for-frontend en Edge Functions | IA, PDF, invitaciones, push, borrado de cuenta | Secretos, cuotas y reintentos fuera del cliente |
+| Theming por tokens | App y panel | Marca blanca: los colores del gimnasio se inyectan como tokens |
+| Feature folders | Móvil y web | Cada módulo (entrenamiento, nutrición...) es autocontenido |
+
+## Estructura de directorios
+
+```
+App/
+├── apps/
+│   ├── mobile/                 # Expo + Expo Router
+│   │   ├── app/                # rutas: (auth), (tabs)/inicio|entrenamiento|nutricion|perfil, sesion/[id]
+│   │   └── src/
+│   │       ├── features/       # entrenamiento, rutinas, ejercicios, nutricion, progreso, perfil
+│   │       ├── offline/        # SQLite, esquema local, outbox, sincronizador
+│   │       ├── theme/          # tokens + marca del gimnasio
+│   │       └── lib/            # supabase client, i18n es-AR, unidades
+│   └── web/                    # Next.js (App Router)
+│       └── src/app/
+│           ├── (panel)/        # admin y entrenador
+│           ├── (plataforma)/   # superadmin
+│           ├── compartido/[token]/
+│           └── invitacion/[codigo]/
+├── packages/
+│   ├── shared/                 # tipos, esquemas zod, cálculos de dominio, enums
+│   └── ui-tokens/              # tokens de diseño compartidos
+├── supabase/
+│   ├── migrations/             # SQL versionado (tablas, RLS, RPC, cron)
+│   ├── functions/              # Edge Functions (Deno)
+│   ├── seed.sql                # datos ficticios
+│   └── tests/                  # pgTAP (RLS y RPC)
+├── data/
+│   └── importadores/           # scripts ARGENFOODS / USDA / ejercicios
+├── design-system/
+├── knowledge-base/
+└── openspec/
+```
+
+## Seguridad
+
+- **Autenticación**: Supabase Auth (email/contraseña, Google, Apple). JWT de vida corta con refresh. Un hook de claims agrega las membresías activas (`gimnasio_id`, `rol`) al token.
+- **Autorización**: RLS en todas las tablas (`enable row level security` + `force` en tablas sensibles). Helpers SQL `es_miembro(gimnasio_id, rol)`, `tiene_consentimiento(usuario_id, tipo)`, `es_entrenador_de(socio_id)`. Las RPC de métricas son `security definer` y devuelven solo agregados. Cada tabla con políticas tiene tests pgTAP que prueban acceso cruzado entre gimnasios y entre roles.
+- **Datos sensibles**: buckets privados (`fotos-comida`, `fotos-progreso`, `fotos-entreno`) con rutas `usuario_id/...` y políticas de Storage; URLs firmadas de vida corta (≤ 10 min). Cifrado en reposo provisto por Supabase (AES-256 a nivel de disco). Ver PA-10 si se requiere cifrado a nivel de columna.
+- **Validación de input**: Zod en el cliente y en las Edge Functions; constraints y checks en Postgres como última línea.
+- **Secretos**: claves de IA, service role y pasarelas solo en secretos de Supabase/Vercel. La app móvil solo lleva la `anon key`.
+- **Enlaces compartidos**: token de 32 bytes aleatorios, se guarda solo el hash SHA-256; rate limit en la verificación.
+- **Auditoría**: los consentimientos y accesos de profesionales quedan registrados.
+- **Menores**: bandera en el perfil + bloqueo de objetivos de déficit (RN-NU-08).
+
+## Variables de entorno
+
+| Variable | Descripción | Ejemplo | Sensible |
+|---|---|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase | `https://xyz.supabase.co` | N |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anon | `eyJ...` | N (pública, protegida por RLS) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Ídem, para la web | | N |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ídem, para la web | | N |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role (solo servidor: Next.js server y Edge Functions) | | **Y** |
+| `GOOGLE_OAUTH_CLIENT_ID` / `_SECRET` | OAuth Google (config de Supabase Auth) | | **Y** |
+| `APPLE_SIGNIN_*` | Sign in with Apple (config de Supabase Auth) | | **Y** |
+| `VISION_PROVIDER` | Proveedor del modelo de visión | `anthropic` | N |
+| `VISION_API_KEY` | API key del modelo de visión | | **Y** |
+| `VISION_MODEL` | ID del modelo | | N |
+| `EXPO_ACCESS_TOKEN` | Envío de push vía Expo | | **Y** |
+| `SHARE_LINK_BASE_URL` | Base de los enlaces compartidos | `https://app.ejemplo.com/compartido` | N |
+| `PAYMENTS_*` | Pasarela de cobro (F4) | | **Y** |
