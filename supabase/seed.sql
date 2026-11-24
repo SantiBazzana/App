@@ -1,0 +1,6 @@
+-- Seed de desarrollo. Se carga en cada `pnpm db:reset`, después de las migraciones.
+--
+-- Regla dura 11: SOLO datos ficticios. Nunca personas reales, contraseñas reales ni claves.
+--
+-- El seed real (plan "Demo", "Gimnasio Norte", "Gimnasio Sur", usuarios por rol e invitaciones)
+-- llega con C-02 (db-tenancy-identidad-rls).
