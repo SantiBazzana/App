@@ -1,0 +1,11 @@
+node_modules
+pnpm-lock.yaml
+dist
+.next
+.expo
+.turbo
+design-system
+knowledge-base
+openspec
+*.md
+packages/shared/src/database.types.ts

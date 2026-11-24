@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Default de Expo con pnpm (design.md D2). Desde SDK 54 se puede quitar para usar instalaciones aisladas.
+nodeLinker: hoisted
+
+# Scripts de instalación permitidos (pnpm pide aprobarlos explícitamente).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
