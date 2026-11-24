@@ -191,7 +191,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 > C-02 y C-03 son paralelos. Los changes de UI (C-04 en adelante) requieren mockup aprobado antes de `apply`.
 
 ### [C-01] `foundation-monorepo`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-11-24, PR #1, archivado en `openspec/changes/archive/2026-11-24-c-01-foundation-monorepo/`)
 - **Scope**:
   - Monorepo pnpm + Turborepo: `apps/mobile` (Expo + Expo Router), `apps/web` (Next.js App Router), `packages/shared`, `packages/ui-tokens`, `supabase/` (`migrations/`, `functions/`, `tests/`, `seed.sql`), `data/importadores/`.
   - TypeScript estricto, ESLint, Prettier, Vitest en `packages/shared`, alias de paths, scripts `dev`, `build`, `lint`, `test` en Turborepo.
