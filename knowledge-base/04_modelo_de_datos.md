@@ -11,7 +11,7 @@ Convenciones (DD-06):
 
 | Dominio | Entidades |
 |---|---|
-| Tenancy e identidad | gimnasio, plan, perfil (usuario), membresia, invitacion, asignacion_entrenador |
+| Tenancy e identidad | gimnasio (= cadena, DD-10), sede, plan, perfil (usuario), membresia, membresia_sede, invitacion, ingreso_sede (futuro, C-50) |
 | Ejercicios | ejercicio, maquina, maquina_ejercicio |
 | Rutinas | carpeta_rutina, rutina, ejercicio_de_rutina, asignacion_rutina |
 | Entrenamiento | entrenamiento, ejercicio_de_entrenamiento, serie_registrada, record_personal, comentario |
@@ -23,11 +23,13 @@ Convenciones (DD-06):
 ## ERD (resumen)
 
 ```
-plan 1──* gimnasio 1──* membresia *──1 perfil(auth.users)
-                │            │
-                │            └─ rol: socio | entrenador | admin | profesional
+plan 1──* gimnasio(cadena) 1──* membresia *──1 perfil(auth.users)
+                │                    │
+                │                    ├─ rol: socio | entrenador | admin_sede | jefe_admin | profesional
+                │                    └──* membresia_sede *──1 sede
+                ├──* sede 1──* maquina *──* ejercicio (via maquina_ejercicio)
+                │         └──* ingreso_sede (futuro, C-50)
                 ├──* invitacion
-                ├──* maquina *──* ejercicio (via maquina_ejercicio)
                 ├──* ejercicio (ambito=gimnasio)
                 ├──* rutina (plantillas del gimnasio / entrenador)
                 ├──* desafio 1──* participacion_desafio *──1 perfil
@@ -49,7 +51,8 @@ perfil 1──* consentimiento ; perfil 1──* enlace_compartido ; perfil 1─
 ## Entidades
 
 ### gimnasio
-- `id`, `nombre`, `slug` (único), `nombre_app`, `logo_path`, `color_primario`, `color_acento`, `plan_id → plan`, `estado` (`activo | suspendido | baja`), `zona_horaria` (default `America/Argentina/Buenos_Aires`), `limite_ia_diario` (override del plan, nullable).
+**Representa la cadena**, que es el cliente y el tenant (DD-10). Por ejemplo: LEVEL GYM. La marca blanca es de la cadena.
+- `id`, `nombre`, `slug` (único), `nombre_app`, `logo_path`, `color_primario`, `color_acento`, `plan_id → plan`, `estado` (`activo | suspendido | baja`), `zona_horaria` (default `America/Argentina/Buenos_Aires`), `limite_ia_diario` (override del plan, nullable), `modulo_qr_maquinas bool` (default `false`; módulo opcional de máquinas con QR, RN-EJ-09).
 - Índices: `slug` único.
 
 ### plan
@@ -59,15 +62,33 @@ perfil 1──* consentimiento ; perfil 1──* enlace_compartido ; perfil 1─
 Extiende `auth.users` (1:1).
 - `id = auth.users.id`, `nombre`, `apellido`, `fecha_nacimiento`, `sexo` (`femenino | masculino | otro`; ver PA-08), `altura_cm`, `unidad_peso` (`kg | lb`), `tema` (`oscuro | claro`), `tamano_texto`, `es_superadmin bool`, `tutor_autorizado_en` (menores), `borrado_en`.
 
+### sede
+Lugar físico de una cadena (DD-10).
+- `id`, `gimnasio_id → gimnasio`, `nombre` (por ejemplo, "Centro"), `direccion`, `zona_horaria` (nullable; si falta, usa la de la cadena), `estado` (`activa | cerrada`), `creado_en`.
+- Unique `(gimnasio_id, nombre)`.
+
 ### membresia
-- `id`, `usuario_id → perfil`, `gimnasio_id → gimnasio`, `rol` (`socio | entrenador | admin | profesional`), `estado` (`activa | baja`), `alta_en`, `baja_en`.
-- Unique `(usuario_id, gimnasio_id, rol)`. Base de todas las políticas RLS.
+- `id`, `usuario_id → perfil`, `gimnasio_id → gimnasio`, `rol` (`socio | entrenador | admin_sede | jefe_admin | profesional`, DD-12), `estado` (`activa | baja`), `alta_en`, `baja_en`.
+- Unique `(usuario_id, gimnasio_id, rol)`. Base de todas las políticas RLS: el aislamiento es por cadena.
+
+### membresia_sede
+A qué sedes alcanza una membresía (DD-12):
+- `admin_sede` y `entrenador`: las sedes donde trabajan (origen `asignada`).
+- `socio`: sus sedes habituales (origen `elegida | entrenamiento | control_acceso`).
+- `jefe_admin` no necesita filas: alcanza a toda la cadena.
+
+Campos:
+- `membresia_id → membresia`, `sede_id → sede`, `origen` (`asignada | elegida | entrenamiento | control_acceso`), `alta_en`, `baja_en`.
+- PK `(membresia_id, sede_id)`. Check: la sede pertenece a la misma cadena que la membresía.
 
 ### invitacion
-- `id`, `gimnasio_id`, `codigo` (único, corto, legible), `email` (nullable), `rol` (default `socio`), `usos_max`, `usos`, `vence_en`, `creada_por`.
+- `id`, `gimnasio_id`, `sede_id` (nullable; para staff es la sede donde va a trabajar y para socios, una sede habitual inicial), `codigo` (único, corto, legible), `email` (nullable), `rol` (default `socio`), `usos_max`, `usos`, `vence_en`, `creada_por`.
 
-### asignacion_entrenador
-- `id`, `gimnasio_id`, `entrenador_id → perfil`, `socio_id → perfil`, `activa`.
+### ingreso_sede (futuro, C-50)
+Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, reconocimiento facial). **No guarda datos biométricos** (PA-19).
+- `id`, `gimnasio_id`, `sede_id`, `usuario_id`, `fuente` (`control_acceso | qr`), `ingresado_en`, `id_externo` (idempotencia del proveedor).
+
+> `asignacion_entrenador` se eliminó del modelo (2026-11-30): el entrenador ve a los socios de sus sedes (DD-12). La asignación de rutinas sigue en `asignacion_rutina`.
 
 ### ejercicio
 - `id`, `ambito` (`global | gimnasio | personal`), `gimnasio_id` (si ámbito gimnasio), `usuario_id` (si personal), `nombre`, `equipamiento` (enum, ver RN-EJ-02), `musculo_primario` (enum), `musculos_secundarios` (enum[]), `tipo` (enum de 8 tipos, RN-EJ-03), `instrucciones`, `errores_comunes`, `media_path`, `duplicado_de → ejercicio`, `borrado_en`.
@@ -75,7 +96,8 @@ Extiende `auth.users` (1:1).
 - Índices: trigram sobre `nombre` (búsqueda), `(equipamiento, musculo_primario)`.
 
 ### maquina / maquina_ejercicio
-- `maquina`: `id`, `gimnasio_id`, `nombre`, `foto_path`, `ubicacion`, `codigo_qr` (único).
+- `maquina`: `id`, `gimnasio_id`, `sede_id → sede`, `nombre`, `foto_path`, `ubicacion` (dentro de la sede, por ejemplo "planta alta"), `codigo_qr` (único).
+- Módulo **opcional** (RN-EJ-09): las tablas existen siempre, pero solo se usan si `gimnasio.modulo_qr_maquinas = true`.
 - `maquina_ejercicio`: `(maquina_id, ejercicio_id)`.
 
 ### carpeta_rutina
@@ -91,7 +113,7 @@ Extiende `auth.users` (1:1).
 - `id`, `rutina_id`, `entrenador_id`, `socio_id`, `asignada_en`, `activa`.
 
 ### entrenamiento
-- `id` (UUID del cliente), `usuario_id`, `gimnasio_id` (contexto, para métricas agregadas), `rutina_id` (nullable = entreno vacío), `titulo`, `inicio`, `fin`, `duracion_s`, `volumen_kg` (calculado), `series_total`, `foto_path`, `visible_entrenador bool` (default false), `notas`, `version` (sync), `borrado_en`.
+- `id` (UUID del cliente), `usuario_id`, `gimnasio_id` (contexto, para métricas agregadas), `sede_id` (nullable: sede donde se entrenó, para métricas por sede y para sumar la sede habitual), `rutina_id` (nullable = entreno vacío), `titulo`, `inicio`, `fin`, `duracion_s`, `volumen_kg` (calculado), `series_total`, `foto_path`, `visible_entrenador bool` (default false), `notas`, `version` (sync), `borrado_en`.
 - Índices: `(usuario_id, inicio desc)`.
 
 ### ejercicio_de_entrenamiento
@@ -169,8 +191,10 @@ Extiende `auth.users` (1:1).
 
 ## Seed data inicial
 
-- 1 plan "Demo" y 2 gimnasios ficticios ("Gimnasio Norte", "Gimnasio Sur") con marca distinta, para probar el aislamiento entre tenants.
-- Usuarios de prueba por rol: superadmin, admin de cada gimnasio, 1 entrenador, 3 socios (uno menor de edad), 1 profesional. Contraseñas solo en `supabase/seed.sql` / `.env.example`, nunca reales.
+- 1 plan "Demo" y 2 cadenas ficticias con marca distinta, para probar el aislamiento entre tenants:
+  - "Cadena Norte" con sedes "Centro" y "Norte";
+  - "Cadena Sur" con una sede.
+- Usuarios de prueba por rol: superadmin; un Jefe de Administradores por cadena; admins de sede (dos en una sede y uno en otra, para probar varios por sede); un entrenador que trabaja en dos sedes; 3 socios con distintas sedes habituales (uno menor de edad); 1 profesional; y un socio con membresía en las dos cadenas. Contraseñas solo en `supabase/seed.sql` y `.env.example`, nunca reales.
 - Invitaciones activas para cada gimnasio.
 - Biblioteca global de ≥ 300 ejercicios (con `media_path` vacío hasta tener imágenes propias o con licencia).
 - Plantillas generales: Torso/Pierna, Empuje/Tracción/Pierna, Cuerpo completo principiantes.

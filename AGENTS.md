@@ -45,7 +45,7 @@ La fuente de verdad del dominio vive en `knowledge-base/`. **Leé el archivo rel
 | [09_decisiones_y_supuestos.md](knowledge-base/09_decisiones_y_supuestos.md) | DD-XX y SU-XX |
 | [10_preguntas_abiertas.md](knowledge-base/10_preguntas_abiertas.md) | ⚠️ Inconsistencias y preguntas a resolver ANTES de codear |
 
-> ⚠️ Preguntas de prioridad **Alta** todavía abiertas: PA-01 (socio en varios gimnasios), PA-02 (B2C), PA-03 (alcance del consentimiento al entrenador), PA-04 (imágenes de ejercicios), PA-09 (autorización del tutor). `CHANGES.md` trabaja con supuestos explícitos para ellas; confirmalas con el usuario antes del change que las toque.
+> ⚠️ Preguntas de prioridad **Alta** todavía abiertas: PA-02 (B2C), PA-03 (alcance del consentimiento al entrenador), PA-04 (imágenes de ejercicios), PA-09 (autorización del tutor). `CHANGES.md` trabaja con supuestos explícitos para ellas; confirmalas con el usuario antes del change que las toque.
 
 Design system aprobado (rev. 1, política `system-and-mockups`): [design-system/README.md](design-system/README.md).
 
@@ -73,10 +73,10 @@ Cargá la skill correspondiente al contexto ANTES de escribir código.
 
 El plan de implementación completo está en [CHANGES.md](CHANGES.md). Resumen:
 
-- **Total**: 49 changes (C-01 a C-49) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
+- **Total**: 50 changes (C-01 a C-50) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
 - **Camino crítico** (11): `C-01 → C-03 → C-04 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49`.
 - **Primer change**: `C-01` (foundation-monorepo).
-- **Governance**: 11 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 34 changes visuales → mockup aprobado antes de `apply`.
+- **Governance**: 12 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 34 changes visuales → mockup aprobado antes de `apply`.
 
 **Antes de cualquier propuesta**: leé [CHANGES.md](CHANGES.md), identificá las dependencias del change y los archivos de "Leer antes".
 

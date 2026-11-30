@@ -7,11 +7,28 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-TE-02**: Los datos personales del socio (nutrición, medidas, fotos, ejercicios y rutinas personales) pertenecen al usuario, no al gimnasio. Si el socio se da de baja del gimnasio, sus datos personales se conservan.
 - **RN-TE-03**: Cada gimnasio personaliza logo, colores y nombre de la app. Los colores de acento de la app cambian según el gimnasio activo.
 - **RN-TE-04**: Un gimnasio `suspendido` deja a sus socios en modo solo lectura; ningún dato se borra (supuesto SU-05).
+- **RN-TE-05**: "Gimnasio" es la **cadena** (el cliente). Una cadena tiene una o más **sedes**. La membresía del socio es con la cadena y le permite entrenar en cualquiera de sus sedes (DD-10).
+- **RN-TE-06**: Una persona tiene un solo login y puede tener membresías en varias cadenas. La app muestra una **cadena activa** por vez (marca, rutinas, desafíos, entrenadores) y permite cambiar de cadena. Lo de una cadena nunca se ve desde otra; los datos personales acompañan a la persona (DD-11).
+- **RN-TE-07**: Roles (DD-12):
+  - Jefe de Administradores: uno o más por cadena; crea sedes, da de alta y de baja a los admins de sede y gestiona la marca.
+  - Administrador de sede: uno o más por sede; da de alta y de baja a los entrenadores de su sede.
+  - Entrenador: trabaja en una o más sedes.
+- **RN-TE-08**: Sedes habituales del socio: las elige él o se suman automáticamente al registrar un entrenamiento o escanear una máquina en una sede (si la cadena tiene el módulo de QR, RN-EJ-09), o al entrar por el control de acceso de la sede (integración futura, PA-19). Se guarda el origen de cada una. El entrenador ve a los socios de sus sedes que dieron `compartir_entrenador`.
+- **RN-TE-09**: De los sistemas de control de acceso de las cadenas (por ejemplo, reconocimiento facial) solo se reciben eventos de ingreso: quién, qué sede y a qué hora. **Nunca se reciben ni guardan datos biométricos.** Vincular los ingresos con la app requiere el consentimiento del socio.
 
 ## Dominio: Autenticación (RN-AU)
 - **RN-AU-01**: Login con email y contraseña, Google o Apple. En iOS, si se ofrece Google, también Apple.
 - **RN-AU-02**: El alta al gimnasio es por invitación: código, enlace o QR. Sin invitación válida no hay membresía.
 - **RN-AU-03**: Una invitación tiene vencimiento y cantidad de usos; al canjearla se crea la membresía con el rol de la invitación.
+- **RN-AU-05**: Pueden invitar el Jefe de Administradores (cualquier sede de su cadena) y el administrador de sede (solo sus sedes). Los entrenadores no invitan. PA-20 y PA-14 resueltas el 2026-11-30.
+- **RN-AU-06**: **Alta masiva de socios** (decisión del usuario, 2026-11-30, opción "un código por persona"):
+  - se sube un listado de socios activos (nombre, email, sede) y se crea **una invitación de un solo uso por persona, atada a su email**;
+  - cada socio recibe un mail con la marca de la cadena;
+  - si se registra con ese email, entra directo sin escribir el código;
+  - una invitación atada a un email solo puede canjearla una cuenta con ese email verificado, así que reenviarla no sirve;
+  - el panel muestra quién ya se sumó y quién no, y permite reenviar.
+- **RN-AU-07**: Para socios nuevos del día a día, cada sede puede tener un **QR compartido** (muchos usos, con vencimiento) que el admin puede regenerar o dar de baja si se filtra.
+- **RN-AU-08**: El listado de socios que entrega una cadena es dato personal de la cadena; la plataforma lo procesa solo para invitarlos, según los términos con cada cadena (Ley 25.326).
 - **RN-AU-04**: Si la fecha de nacimiento indica menos de 18 años, hace falta la autorización de madre, padre o tutor antes de habilitar el registro nutricional (ver PA-09).
 
 ## Dominio: Ejercicios (RN-EJ)
@@ -35,6 +52,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-EJ-06**: Un ejercicio se puede duplicar; la copia es personal y editable y conserva la referencia `duplicado_de`.
 - **RN-EJ-07**: Las imágenes y animaciones deben ser propias o con licencia; nunca tomadas de otras apps.
 - **RN-EJ-08**: Al escanear el QR de una máquina se muestran los ejercicios asociados a esa máquina y el último registro del socio en cada uno.
+- **RN-EJ-09**: El inventario de máquinas con QR es un **módulo opcional por cadena**, desactivado por defecto (`gimnasio.modulo_qr_maquinas`). Se activa solo si el cliente lo quiere (decisión del usuario, 2026-11-30). Con el módulo apagado, el panel no muestra el inventario ni los QR, la app no ofrece escanear y las sedes habituales se suman igual por las otras vías (RN-TE-08).
 
 ## Dominio: Rutinas (RN-RU)
 - **RN-RU-01**: Una rutina tiene nombre, ejercicios en orden y, por ejercicio: series objetivo, peso y reps objetivo, descanso y notas.

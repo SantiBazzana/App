@@ -1,0 +1,66 @@
+# Spec Delta
+
+## Purpose
+
+Garantiza que cada cadena cliente (por ejemplo, LEVEL GYM) es un espacio aislado: ninguna otra cadena puede ver ni modificar sus datos, y su estado comercial (activa, suspendida o de baja) limita lo que sus miembros pueden hacer.
+
+## ADDED Requirements
+
+### Requirement: Aislamiento de datos entre cadenas
+El sistema MUST impedir que un usuario lea o modifique datos de una cadena en la que no tiene una membresía activa. El control SHALL aplicarse en la base de datos, de modo que se cumpla aunque el pedido no venga de la interfaz.
+
+#### Scenario: Socio de otra cadena
+- **GIVEN** un socio con membresía activa solo en "Cadena Sur"
+- **WHEN** consulta las sedes de "Cadena Norte" directamente contra la API
+- **THEN** no obtiene ninguna fila
+
+#### Scenario: Administrador de otra cadena
+- **GIVEN** el Jefe de Administradores de "Cadena Sur"
+- **WHEN** intenta modificar el nombre de una sede de "Cadena Norte"
+- **THEN** la operación no afecta ninguna fila
+
+#### Scenario: Persona en dos cadenas
+- **GIVEN** un socio con membresía activa en "Cadena Norte" y en "Cadena Sur"
+- **WHEN** consulta las cadenas a las que pertenece
+- **THEN** obtiene las dos, y de cada una solo los datos que su rol le permite ver
+
+### Requirement: Membresía dada de baja
+El sistema MUST dejar de dar acceso a los datos de una cadena cuando la membresía de la persona pasa a estado de baja, sin borrar la membresía (queda como historial).
+
+#### Scenario: Socio dado de baja
+- **GIVEN** un socio cuya membresía en "Cadena Norte" pasó a baja
+- **WHEN** consulta las sedes de "Cadena Norte"
+- **THEN** no obtiene ninguna fila y su membresía sigue existiendo con fecha de baja
+
+### Requirement: Cadena suspendida en solo lectura
+Cuando una cadena está suspendida, el sistema SHALL permitir que sus miembros sigan leyendo sus datos, y MUST rechazar cualquier alta, modificación o baja de datos de esa cadena hecha por sus miembros. Ningún dato se borra.
+
+#### Scenario: Lectura permitida
+- **GIVEN** "Cadena Norte" suspendida
+- **WHEN** un socio de esa cadena consulta sus sedes
+- **THEN** las obtiene normalmente
+
+#### Scenario: Escritura rechazada
+- **GIVEN** "Cadena Norte" suspendida
+- **WHEN** su Jefe de Administradores intenta crear una sede
+- **THEN** la operación se rechaza con el código `CADENA_SUSPENDIDA`
+
+### Requirement: Alcance del superadministrador de plataforma
+El sistema SHALL permitir que un superadministrador de la plataforma cree cadenas, cambie su estado y su plan, y vea y gestione las sedes y membresías de cualquier cadena. La condición de superadministrador MUST poder asignarla solo la plataforma, nunca un usuario sobre sí mismo ni sobre otro desde la app.
+
+#### Scenario: Alta de cadena
+- **GIVEN** un superadministrador
+- **WHEN** crea la cadena "Cadena Oeste"
+- **THEN** la cadena queda creada en estado activa y con el módulo de QR de máquinas apagado
+
+#### Scenario: Autoasignación prohibida
+- **GIVEN** un usuario común
+- **WHEN** intenta marcar su propio perfil como superadministrador
+- **THEN** la operación no tiene efecto
+
+### Requirement: Usuarios anónimos sin acceso
+El sistema MUST impedir que un pedido sin sesión iniciada lea o modifique cadenas, sedes, membresías, perfiles o invitaciones.
+
+#### Scenario: Consulta anónima
+- **WHEN** un pedido sin sesión consulta la lista de cadenas
+- **THEN** no obtiene ninguna fila

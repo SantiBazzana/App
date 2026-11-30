@@ -69,7 +69,8 @@ export const etiquetas = {
   rol: {
     socio: "Socio",
     entrenador: "Entrenador",
-    admin: "Administrador",
+    admin_sede: "Administrador de sede",
+    jefe_admin: "Jefe de Administradores",
     profesional: "Profesional",
   } satisfies Record<Rol, string>,
   tipoConsentimiento: {

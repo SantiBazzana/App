@@ -38,7 +38,7 @@
 
 | ID | Prioridad | Pregunta | Bloquea | Decisor |
 |---|---|---|---|---|
-| PA-01 | Alta | ¿Un socio puede pertenecer a más de un gimnasio a la vez? ¿Cómo elige cuál ve (marca, rutinas)? | Modelo de datos F1 | Producto (usuario) |
+| PA-01 | ~~Alta~~ Resuelta | ¿Un socio puede pertenecer a más de un gimnasio a la vez? ¿Cómo elige cuál ve (marca, rutinas)? **Resuelta el 2026-11-30: el cliente es la cadena con sedes (DD-10); una persona, un login y una cadena activa por vez (DD-11); roles Jefe de Administradores, admin de sede y entrenador por sedes (DD-12).** | — | Producto (usuario) |
 | PA-02 | Alta | ¿Puede alguien usar la app sin gimnasio (B2C), aunque sea en el futuro? | Onboarding F1 | Producto |
 | PA-03 | Alta | ¿El consentimiento "compartir con el entrenador" incluye medidas corporales y fotos de entrenamiento, o solo entrenamientos? | RLS F1/F3 | Producto + legal |
 | PA-04 | Alta | Imágenes de los 300 ejercicios: ¿se producen, se licencian (proveedor) o se lanza sin imágenes? | Contenido F1 | Producto |
@@ -51,8 +51,10 @@
 | PA-11 | ~~Baja~~ Resuelta | Volumen en ejercicios asistidos y con peso corporal: ¿usar el peso corporal registrado? **Resuelta el 2026-11-30: sí (peso, peso + lastre, peso − asistencia); sin peso registrado no suma, RN-EN-07.** | — | Producto |
 | PA-12 | Baja | Pasarela de cobro a gimnasios: ¿Mercado Pago, Stripe o factura manual? ¿Facturación electrónica AFIP/ARCA? | F4 | Negocio |
 | PA-13 | Media | ¿Qué pasa con los socios si el gimnasio da de baja la suscripción? (supuesto SU-05: solo lectura + exportación) | Términos | Negocio |
-| PA-14 | Baja | ¿El entrenador puede generar invitaciones y mandar avisos o solo el admin? | F3 | Producto |
+| PA-14 | Baja | ¿El entrenador puede generar invitaciones y mandar avisos o solo el admin? *Invitaciones resuelto (2026-11-30): no puede invitar (PA-20). Sigue abierto si puede mandar avisos.* | F3 | Producto |
 | PA-15 | Media | Al borrar la cuenta, ¿se conservan entrenamientos anonimizados para las métricas del gimnasio? | F1 privacidad | Legal |
 | PA-16 | Media | ¿Licencia de uso de ARGENFOODS para un producto comercial? | Datos F1 | Legal |
 | PA-17 | Baja | Nombre de la plataforma (marca propia) y dominio. | Design system | Usuario |
 | PA-18 | Baja | Planes y precios: límites por plan (socios, análisis IA por día). | F2/F4 | Negocio |
+| PA-19 | Media | Control de acceso de cada cadena (por ejemplo, el reconocimiento facial de LEVEL): ¿qué proveedor usan, tiene API o webhooks y con qué dato identifica al socio (DNI, número de socio, email)? Solo se reciben eventos de ingreso (quién, sede, hora), **nunca datos biométricos**, y con consentimiento del socio. | Integración de acceso (C-50) | Negocio + cada cadena |
+| PA-20 | ~~Baja~~ Resuelta | ¿Quién invita a los socios a la cadena? **Resuelta el 2026-11-30: el Jefe de Administradores y los admins de sede (de sus sedes); los entrenadores no (resuelve también PA-14). Carga inicial con invitaciones individuales por email (RN-AU-05 a RN-AU-08).** | — | Producto |

@@ -38,7 +38,8 @@ Referencias de producto (solo la lógica de uso; no se copian textos, ilustracio
 - Medidas corporales.
 
 **Fase 3**
-- Panel web del gimnasio, entrenadores, marca blanca, QR de máquinas, desafíos y métricas de retención.
+- Panel web del gimnasio, entrenadores, marca blanca, desafíos y métricas de retención.
+- QR de máquinas como **módulo opcional** por cadena (RN-EJ-09).
 
 **Fase 4**
 - Lector de código de barras (Open Food Facts) y funciones sociales.

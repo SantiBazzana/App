@@ -39,6 +39,29 @@ pnpm dev              # arranca la web (localhost:3000) y Expo
 
 Una sola app: `pnpm --filter web dev`, `pnpm --filter mobile dev`.
 
+## Usuarios de prueba (base local)
+
+`pnpm db:reset` carga datos **ficticios** desde `supabase/seed.sql`. Todos los usuarios usan la contraseña de desarrollo **`Desarrollo123!`**, que solo existe en la base local y no es una credencial real.
+
+| Email | Rol |
+|---|---|
+| `superadmin@ejemplo.test` | Superadministrador de la plataforma |
+| `jefe.norte@ejemplo.test` | Jefe de Administradores de Cadena Norte |
+| `jefe.sur@ejemplo.test` | Jefa de Administradores de Cadena Sur |
+| `admin.centro1@ejemplo.test`, `admin.centro2@ejemplo.test` | Admins de la sede Centro (dos en la misma sede) |
+| `admin.norte@ejemplo.test` | Admin de la sede Norte |
+| `entrenador.dos@ejemplo.test` | Entrenador en Centro y Norte (y socio de Cadena Norte) |
+| `entrenador.centro@ejemplo.test` | Entrenadora solo en Centro |
+| `socio.centro@ejemplo.test`, `socio.norte@ejemplo.test` | Socios con sede habitual Centro y Norte |
+| `socio.menor@ejemplo.test` | Socio menor de edad (Centro) |
+| `socio.dos.cadenas@ejemplo.test` | Socia de Cadena Norte y de Cadena Sur |
+| `socio.sur@ejemplo.test` | Socio de Cadena Sur |
+| `profesional@ejemplo.test` | Profesional (nutricionista) en Cadena Norte |
+| `socio.baja@ejemplo.test` | Socio dado de baja |
+| `sin.gimnasio@ejemplo.test` | Registrado sin ninguna cadena |
+
+Cadenas: **Cadena Norte** (sedes Centro, Norte y Vieja, esta última cerrada) y **Cadena Sur** (sede Única). Códigos de invitación de ejemplo: `CNTRA226`, `NRTEA226` y `SURXA226`.
+
 ## Estructura
 
 ```
