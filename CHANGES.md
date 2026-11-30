@@ -227,7 +227,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/09_decisiones_y_supuestos.md` DD-03, DD-05, SU-01, SU-05
 
 ### [C-03] `shared-domain-package`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-11-30, PR #3, archivado en `openspec/changes/archive/2026-11-30-c-03-shared-domain-package/`)
 - **Scope**:
   - `packages/shared`: enums (equipamiento, músculos, tipos de ejercicio, roles, tipos de consentimiento), esquemas Zod de entidades y de input, tipos de la base generados.
   - Cálculos de dominio puros y testeados: 1RM Epley con tope de 12 reps (RN-PR-01), volumen con regla de asistido (RN-EN-07), Mifflin-St Jeor + factor de actividad + reparto de macros (RN-NU-01, RN-NU-02), validación del 15 % de kcal vs macros (RN-AL-04), conversión kg/lb (RN-EN-09), reparto muscular 1 / 0,5 (RN-PR-04), cálculo de racha semanal (RN-PR-03).
