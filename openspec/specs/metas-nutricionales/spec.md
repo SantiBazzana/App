@@ -1,0 +1,91 @@
+# metas-nutricionales Specification
+
+## Purpose
+Define cómo se calcula la meta diaria de calorías y el reparto inicial de macronutrientes a partir del perfil del socio, con los parámetros por defecto del producto y la protección para menores de edad.
+
+## Requirements
+
+### Requirement: Edad a partir de la fecha de nacimiento
+El sistema SHALL calcular la edad en años cumplidos a una fecha de referencia dada, a partir de la fecha de nacimiento.
+
+#### Scenario: Cumpleaños todavía no cumplido
+- **WHEN** se calcula la edad de alguien nacido el 1 de diciembre de 2008 al 30 de noviembre de 2026
+- **THEN** el resultado es 17
+
+#### Scenario: Cumpleaños el mismo día
+- **WHEN** se calcula la edad de alguien nacido el 30 de noviembre de 2008 al 30 de noviembre de 2026
+- **THEN** el resultado es 18
+
+### Requirement: Metabolismo basal con Mifflin-St Jeor
+El sistema SHALL calcular el metabolismo basal como 10 × kg + 6,25 × cm − 5 × edad + constante, donde la constante es +5 para sexo masculino, −161 para femenino y −78 (promedio de ambas) para "otro" o "prefiero no decirlo".
+
+#### Scenario: Masculino
+- **WHEN** se calcula el basal de un hombre de 80 kg, 180 cm y 30 años
+- **THEN** el resultado es 1780 kcal
+
+#### Scenario: Femenino
+- **WHEN** se calcula el basal de una mujer de 80 kg, 180 cm y 30 años
+- **THEN** el resultado es 1614 kcal
+
+#### Scenario: Otro o no informado
+- **WHEN** se calcula el basal de una persona de sexo "otro" de 80 kg, 180 cm y 30 años
+- **THEN** el resultado es 1697 kcal
+
+### Requirement: Meta calórica diaria
+El sistema SHALL calcular la meta diaria como basal × factor de actividad × ajuste por objetivo, redondeada al entero más cercano. Factores: sedentario 1,2; ligero 1,375; moderado 1,55; intenso 1,725; muy intenso 1,9. Ajustes por defecto: bajar grasa 0,8; mantener 1; ganar músculo 1,1.
+
+#### Scenario: Mantener con actividad moderada
+- **WHEN** se calcula la meta de un hombre de 80 kg, 180 cm, 30 años, actividad moderada y objetivo mantener
+- **THEN** el resultado es 2759 kcal
+
+#### Scenario: Bajar grasa
+- **WHEN** se calcula la meta del mismo perfil con objetivo bajar grasa
+- **THEN** el resultado es 2207 kcal
+
+#### Scenario: Ganar músculo
+- **WHEN** se calcula la meta del mismo perfil con objetivo ganar músculo
+- **THEN** el resultado es 3035 kcal
+
+### Requirement: Reparto inicial de macros
+El sistema SHALL repartir la meta en: proteínas = factor × kg (1,8 g/kg; 2,0 g/kg si el objetivo es bajar grasa), redondeado a gramos; grasas = 25 % de las kcal ÷ 9, redondeado; carbohidratos = (kcal − proteínas × 4 − grasas × 9) ÷ 4, redondeado y nunca negativo.
+
+#### Scenario: Reparto estándar
+- **GIVEN** una mujer de 60 kg, 165 cm, 25 años, actividad ligera y objetivo mantener
+- **WHEN** se calculan sus metas
+- **THEN** el resultado es 1850 kcal, 108 g de proteínas, 51 g de grasas y 240 g de carbohidratos
+
+#### Scenario: Proteína al bajar grasa
+- **GIVEN** un hombre de 80 kg con objetivo bajar grasa
+- **WHEN** se calculan sus proteínas
+- **THEN** el resultado es 160 g
+
+#### Scenario: Carbohidratos nunca negativos
+- **GIVEN** un perfil donde proteínas y grasas superan las kcal de la meta
+- **WHEN** se calculan los carbohidratos
+- **THEN** el resultado es 0 g
+
+### Requirement: Parámetros nutricionales configurables
+Los factores de actividad, los ajustes por objetivo, los gramos de proteína por kilo y el porcentaje de grasas SHALL estar definidos en un único lugar, con los valores de este spec como valores por defecto, para poder cambiarlos sin tocar la lógica de cálculo.
+
+#### Scenario: Cambio de parámetros
+- **GIVEN** parámetros con un ajuste de bajar grasa de 0,85 en lugar de 0,8
+- **WHEN** se calcula la meta de bajar grasa del hombre de 80 kg, 180 cm, 30 años, actividad moderada
+- **THEN** el resultado es 2345 kcal
+
+### Requirement: Protección para menores de edad
+El sistema MUST rechazar el cálculo con objetivo "bajar grasa" para un socio menor de 18 años, salvo que un profesional de la salud (nutricionista o médico) lo haya habilitado de forma explícita. La autorización del tutor no habilita el déficit. El rechazo SHALL devolver un código de error identificable, no una meta.
+
+#### Scenario: Menor sin habilitación
+- **GIVEN** un socio de 17 años sin habilitación de déficit de un profesional
+- **WHEN** se piden metas con objetivo bajar grasa
+- **THEN** el cálculo se rechaza con el código `DEFICIT_NO_HABILITADO_MENOR`
+
+#### Scenario: Menor habilitado por un profesional
+- **GIVEN** un socio de 17 años con el déficit habilitado por un profesional de la salud
+- **WHEN** se piden metas con objetivo bajar grasa
+- **THEN** se devuelve la meta calculada normalmente
+
+#### Scenario: Menor con objetivo mantener
+- **GIVEN** un socio de 16 años sin habilitación
+- **WHEN** se piden metas con objetivo mantener
+- **THEN** se devuelve la meta calculada normalmente
