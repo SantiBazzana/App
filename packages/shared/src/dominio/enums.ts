@@ -82,7 +82,8 @@ export const TIPOS_SERIE = ["calentamiento", "normal", "fallo", "drop"] as const
 export type TipoSerie = (typeof TIPOS_SERIE)[number];
 export const tipoSerieSchema = z.enum(TIPOS_SERIE);
 
-export const ROLES = ["socio", "entrenador", "admin", "profesional"] as const;
+/** DD-12: roles por cadena. `jefe_admin` = Jefe de Administradores; `admin_sede` = administrador de sede. */
+export const ROLES = ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"] as const;
 export type Rol = (typeof ROLES)[number];
 export const rolSchema = z.enum(ROLES);
 

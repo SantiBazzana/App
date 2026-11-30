@@ -209,14 +209,22 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-02] `db-tenancy-identidad-rls`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Migración 001: tablas `plan`, `gimnasio`, `perfil` (1:1 con `auth.users`), `membresia`, `invitacion`, `asignacion_entrenador`; `creado_en`/`actualizado_en`, borrado lógico donde corresponda, `zona_horaria` por gimnasio (SU-13).
-  - Constraint `unique (usuario_id, gimnasio_id, rol)`; roles `socio | entrenador | admin | profesional`; flag `es_superadmin` en `perfil`.
-  - Helpers SQL `es_miembro(gimnasio_id, rol)`, `es_superadmin()`, `es_entrenador_de(socio_id)`; stub de `tiene_consentimiento(usuario_id, tipo)` que completa C-06.
-  - Hook de claims del JWT que agrega `gimnasios` y `roles` (membresías activas).
-  - RLS (`enable` + `force` en tablas sensibles) para todas las tablas del change; gimnasio `suspendido` en modo solo lectura (RN-TE-04).
+  - Migración 001: tablas `plan`, `gimnasio` (= cadena, DD-10; incluye `modulo_qr_maquinas` en `false`, RN-EJ-09), `sede`, `perfil` (1:1 con `auth.users`), `membresia`, `membresia_sede` (sedes de staff y sedes habituales del socio con su origen) e `invitacion` (con `sede_id` opcional). Columnas `creado_en`/`actualizado_en`, borrado lógico donde corresponda y `zona_horaria` por cadena, con override por sede (SU-13).
+  - Constraint `unique (usuario_id, gimnasio_id, rol)`; roles `socio | entrenador | admin_sede | jefe_admin | profesional` (DD-12); flag `es_superadmin` en `perfil`.
+  - Helpers SQL `es_miembro(gimnasio_id, rol)`, `alcanza_sede(sede_id, rol)`, `es_superadmin()`, `es_entrenador_de(socio_id)` (comparten sede + consentimiento); stub de `tiene_consentimiento(usuario_id, tipo)` que completa C-06.
+  - Hook de claims del JWT que agrega `gimnasios` y `roles` (membresías activas). La cadena activa la elige la app (DD-11).
+  - RLS (`enable` + `force` en tablas sensibles) para todas las tablas del change:
+    - `jefe_admin` gestiona sedes y admins de sede;
+    - `admin_sede` gestiona entrenadores de su sede;
+    - el socio gestiona sus sedes habituales;
+    - gimnasio `suspendido` en modo solo lectura (RN-TE-04).
   - Trigger de creación de `perfil` al registrarse un usuario.
-  - Seed inicial (`seed.sql`): plan "Demo", "Gimnasio Norte" y "Gimnasio Sur" con marca distinta, usuarios de prueba por rol (superadmin, admin x2, entrenador, 3 socios con uno menor, profesional), invitaciones activas. Datos siempre ficticios.
-  - Tests pgTAP: aislamiento entre gimnasios y entre roles, acceso cruzado denegado, suspensión solo lectura.
+  - Seed inicial (`seed.sql`): plan "Demo"; "Cadena Norte" (sedes Centro y Norte) y "Cadena Sur" con marca distinta; usuarios de prueba por rol (superadmin, jefe de admins por cadena, varios admins en una sede, entrenador en dos sedes, 3 socios con distintas sedes y uno menor, profesional, y un socio en las dos cadenas); invitaciones activas. Datos siempre ficticios.
+  - Tests pgTAP:
+    - aislamiento entre cadenas y entre roles;
+    - acceso cruzado denegado;
+    - alcance por sede (un admin de sede no gestiona otra sede; el entrenador solo ve socios de sus sedes con consentimiento);
+    - suspensión en solo lectura.
 - **Dependencias**: `C-01`
 - **Governance**: CRITICO
 - **Leer antes**:
@@ -224,7 +232,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/03_actores_y_roles.md` §RBAC
   - `knowledge-base/05_reglas_de_negocio.md` §Tenancy (RN-TE), §Privacidad (RN-PV-05)
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad
-  - `knowledge-base/09_decisiones_y_supuestos.md` DD-03, DD-05, SU-01, SU-05
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-03, DD-05, DD-10, DD-11, DD-12, SU-01, SU-05
 
 ### [C-03] `shared-domain-package`
 - **Estado**: `[x]` hecho (2026-11-30, PR #3, archivado en `openspec/changes/archive/2026-11-30-c-03-shared-domain-package/`)
@@ -301,10 +309,12 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Scope**:
   - Edge Function `canjear-invitacion`: valida vencimiento y usos, crea `membresia` e incrementa `usos` en una transacción; idempotente si ya es socio (Flujo 1).
   - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; rate limit por IP y usuario.
+  - **Invitación atada a email** (RN-AU-06): solo la canjea una cuenta con ese email verificado. Al registrarse con un email que tiene una invitación pendiente, el canje es automático, sin escribir el código.
+  - Servicio de envío de mails transaccionales con la marca de la cadena (proveedor a definir acá; secretos solo en servidor).
   - Móvil: ingreso de código y escaneo de QR (expo-camera), errores claros (vencido, agotado, inexistente), refresh de claims y aplicación de la marca del gimnasio (US-002).
   - Web: landing pública `/invitacion/[codigo]` con la marca del gimnasio y enlaces a las tiendas.
   - Continuación hacia el onboarding de consentimientos (C-06).
-  - Tests: carrera de dos canjes simultáneos con el último uso, código vencido, mismo usuario dos veces, aislamiento entre gimnasios.
+  - Tests: carrera de dos canjes simultáneos con el último uso, código vencido, mismo usuario dos veces, aislamiento entre gimnasios, invitación atada a email canjeada por otra cuenta (rechazada) y canje automático al registrarse con el email invitado.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-05`
 - **Governance**: CRITICO
@@ -317,7 +327,11 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-08] `superadmin-minimo-gimnasios-invitaciones`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Resolución de IN-03 y US-090 en F1: pantalla web mínima en `apps/web/(plataforma)` solo para superadmin, para crear/suspender gimnasios, asignar plan, crear el admin inicial y generar códigos de invitación (con QR descargable).
+  - Resolución de IN-03 y US-090 en F1: pantalla web mínima en `apps/web/(plataforma)` solo para superadmin, para crear y suspender cadenas, sus sedes, asignar plan, cargar la marca, crear el Jefe de Administradores inicial y generar códigos de invitación (con QR descargable).
+  - **Alta masiva inicial de socios** (RN-AU-06):
+    - subir el CSV de socios activos de una cadena (nombre, email, sede), con validación de filas y reporte de errores;
+    - generar una invitación de un uso por email y mandar los mails;
+    - ver el avance (sumados y pendientes) y reenviar.
   - Server Actions con service role solo en servidor; verificación de `es_superadmin` en cada acción; log de acciones de superadmin.
   - Script CLI equivalente documentado como alternativa (`pnpm tools:crear-gimnasio`).
   - Tests: usuario no superadmin recibe 403, creación de gimnasio e invitación end-to-end.
@@ -769,7 +783,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Gestión de socios: listado, alta por email, enlace o QR, baja (membresía `baja`) (US-070).
-  - Gestión de entrenadores y `asignacion_entrenador` de socios (US-071); el entrenador puede generar invitaciones solo si el admin lo habilita (PA-14, propuesta).
+  - Alta masiva desde el panel para Jefe de Administradores y admins de sede, con el mismo flujo de C-08 (CSV, invitación individual por email, avance y reenvío), más el QR compartido por sede regenerable (RN-AU-06, RN-AU-07).
+  - Gestión de sedes (Jefe de Administradores), de admins de sede y de entrenadores por sede (US-071, DD-12). El entrenador ve a los socios de sus sedes con consentimiento; ya no hay `asignacion_entrenador`. Invitan el jefe y los admins de sede; los entrenadores no (RN-AU-05).
   - Tests: admin solo ve su gimnasio, baja conserva datos personales (RN-TE-02), no se exponen datos de alimentación (RN-GI-04).
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-07`, `C-35`
@@ -796,9 +811,14 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-38] `panel-biblioteca-maquinas-qr`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Panel: CRUD de ejercicios del gimnasio e inventario de máquinas con foto, ubicación y `codigo_qr`; asociación máquina–ejercicios; QR imprimible (US-073).
-  - Móvil: escaneo del QR de la máquina que muestra sus ejercicios y el último registro del socio en cada uno, con salto a iniciar entreno (RN-EJ-08).
-  - Tests: QR de otro gimnasio rechazado, último registro correcto por ejercicio.
+  - Panel: CRUD de ejercicios del gimnasio.
+  - **Módulo opcional de QR** (RN-EJ-09), visible solo si `gimnasio.modulo_qr_maquinas`:
+    - inventario de máquinas por sede, con foto, ubicación y `codigo_qr`;
+    - asociación máquina–ejercicios;
+    - QR imprimible (US-073);
+    - el superadmin activa o desactiva el módulo por cadena.
+  - Móvil (solo con el módulo activo): escaneo del QR de la máquina, que muestra sus ejercicios y el último registro del socio en cada uno, con acceso directo a iniciar el entreno (RN-EJ-08), y suma la sede a las habituales.
+  - Tests: QR de otra cadena rechazado; último registro correcto por ejercicio; con el módulo apagado, panel y app no exponen máquinas y la RPC de escaneo responde que el módulo no está habilitado.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-11`, `C-35`
 - **Governance**: MEDIO
@@ -973,6 +993,22 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad
   - `knowledge-base/10_preguntas_abiertas.md` PA-04, PA-10, PA-16
 
+### [C-50] `integracion-control-de-acceso`
+- **Estado**: `[ ]` pendiente. Bloqueado hasta resolver PA-19 con cada cadena.
+- **Scope**:
+  - Edge Function de entrada para los eventos de ingreso del control de acceso de cada cadena (por ejemplo, el reconocimiento facial de LEVEL GYM): webhook con verificación de firma, idempotencia por `id_externo` y mapeo del identificador del proveedor (DNI, número de socio o email) a la membresía.
+  - Tabla `ingreso_sede` con RLS (regla dura 1). Cada ingreso suma la sede a las sedes habituales del socio con origen `control_acceso` (RN-TE-08).
+  - **Nunca se reciben ni guardan datos biométricos** (RN-TE-09).
+  - Consentimiento del socio para vincular sus ingresos (se suma un tipo de consentimiento en C-06 o acá).
+  - Métricas de C-42 (horarios pico, socios en riesgo) usando ingresos reales además de entrenamientos registrados.
+  - Tests: firma inválida, evento duplicado, socio sin consentimiento (se descarta), socio desconocido, ingreso a una sede de otra cadena (rechazado).
+- **Dependencias**: `C-02`, `C-06`, `C-42`
+- **Governance**: CRITICO (integración externa con datos personales)
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md` RN-TE-08, RN-TE-09
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-12
+  - `knowledge-base/10_preguntas_abiertas.md` PA-19
+
 ---
 
 ## Resumen
@@ -984,9 +1020,9 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 | 3 — Nutrición, privacidad del titular y cierre del MVP | 7 | C-20 a C-26 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
 | 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
-| 6 — Integraciones, cobro y producción | 5 | C-45 a C-49 |
-| **Total** | **49** | |
+| 6 — Integraciones, cobro y producción | 6 | C-45 a C-50 |
+| **Total** | **50** | |
 
-Governance: CRITICO 11 (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48), ALTO 18, MEDIO 16, BAJO 4. Changes con `Visual: SI`: 34 (requieren mockup aprobado antes de `apply`).
+Governance: CRITICO 12 (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 34 (requieren mockup aprobado antes de `apply`).
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).

@@ -49,7 +49,7 @@ App/
 ## Seguridad
 
 - **Autenticación**: Supabase Auth (email/contraseña, Google, Apple). JWT de vida corta con refresh. Un hook de claims agrega las membresías activas (`gimnasio_id`, `rol`) al token.
-- **Autorización**: RLS en todas las tablas (`enable row level security` + `force` en tablas sensibles). Helpers SQL `es_miembro(gimnasio_id, rol)`, `tiene_consentimiento(usuario_id, tipo)`, `es_entrenador_de(socio_id)`. Las RPC de métricas son `security definer` y devuelven solo agregados. Cada tabla con políticas tiene tests pgTAP que prueban acceso cruzado entre gimnasios y entre roles.
+- **Autorización**: RLS en todas las tablas (`enable row level security` + `force` en tablas sensibles). Helpers SQL `es_miembro(gimnasio_id, rol)`, `alcanza_sede(sede_id, rol)` (jefe_admin: toda la cadena; admin de sede y entrenador: sus sedes), `tiene_consentimiento(usuario_id, tipo)`, `es_entrenador_de(socio_id)` (comparten al menos una sede y el socio dio `compartir_entrenador`, DD-12). Las RPC de métricas son `security definer` y devuelven solo agregados. Cada tabla con políticas tiene tests pgTAP que prueban acceso cruzado entre gimnasios y entre roles.
 - **Datos sensibles**: buckets privados (`fotos-comida`, `fotos-progreso`, `fotos-entreno`) con rutas `usuario_id/...` y políticas de Storage; URLs firmadas de vida corta (≤ 10 min). Cifrado en reposo provisto por Supabase (AES-256 a nivel de disco). Ver PA-10 si se requiere cifrado a nivel de columna.
 - **Validación de input**: Zod en el cliente y en las Edge Functions; constraints y checks en Postgres como última línea.
 - **Secretos**: claves de IA, service role y pasarelas solo en secretos de Supabase/Vercel. La app móvil solo lleva la `anon key`.

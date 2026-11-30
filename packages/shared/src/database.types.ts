@@ -23,16 +23,227 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            [_ in never]: never
+            "gimnasio": {
+                  Row: {
+                    "actualizado_en": string,"color_acento": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"zona_horaria": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre": string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug": string,"zona_horaria"?: string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre"?: string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug"?: string,"zona_horaria"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gimnasio_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plan"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitacion": {
+                  Row: {
+                    "actualizado_en": string,"codigo": string,"creada_por": string | null,"creado_en": string,"email": string | null,"gimnasio_id": string,"id": string,"revocada_en": string | null,"rol": Database["public"]['Enums']["rol_membresia"],"sede_id": string | null,"usos": number,"usos_max": number,"vence_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"codigo": string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id": string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max": number,"vence_en": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"codigo"?: string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id"?: string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number,"vence_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitacion_creada_por_fkey"
+      columns: ["creada_por"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitacion_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitacion_sede_id_gimnasio_id_fkey"
+      columns: ["sede_id","gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "sede"
+      referencedColumns: ["id","gimnasio_id"]
+    }
+                  ]
+                },"membresia": {
+                  Row: {
+                    "actualizado_en": string,"alta_en": string,"baja_en": string | null,"creada_por": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_membresia"],"gimnasio_id": string,"id": string,"rol": Database["public"]['Enums']["rol_membresia"],"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"alta_en"?: string,"baja_en"?: string | null,"creada_por"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_membresia"],"gimnasio_id": string,"id"?: string,"rol": Database["public"]['Enums']["rol_membresia"],"usuario_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"alta_en"?: string,"baja_en"?: string | null,"creada_por"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_membresia"],"gimnasio_id"?: string,"id"?: string,"rol"?: Database["public"]['Enums']["rol_membresia"],"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membresia_creada_por_fkey"
+      columns: ["creada_por"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "membresia_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "membresia_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"membresia_sede": {
+                  Row: {
+                    "alta_en": string,"baja_en": string | null,"membresia_id": string,"origen": Database["public"]['Enums']["origen_sede"],"sede_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alta_en"?: string,"baja_en"?: string | null,"membresia_id": string,"origen": Database["public"]['Enums']["origen_sede"],"sede_id": string
+                  }
+                  Update: {
+                    "alta_en"?: string,"baja_en"?: string | null,"membresia_id"?: string,"origen"?: Database["public"]['Enums']["origen_sede"],"sede_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "membresia_sede_membresia_id_fkey"
+      columns: ["membresia_id"]
+isOneToOne: false
+      referencedRelation: "membresia"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "membresia_sede_sede_id_fkey"
+      columns: ["sede_id"]
+isOneToOne: false
+      referencedRelation: "sede"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"perfil": {
+                  Row: {
+                    "actualizado_en": string,"altura_cm": number | null,"apellido": string | null,"borrado_en": string | null,"creado_en": string,"es_superadmin": boolean,"fecha_nacimiento": string | null,"id": string,"nombre": string | null,"sexo": Database["public"]['Enums']["sexo"] | null,"tamano_texto": number,"tema": Database["public"]['Enums']["tema"],"tutor_autorizado_en": string | null,"unidad_peso": Database["public"]['Enums']["unidad_peso"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"fecha_nacimiento"?: string | null,"id": string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"]
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"fecha_nacimiento"?: string | null,"id"?: string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"plan": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"analisis_ia_por_socio_dia": number,"creado_en": string,"id": string,"max_socios": number | null,"moneda": string,"nombre": string,"precio_mensual_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"analisis_ia_por_socio_dia"?: number,"creado_en"?: string,"id"?: string,"max_socios"?: number | null,"moneda"?: string,"nombre": string,"precio_mensual_centavos"?: number
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"analisis_ia_por_socio_dia"?: number,"creado_en"?: string,"id"?: string,"max_socios"?: number | null,"moneda"?: string,"nombre"?: string,"precio_mensual_centavos"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"sede": {
+                  Row: {
+                    "actualizado_en": string,"creado_en": string,"direccion": string | null,"estado": Database["public"]['Enums']["estado_sede"],"gimnasio_id": string,"id": string,"nombre": string,"zona_horaria": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"creado_en"?: string,"direccion"?: string | null,"estado"?: Database["public"]['Enums']["estado_sede"],"gimnasio_id": string,"id"?: string,"nombre": string,"zona_horaria"?: string | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"creado_en"?: string,"direccion"?: string | null,"estado"?: Database["public"]['Enums']["estado_sede"],"gimnasio_id"?: string,"id"?: string,"nombre"?: string,"zona_horaria"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sede_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "admin_plataforma_cambiar_estado_cadena":
+{ Args: { "p_estado": Database["public"]['Enums']["estado_gimnasio"],"p_gimnasio": string }; Returns: undefined
+                           },
+"admin_plataforma_crear_cadena":
+{ Args: { "p_nombre": string,"p_plan": string,"p_slug": string }; Returns: string
+                           },
+"agregar_sede_habitual":
+{ Args: { "p_sede": string }; Returns: undefined
+                           },
+"alta_admin_sede":
+{ Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
+                           },
+"alta_entrenador_en_sede":
+{ Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
+                           },
+"alta_jefe_admin":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
+"baja_admin_sede":
+{ Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
+                           },
+"baja_jefe_admin":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
+"cerrar_sede":
+{ Args: { "p_sede": string }; Returns: undefined
+                           },
+"crear_invitacion":
+{ Args: { "p_email": string,"p_gimnasio": string,"p_rol": Database["public"]['Enums']["rol_membresia"],"p_sede": string,"p_usos_max": number,"p_vence_en": string }; Returns: {
+              "codigo": string,"id": string
+            }[]
+                           },
+"crear_sede":
+{ Args: { "p_direccion": string,"p_gimnasio": string,"p_nombre": string,"p_zona_horaria": string }; Returns: string
+                           },
+"custom_access_token_hook":
+{ Args: { "event": Json }; Returns: Json
+                           },
+"personas_de_mi_alcance":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "apellido": string,"nombre": string,"roles": (Database["public"]['Enums']["rol_membresia"])[],"sedes": (string)[],"usuario_id": string
+            }[]
+                           },
+"quitar_entrenador_de_sede":
+{ Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
+                           },
+"quitar_sede_habitual":
+{ Args: { "p_sede": string }; Returns: undefined
+                           },
+"socios_visibles_entrenador":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string
+            }[]
+                           }
           }
           Enums: {
-            [_ in never]: never
+            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","unidad_peso": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -152,7 +363,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"unidad_peso": ["kg", "lb"]
           }
         }
 } as const

@@ -148,11 +148,15 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 
 ### US-070 — Gestión de socios e invitaciones
 - [ ] Invitar por email, enlace o QR; dar de baja.
+- [ ] Alta masiva: subir un CSV de socios activos (nombre, email, sede), mandar una invitación individual de un uso a cada uno, ver quién se sumó y reenviar a quien falta (RN-AU-06). En F1 lo hace el superadmin (C-08); en F3, los admins desde el panel (C-36).
+- [ ] QR compartido por sede para socios nuevos, regenerable (RN-AU-07).
+**Reglas**: RN-AU-05, RN-AU-06, RN-AU-07, RN-AU-08
 ### US-071 — Entrenadores y asignaciones
 ### US-072 — Marca blanca (logo, colores, nombre)
-### US-073 — Biblioteca del gimnasio e inventario de máquinas con QR
+### US-073 — Biblioteca del gimnasio e inventario de máquinas con QR (módulo opcional)
 - [ ] El socio escanea el QR de la máquina y ve sus ejercicios y su último registro.
-**Reglas**: RN-EJ-08
+- [ ] Solo disponible si la cadena tiene activado el módulo de QR; con el módulo apagado no aparece ni en el panel ni en la app.
+**Reglas**: RN-EJ-08, RN-EJ-09
 ### US-074 — Plantillas de rutina del gimnasio y asignación a socios
 ### US-075 — Desafíos y ranking
 **Reglas**: RN-GI-03

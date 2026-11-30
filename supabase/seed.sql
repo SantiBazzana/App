@@ -1,6 +1,133 @@
 -- Seed de desarrollo. Se carga en cada `pnpm db:reset`, después de las migraciones.
 --
--- Regla dura 11: SOLO datos ficticios. Nunca personas reales, contraseñas reales ni claves.
---
--- El seed real (plan "Demo", "Gimnasio Norte", "Gimnasio Sur", usuarios por rol e invitaciones)
--- llega con C-02 (db-tenancy-identidad-rls).
+-- Regla dura 11: SOLO datos ficticios. Emails @ejemplo.test (dominio reservado, no existe).
+-- Contraseña de desarrollo de TODOS los usuarios: Desarrollo123!  (solo base local; no es real).
+-- Los UUID son fijos para que los tests pgTAP puedan referenciarlos.
+
+-- ---------------------------------------------------------------------------
+-- Usuarios (auth.users + auth.identities). El trigger de C-02 crea su perfil.
+-- ---------------------------------------------------------------------------
+with usuarios(id, email, nombre, apellido) as (
+  values
+    ('a0000000-0000-4000-8000-000000000001'::uuid, 'superadmin@ejemplo.test',         'Sofía',    'Plataforma'),
+    ('a0000000-0000-4000-8000-000000000002'::uuid, 'jefe.norte@ejemplo.test',         'Julián',   'Jefe Norte'),
+    ('a0000000-0000-4000-8000-000000000003'::uuid, 'jefe.sur@ejemplo.test',           'Jimena',   'Jefa Sur'),
+    ('a0000000-0000-4000-8000-000000000004'::uuid, 'admin.centro1@ejemplo.test',      'Ana',      'Admin Centro'),
+    ('a0000000-0000-4000-8000-000000000005'::uuid, 'admin.centro2@ejemplo.test',      'Andrés',   'Admin Centro'),
+    ('a0000000-0000-4000-8000-000000000006'::uuid, 'admin.norte@ejemplo.test',        'Alicia',   'Admin Norte'),
+    ('a0000000-0000-4000-8000-000000000007'::uuid, 'entrenador.dos@ejemplo.test',     'Ezequiel', 'Entrenador Dos Sedes'),
+    ('a0000000-0000-4000-8000-000000000008'::uuid, 'entrenador.centro@ejemplo.test',  'Elena',    'Entrenadora Centro'),
+    ('a0000000-0000-4000-8000-000000000009'::uuid, 'socio.centro@ejemplo.test',       'Santiago', 'Socio Centro'),
+    ('a0000000-0000-4000-8000-000000000010'::uuid, 'socio.norte@ejemplo.test',        'Sabrina',  'Socia Norte'),
+    ('a0000000-0000-4000-8000-000000000011'::uuid, 'socio.menor@ejemplo.test',        'Mateo',    'Socio Menor'),
+    ('a0000000-0000-4000-8000-000000000012'::uuid, 'socio.dos.cadenas@ejemplo.test',  'Dolores',  'Socia Dos Cadenas'),
+    ('a0000000-0000-4000-8000-000000000013'::uuid, 'socio.sur@ejemplo.test',          'Simón',    'Socio Sur'),
+    ('a0000000-0000-4000-8000-000000000014'::uuid, 'profesional@ejemplo.test',        'Paula',    'Nutricionista'),
+    ('a0000000-0000-4000-8000-000000000015'::uuid, 'socio.baja@ejemplo.test',         'Bruno',    'Socio De Baja'),
+    ('a0000000-0000-4000-8000-000000000016'::uuid, 'sin.gimnasio@ejemplo.test',       'Nadia',    'Sin Gimnasio')
+)
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select
+  '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
+  extensions.crypt('Desarrollo123!', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  jsonb_build_object('nombre', nombre, 'apellido', apellido), now(), now(),
+  '', '', '', ''
+from usuarios;
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.email like '%@ejemplo.test';
+
+-- Datos de perfil de prueba (el trigger ya creó las filas).
+update public.perfil set es_superadmin = true where id = 'a0000000-0000-4000-8000-000000000001';
+update public.perfil set fecha_nacimiento = '2010-05-01', sexo = 'masculino', altura_cm = 170
+ where id = 'a0000000-0000-4000-8000-000000000011';
+update public.perfil set fecha_nacimiento = '1996-01-15', sexo = 'masculino', altura_cm = 180
+ where id = 'a0000000-0000-4000-8000-000000000009';
+
+-- ---------------------------------------------------------------------------
+-- Plan, cadenas y sedes
+-- ---------------------------------------------------------------------------
+insert into public.plan (id, nombre, max_socios, analisis_ia_por_socio_dia)
+values ('d0000000-0000-4000-8000-000000000001', 'Demo', 1000, 5);
+
+insert into public.gimnasio (id, nombre, slug, nombre_app, color_acento, plan_id)
+values
+  ('b0000000-0000-4000-8000-000000000001', 'Cadena Norte', 'cadena-norte', 'Cadena Norte (ficticia)', '#ff7a3d', 'd0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000002', 'Cadena Sur',   'cadena-sur',   'Cadena Sur (ficticia)',   '#4cc3ff', 'd0000000-0000-4000-8000-000000000001');
+
+insert into public.sede (id, gimnasio_id, nombre, direccion, estado)
+values
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Centro', 'Calle Ficticia 100', 'activa'),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Norte',  'Calle Ficticia 200', 'activa'),
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'Vieja',  'Calle Ficticia 400', 'cerrada'),
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'Única',  'Calle Ficticia 300', 'activa');
+
+-- ---------------------------------------------------------------------------
+-- Membresías (usuario × cadena × rol) y sus sedes
+-- ---------------------------------------------------------------------------
+insert into public.membresia (usuario_id, gimnasio_id, rol, estado, baja_en)
+values
+  ('a0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'jefe_admin',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'jefe_admin',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'admin_sede',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000001', 'admin_sede',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000001', 'admin_sede',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000001', 'entrenador',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000001', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000001', 'entrenador',  'activa', null),
+  ('a0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000001', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000001', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000001', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000002', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000002', 'socio',       'activa', null),
+  ('a0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000001', 'profesional', 'activa', null),
+  ('a0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000001', 'socio',       'baja',   now());
+
+insert into public.membresia_sede (membresia_id, sede_id, origen)
+select m.id, s.sede_id::uuid, s.origen::public.origen_sede
+from (values
+  -- staff: sedes donde trabaja
+  ('a0000000-0000-4000-8000-000000000004', 'admin_sede', 'c0000000-0000-4000-8000-000000000001', 'asignada'),
+  ('a0000000-0000-4000-8000-000000000005', 'admin_sede', 'c0000000-0000-4000-8000-000000000001', 'asignada'),
+  ('a0000000-0000-4000-8000-000000000006', 'admin_sede', 'c0000000-0000-4000-8000-000000000002', 'asignada'),
+  ('a0000000-0000-4000-8000-000000000007', 'entrenador', 'c0000000-0000-4000-8000-000000000001', 'asignada'),
+  ('a0000000-0000-4000-8000-000000000007', 'entrenador', 'c0000000-0000-4000-8000-000000000002', 'asignada'),
+  ('a0000000-0000-4000-8000-000000000008', 'entrenador', 'c0000000-0000-4000-8000-000000000001', 'asignada'),
+  -- socios: sedes habituales
+  ('a0000000-0000-4000-8000-000000000007', 'socio',      'c0000000-0000-4000-8000-000000000002', 'elegida'),
+  ('a0000000-0000-4000-8000-000000000009', 'socio',      'c0000000-0000-4000-8000-000000000001', 'elegida'),
+  ('a0000000-0000-4000-8000-000000000010', 'socio',      'c0000000-0000-4000-8000-000000000002', 'elegida'),
+  ('a0000000-0000-4000-8000-000000000011', 'socio',      'c0000000-0000-4000-8000-000000000001', 'elegida'),
+  ('a0000000-0000-4000-8000-000000000012', 'socio',      'c0000000-0000-4000-8000-000000000001', 'entrenamiento')
+) as s(usuario_id, rol, sede_id, origen)
+join public.membresia m
+  on m.usuario_id = s.usuario_id::uuid
+ and m.rol = s.rol::public.rol_membresia
+ and m.gimnasio_id = 'b0000000-0000-4000-8000-000000000001';
+
+insert into public.membresia_sede (membresia_id, sede_id, origen)
+select m.id, 'c0000000-0000-4000-8000-000000000003', 'elegida'
+from public.membresia m
+where m.gimnasio_id = 'b0000000-0000-4000-8000-000000000002' and m.rol = 'socio';
+
+-- ---------------------------------------------------------------------------
+-- Invitaciones de ejemplo
+-- ---------------------------------------------------------------------------
+insert into public.invitacion (id, gimnasio_id, sede_id, codigo, rol, usos_max, vence_en, creada_por)
+values
+  ('e0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
+   'CNTRA226', 'socio', 500, now() + interval '365 days', 'a0000000-0000-4000-8000-000000000004'),
+  ('e0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002',
+   'NRTEA226', 'socio', 500, now() + interval '365 days', 'a0000000-0000-4000-8000-000000000006'),
+  ('e0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000003',
+   'SURXA226', 'socio', 500, now() + interval '365 days', 'a0000000-0000-4000-8000-000000000003');

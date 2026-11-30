@@ -4,24 +4,43 @@
 
 | Actor | Descripción | Cómo interactúa |
 |---|---|---|
-| Socio | Persona que entrena en un gimnasio cliente | App móvil |
-| Entrenador / profesor | Empleado del gimnasio que arma rutinas y sigue socios | Panel web (y app móvil como socio, si también entrena) |
-| Administrador del gimnasio | Gestiona el gimnasio en la plataforma | Panel web |
+| Socio | Persona que entrena en una cadena cliente; tiene una o más sedes habituales | App móvil |
+| Entrenador / profesor | Empleado de la cadena que trabaja en una o más sedes; arma rutinas y sigue a los socios de sus sedes | Panel web (y app móvil como socio, si también entrena) |
+| Jefe de Administradores | Gerente o dueño de la cadena (uno o más). Crea sedes, da de alta a los administradores de sede y gestiona la marca | Panel web |
+| Administrador de sede | Gestiona una sede (uno o más por sede). Da de alta y de baja a los entrenadores de su sede | Panel web |
 | Profesional externo | Nutricionista, deportólogo o médico invitado por un socio | Enlace de solo lectura (sin cuenta) o cuenta con rol `profesional` |
 | Superadministrador | Dueño de la plataforma | Panel web, sección de plataforma |
 | Menor de edad + tutor | Socio menor de 18 años; su madre, padre o tutor da la autorización | App móvil; el tutor autoriza por un flujo aparte (ver PA-09) |
 | Sistema (jobs) | Tareas programadas y Edge Functions | pg_cron, Edge Functions con service role |
 
-Un mismo usuario puede tener varias membresías (por ejemplo, ser entrenador y socio del mismo gimnasio). El rol se resuelve por membresía (`usuario × gimnasio × rol`), no por usuario.
+"Gimnasio" = **la cadena** (el cliente, DD-10). Una cadena tiene **sedes**.
+
+Un mismo usuario puede tener varias membresías: por ejemplo, ser entrenador y socio de la misma cadena, o socio de dos cadenas (la app muestra una cadena activa por vez, DD-11). El rol se resuelve por membresía (`usuario × cadena × rol`), no por usuario.
+
+### Alcance de cada rol (DD-12)
+
+| Rol | Alcance | Puede |
+|---|---|---|
+| `jefe_admin` | Toda la cadena | Crear y editar sedes; dar de alta y de baja a admins de sede; marca de la cadena; todo lo que puede un admin de sede, en todas las sedes |
+| `admin_sede` | Las sedes que tiene asignadas | Dar de alta y de baja a entrenadores en su sede; máquinas y QR de su sede; métricas agregadas de su sede |
+| `entrenador` | Las sedes donde trabaja | Ver a los socios de esas sedes que dieron `compartir_entrenador`; plantillas y rutinas asignadas; comentarios |
+| `socio` | Su membresía con la cadena | Sus datos; elegir sus sedes habituales |
+| `profesional` | Lo que cada socio le compartió | Ver (y editar metas o habilitar déficit en menores, si se lo permitió) |
+
+Las sedes habituales del socio se suman de tres formas: las elige él, se suman al registrar un entrenamiento o escanear una máquina en una sede, o se suman al entrar por el control de acceso (integración futura, PA-19). Cada una guarda su origen.
+
+En la matriz de abajo, "Admin" cubre a `jefe_admin` (toda la cadena) y a `admin_sede` (solo sus sedes).
 
 ## RBAC — Matriz de permisos
 
 Leyenda: C = crear, R = leer, U = actualizar, D = borrar. "Propio" = solo sus propios registros. "Asignados" = socios asignados a ese entrenador que dieron el consentimiento `compartir_entrenador`.
 
-| Recurso | Socio | Entrenador | Admin gimnasio | Profesional externo | Superadmin |
+| Recurso | Socio | Entrenador | Admin (jefe / sede) | Profesional externo | Superadmin |
 |---|---|---|---|---|---|
-| Gimnasio (datos y marca) | R (el suyo) | R | RU | — | CRUD |
-| Membresías / socios | R propia | R asignados | CRUD de su gimnasio | — | CRUD |
+| Cadena (datos y marca) | R (la suya) | R | R; U solo `jefe_admin` | — | CRUD |
+| Sedes | R | R | R; CRUD solo `jefe_admin`; U su sede `admin_sede` | — | CRUD |
+| Membresías de staff (admins de sede, entrenadores) | — | R propia | `jefe_admin`: CRUD de admins de sede; `admin_sede`: CRUD de entrenadores de su sede | — | CRUD |
+| Membresías / socios | R propia; CRUD sus sedes habituales | R socios de sus sedes | CRUD de su alcance | — | CRUD |
 | Invitaciones | Canjear | C (si el admin lo habilita, PA-14) | CRUD | — | CRUD |
 | Ejercicios globales | R | R | R | — | CRUD |
 | Ejercicios del gimnasio | R | R | CRUD | — | R |

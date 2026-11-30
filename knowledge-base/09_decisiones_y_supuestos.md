@@ -50,13 +50,40 @@
 **Decisión**: `apps/mobile`, `apps/web`, `packages/shared`, `supabase/`.
 **Justificación**: tipos y lógica compartidos; un solo repo (SantiBazzana/App).
 
+### DD-10 — El cliente es la cadena; las sedes son lugares dentro de ella
+**Decisión** (usuario, 2026-11-30):
+- El cliente que contrata la plataforma es la **cadena** (por ejemplo, LEVEL GYM). En la base y en el resto de la KB, `gimnasio` significa **la cadena**: es el tenant, con su `gimnasio_id`.
+- Cada cadena tiene una o más **sedes** (tabla `sede`), y la marca blanca, el plan y la membresía del socio son de la cadena.
+- Lo que es de una sede: dirección, horarios, máquinas con QR (módulo opcional, RN-EJ-09), administradores de sede y entrenadores que trabajan ahí.
+**Contexto**: un socio de LEVEL entrena en distintas sedes según dónde esté.
+**Alternativas consideradas**:
+- Cada sede como gimnasio independiente: obliga a tener varias membresías y fragmenta el historial.
+- Sin sedes: no permite métricas ni máquinas por sede.
+**Justificación**: refleja cómo funcionan las cadenas y mantiene un único aislamiento (por cadena) en RLS.
+**Trade-offs aceptados**: las políticas de los roles de sede (admin de sede, entrenador) suman una condición por sede.
+
+### DD-11 — Una persona, una cadena activa
+**Decisión** (usuario, 2026-11-30, resuelve PA-01):
+- Cada persona tiene **un solo login**. Puede tener membresías en más de una cadena, pero la app muestra **una cadena activa por vez**, con su marca, rutinas, desafíos y entrenadores. Si se suma a otra cadena, aparece "cambiar de gimnasio", como cambiar de cuenta.
+- Lo que es de la cadena queda en la cadena; ninguna cadena ve a otra.
+- Lo personal acompaña a la persona (DD-05): entrenamientos, récords, medidas, nutrición y fotos. Una cadena nueva no ve el historial anterior, salvo que el socio lo comparta.
+**Alternativas consideradas**: cuentas totalmente separadas por cadena. Se descartó porque obliga a usar otro email (Supabase Auth admite un usuario por email) y el socio pierde su historial al cambiar de gimnasio.
+**Justificación**: para el socio se siente como cuentas separadas, pero conserva su historial (Ley 25.326: los datos son suyos).
+
+### DD-12 — Roles por cadena y por sede
+**Decisión** (usuario, 2026-11-30):
+- **Jefe de Administradores** (`jefe_admin`): uno o más por cadena (gerente o dueño). Crea sedes, da de alta y de baja a los administradores de sede y gestiona la marca de la cadena. Al principio la marca la carga el superadmin al dar de alta la cadena; desde la Fase 3, el Jefe de Administradores desde el panel.
+- **Administrador de sede** (`admin_sede`): uno o más por sede, según cómo se organice cada cadena. Da de alta y de baja a los entrenadores de su sede y gestiona su sede.
+- **Entrenador**: trabaja en una o más sedes de la cadena. Ve a los socios de esas sedes que dieron el consentimiento `compartir_entrenador` (texto: "con los entrenadores de tus sedes"), y de cada entrenamiento solo lo que el socio marcó como visible (IN-02).
+- **Socio**: membresía con la cadena y una o más **sedes habituales**. Una sede se suma de tres formas: (a) la elige el socio, (b) automáticamente cuando registra un entrenamiento o escanea una máquina en esa sede, (c) automáticamente cuando entra por el control de acceso de la sede (integración futura, PA-19). Se guarda el origen de cada una.
+**Justificación**: cada cadena define cuántos administradores tiene por sede, y la plataforma no lo impone.
+
 ## Supuestos inferidos
 
 ### SU-01 — Un usuario puede tener varias membresías
 **Supuesto**: la misma cuenta puede ser socio de más de un gimnasio, o socio y entrenador.
 **Origen**: la spec define Membresía como usuario-gimnasio-rol.
-**Riesgo si es falso**: modelo más complejo de lo necesario (bajo).
-**Cómo validar**: PA-01.
+**Estado**: **confirmado** por el usuario el 2026-11-30 (ver DD-10, DD-11 y DD-12): membresías por cadena, una cadena activa en la app y roles por sede.
 
 ### SU-02 — No hay usuarios sin gimnasio
 **Supuesto**: todo socio entra por invitación de un gimnasio; no hay versión B2C.
