@@ -1,7 +1,84 @@
-// Punto de entrada de @app/shared: tipos, esquemas y lógica de dominio compartida.
-// Los cálculos de dominio llegan en C-03 (regla dura 6).
+// API pública de @app/shared: núcleo de dominio compartido por móvil, web y servidor (regla dura 6).
 
 export const NOMBRE_PAQUETE = "@app/shared";
 
 // Tipos generados desde el esquema local con `pnpm db:types` (no editar a mano).
 export type { Database, Json } from "./database.types";
+
+// Utilidades
+export { redondear } from "./util/redondear";
+export { exito, fallo, type Resultado } from "./util/resultado";
+
+// Dominio
+export * from "./dominio/enums";
+export { etiquetas } from "./dominio/etiquetas.es-AR";
+
+// Entrenamiento
+export type { EjercicioParaMetricas, SerieParaMetricas } from "./entrenamiento/tipos";
+export {
+  kilosEfectivos,
+  serieCuenta,
+  volumenEntrenamiento,
+  volumenSerie,
+  type KilosEfectivos,
+  type VolumenEntrenamiento,
+  type VolumenSerie,
+} from "./entrenamiento/volumen";
+export { estimar1RM, mejor1RM, MAX_REPS_1RM } from "./entrenamiento/uno-rm";
+export {
+  distribucionMuscular,
+  PESO_MUSCULO_SECUNDARIO,
+  type DistribucionMuscular,
+} from "./entrenamiento/distribucion-muscular";
+export { rachaSemanal, semanaLocal } from "./entrenamiento/racha";
+
+// Nutrición
+export { calcularEdad, MAYORIA_DE_EDAD, type FechaISO } from "./nutricion/edad";
+export { CONSTANTE_MIFFLIN, metabolismoBasal, type DatosBasal } from "./nutricion/metabolismo";
+export {
+  PARAMETROS_NUTRICIONALES_POR_DEFECTO,
+  type ParametrosNutricionales,
+} from "./nutricion/parametros";
+export {
+  calcularMetas,
+  type ErrorMetas,
+  type MetasNutricionales,
+  type PerfilNutricional,
+} from "./nutricion/metas";
+
+// Validación
+export { camposConError } from "./validacion/errores";
+export { ejercicioPersonalizadoSchema, type EjercicioPersonalizado } from "./validacion/ejercicio";
+export { serieSchema, type SerieValidada } from "./validacion/serie";
+export {
+  advertenciaKcalMacros,
+  alimentoPersonalizadoSchema,
+  MARGEN_KCAL_MACROS,
+  type AdvertenciaKcal,
+  type AlimentoPersonalizado,
+} from "./validacion/alimento";
+export {
+  calcularRecetaPorPorcion,
+  recetaSchema,
+  type IngredienteReceta,
+  type ValoresPorPorcion,
+} from "./validacion/receta";
+export {
+  crearCuestionarioNutricionalSchema,
+  RANGO_ALTURA_CM,
+  RANGO_PESO_KG,
+  type CuestionarioNutricional,
+} from "./validacion/cuestionario";
+
+// Unidades (solo presentación)
+export {
+  KG_POR_LB,
+  kgALb,
+  kmAM,
+  lbAKg,
+  M_POR_KM,
+  mAKm,
+  mostrarDistancia,
+  mostrarPeso,
+  pesoIngresadoAKg,
+} from "./unidades/unidades";

@@ -544,8 +544,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Cuestionario inicial (sexo, edad, altura, peso, actividad, objetivo) con cálculo de kcal y macros por Mifflin-St Jeor y reparto inicial; edición manual; metas distintas para días de entrenamiento y descanso (US-050).
-  - Tratamiento de "otro / prefiero no decir" con fórmula de referencia (PA-08, propuesta) y aviso de validación con nutricionista pendiente (PA-07).
-  - Bloqueo del objetivo "bajar grasa" para menores salvo habilitación del tutor (RN-NU-08); solicitud del consentimiento `registro_nutricional` si falta.
+  - "Otro / prefiero no decir" usa el promedio de ambas fórmulas (PA-08, resuelta; cálculo en `@app/shared`, C-03) y aviso de validación con nutricionista pendiente (PA-07).
+  - Bloqueo del objetivo "bajar grasa" para menores salvo habilitación de un profesional de la salud (RN-NU-08; el tutor no puede habilitarlo). La habilitación la otorga el profesional desde su acceso (C-33); hasta entonces, un menor no puede elegir "bajar grasa". Solicitud del consentimiento `registro_nutricional` si falta.
   - Tests: cálculos contra casos de referencia, menor sin habilitación, día de entreno detectado por entrenamiento registrado.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-03`, `C-04`, `C-06`, `C-20`

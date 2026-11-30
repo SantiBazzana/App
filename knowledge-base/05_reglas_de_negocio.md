@@ -49,14 +49,19 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-EN-04**: Al marcar una serie como hecha arranca el temporizador de descanso del ejercicio, con sonido y vibración al terminar, aunque la app esté en segundo plano (notificación local).
 - **RN-EN-05**: Tipos de serie: calentamiento, normal, al fallo y drop set. Las series de calentamiento no cuentan para récords ni para volumen (supuesto SU-06).
 - **RN-EN-06**: RPE (1–10) y RIR son opcionales y excluyentes por serie (supuesto SU-07).
-- **RN-EN-07**: Volumen = Σ (kg × reps) de las series completadas. En asistido, el kg efectivo es (peso corporal − asistencia) solo si hay peso corporal registrado; si no, el volumen se excluye (PA-11).
+- **RN-EN-07**: Volumen = Σ (kg efectivos × reps) de las series completadas que no son de calentamiento. Kg efectivos:
+  - con carga: los kilos cargados;
+  - solo peso corporal: el peso corporal registrado;
+  - con lastre: peso + lastre;
+  - asistido: peso − asistencia, con mínimo 0.
+  Sin peso corporal registrado, esas series no suman volumen y se informa cuántas se excluyeron. Los ejercicios de duración o distancia no suman volumen. PA-11 resuelta el 2026-11-30; implementado en `@app/shared` (C-03).
 - **RN-EN-08**: "Descartar entreno" pide confirmación y borra la sesión local sin sincronizarla.
 - **RN-EN-09**: Los pesos se guardan siempre en kg; las libras son solo de visualización (1 lb = 0,45359237 kg).
 - **RN-EN-10**: Por defecto el entrenamiento no es visible para el entrenador; el socio lo elige al terminar, y solo aplica si dio el consentimiento `compartir_entrenador`.
 - **RN-EN-11**: Solo puede haber una sesión en vivo activa por socio y por dispositivo.
 
 ## Dominio: Progreso (RN-PR)
-- **RN-PR-01**: 1RM estimado con Epley: `peso × (1 + reps / 30)`. No se calcula para series de más de 12 reps (supuesto SU-08) ni de calentamiento.
+- **RN-PR-01**: 1RM estimado con Epley: `peso efectivo × (1 + reps / 30)`, a un decimal; con 1 repetición el 1RM es el peso. No se calcula para series de más de 12 reps (supuesto SU-08) ni de calentamiento.
 - **RN-PR-02**: Un récord personal se registra cuando una serie supera el mejor valor histórico de su tipo de récord; se guarda con fecha.
 - **RN-PR-03**: La racha cuenta semanas consecutivas (lunes a domingo, hora local) con al menos un entrenamiento.
 - **RN-PR-04**: La distribución por grupo muscular cuenta las series completadas: 1 por músculo primario y 0,5 por cada secundario (supuesto SU-09).
@@ -64,14 +69,14 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-PR-06**: Las fotos de progreso son siempre privadas y no se comparten con nadie, salvo exportación por el propio socio.
 
 ## Dominio: Nutrición (RN-NU)
-- **RN-NU-01**: Meta calórica con Mifflin-St Jeor: hombre `10·kg + 6,25·cm − 5·edad + 5`; mujer `… − 161`; multiplicado por el factor de actividad (1,2 / 1,375 / 1,55 / 1,725 / 1,9). Bajar grasa: −20 %; ganar músculo: +10 % (supuesto SU-10).
-- **RN-NU-02**: Reparto inicial de macros: proteínas 1,8 g/kg (2,0 g/kg si baja grasa), grasas 25 % de las kcal y carbohidratos el resto (supuesto SU-11).
+- **RN-NU-01**: Meta calórica con Mifflin-St Jeor: hombre `10·kg + 6,25·cm − 5·edad + 5`; mujer `… − 161`; sexo "otro" o "prefiero no decirlo" `… − 78`, promedio de ambas (PA-08, resuelta el 2026-11-30). Se multiplica por el factor de actividad (1,2 / 1,375 / 1,55 / 1,725 / 1,9) y se redondea a kcal enteras. Bajar grasa: −20 %; ganar músculo: +10 % (SU-10, valores por defecto configurables).
+- **RN-NU-02**: Reparto inicial de macros: proteínas 1,8 g/kg (2,0 g/kg si baja grasa), grasas 25 % de las kcal y carbohidratos el resto, nunca negativos (SU-11, valores por defecto configurables). Los parámetros viven en `packages/shared/src/nutricion/parametros.ts`.
 - **RN-NU-03**: El socio o su profesional (con permiso) pueden editar las metas a mano. Se permiten metas distintas para días de entrenamiento y de descanso; un día cuenta como "de entrenamiento" si tiene al menos un entrenamiento registrado.
 - **RN-NU-04**: Momentos de comida por defecto: Desayuno, Almuerzo, Merienda, Cena y Colaciones; se pueden editar.
 - **RN-NU-05**: Tres formas de carga: foto con IA, búsqueda manual y carga rápida de calorías sin detalle.
 - **RN-NU-06**: Los valores nutricionales del ítem se congelan al guardarlo (snapshot).
 - **RN-NU-07**: Se puede copiar una comida o un día entero a otra fecha.
-- **RN-NU-08**: Un menor de 18 años no puede elegir el objetivo "bajar grasa" (déficit calórico) por defecto; requiere habilitación explícita del tutor o de un profesional (PA-09).
+- **RN-NU-08**: Un menor de 18 años no puede elegir el objetivo "bajar grasa" (déficit calórico). Solo un profesional de la salud (nutricionista o médico) con acceso otorgado por el socio puede habilitarlo; la autorización del tutor (RN-AU-04) habilita el uso del módulo de nutrición, pero no el déficit. Decidido por el usuario el 2026-11-30.
 
 ## Dominio: Alimentos (RN-AL)
 - **RN-AL-01**: Valores por 100 g + porciones caseras (unidad, rodaja, cucharada, taza, plato, presa).

@@ -152,6 +152,7 @@ Extiende `auth.users` (1:1).
 
 ### acceso_profesional
 - `id`, `socio_id`, `profesional_id`, `alcance` (jsonb), `puede_editar_metas bool`, `vence_en`, `revocado_en`.
+- `deficit_habilitado_en` (timestamptz, nullable): para socios menores, momento en que este profesional habilitó el objetivo "bajar grasa" (RN-NU-08). Se pierde al revocar o vencer el acceso. Un tutor nunca puede escribir este campo.
 
 ### desafio / participacion_desafio
 - `desafio`: `id`, `gimnasio_id`, `titulo`, `tipo` (`cantidad_entrenamientos | volumen_ejercicio | racha`), `ejercicio_id`, `objetivo`, `inicio`, `fin`, `ranking_visible bool`.
