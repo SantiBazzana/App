@@ -207,7 +207,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/02_descripcion_general.md`
 
 ### [C-02] `db-tenancy-identidad-rls`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-11-30, PR #5, archivado en `openspec/changes/archive/2026-11-30-c-02-db-tenancy-identidad-rls/`)
 - **Scope**:
   - Migración 001: tablas `plan`, `gimnasio` (= cadena, DD-10; incluye `modulo_qr_maquinas` en `false`, RN-EJ-09), `sede`, `perfil` (1:1 con `auth.users`), `membresia`, `membresia_sede` (sedes de staff y sedes habituales del socio con su origen) e `invitacion` (con `sede_id` opcional). Columnas `creado_en`/`actualizado_en`, borrado lógico donde corresponda y `zona_horaria` por cadena, con override por sede (SU-13).
   - Constraint `unique (usuario_id, gimnasio_id, rol)`; roles `socio | entrenador | admin_sede | jefe_admin | profesional` (DD-12); flag `es_superadmin` en `perfil`.
