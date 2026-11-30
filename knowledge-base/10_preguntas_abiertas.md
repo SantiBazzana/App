@@ -45,10 +45,10 @@
 | PA-05 | Media | ¿Qué modelo de visión se usa (Claude, Gemini o GPT)? Propuesta: benchmark con 50 platos argentinos pesados, midiendo error de kcal y costo por análisis, antes de decidir. | F2 | Equipo técnico |
 | PA-06 | Media | ¿Hace falta registrar comidas offline o solo entrenamientos? | Arquitectura offline | Producto |
 | PA-07 | Media | Validar con un nutricionista los ajustes por objetivo y el reparto de macros (SU-10, SU-11). | F1 nutrición | Profesional |
-| PA-08 | Media | Sexo para Mifflin-St Jeor: ¿cómo se trata "otro / prefiero no decir"? (propuesta: elegir fórmula de referencia o promedio) | F1 nutrición | Producto |
-| PA-09 | Alta | Flujo de autorización del tutor para menores: ¿cómo se verifica (email del tutor, firma en el gimnasio)? | F1 legal | Legal |
+| PA-08 | ~~Media~~ Resuelta | Sexo para Mifflin-St Jeor: ¿cómo se trata "otro / prefiero no decir"? **Resuelta el 2026-11-30: promedio de ambas fórmulas (constante −78), RN-NU-01.** | — | Producto |
+| PA-09 | Alta | Flujo de autorización del tutor para menores: ¿cómo se verifica (email del tutor, firma en el gimnasio)? *Resuelto en parte (2026-11-30): el tutor solo autoriza el uso del módulo de nutrición; el déficit calórico lo habilita únicamente un profesional de la salud (RN-NU-08). Sigue abierto cómo se verifica al tutor.* | F1 legal | Legal |
 | PA-10 | Media | ¿Alcanza el cifrado en reposo de disco de Supabase o se requiere cifrado a nivel de columna para datos de salud? | Seguridad | Legal + técnico |
-| PA-11 | Baja | Volumen en ejercicios asistidos y con peso corporal: ¿usar el peso corporal registrado? | Estadísticas | Producto |
+| PA-11 | ~~Baja~~ Resuelta | Volumen en ejercicios asistidos y con peso corporal: ¿usar el peso corporal registrado? **Resuelta el 2026-11-30: sí (peso, peso + lastre, peso − asistencia); sin peso registrado no suma, RN-EN-07.** | — | Producto |
 | PA-12 | Baja | Pasarela de cobro a gimnasios: ¿Mercado Pago, Stripe o factura manual? ¿Facturación electrónica AFIP/ARCA? | F4 | Negocio |
 | PA-13 | Media | ¿Qué pasa con los socios si el gimnasio da de baja la suscripción? (supuesto SU-05: solo lectura + exportación) | Términos | Negocio |
 | PA-14 | Baja | ¿El entrenador puede generar invitaciones y mandar avisos o solo el admin? | F3 | Producto |

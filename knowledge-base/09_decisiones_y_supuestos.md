@@ -90,10 +90,12 @@
 
 ### SU-10 — Ajustes calóricos por objetivo
 **Supuesto**: −20 % para bajar grasa y +10 % para ganar músculo. La spec no da valores.
-**Cómo validar**: con un nutricionista (PA-07).
+**Estado**: aceptado por el usuario el 2026-11-30 como **valor por defecto configurable** (`packages/shared/src/nutricion/parametros.ts`).
+**Cómo validar**: con un nutricionista (PA-07). Si cambia, se edita ese archivo y el spec `metas-nutricionales`.
 
 ### SU-11 — Reparto de macros inicial
 **Supuesto**: proteínas 1,8–2,0 g/kg, grasas 25 %, carbohidratos el resto.
+**Estado**: aceptado por el usuario el 2026-11-30 como **valor por defecto configurable** (mismo archivo que SU-10).
 **Cómo validar**: PA-07.
 
 ### SU-12 — Compresión de imagen
