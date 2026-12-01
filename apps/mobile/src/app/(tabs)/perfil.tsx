@@ -150,7 +150,7 @@ export default function Perfil() {
       </Lista>
 
       <Lista>
-        <FilaLista primera titulo={t("perfil.privacidad")} onPress={() => {}} />
+        <FilaLista primera titulo={t("perfil.privacidad")} onPress={() => router.push("/privacidad")} testID="ir-privacidad" />
         <FilaLista titulo={t("perfil.cerrarSesion")} tono="peligro" onPress={() => void cerrarSesion()} testID="cerrar-sesion" />
       </Lista>
     </Pantalla>

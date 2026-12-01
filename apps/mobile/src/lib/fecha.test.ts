@@ -1,4 +1,4 @@
-import { enmascararFecha, fechaTipeadaAIso, hoyIso } from "./fecha";
+import { enmascararFecha, fechaCorta, fechaTipeadaAIso, hoyIso } from "./fecha";
 
 describe("fecha de nacimiento tipeada", () => {
   it("convierte DD/MM/AAAA a ISO", () => {
@@ -20,5 +20,11 @@ describe("fecha de nacimiento tipeada", () => {
 
   it("hoy en formato ISO", () => {
     expect(hoyIso(new Date(2026, 11, 1, 10, 0))).toBe("2026-12-01");
+  });
+});
+
+describe("fecha corta", () => {
+  it("muestra día/mes/año sin ceros a la izquierda, en la hora local", () => {
+    expect(fechaCorta(new Date(2026, 11, 1, 15, 30).toISOString())).toBe("1/12/2026");
   });
 });

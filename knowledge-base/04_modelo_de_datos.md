@@ -166,8 +166,9 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `id`, `usuario_id`, `fecha_local`, `ml`.
 
 ### consentimiento
-- `id`, `usuario_id`, `tipo` (`registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`), `version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`.
-- Historial inmutable: retirar crea un registro o completa `retirado_en`; nunca se borra.
+- `id`, `usuario_id`, `gimnasio_id` (cada consentimiento vale solo en su cadena, DD-13; C-06), `tipo` (`registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`), `version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`.
+- Historial inmutable: sin escritura directa; se otorga y se retira por RPC. Retirar solo completa `retirado_en`; volver a otorgar crea una fila nueva; nunca se borra. Una sola fila vigente por persona, cadena y tipo.
+- Lectura: la propia persona y el superadmin (auditoría). El staff del gimnasio no los lee.
 
 ### enlace_compartido
 - `id`, `usuario_id`, `token_hash` (solo se guarda el hash), `alcance` (jsonb: secciones y rango de fechas), `vence_en` (7, 15 o 30 días), `revocado_en`, `ultimo_acceso_en`, `accesos`.

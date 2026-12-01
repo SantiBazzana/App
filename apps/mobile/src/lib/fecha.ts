@@ -25,3 +25,9 @@ export function hoyIso(ahora: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${ahora.getFullYear()}-${p(ahora.getMonth() + 1)}-${p(ahora.getDate())}`;
 }
+
+/** Fecha y hora ISO → "1/12/2026" en la zona horaria del teléfono. */
+export function fechaCorta(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+}

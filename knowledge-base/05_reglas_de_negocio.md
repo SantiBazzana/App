@@ -120,7 +120,8 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-CO-03**: Al retirar un consentimiento, el acceso correspondiente se corta de inmediato (RLS consulta consentimientos vigentes).
 - **RN-CO-04**: Los enlaces de solo lectura vencen a los 7, 15 o 30 días y se pueden revocar. Se guarda solo el hash del token.
 - **RN-CO-05**: El informe PDF incluye, para un rango de fechas: fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos.
-- **RN-CO-06**: Un profesional invitado solo accede a lo que el socio compartió y por el tiempo indicado.
+- **RN-CO-06**: Un profesional invitado solo accede a lo que el socio compartió y por el tiempo indicado. Puede incluir medidas corporales y fotos de progreso, que el entrenador no ve (PA-03, 2026-12-01): con "compartir con el entrenador" solo se comparten los entrenamientos.
+- **RN-CO-07**: Cada consentimiento vale solo en el gimnasio donde se otorgó (DD-13; decisión del usuario 2026-12-01, C-06). Términos y privacidad se aceptan por gimnasio y se vuelven a pedir cuando cambia su versión; no se retiran desde la app (dejar de aceptarlos es dejar el gimnasio, C-25).
 
 ## Dominio: Panel del gimnasio (RN-GI)
 - **RN-GI-01**: Socio en riesgo de abandono: membresía activa y sin entrenamientos registrados en los últimos 10 días (umbral configurable por gimnasio).

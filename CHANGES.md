@@ -45,6 +45,7 @@ C-01 foundation-monorepo
  │         ├── C-51 app-por-cadena   (+ C-02)
  │         ├── C-05 auth-email-google-apple   (+ C-51)
  │         │    ├── C-06 consentimientos-privacidad-legal
+ │         │    │    ├── C-52 autorizacion-tutor
  │         │    │    ├── C-20 db-nutricion-alimentos-rls   (+ C-02)
  │         │    │    │    ├── C-21 import-alimentos-argenfoods-usda
  │         │    │    │    ├── C-22 mobile-nutricion-objetivos-metas
@@ -307,12 +308,13 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-06] `consentimientos-privacidad-legal`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Migración: tabla `consentimiento` con historial inmutable (`version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`); tipos `registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`.
-  - Implementación real de `tiene_consentimiento(usuario_id, tipo)` usada por RLS; retirar corta el acceso en la siguiente consulta (RN-CO-03).
+  - Migración: tabla `consentimiento` **por cadena** (`gimnasio_id`, decisión del usuario 2026-12-01) con historial inmutable (`version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`); tipos `registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`. Sin escritura directa: RPC `otorgar_consentimiento` y `retirar_consentimiento`.
+  - Implementación real de `tiene_consentimiento(usuario_id, gimnasio_id, tipo)` usada por RLS; retirar corta el acceso en la siguiente consulta (RN-CO-03). Con "compartir con el entrenador" se comparten solo entrenamientos (PA-03).
   - Onboarding móvil: términos y privacidad, consentimientos separados, aviso "no reemplaza la consulta con un profesional" (RN-PV-06); Perfil > Privacidad para retirar/otorgar.
-  - Flujo de menores: `tutor_autorizado_en`, autorización del tutor por flujo aparte (email del tutor), bloqueo del módulo de nutrición hasta autorizar (RN-AU-04); resolución provisional de PA-09 a validar con legal.
+  - Menores: bloqueo del registro nutricional sin `tutor_autorizado_en` (RN-AU-04). El pedido de autorización al tutor se separó en C-52.
+  - Textos legales provisorios y versionados en `packages/shared` (revisión legal en C-49).
   - Páginas web públicas `/privacidad` y `/terminos`.
-  - Auditoría: tabla/vista de lectura para superadmin (R de consentimientos).
+  - Auditoría: el superadmin lee el historial completo (RLS).
   - Tests pgTAP: nadie lee consentimientos ajenos, el retiro es inmediato, el historial no se puede borrar ni editar.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-05`
@@ -352,7 +354,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
     - generar una invitación de un uso por email y mandar los mails;
     - ver el avance (sumados y pendientes) y reenviar.
   - Server Actions con service role solo en servidor; verificación de `es_superadmin` en cada acción; log de acciones de superadmin.
-  - Servicio de envío de mails transaccionales con la marca de la cadena (movido desde C-07; proveedor a definir acá; secretos solo en servidor), para las invitaciones individuales.
+  - Servicio de envío de mails transaccionales con la marca de la cadena (movido desde C-07; Resend, elegido el 2026-12-01; secretos solo en servidor), para las invitaciones individuales.
   - Script CLI equivalente documentado como alternativa (`pnpm tools:crear-gimnasio`).
   - Checklist de alta de un cliente nuevo (DD-13): archivo en `apps/mobile/clientes/`, slug de la cadena, assets de marca y cuentas de tienda del gimnasio.
   - Tests: usuario no superadmin recibe 403, creación de gimnasio e invitación end-to-end.
@@ -364,6 +366,24 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/06_funcionalidades.md` US-090
   - `knowledge-base/03_actores_y_roles.md` §RBAC (Superadmin)
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (secretos)
+
+### [C-52] `autorizacion-tutor`
+- **Estado**: `[ ]` pendiente. Separado de C-06 el 2026-12-01 (decisión del usuario).
+- **Scope**:
+  - Pedido de autorización del tutor para el registro nutricional de un socio menor (PA-09 = c, RN-AU-04), por dos vías:
+    - **email**: el socio escribe el email del tutor; se manda un enlace de un solo uso, con vencimiento, a una página web pública donde el tutor autoriza;
+    - **en el gimnasio**: QR o código en la app del socio que el admin de sede valida en la recepción, con la firma del tutor.
+  - Al autorizar se completa `perfil_cadena.tutor_autorizado_en` y queda un consentimiento `autorizacion_tutor` en el historial; el tutor solo habilita la nutrición (no ve los datos del socio).
+  - Mails con **Resend** (proveedor elegido por el usuario el 2026-12-01; clave solo en servidor). Si C-08 ya configuró el servicio de mails, se reutiliza.
+  - Móvil: habilita "Pedir autorización" en Nutrición y en Privacidad (hoy deshabilitado por C-06).
+  - Tests: enlace vencido o ya usado, tutor que autoriza, menor que se intenta autorizar a sí mismo, validación en recepción por un admin de otra sede (rechazada).
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-06`
+- **Governance**: CRITICO (menores y consentimiento)
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md` RN-AU-04
+  - `knowledge-base/10_preguntas_abiertas.md` PA-09
+  - `openspec/specs/consentimientos/spec.md`
 
 ---
 
@@ -1037,14 +1057,14 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 
 | Fase | Changes | Rango |
 |------|---------|-------|
-| 1 — Fundaciones, tenencia, identidad y consentimientos | 9 | C-01 a C-08 y C-51 |
+| 1 — Fundaciones, tenencia, identidad y consentimientos | 10 | C-01 a C-08, C-51 y C-52 |
 | 2 — Ejercicios, rutinas y entrenamiento en vivo | 11 | C-09 a C-19 |
 | 3 — Nutrición, privacidad del titular y cierre del MVP | 7 | C-20 a C-26 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
 | 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
 | 6 — Integraciones, cobro y producción | 6 | C-45 a C-50 |
-| **Total** | **51** | |
+| **Total** | **52** | |
 
-Governance: CRITICO 13 (C-02, C-51, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 35 (requieren mockup aprobado antes de `apply`). C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05.
+Governance: CRITICO 14 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 36 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05.
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).

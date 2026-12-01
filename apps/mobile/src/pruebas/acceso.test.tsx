@@ -17,15 +17,22 @@ const mockIniciarSesion = () => {
   mockEstado.escuchas.forEach((cb) => cb("SIGNED_IN", SESION));
 };
 
+// C-06: términos y privacidad vigentes aceptados, para que estos tests lleguen a las pestañas.
+const mockLegalAlDia = () => {
+  const { versionVigente } = jest.requireActual<typeof import("@app/shared")>("@app/shared");
+  return (["terminos", "privacidad"] as const).map((tipo) => ({ tipo, version_texto: versionVigente(tipo), otorgado_en: "2026-12-01T12:00:00Z" }));
+};
+
 jest.mock("@/lib/supabase", () => {
   const consulta = (tabla: string) => {
     const q = {
       select: () => q,
       eq: () => q,
+      is: () => q,
       update: () => q,
       maybeSingle: () => Promise.resolve({ data: null, error: null }),
       then: (ok: (r: unknown) => unknown) =>
-        Promise.resolve({ data: tabla === "membresia" ? mockEstado.membresias : [], error: null }).then(ok),
+        Promise.resolve({ data: tabla === "membresia" ? mockEstado.membresias : tabla === "consentimiento" ? mockLegalAlDia() : [], error: null }).then(ok),
     };
     return q;
   };
