@@ -140,3 +140,19 @@ values
    'NRTEA226', 'socio', 500, now() + interval '365 days', 'a0000000-0000-4000-8000-000000000006'),
   ('e0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000003',
    'SURXA226', 'socio', 500, now() + interval '365 days', 'a0000000-0000-4000-8000-000000000003');
+
+-- Invitaciones para probar el canje (C-07). Códigos con el alfabeto de las invitaciones (sin 0/O ni 1/I).
+insert into public.invitacion (id, gimnasio_id, sede_id, codigo, email, rol, usos_max, usos, vence_en, revocada_en, creada_por)
+values
+  -- vencida
+  ('e0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
+   'VENCDA26', null, 'socio', 100, 0, now() - interval '1 day', null, 'a0000000-0000-4000-8000-000000000004'),
+  -- agotada
+  ('e0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
+   'AGTADA26', null, 'socio', 2, 2, now() + interval '365 days', null, 'a0000000-0000-4000-8000-000000000004'),
+  -- revocada
+  ('e0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
+   'RVCADA26', null, 'socio', 100, 0, now() + interval '365 days', now(), 'a0000000-0000-4000-8000-000000000004'),
+  -- individual atada a un email (canje automático al registrarse con ese email)
+  ('e0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
+   'EMAXNV26', 'nueva.socia@ejemplo.test', 'socio', 1, 0, now() + interval '365 days', null, 'a0000000-0000-4000-8000-000000000002');

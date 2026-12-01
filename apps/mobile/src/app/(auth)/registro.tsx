@@ -1,5 +1,5 @@
 import { camposConError, crearRegistroSchema, etiquetas, type Sexo } from "@app/shared";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { CampoContrasena, ChecklistContrasena, PantallaAcceso } from "@/componentes/Acceso";
@@ -21,6 +21,7 @@ const SEXOS: readonly { valor: Sexo; etiqueta: string; etiquetaAccesible: string
 /** Registro (spec acceso-a-la-cuenta, mockup 3). Valida con el esquema compartido antes de enviar. */
 export default function Registro() {
   const { tokens } = useApariencia();
+  const codigoGuardado = useLocalSearchParams<{ codigo?: string }>().codigo === "guardado";
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
   const [fecha, setFecha] = useState("");
@@ -48,6 +49,7 @@ export default function Registro() {
   return (
     <PantallaAcceso>
       <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("acceso.registroTitulo")}</Texto>
+      {codigoGuardado ? <Aviso texto={t("unirse.crearCuentaParaUnirte")} testID="aviso-codigo-guardado" /> : null}
       {error ? <Aviso tono="error" texto={error} testID="error-registro" /> : null}
       <View style={{ flexDirection: "row", gap: tokens.space3 }}>
         <View style={{ flex: 1 }}>

@@ -39,9 +39,15 @@ function Navegacion() {
         </Stack.Protected>
         <Stack.Protected guard={pantalla === "pestanas"}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="elegir-sede"
+            options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [0.4, 0.8] }}
+          />
+          <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
         </Stack.Protected>
         <Stack.Protected guard={pantalla === "sin-membresia"}>
           <Stack.Screen name="sin-membresia" />
+          <Stack.Screen name="canjear" />
         </Stack.Protected>
         <Stack.Protected guard={pantalla === "publica"}>
           <Stack.Screen name="(auth)" />

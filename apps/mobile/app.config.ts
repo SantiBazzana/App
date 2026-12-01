@@ -50,6 +50,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // C-05 (D4): Sign in with Apple nativo (iOS) y Google Sign-In nativo, solo si el cliente
       // tiene sus IDs. Requieren un development build (no funcionan en Expo Go).
       "expo-apple-authentication",
+      // C-07: escanear el QR de invitación (texto del permiso que muestra el sistema).
+      ["expo-camera", { cameraPermission: "Usamos la cámara solo para escanear el QR de invitación de tu gimnasio." }],
       ...(cliente.google?.iosClientId
         ? [
             [

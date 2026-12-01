@@ -1,12 +1,6 @@
 import { emailSchema, type DatosRegistro } from "@app/shared";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
-import {
-  GoogleSignin,
-  isErrorWithCode,
-  isSuccessResponse,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
 import { supabase } from "@/lib/supabase";
 import { tipoDeError, type TipoErrorAuth } from "./errores-auth";
 
@@ -107,6 +101,11 @@ export interface ConfigGoogle {
 
 /** Google nativo (D4). Los IDs de cliente salen de la configuración del cliente. */
 export async function ingresarConGoogle(config: ConfigGoogle): Promise<ResultadoAuth> {
+  // Carga diferida: el módulo nativo de Google no existe en Expo Go ni en la web; importarlo
+  // arriba haría caer cualquier pantalla que use este servicio (registro, ingreso).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- carga diferida a propósito (ver arriba)
+  const google = require("@react-native-google-signin/google-signin") as typeof import("@react-native-google-signin/google-signin");
+  const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } = google;
   GoogleSignin.configure(config);
   try {
     await GoogleSignin.hasPlayServices();
