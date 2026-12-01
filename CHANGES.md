@@ -272,7 +272,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `design-system/README.md`, `design-system/components.html`
 
 ### [C-51] `app-por-cadena`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-11-30, PR #9, archivado en `openspec/changes/archive/2026-11-30-c-51-app-por-cadena/`)
 - **Scope** (DD-13, decidido por el usuario el 2026-11-30):
   - Migración: el `perfil` global queda como cuenta (identidad) y los datos personales y las preferencias pasan a `perfil_cadena` (persona × cadena), creado al activarse la primera membresía; RLS y tests pgTAP de aislamiento entre cadenas de la misma persona.
   - RPC pública `estado_servicio(slug)` (solo el estado: activo, suspendido o baja) para el interruptor de servicio.
