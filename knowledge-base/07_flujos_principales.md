@@ -2,27 +2,31 @@
 
 ## Flujo 1: Alta por invitación
 
-**Disparador**: el socio recibe un código, un enlace o un QR del gimnasio.
+**Disparador**: el socio recibe un código, un enlace o un QR del gimnasio (individual por email, de un uso, de varios usos o el código de mostrador que abre un admin en la recepción).
 **Actor**: socio.
 
-**Pasos**:
-1. El socio abre `/invitacion/[codigo]` (web) o la app. Si no la tiene instalada, la landing con la marca del gimnasio lo manda a la tienda.
-2. Se registra o inicia sesión (Supabase Auth).
-3. La app llama a la Edge Function `canjear-invitacion` con el código.
-4. La función valida vencimiento y usos, crea la `membresia` (rol socio) e incrementa `usos`, todo en una transacción.
-5. El hook de claims del JWT agrega `gimnasios` y `roles`; la app refresca la sesión.
-6. La app descarga la marca del gimnasio y aplica los colores.
-7. Onboarding: términos, privacidad y consentimientos separados (US-003).
+**Pasos** (actualizado en C-07, 2026-12-01):
+1. El socio abre la app de su gimnasio (DD-13) o el enlace `/invitacion/[codigo]` (página pública con los pasos para sumarse; no revela si el código existe).
+2. Escribe el código o escanea el QR con el botón que está al lado del campo. Si todavía no tiene cuenta, la app guarda el código y lo lleva a registrarse (C-05).
+3. Con sesión, la app llama a la RPC `canjear_invitacion(codigo, slug de la cadena de la app)`. Si el gimnasio lo invitó por email, al entrar la app llama a `canjear_invitaciones_por_email` y no hace falta escribir nada.
+4. La RPC bloquea la invitación, valida que exista, no esté revocada, vencida ni agotada, que sea de la cadena de la app y, si tiene email, que sea el de la cuenta verificada; crea o reactiva la `membresia` con el rol de la invitación, suma la sede (origen `invitacion` para socios) y descuenta un uso, todo en una transacción.
+5. La app renueva la sesión (claims) y recarga la membresía; las guardas la llevan a las pestañas con la marca del gimnasio.
+6. Onboarding: términos, privacidad y consentimientos separados (US-003, C-06).
 
 ```
-Socio → App → Auth (login) → EF canjear-invitacion → DB (membresia)
-                                                     ← ok + gimnasio
-App → refresh JWT → aplica marca → onboarding consentimientos
+Socio → App → (registro, C-05) → RPC canjear_invitacion → DB (membresia, membresia_sede, usos)
+                                                        ← OK | YA_ERA_MIEMBRO | error
+App → refresh de la sesión → recarga la membresía → pestañas → onboarding (C-06)
 ```
 
 **Casos de error**:
-- Código inexistente, vencido o sin usos → mensaje claro y opción de reintentar.
-- El usuario ya es socio de ese gimnasio → se ignora y se entra.
+- Código inexistente, revocado, de otro gimnasio o atado al email de otra cuenta → "No encontramos ese código" (no se revela el motivo).
+- Vencido o sin usos → mensaje claro para pedir uno nuevo.
+- El usuario ya es socio de ese gimnasio → se ignora y se entra; si estaba dado de baja, se reactiva.
+- Más de 10 canjes fallidos en 15 minutos → "Demasiados intentos" (límite por usuario).
+- Gimnasio suspendido → no se suman socios nuevos.
+
+**Código de mostrador** (D9 de C-07): el Jefe de Administradores o un admin de sede abre desde Perfil un código de socio para una sede, con usos ilimitados, que se muestra como QR. Se anula al cerrar la pantalla y vence solo a los 15 minutos si la app se cierra de golpe.
 
 ## Flujo 2: Sesión de entrenamiento en vivo offline-first
 

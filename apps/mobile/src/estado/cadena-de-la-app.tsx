@@ -1,7 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Rol } from "@app/shared";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { cliente } from "@/lib/cliente";
+import { mensajeDeCanje } from "@/lib/codigo-invitacion";
+import { canjearPendiente, canjearPorEmail } from "@/lib/invitaciones";
 import { supabase } from "@/lib/supabase";
 import { colorDeLaApp, type EstadoMembresia, type EstadoServicio } from "./reglas-cadena-de-la-app";
 import { useSesion } from "./sesion";
@@ -23,6 +25,10 @@ interface EstadoCadenaDeLaApp {
   servicio: EstadoServicio | null;
   membresia: EstadoMembresia;
   cadena: Cadena | null;
+  /** Vuelve a cargar la membresía (por ejemplo, después de canjear una invitación). */
+  recargar: () => void;
+  /** Por qué falló el código guardado sin sesión, para mostrarlo en "Todavía no sos parte". */
+  avisoCanje: string | null;
 }
 
 const CadenaContexto = createContext<EstadoCadenaDeLaApp>({
@@ -31,6 +37,8 @@ const CadenaContexto = createContext<EstadoCadenaDeLaApp>({
   servicio: null,
   membresia: "cargando",
   cadena: null,
+  recargar: () => {},
+  avisoCanje: null,
 });
 
 type FilaMembresia = {
@@ -108,16 +116,25 @@ export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
     };
   }, [usuarioId]);
 
+  // Al iniciar sesión (o al pedir recargar): primero canjea el código guardado sin sesión y las
+  // invitaciones por email (C-07, D6–D7); después carga la membresía en la cadena de la app.
+  const [version, setVersion] = useState(0);
+  const [avisoCanje, setAvisoCanje] = useState<{ usuarioId: string; texto: string } | null>(null);
   useEffect(() => {
     if (!usuarioId) return;
     let vigente = true;
-    void cargarCadena(usuarioId).then((cadena) => {
+    void (async () => {
+      const pendiente = await canjearPendiente();
+      if (vigente && pendiente && !pendiente.ok) setAvisoCanje({ usuarioId, texto: mensajeDeCanje(pendiente.error) });
+      await canjearPorEmail();
+      const cadena = await cargarCadena(usuarioId);
       if (vigente) setCadenaDe({ usuarioId, cadena });
-    });
+    })();
     return () => {
       vigente = false;
     };
-  }, [usuarioId]);
+  }, [usuarioId, version]);
+  const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
   const valor = useMemo<EstadoCadenaDeLaApp>(() => {
     // Derivado: la membresía cargada vale solo para el usuario actual.
@@ -130,8 +147,10 @@ export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
       servicio,
       membresia,
       cadena,
+      recargar,
+      avisoCanje: avisoCanje && avisoCanje.usuarioId === usuarioId ? avisoCanje.texto : null,
     };
-  }, [usuarioId, cadenaDe, servicio]);
+  }, [usuarioId, cadenaDe, servicio, recargar, avisoCanje]);
 
   return <CadenaContexto.Provider value={valor}>{children}</CadenaContexto.Provider>;
 }

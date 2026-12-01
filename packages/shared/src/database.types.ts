@@ -43,16 +43,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"invitacion": {
+                },"intento_canje": {
                   Row: {
-                    "actualizado_en": string,"codigo": string,"creada_por": string | null,"creado_en": string,"email": string | null,"gimnasio_id": string,"id": string,"revocada_en": string | null,"rol": Database["public"]['Enums']["rol_membresia"],"sede_id": string | null,"usos": number,"usos_max": number,"vence_en": string
+                    "creado_en": string,"exitoso": boolean,"id": number,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"codigo": string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id": string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max": number,"vence_en": string
+                    "creado_en"?: string,"exitoso": boolean,"id"?: never,"usuario_id": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"codigo"?: string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id"?: string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number,"vence_en"?: string
+                    "creado_en"?: string,"exitoso"?: boolean,"id"?: never,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intento_canje_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitacion": {
+                  Row: {
+                    "actualizado_en": string,"codigo": string,"creada_por": string | null,"creado_en": string,"email": string | null,"gimnasio_id": string,"id": string,"revocada_en": string | null,"rol": Database["public"]['Enums']["rol_membresia"],"sede_id": string | null,"usos": number,"usos_max": number | null,"vence_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"codigo": string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id": string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"codigo"?: string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id"?: string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en"?: string
                   }
                   Relationships: [
                     {
@@ -213,7 +233,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_plataforma_cambiar_estado_cadena":
+            "abrir_codigo_mostrador":
+{ Args: { "p_sede": string }; Returns: {
+              "codigo": string,"id": string,"vence_en": string
+            }[]
+                           },
+"admin_plataforma_cambiar_estado_cadena":
 { Args: { "p_estado": Database["public"]['Enums']["estado_gimnasio"],"p_gimnasio": string }; Returns: undefined
                            },
 "admin_plataforma_crear_cadena":
@@ -236,6 +261,17 @@ isOneToOne: false
                            },
 "baja_jefe_admin":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
+"canjear_invitacion":
+{ Args: { "p_codigo": string,"p_slug": string }; Returns: {
+              "gimnasio_id": string,"resultado": string,"rol": Database["public"]['Enums']["rol_membresia"]
+            }[]
+                           },
+"canjear_invitaciones_por_email":
+{ Args: { "p_slug": string }; Returns: number
+                           },
+"cerrar_codigo_mostrador":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "cerrar_sede":
 { Args: { "p_sede": string }; Returns: undefined
@@ -265,6 +301,9 @@ isOneToOne: false
 "quitar_sede_habitual":
 { Args: { "p_sede": string }; Returns: undefined
                            },
+"renovar_codigo_mostrador":
+{ Args: { "p_id": string }; Returns: string
+                           },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string
@@ -272,7 +311,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","unidad_peso": "kg"|"lb"
+            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","unidad_peso": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -392,7 +431,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"unidad_peso": ["kg", "lb"]
+            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"unidad_peso": ["kg", "lb"]
           }
         }
 } as const

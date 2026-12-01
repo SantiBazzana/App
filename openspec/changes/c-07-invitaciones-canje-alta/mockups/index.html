@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-07 · Invitaciones</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .tbd { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  /* Sin sesión no se conoce la cadena: la bienvenida usa siempre la marca de la plataforma. */
+  .marca-plataforma { --brand-accent: #b8f23a; --brand-accent-hover: #c9f765; --brand-on-accent: #0f1405;
+                      --brand-accent-text: #b8f23a; --brand-accent-soft: rgb(184 242 58 / 0.14); }
+  [data-theme="light"] .marca-plataforma { --brand-accent-text: #4d7c0f; --brand-accent-soft: rgb(132 190 20 / 0.16); }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-2); }
+  .gym { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .gym i { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); display: inline-block; }
+  .title { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: 700; }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+  .card h3 { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .stat b { display: block; font-size: var(--text-xl); font-weight: 700; }
+  .stat small { color: var(--color-text-muted); font-size: var(--text-xs); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); cursor: pointer; width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: transparent; color: var(--brand-accent-text); }
+  .btn-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+
+  .empty { text-align: center; padding: var(--space-6) var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+  .empty .ico { width: 56px; height: 56px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .empty .ico svg { width: 28px; height: 28px; }
+  .empty b { font-size: var(--text-lg); }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 260px; }
+
+  .notice { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm);
+            background: var(--color-info-soft); border-left: 3px solid var(--color-info); }
+
+  /* Listas y preferencias */
+  .section-label { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0 0 calc(-1 * var(--space-2)); }
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .row:first-child { border-top: 0; }
+  .row small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .row .val { color: var(--color-text-muted); font-size: var(--text-sm); display: flex; align-items: center; gap: var(--space-1); }
+  .chev { color: var(--color-text-subtle); }
+  .seg { display: inline-flex; background: var(--color-surface-2); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
+  .seg button { min-height: 40px; min-width: 48px; padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .row.col { flex-direction: column; align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--color-surface-2); font-size: var(--text-sm); }
+  .chip.acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); font-weight: 600; }
+
+  .perfil-hdr { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-2); }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent); color: var(--brand-on-accent); display: grid; place-items: center; font-size: var(--text-xl); font-weight: 700; flex: none; }
+
+  /* Tab bar */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-height: var(--touch-min); }
+  .tab svg { width: 24px; height: 24px; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+
+  /* Bienvenida */
+  .welcome { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-8) var(--space-6) var(--space-6); }
+  .logo { width: 160px; height: 48px; color: var(--color-text-muted); background: currentColor;
+          -webkit-mask: url(../../../../design-system/assets/logo.svg) center / contain no-repeat; mask: url(../../../../design-system/assets/logo.svg) center / contain no-repeat; }
+  .hero { display: flex; flex-direction: column; gap: var(--space-4); }
+  .hero h2 { margin: 0; font-size: var(--text-3xl); line-height: var(--leading-tight); }
+  .hero p { margin: 0; color: var(--color-text-muted); }
+  .actions { display: flex; flex-direction: column; gap: var(--space-3); }
+  .legal { text-align: center; font-size: var(--text-xs); color: var(--color-text-subtle); margin: 0; }
+
+  /* Hoja */
+  .overlay { position: absolute; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: var(--space-3) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .grab { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--color-border-strong); align-self: center; }
+  .sheet h3 { margin: 0; font-size: var(--text-lg); }
+  .opt { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); width: 100%; text-align: left; cursor: pointer; }
+  .opt[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .opt .grow { flex: 1; }
+  .opt small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .check { color: var(--brand-accent-text); font-weight: 700; }
+  .opt[aria-checked="false"] .check { visibility: hidden; }
+
+  @media (max-width: 720px) { .grid { gap: var(--space-6); } .phone { border-radius: var(--radius-xl); } }
+  /* C-51: marca del gimnasio en la bienvenida y pantallas de estado */
+  .gym-mark { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3);
+              border: 1.5px dashed var(--brand-accent); border-radius: var(--radius-md); color: var(--brand-accent-text);
+              font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; align-self: flex-start; }
+  .app-name { font-size: var(--text-sm); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+  .state { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-4); padding: var(--space-8) var(--space-6); }
+  .state .ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; }
+  .state .ico svg { width: 36px; height: 36px; }
+  .state h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); }
+  .state p { margin: 0; color: var(--color-text-muted); max-width: 290px; }
+  .ico-acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .ico-neutral { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .state .btns { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); }
+  .banner b { display: block; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  /* C-05: formularios de acceso */
+  .auth { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
+  .back { align-self: flex-start; min-height: var(--touch-min); display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--text-sm); background: none; border: 0; padding: 0; }
+  .auth h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); }
+  .auth .lead { margin: calc(-1 * var(--space-2)) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: var(--text-sm); font-weight: 600; }
+  .input { min-height: var(--touch-min); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-3);
+           border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); }
+  .input.placeholder { color: var(--color-text-subtle); }
+  .input.focus { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
+  .input.err { border-color: var(--color-danger); }
+  .input .mini { font-size: var(--text-sm); color: var(--brand-accent-text); font-weight: 600; }
+  .help { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .help.err { color: var(--color-danger); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .link { background: none; border: 0; padding: 0; color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); min-height: var(--touch-min); }
+  .link.right { align-self: flex-end; margin-top: calc(-1 * var(--space-2)); }
+  .divider { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-subtle); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+  .btn-apple { background: var(--color-text); color: var(--color-bg); }
+  .btn-google { background: var(--color-surface); border-color: var(--color-border-strong); }
+  .gl { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--color-text); color: var(--color-bg); }
+  .foot { margin-top: auto; text-align: center; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .check { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); }
+  .check span { color: var(--color-text-muted); }
+  .check span.ok { color: var(--color-success); }
+  .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+  .otp span { min-height: 56px; border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); display: grid; place-items: center; font-size: var(--text-2xl); font-weight: 700; }
+  .otp span.cur { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
+  .alert { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm);
+           background: var(--color-danger-soft); border-left: 3px solid var(--color-danger); }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; }
+  .gymname { margin: 0; font-size: var(--text-xs); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Web (panel): marca de la plataforma */
+  .web { width: 1100px; max-width: 100%; height: 640px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-bg); display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .webbar { height: 40px; flex: none; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 var(--space-4); gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .webbar i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-strong); display: inline-block; }
+  .webbar .url { margin-left: var(--space-3); padding: 4px var(--space-3); border-radius: var(--radius-full); background: var(--color-surface); }
+  .webcenter { flex: 1; display: grid; place-items: center; padding: var(--space-6); }
+  .webcard { width: 400px; max-width: 100%; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+  .webcard h2 { margin: 0; font-size: var(--text-xl); }
+  .webtop { height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .webtop .who { display: flex; align-items: center; gap: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .logo-sm { width: 120px; height: 32px; color: var(--color-text-muted); background: currentColor;
+             -webkit-mask: url(../../../../design-system/assets/logo.svg) left center / contain no-repeat; mask: url(../../../../design-system/assets/logo.svg) left center / contain no-repeat; }
+  figure.wide { width: 1100px; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  /* C-07: canje de invitaciones y código de mostrador */
+  .code-row { display: flex; gap: var(--space-2); align-items: stretch; }
+  .code-row .input { flex: 1; font-size: var(--text-xl); font-weight: 700; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+  .qr-btn { width: var(--touch-primary); min-height: var(--touch-primary); flex: none; display: grid; place-items: center; border-radius: var(--radius-md);
+            border: 1px solid var(--color-border-strong); background: var(--brand-accent-soft); color: var(--brand-accent-text); cursor: pointer; }
+  .qr-btn svg { width: 26px; height: 26px; }
+  .camera { position: relative; flex: 1; background: #050608; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); padding: var(--space-6); }
+  .frame { width: 230px; height: 230px; border-radius: var(--radius-lg); position: relative; }
+  .frame i { position: absolute; width: 38px; height: 38px; border: 4px solid var(--brand-accent); }
+  .frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius-lg); }
+  .frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: var(--radius-lg); }
+  .frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: var(--radius-lg); }
+  .frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius-lg); }
+  .camera p { margin: 0; color: #f2f4f7; text-align: center; font-weight: 600; }
+  .cam-top { position: absolute; top: 44px; left: var(--space-4); right: var(--space-4); display: flex; justify-content: space-between; color: #f2f4f7; font-size: var(--text-sm); }
+  .cam-link { background: rgb(255 255 255 / 0.12); color: #f2f4f7; border: 0; border-radius: var(--radius-full); min-height: var(--touch-min); padding: 0 var(--space-5); font-weight: 600; }
+  .qr { width: 220px; height: 220px; background: #fff; border-radius: var(--radius-md); padding: 14px; align-self: center; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .big-code { text-align: center; font-size: var(--text-3xl); font-weight: 800; letter-spacing: .14em; font-variant-numeric: tabular-nums; margin: 0; }
+  .pill { align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-3); border-radius: var(--radius-full);
+          background: var(--color-success-soft); color: var(--color-success); font-size: var(--text-sm); font-weight: 600; }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); display: inline-block; }
+  .center { text-align: center; }
+  .sedes-opts { display: flex; flex-direction: column; gap: var(--space-2); }
+  .steps { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .steps b { color: var(--color-text); }
+  .copybox { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+             border: 1px dashed var(--color-border-strong); background: var(--color-surface-2); }
+  .copybox b { font-size: var(--text-2xl); letter-spacing: .14em; }
+  .stores { display: flex; gap: var(--space-3); }
+  .store { flex: 1; min-height: var(--touch-min); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); display: grid; place-items: center; font-size: var(--text-sm); color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-07 · Invitaciones: canje y código de mostrador</h1>
+      <p class="meta">Mockup para aprobación · design system rev. 1 · <span class="tbd">APROBADO 2026-12-01</span> · Gimnasios, personas y códigos ficticios; el QR es ilustrativo</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <p class="section-title">Socio: sumarse con un código o un QR</p>
+
+    <!-- 1. Ingresar código -->
+    <figure>
+      <div class="phone" aria-label="Ingresar código">
+        <div class="status"></div>
+        <div class="auth">
+          <button class="back">‹ Volver</button>
+          <p class="gymname" data-gym-name>Cadena Norte</p>
+          <h2>Unite a tu gimnasio</h2>
+          <p class="lead">Escribí el código que te dieron en la recepción o escaneá el QR.</p>
+          <div class="field"><label>Código de invitación</label>
+            <div class="code-row">
+              <div class="input focus">CNTRA226</div>
+              <button class="qr-btn" aria-label="Escanear el QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></button>
+            </div>
+            <p class="help">8 letras y números. Tocá el ícono para escanear el QR.</p>
+          </div>
+          <button class="btn btn-primary btn-lg">Unirme</button>
+          <p class="foot">¿No tenés el código? Pedíselo en la recepción de tu gimnasio.</p>
+        </div>
+      </div>
+      <figcaption><b>1. Ingresar código</b> · botón con el ícono de QR al lado del campo. Sin sesión, después de "Unirme" se pide crear la cuenta o ingresar</figcaption>
+    </figure>
+
+    <!-- 2. Error y carga -->
+    <figure>
+      <div class="phone" aria-label="Código con error">
+        <div class="status"></div>
+        <div class="auth">
+          <button class="back">‹ Volver</button>
+          <p class="gymname" data-gym-name>Cadena Norte</p>
+          <h2>Unite a tu gimnasio</h2>
+          <div class="alert" role="alert"><span aria-hidden="true">!</span><span>Este código venció. Pedile uno nuevo a tu gimnasio.</span></div>
+          <div class="field"><label>Código de invitación</label>
+            <div class="code-row">
+              <div class="input err">VENCDA26</div>
+              <button class="qr-btn" aria-label="Escanear el QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" disabled><span class="spin" aria-hidden="true"></span>Uniéndote…</button>
+          <p class="help">Otros mensajes: "No encontramos ese código…", "Este código ya no tiene lugares disponibles…", "Demasiados intentos…".</p>
+        </div>
+      </div>
+      <figcaption><b>2. Error y carga</b> · un código de otro gimnasio muestra "No encontramos ese código"</figcaption>
+    </figure>
+
+    <!-- 3. Escáner -->
+    <figure>
+      <div class="phone" aria-label="Escanear QR">
+        <div class="camera">
+          <div class="cam-top"><span>‹ Volver</span><span>Linterna</span></div>
+          <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p>Apuntá al QR de tu gimnasio</p>
+          <button class="cam-link">Escribir el código</button>
+        </div>
+      </div>
+      <figcaption><b>3. Escanear el QR</b> · al leerlo, canjea solo y pasa a las pestañas</figcaption>
+    </figure>
+
+    <!-- 4. Permiso denegado -->
+    <figure>
+      <div class="phone" aria-label="Sin permiso de cámara">
+        <div class="status"></div>
+        <div class="state">
+          <span class="ico ico-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/><path d="M3 3l18 18"/></svg></span>
+          <h2>No podemos usar la cámara</h2>
+          <p>Para escanear el QR, permití el acceso a la cámara en la configuración. También podés escribir el código.</p>
+          <div class="btns">
+            <button class="btn btn-primary btn-lg">Escribir el código</button>
+            <button class="btn btn-ghost">Abrir configuración</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>4. Sin permiso de cámara</b></figcaption>
+    </figure>
+
+    <!-- 5. Sin membresía con botón activo -->
+    <figure>
+      <div class="phone" aria-label="Todavía no sos parte">
+        <div class="status"></div>
+        <div class="state">
+          <span class="ico ico-acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="4"/><path d="M3 21c1-4 4-6 7-6s4 .8 5 2"/><path d="M19 14v6M16 17h6"/></svg></span>
+          <h2>Todavía no sos parte de <span data-gym-name>Cadena Norte</span></h2>
+          <p>Ingresaste con <b>valentina@ejemplo.test</b>, pero esa cuenta no es socia de este gimnasio. Pedile a la recepción un código de invitación.</p>
+          <div class="btns">
+            <button class="btn btn-primary btn-lg">Tengo un código de invitación</button>
+            <button class="btn btn-ghost">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>5. Todavía no sos parte</b> · el botón ahora está activo y lleva a la pantalla 1</figcaption>
+    </figure>
+
+    <p class="section-title">Admin de sede y Jefe de Administradores: código de mostrador</p>
+
+    <!-- 6. Perfil del admin -->
+    <figure>
+      <div class="phone" aria-label="Perfil del admin">
+        <div class="status"></div>
+        <div class="scroll">
+          <div class="perfil-hdr"><span class="avatar">AC</span><div><h2 class="title" style="font-size:var(--text-xl)">Ana Admin Centro</h2><p class="sub">admin.centro1@ejemplo.test</p></div></div>
+          <p class="section-label">Mi gimnasio</p>
+          <div class="list">
+            <div class="row"><span><span data-gym-name>Cadena Norte</span><small>Administradora de sede</small></span></div>
+            <div class="row col"><span>Mis sedes</span><span class="chips"><span class="chip acc">Centro</span></span></div>
+          </div>
+          <p class="section-label">Socios</p>
+          <div class="list">
+            <div class="row"><span>Generar código de invitación<small>Para que se sumen en la recepción</small></span><span class="chev">›</span></div>
+          </div>
+          <p class="section-label">Preferencias</p>
+          <div class="list">
+            <div class="row"><span>Tema</span><span class="seg"><button data-tema="dark" aria-pressed="true">Oscuro</button><button data-tema="light" aria-pressed="false">Claro</button></span></div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Entrenamiento</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9 3h6"/></svg>Nutrición</button>
+          <button class="tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>6. Perfil del admin</b> · la fila aparece solo para el Jefe y los admins de sede; entrenadores y socios no la ven</figcaption>
+    </figure>
+
+    <!-- 7. Elegir sede (Jefe) -->
+    <figure>
+      <div class="phone" aria-label="Elegir sede">
+        <div class="status"></div>
+        <div class="scroll" aria-hidden="true">
+          <div class="perfil-hdr"><span class="avatar">JN</span><div><h2 class="title" style="font-size:var(--text-xl)">Julián Jefe Norte</h2></div></div>
+        </div>
+        <div class="overlay">
+          <div class="sheet" role="dialog" aria-label="¿Para qué sede?">
+            <span class="grab"></span>
+            <h3>¿Para qué sede es el código?</h3>
+            <div class="sedes-opts">
+              <button class="opt" aria-checked="false" role="radio"><span class="grow">Centro<small>Calle Ficticia 100</small></span><span class="check">✓</span></button>
+              <button class="opt" aria-checked="false" role="radio"><span class="grow">Norte<small>Calle Ficticia 200</small></span><span class="check">✓</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>7. Elegir la sede</b> · solo si tiene más de una (el Jefe ve todas las de la cadena)</figcaption>
+    </figure>
+
+    <!-- 8. Código de mostrador -->
+    <figure>
+      <div class="phone" aria-label="Código de mostrador">
+        <div class="status"></div>
+        <div class="auth" style="gap:var(--space-4)">
+          <button class="back">‹ Cerrar</button>
+          <h2 class="center">Escaneá para sumarte</h2>
+          <p class="lead center"><span data-gym-name>Cadena Norte</span> · sede Centro</p>
+          <div class="qr" role="img" aria-label="QR de la invitación (ilustrativo)">
+            <svg viewBox="0 0 21 21" shape-rendering="crispEdges"><g fill="#000">
+              <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2z" fill-rule="evenodd"/>
+              <path d="M8 0h1v1H8zM10 1h2v1h-2zM9 3h1v2H9zM11 4h2v1h-2zM8 6h1v1H8zM10 6h1v2h-1zM12 6h1v1h-1zM0 8h2v1H0zM3 8h1v2H3zM5 9h2v1H5zM8 8h2v1H8zM11 8h1v3h-1zM13 9h2v1h-2zM16 8h1v1h-1zM18 8h3v1h-3zM1 10h1v2H1zM6 11h3v1H6zM9 10h1v1H9zM14 11h1v2h-1zM17 10h2v2h-2zM20 11h1v1h-1zM0 12h1v1H0zM3 12h2v1H3zM8 12h2v2H8zM12 12h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM8 15h1v1H8zM10 14h2v1h-2zM13 14h1v2h-1zM15 15h2v1h-2zM18 15h1v2h-1zM9 17h2v1H9zM12 17h1v1h-1zM14 17h3v1h-3zM20 17h1v2h-1zM8 19h1v2H8zM10 19h3v1h-3zM15 19h2v2h-2zM18 20h2v1h-2z"/>
+            </g></svg>
+          </div>
+          <p class="big-code">MSTR DR26</p>
+          <span class="pill"><i aria-hidden="true"></i>Activo · usos ilimitados</span>
+          <p class="help center">El código deja de funcionar cuando cerrás esta pantalla. La pantalla se mantiene encendida.</p>
+          <button class="btn btn-secondary btn-lg">Cerrar código</button>
+        </div>
+      </div>
+      <figcaption><b>8. Código de mostrador</b> · QR y código grande; si la app se cierra de golpe, vence solo a los 15 minutos</figcaption>
+    </figure>
+
+    <p class="section-title">Web pública · /invitacion/&lt;código&gt; (marca de la plataforma)</p>
+
+    <!-- 9. Landing -->
+    <figure class="wide">
+      <div class="web marca-plataforma" aria-label="Landing de invitación">
+        <div class="webbar"><i></i><i></i><i></i><span class="url">panel.ejemplo.test/invitacion/CNTRA226</span></div>
+        <div class="webcenter">
+          <div class="webcard">
+            <span class="logo" role="img" aria-label="Logo provisorio de la plataforma"></span>
+            <h2>Te invitaron a sumarte a tu gimnasio</h2>
+            <ol class="steps">
+              <li><b>Descargá la app de tu gimnasio</b> (buscala por su nombre en tu tienda).</li>
+              <li><b>Creá tu cuenta</b> o ingresá.</li>
+              <li>Tocá <b>"Tengo un código de invitación"</b> y escribí este código:</li>
+            </ol>
+            <div class="copybox"><b>CNTRA226</b><button class="btn btn-secondary" style="width:auto">Copiar</button></div>
+            <div class="stores"><span class="store">App Store (TBD)</span><span class="store">Google Play (TBD)</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>9. Landing /invitacion/CNTRA226</b> · la misma página para cualquier código: no revela si existe ni de qué gimnasio es. Enlaces a las tiendas en C-49</figcaption>
+    </figure>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      var tema = document.getElementById("theme").value;
+      root.setAttribute("data-theme", tema);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+      document.querySelectorAll("[data-tema]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tema === tema)); });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

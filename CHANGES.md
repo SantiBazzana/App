@@ -326,11 +326,11 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-07] `invitaciones-canje-alta`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Edge Function `canjear-invitacion`: valida vencimiento y usos, crea `membresia` e incrementa `usos` en una transacción; idempotente si ya es socio (Flujo 1).
-  - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; rate limit por IP y usuario.
+  - RPC `canjear_invitacion` (no Edge Function, decisión del usuario 2026-12-01): valida vencimiento y usos, crea `membresia` e incrementa `usos` en una transacción; idempotente si ya es socio (Flujo 1).
+  - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; límite de intentos fallidos por usuario.
+  - Código de mostrador temporal para el Jefe y los admins de sede (pedido del usuario): usos ilimitados, QR en pantalla, se anula al cerrarla.
   - **Invitación atada a email** (RN-AU-06): solo la canjea una cuenta con ese email verificado. Al registrarse con un email que tiene una invitación pendiente, el canje es automático, sin escribir el código.
-  - Servicio de envío de mails transaccionales con la marca de la cadena (proveedor a definir acá; secretos solo en servidor).
-  - Móvil: ingreso de código y escaneo de QR (expo-camera) desde la bienvenida y desde "Todavía no sos parte de…" (C-51); solo se aceptan invitaciones de la cadena de la app (DD-13); errores claros (vencido, agotado, inexistente, de otro gimnasio) y refresh de claims (US-002).
+  - Móvil: ingreso de código y escaneo de QR (expo-camera) desde la bienvenida y desde "Todavía no sos parte de…" (C-51); solo se aceptan invitaciones de la cadena de la app (DD-13); errores claros (vencido, agotado, inexistente; un código de otro gimnasio se informa como inexistente) y refresh de claims (US-002).
   - Web: landing pública `/invitacion/[codigo]` con la marca del gimnasio y enlaces a las tiendas.
   - Continuación hacia el onboarding de consentimientos (C-06).
   - Tests: carrera de dos canjes simultáneos con el último uso, código vencido, mismo usuario dos veces, aislamiento entre gimnasios, invitación atada a email canjeada por otra cuenta (rechazada) y canje automático al registrarse con el email invitado.
@@ -352,6 +352,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
     - generar una invitación de un uso por email y mandar los mails;
     - ver el avance (sumados y pendientes) y reenviar.
   - Server Actions con service role solo en servidor; verificación de `es_superadmin` en cada acción; log de acciones de superadmin.
+  - Servicio de envío de mails transaccionales con la marca de la cadena (movido desde C-07; proveedor a definir acá; secretos solo en servidor), para las invitaciones individuales.
   - Script CLI equivalente documentado como alternativa (`pnpm tools:crear-gimnasio`).
   - Checklist de alta de un cliente nuevo (DD-13): archivo en `apps/mobile/clientes/`, slug de la cadena, assets de marca y cuentas de tienda del gimnasio.
   - Tests: usuario no superadmin recibe 403, creación de gimnasio e invitación end-to-end.

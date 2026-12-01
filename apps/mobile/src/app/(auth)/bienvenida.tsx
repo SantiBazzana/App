@@ -41,7 +41,7 @@ export default function Bienvenida() {
         <View style={{ gap: tokens.space3 }}>
           {/* Login real en C-05; hasta entonces, en desarrollo, ingreso con usuarios del seed. */}
           <Boton etiqueta={t("bienvenida.ingresar")} grande onPress={() => router.push("/ingresar")} />
-          <Boton etiqueta={t("bienvenida.tengoCodigo")} variante="secundario" grande disabled />
+          <Boton etiqueta={t("bienvenida.tengoCodigo")} variante="secundario" grande onPress={() => router.push("/codigo")} />
           <Texto tamanio="xs" tono="subtle" centrado>{t("bienvenida.legal")}</Texto>
         </View>
       </View>

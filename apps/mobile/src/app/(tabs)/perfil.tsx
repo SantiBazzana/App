@@ -1,9 +1,11 @@
 import { etiquetas } from "@app/shared";
+import { router } from "expo-router";
 import { View } from "react-native";
 import { Chip, EtiquetaSeccion, FilaLista, Lista, SelectorSegmentado } from "@/componentes/Basicos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { puedeInvitar, sedesParaInvitar } from "@/lib/invitaciones";
 import { usePreferencias } from "@/estado/preferencias";
 import { useSesion } from "@/estado/sesion";
 import { t } from "@/i18n/t";
@@ -15,6 +17,14 @@ const ESCALAS = [
   { valor: 1.15, etiqueta: t("perfil.tamanos.grande"), etiquetaAccesible: t("perfil.tamanosAccesibles.grande") },
   { valor: 1.3, etiqueta: t("perfil.tamanos.muyGrande"), etiquetaAccesible: t("perfil.tamanosAccesibles.muyGrande") },
 ] as const satisfies readonly { valor: EscalaTexto; etiqueta: string; etiquetaAccesible: string }[];
+
+/** Un código para la única sede, o primero la hoja para elegir la sede (mockup 6 y 7). */
+async function generarCodigo(gimnasioId: string, usuarioId: string, roles: readonly string[]) {
+  const sedes = await sedesParaInvitar(gimnasioId, usuarioId, roles);
+  const [unica] = sedes;
+  if (sedes.length === 1 && unica) router.push({ pathname: "/codigo-mostrador", params: { sede: unica.id, nombreSede: unica.nombre } });
+  else if (sedes.length > 1) router.push({ pathname: "/elegir-sede", params: { sedes: JSON.stringify(sedes) } });
+}
 
 function iniciales(nombre: string | null, apellido: string | null): string {
   return `${nombre?.[0] ?? ""}${apellido?.[0] ?? ""}`.toUpperCase() || "·";
@@ -75,6 +85,21 @@ export default function Perfil() {
           <FilaLista primera titulo={t("perfil.sinGimnasio")} />
         )}
       </Lista>
+
+      {cadena && sesion && puedeInvitar(cadena.roles) ? (
+        <>
+          <EtiquetaSeccion>{t("mostrador.seccion")}</EtiquetaSeccion>
+          <Lista>
+            <FilaLista
+              primera
+              titulo={t("mostrador.generar")}
+              subtitulo={t("mostrador.generarAyuda")}
+              testID="generar-codigo"
+              onPress={() => void generarCodigo(cadena.id, sesion.user.id, cadena.roles)}
+            />
+          </Lista>
+        </>
+      ) : null}
 
       <EtiquetaSeccion>{t("perfil.preferencias")}</EtiquetaSeccion>
       <Lista>

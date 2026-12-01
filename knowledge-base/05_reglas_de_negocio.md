@@ -19,7 +19,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 ## Dominio: Autenticación (RN-AU)
 - **RN-AU-01**: Login con email y contraseña, Google o Apple. En iOS, si se ofrece Google, también Apple.
 - **RN-AU-02**: El alta al gimnasio es por invitación: código, enlace o QR. Sin invitación válida no hay membresía.
-- **RN-AU-03**: Una invitación tiene vencimiento y cantidad de usos; al canjearla se crea la membresía con el rol de la invitación.
+- **RN-AU-03**: Una invitación tiene vencimiento y cantidad de usos; al canjearla se crea la membresía con el rol de la invitación. La cantidad de usos puede ser ilimitada solo en el código de mostrador temporal (C-07): lo abre el Jefe o un admin de sede, vale para una sede, se anula al cerrarlo y vence a los 15 minutos sin renovarse. El canje vive en una RPC transaccional con límite de 10 intentos fallidos cada 15 minutos por usuario; un código de otro gimnasio se informa como inexistente.
 - **RN-AU-05**: Pueden invitar el Jefe de Administradores (cualquier sede de su cadena) y el administrador de sede (solo sus sedes). Los entrenadores no invitan. PA-20 y PA-14 resueltas el 2026-11-30.
 - **RN-AU-06**: **Alta masiva de socios** (decisión del usuario, 2026-11-30, opción "un código por persona"):
   - se sube un listado de socios activos (nombre, email, sede) y se crea **una invitación de un solo uso por persona, atada a su email**;
