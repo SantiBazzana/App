@@ -324,7 +324,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-04, PA-03, PA-09
 
 ### [C-07] `invitaciones-canje-alta`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-01, PR #13, archivado en `openspec/changes/archive/2026-12-01-c-07-invitaciones-canje-alta/`). Pendiente manual: escáner con cámara real en un development build.
 - **Scope**:
   - RPC `canjear_invitacion` (no Edge Function, decisión del usuario 2026-12-01): valida vencimiento y usos, crea `membresia` e incrementa `usos` en una transacción; idempotente si ya es socio (Flujo 1).
   - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; límite de intentos fallidos por usuario.
