@@ -250,7 +250,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `design-system/README.md` y `design-system/tokens.css`
 
 ### [C-04] `mobile-shell-theming-i18n`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-11-30, PR #7, archivado en `openspec/changes/archive/2026-11-30-c-04-mobile-shell-theming-i18n/`)
 - **Scope**:
   - Estructura `apps/mobile`: Expo Router con grupos `(auth)` y `(tabs)/inicio|entrenamiento|nutricion|perfil` (cuatro pestañas, IN-06), pantallas vacías con estados vacíos.
   - Theming por tokens: tema oscuro/claro, tamaño de texto, colores de acento del gimnasio activo inyectados en runtime (RN-TE-03) con valores por defecto de la plataforma.
