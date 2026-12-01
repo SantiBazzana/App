@@ -286,7 +286,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Patrones, §Variables de entorno
 
 ### [C-05] `auth-email-google-apple`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-01, PR #11, archivado en `openspec/changes/archive/2026-12-01-c-05-auth-email-google-apple/`). Pendiente manual: prueba real de Google y Apple con credenciales (C-49).
 - **Scope**:
   - Supabase Auth: email y contraseña, Google OAuth, Sign in with Apple (obligatorio en iOS si hay Google, RN-AU-01); recuperar contraseña por email.
   - Móvil: pantallas bienvenida, registro, login, recuperar contraseña (US-001), dentro de la app de una cadena (DD-13: reemplazan el ingreso de desarrollo de C-04); refresh de JWT y cierre de sesión.
