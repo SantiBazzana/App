@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "gimnasio": {
+            "consentimiento": {
+                  Row: {
+                    "gimnasio_id": string,"id": string,"ip": string | null,"otorgado_en": string,"retirado_en": string | null,"tipo": Database["public"]['Enums']["tipo_consentimiento"],"user_agent": string | null,"usuario_id": string,"version_texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "gimnasio_id": string,"id"?: string,"ip"?: string | null,"otorgado_en"?: string,"retirado_en"?: string | null,"tipo": Database["public"]['Enums']["tipo_consentimiento"],"user_agent"?: string | null,"usuario_id": string,"version_texto": string
+                  }
+                  Update: {
+                    "gimnasio_id"?: string,"id"?: string,"ip"?: string | null,"otorgado_en"?: string,"retirado_en"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_consentimiento"],"user_agent"?: string | null,"usuario_id"?: string,"version_texto"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consentimiento_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consentimiento_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gimnasio": {
                   Row: {
                     "actualizado_en": string,"color_acento": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"zona_horaria": string
                   }
@@ -290,6 +316,9 @@ isOneToOne: false
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
+"otorgar_consentimiento":
+{ Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
+                           },
 "personas_de_mi_alcance":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"roles": (Database["public"]['Enums']["rol_membresia"])[],"sedes": (string)[],"usuario_id": string
@@ -304,6 +333,9 @@ isOneToOne: false
 "renovar_codigo_mostrador":
 { Args: { "p_id": string }; Returns: string
                            },
+"retirar_consentimiento":
+{ Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"] }; Returns: undefined
+                           },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string
@@ -311,7 +343,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","unidad_peso": "kg"|"lb"
+            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor","unidad_peso": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -431,7 +463,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"unidad_peso": ["kg", "lb"]
+            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor"],"unidad_peso": ["kg", "lb"]
           }
         }
 } as const

@@ -19,28 +19,46 @@ describe("Requirement: Color de la cadena activa (color de la app)", () => {
 
 describe("Qué pantalla corresponde (design D7)", () => {
   it("Mientras no se conoce el estado del servicio: cargando", () => {
-    expect(pantallaSegun({ servicio: null, conSesion: false, membresia: "cargando" })).toBe("cargando");
+    expect(pantallaSegun({ servicio: null, conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("cargando");
   });
 
   it("Cadena de baja: servicio finalizado, con o sin sesión", () => {
-    expect(pantallaSegun({ servicio: "baja", conSesion: false, membresia: "cargando" })).toBe("servicio-finalizado");
-    expect(pantallaSegun({ servicio: "baja", conSesion: true, membresia: "si" })).toBe("servicio-finalizado");
+    expect(pantallaSegun({ servicio: "baja", conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("servicio-finalizado");
+    expect(pantallaSegun({ servicio: "baja", conSesion: true, membresia: "si", legal: "al-dia" })).toBe("servicio-finalizado");
   });
 
   it("Sin sesión: parte pública", () => {
-    expect(pantallaSegun({ servicio: "activo", conSesion: false, membresia: "cargando" })).toBe("publica");
+    expect(pantallaSegun({ servicio: "activo", conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("publica");
   });
 
   it("Con sesión, mientras se busca la membresía: cargando", () => {
-    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "cargando" })).toBe("cargando");
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "cargando", legal: "al-dia" })).toBe("cargando");
   });
 
   it("Persona de otra cadena: sin membresía", () => {
-    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "no" })).toBe("sin-membresia");
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "no", legal: "al-dia" })).toBe("sin-membresia");
   });
 
   it("Socio de la cadena, activa o suspendida: pestañas", () => {
-    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "si" })).toBe("pestanas");
-    expect(pantallaSegun({ servicio: "suspendido", conSesion: true, membresia: "si" })).toBe("pestanas");
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "si", legal: "al-dia" })).toBe("pestanas");
+    expect(pantallaSegun({ servicio: "suspendido", conSesion: true, membresia: "si", legal: "al-dia" })).toBe("pestanas");
+  });
+});
+
+describe("Requirement: Términos y privacidad obligatorios (C-06)", () => {
+  it("Mientras se cargan los consentimientos: cargando", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "si", legal: "cargando" })).toBe("cargando");
+  });
+
+  it("Primer ingreso o versión nueva: onboarding legal antes de las pestañas", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "si", legal: "pendiente" })).toBe("onboarding-legal");
+  });
+
+  it("Cadena suspendida: no se pueden otorgar, así que muestra las pestañas en solo lectura", () => {
+    expect(pantallaSegun({ servicio: "suspendido", conSesion: true, membresia: "si", legal: "pendiente" })).toBe("pestanas");
+  });
+
+  it("Sin membresía, el estado legal no importa", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "no", legal: "pendiente" })).toBe("sin-membresia");
   });
 });

@@ -55,4 +55,10 @@ export const textos = {
     prontoTitulo: "El panel llega pronto",
     prontoTexto: "Ya podés ingresar. La gestión de socios, rutinas y desafíos se suma en las próximas versiones.",
   },
+  legal: {
+    ingresar: "Ingresar al panel",
+    documentos: "Documentos legales",
+    provisorio: "Texto provisorio",
+    version: "Versión {version} · actualizado el {fecha}",
+  },
 } as const;

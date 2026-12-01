@@ -152,15 +152,33 @@ export function CampoTexto({ etiqueta, error, accesorio, ayuda, style, onFocus, 
   );
 }
 
-export function Interruptor({ valor, onCambio, etiqueta }: { valor: boolean; onCambio: (v: boolean) => void; etiqueta: string }) {
+export function Interruptor({
+  valor,
+  onCambio,
+  etiqueta,
+  deshabilitado = false,
+  testID,
+}: {
+  valor: boolean;
+  onCambio: (v: boolean) => void;
+  etiqueta: string;
+  deshabilitado?: boolean;
+  testID?: string;
+}) {
   const { tokens } = useApariencia();
   return (
     <Switch
       accessibilityLabel={etiqueta}
+      accessibilityState={{ checked: valor, disabled: deshabilitado }}
+      testID={testID}
       value={valor}
+      disabled={deshabilitado}
+      style={deshabilitado ? { opacity: 0.4 } : undefined}
       onValueChange={onCambio}
       trackColor={{ false: tokens.colorSurface3, true: tokens.brandAccent }}
       thumbColor={valor ? tokens.brandOnAccent : tokens.colorText}
+      // react-native-web ignora thumbColor al estar activado y usa su verde por defecto.
+      {...(Platform.OS === "web" ? ({ activeThumbColor: tokens.brandOnAccent } as object) : null)}
     />
   );
 }

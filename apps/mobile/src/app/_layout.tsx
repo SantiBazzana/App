@@ -4,6 +4,7 @@ import { type ReactNode } from "react";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CadenaDeLaAppProvider, useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { ConsentimientosProvider, useConsentimientos } from "@/estado/consentimientos";
 import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
 import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
 import { SesionProvider, useSesion } from "@/estado/sesion";
@@ -28,7 +29,8 @@ function Navegacion() {
   const { tokens, tema } = useApariencia();
   const { sesion, cargando } = useSesion();
   const { servicio, membresia } = useCadenaDeLaApp();
-  const pantalla = cargando ? "cargando" : pantallaSegun({ servicio, conSesion: !!sesion, membresia });
+  const { legal } = useConsentimientos();
+  const pantalla = cargando ? "cargando" : pantallaSegun({ servicio, conSesion: !!sesion, membresia, legal });
   if (pantalla === "cargando") return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
   return (
     <>
@@ -44,7 +46,13 @@ function Navegacion() {
             options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [0.4, 0.8] }}
           />
           <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="privacidad" />
         </Stack.Protected>
+        <Stack.Protected guard={pantalla === "onboarding-legal"}>
+          <Stack.Screen name="antes-de-empezar" />
+        </Stack.Protected>
+        {/* Texto legal completo: estático y público, se abre desde el onboarding y desde Privacidad. */}
+        <Stack.Screen name="legal/[documento]" />
         <Stack.Protected guard={pantalla === "sin-membresia"}>
           <Stack.Screen name="sin-membresia" />
           <Stack.Screen name="canjear" />
@@ -62,11 +70,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SesionProvider>
         <CadenaDeLaAppProvider>
-          <PreferenciasProvider>
-            <Apariencia>
-              <Navegacion />
-            </Apariencia>
-          </PreferenciasProvider>
+          <ConsentimientosProvider>
+            <PreferenciasProvider>
+              <Apariencia>
+                <Navegacion />
+              </Apariencia>
+            </PreferenciasProvider>
+          </ConsentimientosProvider>
         </CadenaDeLaAppProvider>
       </SesionProvider>
     </SafeAreaProvider>

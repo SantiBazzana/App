@@ -2,7 +2,9 @@
 
 export type EstadoServicio = "activo" | "suspendido" | "baja";
 export type EstadoMembresia = "cargando" | "si" | "no";
-export type PantallaRaiz = "cargando" | "servicio-finalizado" | "publica" | "sin-membresia" | "pestanas";
+/** Términos y privacidad vigentes aceptados en la cadena (C-06). */
+export type EstadoLegal = "cargando" | "al-dia" | "pendiente";
+export type PantallaRaiz = "cargando" | "servicio-finalizado" | "publica" | "sin-membresia" | "onboarding-legal" | "pestanas";
 
 const COLOR_VALIDO = /^#[0-9a-f]{6}$/;
 
@@ -16,14 +18,19 @@ export function pantallaSegun({
   servicio,
   conSesion,
   membresia,
+  legal,
 }: {
   servicio: EstadoServicio | null;
   conSesion: boolean;
   membresia: EstadoMembresia;
+  legal: EstadoLegal;
 }): PantallaRaiz {
   if (servicio === null) return "cargando";
   if (servicio === "baja") return "servicio-finalizado";
   if (!conSesion) return "publica";
   if (membresia === "cargando") return "cargando";
-  return membresia === "si" ? "pestanas" : "sin-membresia";
+  if (membresia === "no") return "sin-membresia";
+  if (legal === "cargando") return "cargando";
+  // Con la cadena suspendida no se puede otorgar nada (solo lectura): no se traba a la persona en el onboarding.
+  return legal === "pendiente" && servicio !== "suspendido" ? "onboarding-legal" : "pestanas";
 }

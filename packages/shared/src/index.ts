@@ -79,6 +79,18 @@ export {
   type CuestionarioNutricional,
 } from "./validacion/cuestionario";
 
+// Legal (textos provisorios hasta la revisión legal de C-49)
+export {
+  CONSENTIMIENTOS_OPCIONALES,
+  DOCUMENTOS_LEGALES,
+  textoDeConsentimiento,
+  versionVigente,
+  type DocumentoLegal,
+  type SeccionLegal,
+  type TextoConsentimiento,
+  type TipoConsentimientoOpcional,
+} from "./legal/textos";
+
 // Unidades (solo presentación)
 export {
   KG_POR_LB,

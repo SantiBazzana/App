@@ -15,12 +15,19 @@ const mockEstado: {
   updates: Record<string, unknown>[];
 } = { sesion: null, escuchas: new Set(), servicio: "activo", membresias: [], perfil: {}, updates: [] };
 
+// C-06: términos, privacidad y registro nutricional vigentes: estos tests son de pestañas, no de consentimientos.
+const mockLegalAlDia = () => {
+  const { versionVigente } = jest.requireActual<typeof import("@app/shared")>("@app/shared");
+  return (["terminos", "privacidad", "registro_nutricional"] as const).map((tipo) => ({ tipo, version_texto: versionVigente(tipo), otorgado_en: "2026-12-01T12:00:00Z" }));
+};
+
 jest.mock("@/lib/supabase", () => {
   const consulta = (tabla: string) => {
     let modo: "select" | "update" = "select";
     const q = {
       select: () => q,
       eq: () => q,
+      is: () => q,
       update: (valores: Record<string, unknown>) => {
         modo = "update";
         mockEstado.updates.push(valores);
@@ -29,7 +36,7 @@ jest.mock("@/lib/supabase", () => {
       maybeSingle: () => Promise.resolve({ data: mockEstado.perfil, error: null }),
       then: (ok: (r: unknown) => unknown) =>
         Promise.resolve(
-          modo === "update" ? { error: null } : { data: tabla === "membresia" ? mockEstado.membresias : [], error: null },
+          modo === "update" ? { error: null } : { data: tabla === "membresia" ? mockEstado.membresias : tabla === "consentimiento" ? mockLegalAlDia() : [], error: null },
         ).then(ok),
     };
     return q;

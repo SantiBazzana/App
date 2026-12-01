@@ -1,0 +1,165 @@
+// Textos legales y de consentimientos (C-06, D4). La app y la web muestran exactamente esto.
+//
+// PROVISORIOS: escritos para el MVP, sin revisión legal. Antes del lanzamiento (C-49) los
+// reemplaza un abogado; al cambiar un texto se cambia su `version` y la app vuelve a pedir
+// la aceptación (términos y privacidad) o muestra el texto nuevo al activar un consentimiento.
+
+import type { TipoConsentimiento } from "../dominio/enums";
+
+export interface SeccionLegal {
+  readonly titulo: string;
+  readonly parrafos: readonly string[];
+}
+
+export interface DocumentoLegal {
+  readonly tipo: "terminos" | "privacidad";
+  readonly version: string;
+  readonly provisorio: boolean;
+  readonly titulo: string;
+  readonly actualizado: string;
+  readonly secciones: readonly SeccionLegal[];
+}
+
+export type TipoConsentimientoOpcional = Exclude<
+  TipoConsentimiento,
+  "terminos" | "privacidad" | "autorizacion_tutor"
+>;
+
+export interface TextoConsentimiento {
+  readonly tipo: TipoConsentimientoOpcional;
+  readonly version: string;
+  readonly resumen: string;
+  readonly detalle: readonly string[];
+}
+
+const terminos: DocumentoLegal = {
+  tipo: "terminos",
+  version: "2026-12-provisorio-1",
+  provisorio: true,
+  titulo: "Términos y condiciones",
+  actualizado: "2026-12-01",
+  secciones: [
+    {
+      titulo: "Qué es esta app",
+      parrafos: [
+        "Es la app de tu gimnasio para registrar entrenamientos, seguir tu progreso y, si lo activás, llevar un registro de lo que comés.",
+        "La ofrece tu gimnasio. Tu cuenta y tus datos en esta app son de esta cadena: no se comparten con apps de otros gimnasios.",
+      ],
+    },
+    {
+      titulo: "Tu cuenta",
+      parrafos: [
+        "Sos responsable de mantener segura tu contraseña y de que los datos que cargás sean tuyos y correctos.",
+        "Podés dejar de usar la app cuando quieras. Pedir la baja o el borrado de tu cuenta no afecta tu relación con el gimnasio.",
+      ],
+    },
+    {
+      titulo: "Salud",
+      parrafos: [
+        "La app no reemplaza la consulta con un médico, nutricionista u otro profesional de la salud. Las metas y cálculos son orientativos.",
+        "Antes de empezar una rutina o un cambio de alimentación, consultá con un profesional.",
+      ],
+    },
+    {
+      titulo: "Uso aceptable",
+      parrafos: [
+        "No uses la app para cargar datos de otras personas sin su permiso ni para intentar acceder a información que no es tuya.",
+      ],
+    },
+    {
+      titulo: "Cambios",
+      parrafos: [
+        "Si cambian estos términos te lo vamos a avisar en la app y te vamos a pedir que los aceptes de nuevo.",
+      ],
+    },
+  ],
+};
+
+const privacidad: DocumentoLegal = {
+  tipo: "privacidad",
+  version: "2026-12-provisorio-1",
+  provisorio: true,
+  titulo: "Política de privacidad",
+  actualizado: "2026-12-01",
+  secciones: [
+    {
+      titulo: "Qué datos guardamos",
+      parrafos: [
+        "Tu nombre, email, fecha de nacimiento y sexo; tus sedes; tus entrenamientos; y, solo si lo activás, tu registro de comidas y las fotos que mandes para analizar.",
+        "De cada consentimiento guardamos la versión del texto, la fecha, la IP y el dispositivo.",
+      ],
+    },
+    {
+      titulo: "Quién los ve",
+      parrafos: [
+        "Vos. Tu entrenador ve tus entrenamientos solo si activás «Compartir con mi entrenador».",
+        "El gimnasio no ve tu alimentación: solo recibe números de uso de la app, sin datos de cada persona.",
+        "Un profesional externo ve solo lo que le compartas y por el tiempo que elijas.",
+      ],
+    },
+    {
+      titulo: "Tus derechos",
+      parrafos: [
+        "Podés ver, corregir, exportar o pedir que borremos tus datos (Ley 25.326 de Protección de Datos Personales).",
+        "Podés retirar cualquier consentimiento opcional en Perfil → Privacidad. El acceso se corta en el momento.",
+      ],
+    },
+    {
+      titulo: "Menores de edad",
+      parrafos: [
+        "Si tenés menos de 18 años, el registro de comidas necesita la autorización de tu madre, padre o tutor.",
+      ],
+    },
+  ],
+};
+
+export const DOCUMENTOS_LEGALES = { terminos, privacidad } as const;
+
+export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
+  {
+    tipo: "registro_nutricional",
+    version: "2026-12-provisorio-1",
+    resumen: "Guardar lo que comés para calcular tus calorías y macros.",
+    detalle: [
+      "Activa la pestaña Nutrición. Tus comidas las ves vos; el gimnasio no las ve.",
+      "Si tenés menos de 18 años necesitás la autorización de tu madre, padre o tutor.",
+    ],
+  },
+  {
+    tipo: "fotos_ia",
+    version: "2026-12-provisorio-1",
+    resumen: "Analizar con inteligencia artificial las fotos de tus platos.",
+    detalle: [
+      "La foto se envía a un servicio de análisis para estimar alimentos y porciones. Siempre podés corregir el resultado.",
+    ],
+  },
+  {
+    tipo: "compartir_entrenador",
+    version: "2026-12-provisorio-1",
+    resumen: "Tu entrenador ve tus entrenamientos.",
+    detalle: [
+      "Solo los entrenadores de tus sedes, y solo tus entrenamientos.",
+      "Tu entrenador no ve tus medidas corporales, tus fotos de progreso ni tus comidas.",
+    ],
+  },
+  {
+    tipo: "compartir_profesional",
+    version: "2026-12-provisorio-1",
+    resumen: "Poder compartir tu progreso con un profesional de la salud.",
+    detalle: [
+      "Vos elegís qué compartís (incluidas medidas y fotos de progreso) y por cuánto tiempo. Lo podés cortar cuando quieras.",
+    ],
+  },
+];
+
+export function textoDeConsentimiento(tipo: TipoConsentimientoOpcional): TextoConsentimiento {
+  const texto = CONSENTIMIENTOS_OPCIONALES.find((c) => c.tipo === tipo);
+  if (!texto) throw new Error(`Falta el texto del consentimiento ${tipo}`);
+  return texto;
+}
+
+/** Versión vigente del texto que se registra al otorgar ese consentimiento. */
+export function versionVigente(tipo: Exclude<TipoConsentimiento, "autorizacion_tutor">): string {
+  if (tipo === "terminos" || tipo === "privacidad") return DOCUMENTOS_LEGALES[tipo].version;
+  return textoDeConsentimiento(tipo).version;
+}
