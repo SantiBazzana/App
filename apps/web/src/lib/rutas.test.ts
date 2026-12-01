@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { destinoSeguro, esRutaPublica, urlDeLogin } from "./rutas";
+
+describe("Requirement: Rutas protegidas del panel web", () => {
+  it.each(["/login", "/recuperar-clave", "/invitacion/ABCD2345", "/compartido/token123", "/privacidad", "/terminos"])(
+    "%s es pública",
+    (ruta) => expect(esRutaPublica(ruta)).toBe(true),
+  );
+
+  it.each(["/", "/panel", "/panel/socios", "/loginx", "/invitacion"])("%s exige sesión", (ruta) => {
+    expect(esRutaPublica(ruta)).toBe(false);
+  });
+
+  it("Ruta protegida sin sesión: va a /login recordando a dónde volver", () => {
+    expect(urlDeLogin("/panel", "")).toBe("/login?siguiente=%2Fpanel");
+    expect(urlDeLogin("/panel/socios", "?pagina=2")).toBe("/login?siguiente=%2Fpanel%2Fsocios%3Fpagina%3D2");
+    expect(urlDeLogin("/", "")).toBe("/login");
+  });
+
+  it("después del ingreso vuelve solo a rutas internas (sin redirecciones abiertas)", () => {
+    expect(destinoSeguro("/panel/socios?pagina=2")).toBe("/panel/socios?pagina=2");
+    expect(destinoSeguro(null)).toBe("/panel");
+    expect(destinoSeguro("https://otro-sitio.test")).toBe("/panel");
+    expect(destinoSeguro("//otro-sitio.test")).toBe("/panel");
+    expect(destinoSeguro("/\\otro-sitio.test")).toBe("/panel");
+    expect(destinoSeguro("/login")).toBe("/panel");
+  });
+});

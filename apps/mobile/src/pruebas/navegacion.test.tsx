@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 // Los tests usan el cliente de desarrollo por defecto: app de "Cadena Norte (dev)" (slug cadena-norte).
@@ -51,6 +51,8 @@ jest.mock("@/lib/supabase", () => {
           return Promise.resolve({ error: null });
         },
         signInWithPassword: () => Promise.resolve({ error: null }),
+        startAutoRefresh: jest.fn(() => Promise.resolve()),
+        stopAutoRefresh: jest.fn(() => Promise.resolve()),
       },
     },
   };
@@ -94,6 +96,21 @@ describe("Requirement: Separación entre parte pública y parte con sesión", ()
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
     await fireEvent.press(await screen.findByTestId("cerrar-sesion"));
+    expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+});
+
+describe("Requirement: Sesión que se renueva y vence", () => {
+  it("Sesión revocada: la app vuelve a la bienvenida", async () => {
+    socioDeNorte();
+    await abrir();
+    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    // La renovación falla del lado del servidor: Supabase emite SIGNED_OUT sin sesión.
+    await act(async () => {
+      mockEstado.sesion = null;
+      mockEstado.escuchas.forEach((cb) => cb("SIGNED_OUT", null));
+    });
     expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
   });

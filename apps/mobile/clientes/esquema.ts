@@ -22,6 +22,16 @@ export const esquemaCliente = z.object({
   colorFondo: z.string().regex(/^#[0-9a-f]{6}$/),
   /** Marca provisoria: los assets todavía son de prueba y se ven como tales. */
   provisorio: z.boolean(),
+  /**
+   * Google Sign-In nativo (C-05, D4). Opcional: sin esto la app no ofrece Google (ni Apple,
+   * que solo es obligatorio en iOS cuando se ofrece Google). Los IDs son públicos (no son secretos).
+   */
+  google: z
+    .object({
+      webClientId: z.string().endsWith(".apps.googleusercontent.com"),
+      iosClientId: z.string().endsWith(".apps.googleusercontent.com").optional(),
+    })
+    .optional(),
   ios: z.object({ bundleIdentifier: z.string().regex(/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/) }),
   android: z.object({ package: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/) }),
 });

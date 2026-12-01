@@ -1,5 +1,5 @@
-import { type ReactNode } from "react";
-import { Pressable, Switch, TextInput, View, type TextInputProps, type ViewProps } from "react-native";
+import { useState, type ReactNode } from "react";
+import { Platform, Pressable, Switch, TextInput, View, type TextInputProps, type TextStyle, type ViewProps } from "react-native";
 import { useApariencia } from "@/tema/apariencia";
 import { Texto } from "./Texto";
 
@@ -97,33 +97,57 @@ export function FilaLista({ titulo, subtitulo, valor, tono = "normal", onPress, 
 export interface CampoTextoProps extends TextInputProps {
   etiqueta: string;
   error?: string;
+  /** Texto de ayuda debajo del campo, cuando no hay error. */
+  ayuda?: string;
+  /** Elemento a la derecha dentro del campo (por ejemplo, "Mostrar"). */
+  accesorio?: ReactNode;
 }
 
+// En la web, el contorno de foco del navegador se reemplaza por el borde de acento del campo.
+// `outlineStyle: "none"` es válido en react-native-web, pero los tipos de RN no lo incluyen.
+const SIN_CONTORNO_WEB = { outlineStyle: "none", outlineWidth: 0 } as unknown as TextStyle;
+
 /** Campo de texto con etiqueta y error; alto mínimo 48. */
-export function CampoTexto({ etiqueta, error, style, ...props }: CampoTextoProps) {
+export function CampoTexto({ etiqueta, error, accesorio, ayuda, style, onFocus, onBlur, ...props }: CampoTextoProps) {
   const { tokens, texto } = useApariencia();
+  const [foco, setFoco] = useState(false);
   return (
     <View style={{ gap: tokens.space1 }}>
       <Texto tamanio="sm" peso="medium">{etiqueta}</Texto>
-      <TextInput
-        accessibilityLabel={etiqueta}
-        placeholderTextColor={tokens.colorTextSubtle}
-        {...props}
-        style={[
-          {
-            minHeight: tokens.touchMin,
-            paddingHorizontal: tokens.space4,
-            borderRadius: tokens.radiusMd,
-            borderWidth: 1,
-            borderColor: error ? tokens.colorDanger : tokens.colorBorder,
-            backgroundColor: tokens.colorSurface2,
-            color: tokens.colorText,
-            fontSize: texto.textMd,
-          },
-          style,
-        ]}
-      />
-      {error ? <Texto tamanio="xs" tono="peligro">{error}</Texto> : null}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          minHeight: tokens.touchMin,
+          borderRadius: tokens.radiusMd,
+          // Foco con el acento (mockup); el contorno propio del navegador se oculta en la web.
+          borderWidth: foco ? 2 : 1,
+          borderColor: error ? tokens.colorDanger : foco ? tokens.brandAccent : tokens.colorBorder,
+          backgroundColor: tokens.colorSurface2,
+          paddingRight: accesorio ? tokens.space2 : 0,
+        }}
+      >
+        <TextInput
+          accessibilityLabel={etiqueta}
+          placeholderTextColor={tokens.colorTextSubtle}
+          {...props}
+          onFocus={(e) => {
+            setFoco(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFoco(false);
+            onBlur?.(e);
+          }}
+          style={[
+            { flex: 1, minHeight: tokens.touchMin, paddingHorizontal: tokens.space4, color: tokens.colorText, fontSize: texto.textMd },
+            Platform.OS === "web" ? SIN_CONTORNO_WEB : null,
+            style,
+          ]}
+        />
+        {accesorio}
+      </View>
+      {error?.trim() ? <Texto tamanio="xs" tono="peligro">{error}</Texto> : ayuda ? <Texto tamanio="xs" tono="muted">{ayuda}</Texto> : null}
     </View>
   );
 }
@@ -234,14 +258,15 @@ export function Aviso({
 }: {
   texto: string;
   titulo?: string;
-  tono?: "info" | "advertencia";
+  tono?: "info" | "advertencia" | "error";
   testID?: string;
 }) {
   const { tokens } = useApariencia();
   const advertencia = tono === "advertencia";
+  const error = tono === "error";
   return (
     <View
-      accessibilityRole={advertencia ? "alert" : "text"}
+      accessibilityRole={advertencia || error ? "alert" : "text"}
       testID={testID}
       style={{
         flexDirection: "row",
@@ -249,12 +274,12 @@ export function Aviso({
         padding: tokens.space3,
         paddingHorizontal: tokens.space4,
         borderRadius: tokens.radiusMd,
-        backgroundColor: advertencia ? tokens.colorWarningSoft : tokens.colorInfoSoft,
+        backgroundColor: error ? tokens.colorDangerSoft : advertencia ? tokens.colorWarningSoft : tokens.colorInfoSoft,
         borderLeftWidth: 3,
-        borderLeftColor: advertencia ? tokens.colorWarning : tokens.colorInfo,
+        borderLeftColor: error ? tokens.colorDanger : advertencia ? tokens.colorWarning : tokens.colorInfo,
       }}
     >
-      <Texto tamanio="sm">{advertencia ? "⚠" : "ℹ"}</Texto>
+      <Texto tamanio="sm">{error ? "!" : advertencia ? "⚠" : "ℹ"}</Texto>
       <View style={{ flexShrink: 1 }}>
         {titulo ? <Texto tamanio="sm" peso="bold">{titulo}</Texto> : null}
         <Texto tamanio="sm">{texto}</Texto>

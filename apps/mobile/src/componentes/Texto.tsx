@@ -2,7 +2,7 @@ import { Text, type TextProps } from "react-native";
 import { useApariencia } from "@/tema/apariencia";
 
 type Tamanio = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "display";
-type Tono = "normal" | "muted" | "subtle" | "acento" | "peligro" | "sobreAcento";
+type Tono = "normal" | "muted" | "subtle" | "acento" | "peligro" | "exito" | "sobreAcento";
 type Peso = "regular" | "medium" | "semibold" | "bold";
 
 const CLAVE: Record<Tamanio, "textXs" | "textSm" | "textMd" | "textLg" | "textXl" | "text2xl" | "text3xl" | "textDisplay"> = {
@@ -33,6 +33,7 @@ export function Texto({ tamanio = "md", tono = "normal", peso = "regular", centr
     subtle: tokens.colorTextSubtle,
     acento: tokens.brandAccentText,
     peligro: tokens.colorDanger,
+    exito: tokens.colorSuccess,
     sobreAcento: tokens.brandOnAccent,
   };
   const pesos: Record<Peso, number> = {
