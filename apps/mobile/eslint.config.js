@@ -14,6 +14,24 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ["dist/*", ".expo/*", "expo-env.d.ts"],
+    // Regla dura 9: ningún color hardcodeado en la app; todo sale de useApariencia() (tokens).
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]",
+          message: "No hardcodees colores: usá los tokens de useApariencia() (regla dura 9).",
+        },
+        {
+          selector: "Literal[value=/^rgba?\\(/]",
+          message: "No hardcodees colores: usá los tokens de useApariencia() (regla dura 9).",
+        },
+      ],
+    },
+  },
+  {
+    ignores: ["dist/*", ".expo/*", "expo-env.d.ts", "jest.setup.ts"],
   },
 ]);
