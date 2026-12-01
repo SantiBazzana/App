@@ -4,16 +4,21 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@app/shared": "workspace:*",
-    "@expo/ui": "~58.0.29",
-    "expo": "~58.0.26",
+    "@app/ui-tokens": "workspace:*",
+    "@expo/ui": "~58.0.30",
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
-    "expo-glass-effect": "~58.0.5",
-    "expo-image": "~58.0.18",
+    "expo-glass-effect": "~58.0.6",
+    "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
-    "expo-router": "~58.0.32",
-    "expo-splash-screen": "~58.0.14",
+    "expo-router": "~58.0.33",
+    "expo-secure-store": "~58.0.3",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
@@ -29,9 +34,13 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.0",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
   },
@@ -42,7 +51,20 @@
     "web": "expo start --web",
     "build": "expo export --platform web",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "testMatch": [
+      "**/src/**/*.test.ts?(x)"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ]
+  }
 }
