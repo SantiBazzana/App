@@ -81,7 +81,7 @@ Un socio SHALL poder agregar y quitar sus sedes habituales entre las sedes activ
 - **THEN** la operación se rechaza con el código `SEDE_CERRADA`
 
 ### Requirement: Socios visibles para un entrenador
-Un entrenador SHALL poder ver a los socios que tengan al menos una sede habitual en común con las sedes donde trabaja **y** que hayan dado el consentimiento de compartir con entrenadores. MUST NO ver socios de otras sedes ni socios sin ese consentimiento.
+Un entrenador SHALL poder ver a los socios que tengan al menos una sede habitual en común con las sedes donde trabaja **y** que hayan dado, en esa cadena, el consentimiento vigente de compartir con el entrenador. MUST NO ver socios de otras sedes ni socios sin ese consentimiento, y MUST dejar de verlos en la consulta siguiente a que lo retiren.
 
 #### Scenario: Sin consentimiento
 - **GIVEN** un socio de la sede Centro que no dio el consentimiento de compartir con entrenadores
@@ -92,6 +92,11 @@ Un entrenador SHALL poder ver a los socios que tengan al menos una sede habitual
 - **GIVEN** un socio de la sede Norte que dio el consentimiento
 - **WHEN** un entrenador que trabaja solo en la sede Centro pide sus socios visibles
 - **THEN** ese socio no aparece
+
+#### Scenario: Con consentimiento
+- **GIVEN** un socio de la sede Centro que dio el consentimiento en su cadena
+- **WHEN** un entrenador de la sede Centro pide sus socios visibles
+- **THEN** ese socio aparece con su nombre y apellido
 
 ### Requirement: Alcance de los administradores
 Un administrador de sede SHALL ver las membresías (staff y socios) de sus sedes y MUST NO ver las de otras sedes. El Jefe de Administradores SHALL ver las de toda la cadena.

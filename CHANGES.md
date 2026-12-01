@@ -306,7 +306,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad, §Variables de entorno
 
 ### [C-06] `consentimientos-privacidad-legal`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-01, PR #15, archivado en `openspec/changes/archive/2026-12-01-c-06-consentimientos-privacidad-legal/`). Pendiente: revisión legal de los textos provisorios (C-49) y pedido de autorización al tutor (C-52).
 - **Scope**:
   - Migración: tabla `consentimiento` **por cadena** (`gimnasio_id`, decisión del usuario 2026-12-01) con historial inmutable (`version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`); tipos `registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`. Sin escritura directa: RPC `otorgar_consentimiento` y `retirar_consentimiento`.
   - Implementación real de `tiene_consentimiento(usuario_id, gimnasio_id, tipo)` usada por RLS; retirar corta el acceso en la siguiente consulta (RN-CO-03). Con "compartir con el entrenador" se comparten solo entrenamientos (PA-03).

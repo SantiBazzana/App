@@ -1,0 +1,96 @@
+# consentimientos Specification
+
+## Purpose
+Define cómo cada socio acepta los términos y la privacidad y decide, por separado y por gimnasio, qué usos de sus datos permite; cómo los retira; y qué efecto tiene eso en los accesos, con un historial que no se puede alterar.
+
+## Requirements
+
+### Requirement: Términos y privacidad obligatorios
+Para usar la app de un gimnasio, la persona SHALL haber aceptado la versión vigente de los términos y de la política de privacidad en ese gimnasio. Si no los aceptó, o aceptó una versión anterior, la app MUST pedirlos antes de mostrar las pestañas.
+
+#### Scenario: Primer ingreso
+- **GIVEN** una socia recién sumada a "Cadena Norte" que nunca aceptó los términos
+- **WHEN** abre la app
+- **THEN** ve el onboarding con los términos y la privacidad antes de las pestañas
+
+#### Scenario: Versión nueva
+- **GIVEN** un socio que aceptó la versión 1 de los términos y ahora rige la versión 2
+- **WHEN** abre la app
+- **THEN** se le pide aceptar la versión 2 antes de seguir
+
+### Requirement: Consentimientos separados y opcionales
+La app SHALL ofrecer por separado los consentimientos de registro nutricional, fotos con IA, compartir con el entrenador y compartir con un profesional, todos desactivados por defecto. Ninguno MUST ser condición para usar la app.
+
+#### Scenario: Onboarding sin aceptar opcionales
+- **GIVEN** una socia en el onboarding
+- **WHEN** acepta términos y privacidad y deja todos los demás desactivados
+- **THEN** entra a las pestañas y no tiene ningún consentimiento opcional activo
+
+### Requirement: Consentimientos por gimnasio
+Cada consentimiento MUST valer solo en el gimnasio donde se otorgó.
+
+#### Scenario: Persona en dos gimnasios
+- **GIVEN** una socia de "Cadena Norte" y "Cadena Sur" que dio "compartir con el entrenador" en "Cadena Norte"
+- **WHEN** un entrenador de "Cadena Sur" pide sus socios visibles
+- **THEN** ella no aparece
+
+### Requirement: Retiro en cualquier momento
+La persona SHALL poder retirar cualquier consentimiento opcional desde Perfil → Privacidad. El retiro MUST cortar el acceso correspondiente en la consulta siguiente.
+
+#### Scenario: Retirar compartir con el entrenador
+- **GIVEN** un socio de la sede Centro que dio "compartir con el entrenador"
+- **WHEN** lo retira desde Privacidad y el entrenador de su sede vuelve a pedir sus socios visibles
+- **THEN** el socio ya no aparece
+
+### Requirement: Historial inmutable
+Cada vez que se otorga o se retira un consentimiento, el sistema SHALL registrar el tipo, la versión del texto, la fecha, la IP y el dispositivo. Nadie, ni la propia persona ni el gimnasio, MUST poder editar ni borrar ese historial; el retiro solo completa su fecha de retiro.
+
+#### Scenario: Intento de borrar
+- **WHEN** un socio intenta borrar o editar uno de sus consentimientos directamente
+- **THEN** la operación se rechaza
+
+#### Scenario: Volver a otorgar
+- **GIVEN** un socio que retiró "fotos con IA"
+- **WHEN** lo vuelve a otorgar
+- **THEN** queda un registro nuevo y el anterior sigue con su fecha de retiro
+
+### Requirement: Consentimientos ajenos
+Una persona MUST ver solo sus propios consentimientos. El staff del gimnasio no los ve; el superadministrador de la plataforma SHALL poder leerlos para auditoría.
+
+#### Scenario: Socio consulta otro socio
+- **WHEN** un socio consulta los consentimientos de otro
+- **THEN** no obtiene ninguna fila
+
+#### Scenario: Auditoría
+- **WHEN** el superadministrador consulta los consentimientos de un socio
+- **THEN** obtiene su historial completo
+
+### Requirement: Alcance de compartir con el entrenador
+El consentimiento "compartir con el entrenador" SHALL cubrir solo los entrenamientos. MUST NO dar acceso a medidas corporales, fotos de progreso ni nutrición (PA-03).
+
+#### Scenario: Texto del consentimiento
+- **WHEN** un socio lee el consentimiento de compartir con el entrenador
+- **THEN** el texto dice que el entrenador de sus sedes ve sus entrenamientos y no sus medidas, fotos ni comidas
+
+### Requirement: Nutrición con consentimiento
+La pestaña Nutrición SHALL pedir el consentimiento de registro nutricional antes de permitir configurar objetivos o registrar comidas.
+
+#### Scenario: Sin consentimiento
+- **GIVEN** un socio adulto sin el consentimiento de registro nutricional
+- **WHEN** abre Nutrición
+- **THEN** ve que tiene que activarlo y un botón que lo lleva a darlo
+
+### Requirement: Nutrición bloqueada para menores sin autorización
+Si la fecha de nacimiento del perfil indica menos de 18 años y no hay autorización del tutor en ese gimnasio, la app MUST bloquear la nutrición y no permitir activar el consentimiento de registro nutricional, con un aviso de que hace falta la autorización de la madre, el padre o el tutor (RN-AU-04).
+
+#### Scenario: Socio menor
+- **GIVEN** un socio de 15 años sin autorización del tutor
+- **WHEN** abre Nutrición o intenta activar el registro nutricional en Privacidad
+- **THEN** ve que necesita la autorización de su tutor y no puede activarlo
+
+### Requirement: Textos legales públicos
+El panel web SHALL publicar los términos y la política de privacidad vigentes en `/terminos` y `/privacidad`, con su versión y la indicación de que son provisorios mientras no estén revisados.
+
+#### Scenario: Páginas públicas
+- **WHEN** alguien sin sesión abre `/privacidad`
+- **THEN** ve la política de privacidad vigente, su versión y el aviso de texto provisorio
