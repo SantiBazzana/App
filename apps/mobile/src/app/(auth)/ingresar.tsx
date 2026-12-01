@@ -1,60 +1,109 @@
-import { Redirect } from "expo-router";
+import * as AppleAuthentication from "expo-apple-authentication";
+import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { CampoTexto } from "@/componentes/Basicos";
+import { Platform, View } from "react-native";
+import { CampoContrasena, Enlace, PantallaAcceso, SeparadorO } from "@/componentes/Acceso";
+import { Aviso, CampoTexto } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Texto } from "@/componentes/Texto";
+import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { t } from "@/i18n/t";
-import { supabase } from "@/lib/supabase";
+import { ingresar, ingresarConApple, ingresarConGoogle, type ResultadoAuth } from "@/lib/autenticacion";
+import { botonesSociales } from "@/lib/botones-sociales";
+import { cliente } from "@/lib/cliente";
+import { mensajeDeError } from "@/lib/errores-auth";
 import { useApariencia } from "@/tema/apariencia";
 
 /**
- * Ingreso de DESARROLLO (design D5): solo en builds de desarrollo, con los usuarios ficticios
- * del seed. En producción redirige a la bienvenida y el formulario se elimina del bundle.
- * C-05 lo reemplaza por el login real (email, Google y Apple).
+ * Ingreso con email y contraseña, Apple y Google (spec acceso-a-la-cuenta, mockup 1 y 2).
+ * Reemplaza el ingreso de desarrollo de C-04 (design D9).
  */
 export default function Ingresar() {
-  if (!__DEV__) return <Redirect href="/bienvenida" />;
-  return <Formulario />;
-}
-
-function Formulario() {
-  const { tokens } = useApariencia();
-  const [email, setEmail] = useState("socio.centro@ejemplo.test");
+  const { tokens, tema } = useApariencia();
+  const { nombre } = useCadenaDeLaApp();
+  const [email, setEmail] = useState("");
   const [contrasena, setContrasena] = useState("");
-  const [error, setError] = useState<string | undefined>();
-  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState<"email" | "apple" | "google" | null>(null);
+  const sociales = botonesSociales(Platform.OS, !!cliente.google);
 
-  const ingresar = async () => {
-    setEnviando(true);
-    setError(undefined);
-    const { error: e } = await supabase.auth.signInWithPassword({ email, password: contrasena });
-    setEnviando(false);
-    if (e) setError(t("ingresoDesarrollo.error"));
+  // Con éxito, la sesión cambia y las guardas de navegación llevan a la pantalla que corresponde.
+  const manejar = async (origen: "email" | "apple" | "google", accion: () => Promise<ResultadoAuth>) => {
+    setEnviando(origen);
+    setError(null);
+    const r = await accion();
+    setEnviando(null);
+    if (r.ok && r.siguiente === "codigo") router.push({ pathname: "/verificar", params: { email: email.trim() } });
+    else if (!r.ok) setError(mensajeDeError(r.error) || null);
   };
+  const conEmail = () => void manejar("email", () => ingresar(email, contrasena));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tokens.colorBg }}>
-      <View style={{ padding: tokens.space6, gap: tokens.space4 }} testID="ingreso-desarrollo-formulario">
-        <Texto tamanio="2xl" peso="bold">{t("ingresoDesarrollo.titulo")}</Texto>
-        <Texto tamanio="sm" tono="muted">{t("ingresoDesarrollo.aviso")}</Texto>
-        <CampoTexto
-          etiqueta={t("ingresoDesarrollo.email")}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
-        <CampoTexto
-          etiqueta={t("ingresoDesarrollo.contrasena")}
-          value={contrasena}
-          onChangeText={setContrasena}
-          secureTextEntry
-          error={error}
-        />
-        <Boton etiqueta={t("ingresoDesarrollo.ingresar")} grande onPress={ingresar} disabled={enviando} />
+    <PantallaAcceso>
+      <Texto tamanio="xs" tono="acento" peso="bold" mayusculas>{nombre}</Texto>
+      <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("acceso.ingresoTitulo")}</Texto>
+      {error ? <Aviso tono="error" texto={error} testID="error-ingreso" /> : null}
+      <CampoTexto
+        etiqueta={t("acceso.email")}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        textContentType="username"
+        autoComplete="email"
+        error={error ? " " : undefined}
+      />
+      <CampoContrasena
+        etiqueta={t("acceso.contrasena")}
+        value={contrasena}
+        onChangeText={setContrasena}
+        textContentType="password"
+        autoComplete="current-password"
+        error={error ? " " : undefined}
+        onSubmitEditing={conEmail}
+      />
+      <View style={{ alignItems: "flex-end", marginTop: -tokens.space2 }}>
+        <Enlace texto={t("acceso.olvide")} onPress={() => router.push({ pathname: "/recuperar", params: { email: email.trim() } })} />
       </View>
-    </SafeAreaView>
+      <Boton
+        etiqueta={t("acceso.ingresar")}
+        etiquetaCargando={t("acceso.ingresando")}
+        grande
+        cargando={enviando === "email"}
+        disabled={!email.trim() || !contrasena || (enviando !== null && enviando !== "email")}
+        onPress={conEmail}
+      />
+      {sociales.apple || sociales.google ? <SeparadorO /> : null}
+      {sociales.apple ? (
+        <AppleAuthentication.AppleAuthenticationButton
+          buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+          buttonStyle={
+            tema === "oscuro"
+              ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+              : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+          }
+          cornerRadius={tokens.radiusMd}
+          style={{ height: tokens.touchPrimary }}
+          onPress={() => void manejar("apple", ingresarConApple)}
+        />
+      ) : null}
+      {sociales.google && cliente.google ? (
+        <Boton
+          etiqueta={t("acceso.continuarGoogle")}
+          variante="secundario"
+          grande
+          cargando={enviando === "google"}
+          onPress={() => {
+            const config = cliente.google;
+            if (config) void manejar("google", () => ingresarConGoogle(config));
+          }}
+        />
+      ) : null}
+      <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: tokens.space1, marginTop: "auto" }}>
+        <Texto tamanio="sm" tono="muted">{t("acceso.sinCuenta")}</Texto>
+        <Enlace texto={t("acceso.registrate")} onPress={() => router.push("/registro")} />
+      </View>
+    </PantallaAcceso>
   );
 }

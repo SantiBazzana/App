@@ -34,6 +34,8 @@ jobs:
           # Build de verificación: valores ficticios. Los builds reales (EAS) usan sus propias variables.
           EXPO_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: clave-publica-de-ejemplo
+          NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: clave-publica-de-ejemplo
 
   database:
     name: Base de datos (pgTAP y tipos)

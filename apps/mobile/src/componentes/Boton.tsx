@@ -1,4 +1,4 @@
-import { Pressable, type PressableProps } from "react-native";
+import { ActivityIndicator, Pressable, View, type PressableProps } from "react-native";
 import { useApariencia } from "@/tema/apariencia";
 import { Texto } from "./Texto";
 
@@ -8,10 +8,13 @@ export interface BotonProps extends Omit<PressableProps, "children"> {
   etiqueta: string;
   variante?: VarianteBoton;
   grande?: boolean;
+  /** Muestra un indicador y el texto de carga; mientras tanto no se puede tocar (spec "Error y carga"). */
+  cargando?: boolean;
+  etiquetaCargando?: string;
 }
 
 /** Botón del design system: alto mínimo 48 (56 en grande), colores de la marca activa. */
-export function Boton({ etiqueta, variante = "primario", grande, disabled, style, ...props }: BotonProps) {
+export function Boton({ etiqueta, variante = "primario", grande, disabled, cargando, etiquetaCargando, style, ...props }: BotonProps) {
   const { tokens } = useApariencia();
   const fondos: Record<VarianteBoton, string> = {
     primario: tokens.brandAccent,
@@ -20,13 +23,16 @@ export function Boton({ etiqueta, variante = "primario", grande, disabled, style
     peligro: tokens.colorDangerSoft,
   };
   const tonos = { primario: "sobreAcento", secundario: "normal", fantasma: "acento", peligro: "peligro" } as const;
+  const colorTexto = { primario: tokens.brandOnAccent, secundario: tokens.colorText, fantasma: tokens.brandAccentText, peligro: tokens.colorDanger };
+  const inactivo = !!disabled || !!cargando;
+  const texto = cargando ? (etiquetaCargando ?? etiqueta) : etiqueta;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={etiqueta}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      accessibilityLabel={texto}
+      accessibilityState={{ disabled: inactivo, busy: !!cargando }}
+      disabled={inactivo}
       {...props}
       style={(estado) => [
         {
@@ -39,15 +45,18 @@ export function Boton({ etiqueta, variante = "primario", grande, disabled, style
           alignItems: "center",
           justifyContent: "center",
           alignSelf: "stretch",
-          opacity: disabled ? 0.45 : 1,
-          transform: [{ scale: estado.pressed && !disabled ? 0.97 : 1 }],
+          opacity: disabled ? 0.45 : cargando ? 0.75 : 1,
+          transform: [{ scale: estado.pressed && !inactivo ? 0.97 : 1 }],
         },
         typeof style === "function" ? style(estado) : style,
       ]}
     >
-      <Texto tamanio={grande ? "lg" : "md"} peso="semibold" tono={tonos[variante]} centrado>
-        {etiqueta}
-      </Texto>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space2 }}>
+        {cargando ? <ActivityIndicator size="small" color={colorTexto[variante]} /> : null}
+        <Texto tamanio={grande ? "lg" : "md"} peso="semibold" tono={tonos[variante]} centrado>
+          {texto}
+        </Texto>
+      </View>
     </Pressable>
   );
 }

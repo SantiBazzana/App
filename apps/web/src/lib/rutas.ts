@@ -1,0 +1,27 @@
+// Rutas públicas del panel web (knowledge-base/03 §Rutas públicas, spec acceso-a-la-cuenta).
+const PUBLICAS_EXACTAS = new Set(["/login", "/recuperar-clave", "/privacidad", "/terminos"]);
+const PUBLICAS_CON_PARAMETRO = ["/invitacion/", "/compartido/"];
+
+export const DESTINO_POR_DEFECTO = "/panel";
+
+export function esRutaPublica(ruta: string): boolean {
+  return PUBLICAS_EXACTAS.has(ruta) || PUBLICAS_CON_PARAMETRO.some((prefijo) => ruta.startsWith(prefijo) && ruta.length > prefijo.length);
+}
+
+/** `/login`, recordando a dónde volver después de ingresar. */
+export function urlDeLogin(ruta: string, busqueda: string): string {
+  if (ruta === "/") return "/login";
+  return `/login?siguiente=${encodeURIComponent(ruta + busqueda)}`;
+}
+
+/**
+ * A dónde ir después de ingresar: solo rutas internas y protegidas.
+ * Evita redirecciones abiertas a otros sitios (`//sitio`, `https://…`, `/\sitio`).
+ */
+export function destinoSeguro(siguiente: string | null | undefined): string {
+  if (!siguiente || !siguiente.startsWith("/") || siguiente.startsWith("//") || siguiente.includes("\\")) {
+    return DESTINO_POR_DEFECTO;
+  }
+  const ruta = siguiente.split("?")[0] ?? "";
+  return esRutaPublica(ruta) ? DESTINO_POR_DEFECTO : siguiente;
+}

@@ -1,0 +1,27 @@
+/**
+ * Fecha tipeada como DD/MM/AAAA → ISO (AAAA-MM-DD). Devuelve null si no es una fecha real.
+ * La validación de rango (no futura, desde 1900) la hace crearRegistroSchema de @app/shared.
+ */
+export function fechaTipeadaAIso(texto: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto.trim());
+  if (!m) return null;
+  const [, dd, mm, aaaa] = m as unknown as [string, string, string, string];
+  const fecha = new Date(Date.UTC(Number(aaaa), Number(mm) - 1, Number(dd)));
+  const real =
+    fecha.getUTCFullYear() === Number(aaaa) && fecha.getUTCMonth() === Number(mm) - 1 && fecha.getUTCDate() === Number(dd);
+  return real ? `${aaaa}-${mm}-${dd}` : null;
+}
+
+/** Agrega las barras mientras se escribe: "15011996" → "15/01/1996". */
+export function enmascararFecha(texto: string): string {
+  const digitos = texto.replace(/\D/g, "").slice(0, 8);
+  if (digitos.length <= 2) return digitos;
+  if (digitos.length <= 4) return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+  return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
+}
+
+/** Hoy en la zona horaria del teléfono, como AAAA-MM-DD. */
+export function hoyIso(ahora: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${ahora.getFullYear()}-${p(ahora.getMonth() + 1)}-${p(ahora.getDate())}`;
+}

@@ -63,6 +63,15 @@ export {
   type IngredienteReceta,
   type ValoresPorPorcion,
 } from "./validacion/receta";
+export { tipoDeErrorAuth, type TipoErrorAuth } from "./validacion/errores-auth";
+export {
+  contrasenaSchema,
+  crearRegistroSchema,
+  emailSchema,
+  FECHA_NACIMIENTO_MINIMA,
+  LARGO_MINIMO_CONTRASENA,
+  type DatosRegistro,
+} from "./validacion/registro";
 export {
   crearCuestionarioNutricionalSchema,
   RANGO_ALTURA_CM,

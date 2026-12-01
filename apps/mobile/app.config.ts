@@ -19,6 +19,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     userInterfaceStyle: "dark",
     ios: {
       bundleIdentifier: cliente.ios.bundleIdentifier,
+      usesAppleSignIn: true,
       icon: "./assets/expo.icon",
     },
     android: {
@@ -46,6 +47,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       "expo-secure-store",
+      // C-05 (D4): Sign in with Apple nativo (iOS) y Google Sign-In nativo, solo si el cliente
+      // tiene sus IDs. Requieren un development build (no funcionan en Expo Go).
+      "expo-apple-authentication",
+      ...(cliente.google?.iosClientId
+        ? [
+            [
+              "@react-native-google-signin/google-signin",
+              { iosUrlScheme: `com.googleusercontent.apps.${cliente.google.iosClientId.replace(".apps.googleusercontent.com", "")}` },
+            ] as [string, Record<string, string>],
+          ]
+        : []),
     ],
     experiments: {
       typedRoutes: true,
