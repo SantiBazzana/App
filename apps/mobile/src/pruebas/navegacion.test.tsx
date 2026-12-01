@@ -1,15 +1,19 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+
+// Los tests usan el cliente de desarrollo por defecto: app de "Cadena Norte (dev)" (slug cadena-norte).
 
 // --- Supabase simulado (las variables de jest.mock deben empezar con "mock") ---
 type Escucha = (evento: string, sesion: unknown) => void;
 const mockEstado: {
   sesion: unknown;
   escuchas: Set<Escucha>;
+  servicio: "activo" | "suspendido" | "baja";
   membresias: unknown[];
   perfil: Record<string, unknown>;
   updates: Record<string, unknown>[];
-} = { sesion: null, escuchas: new Set(), membresias: [], perfil: {}, updates: [] };
+} = { sesion: null, escuchas: new Set(), servicio: "activo", membresias: [], perfil: {}, updates: [] };
 
 jest.mock("@/lib/supabase", () => {
   const consulta = (tabla: string) => {
@@ -33,6 +37,8 @@ jest.mock("@/lib/supabase", () => {
   return {
     supabase: {
       from: (tabla: string) => consulta(tabla),
+      rpc: (funcion: string) =>
+        Promise.resolve(funcion === "estado_servicio" ? { data: mockEstado.servicio, error: null } : { data: null, error: null }),
       auth: {
         getSession: () => Promise.resolve({ data: { session: mockEstado.sesion } }),
         onAuthStateChange: (cb: Escucha) => {
@@ -51,17 +57,22 @@ jest.mock("@/lib/supabase", () => {
 });
 
 const SESION = { user: { id: "u1", email: "socio.centro@ejemplo.test" } };
-const membresia = (gimnasio: { id: string; nombre: string; color: string }, sedes: string[]) => ({
+// La consulta real filtra por la cadena de la app; el mock devuelve lo que se cargue acá.
+const membresiaNorte = (sedes: string[]) => ({
   rol: "socio",
-  gimnasio: { id: gimnasio.id, nombre: gimnasio.nombre, nombre_app: null, color_acento: gimnasio.color },
+  gimnasio: { id: "norte", slug: "cadena-norte", nombre: "Cadena Norte", nombre_app: null, color_acento: "#ff7a3d" },
   membresia_sede: sedes.map((s) => ({ baja_en: null, sede: { id: s, nombre: s } })),
 });
-const NORTE = { id: "norte", nombre: "Cadena Norte", color: "#ff7a3d" };
-const SUR = { id: "sur", nombre: "Cadena Sur", color: "#4cc3ff" };
+const socioDeNorte = (sedes: string[] = ["Centro"]) => {
+  mockEstado.sesion = SESION;
+  mockEstado.membresias = [membresiaNorte(sedes)];
+};
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   mockEstado.sesion = null;
   mockEstado.escuchas.clear();
+  mockEstado.servicio = "activo";
   mockEstado.membresias = [];
   mockEstado.perfil = { nombre: "Santiago", apellido: "Socio Centro", unidad_peso: "kg", tema: "oscuro", tamano_texto: 1 };
   mockEstado.updates = [];
@@ -79,8 +90,7 @@ describe("Requirement: Separación entre parte pública y parte con sesión", ()
   });
 
   it("Sesión cerrada: vuelve a la bienvenida", async () => {
-    mockEstado.sesion = SESION;
-    mockEstado.membresias = [membresia(NORTE, ["Centro"])];
+    socioDeNorte();
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
     await fireEvent.press(await screen.findByTestId("cerrar-sesion"));
@@ -91,7 +101,7 @@ describe("Requirement: Separación entre parte pública y parte con sesión", ()
 
 describe("Requirement: Cuatro pestañas principales", () => {
   it("Pestañas visibles, con Inicio seleccionada", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     await abrir();
     const tabs = await screen.findAllByRole("tab");
     expect(tabs.map((t) => t.props.accessibilityLabel)).toEqual(["Inicio", "Entrenamiento", "Nutrición", "Perfil"]);
@@ -99,7 +109,7 @@ describe("Requirement: Cuatro pestañas principales", () => {
   });
 
   it("Cambio de pestaña", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Nutrición" }));
     expect(await screen.findByText("Configurá tus objetivos")).toBeTruthy();
@@ -109,7 +119,7 @@ describe("Requirement: Cuatro pestañas principales", () => {
 
 describe("Requirement: Estados vacíos", () => {
   it("Entrenamiento sin rutinas", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Entrenamiento" }));
     expect(await screen.findByText("Todavía no tenés rutinas")).toBeTruthy();
@@ -117,16 +127,16 @@ describe("Requirement: Estados vacíos", () => {
   });
 
   it("Nutrición sin objetivos", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Nutrición" }));
     expect(await screen.findByRole("button", { name: "Configurar mis objetivos" })).toBeTruthy();
   });
 });
 
-describe("Requirement: Preferencias guardadas en el perfil", () => {
+describe("Requirement: Preferencias guardadas en el perfil (de la cadena)", () => {
   it("Cambio de tema y de unidad: se aplican y se guardan en el perfil", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
     await fireEvent.press(await screen.findByRole("radio", { name: "Claro" }));
@@ -136,7 +146,7 @@ describe("Requirement: Preferencias guardadas en el perfil", () => {
   });
 
   it("Otro dispositivo: toma el tema guardado en el perfil", async () => {
-    mockEstado.sesion = SESION;
+    socioDeNorte();
     mockEstado.perfil = { ...mockEstado.perfil, tema: "claro" };
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
@@ -146,26 +156,59 @@ describe("Requirement: Preferencias guardadas en el perfil", () => {
   });
 });
 
-describe("Requirement: Cambiar de gimnasio y sedes", () => {
-  it("Una sola cadena: sin 'Cambiar de gimnasio' y con sus sedes", async () => {
-    mockEstado.sesion = SESION;
-    mockEstado.membresias = [membresia(NORTE, ["Centro", "Norte"])];
+describe("Requirement: Sedes habituales en el perfil", () => {
+  it("Socio con dos sedes, sin 'Cambiar de gimnasio'", async () => {
+    socioDeNorte(["Centro", "Norte"]);
     await abrir();
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
     expect(await screen.findByText("Centro")).toBeTruthy();
     expect(screen.getByText("Norte")).toBeTruthy();
     expect(screen.queryByText("Cambiar de gimnasio")).toBeNull();
   });
+});
 
-  it("Cambio entre cadenas", async () => {
-    mockEstado.sesion = SESION;
-    mockEstado.membresias = [membresia(NORTE, ["Centro"]), membresia(SUR, ["Única"])];
+describe("Requirement: Marca de la cadena desde la bienvenida", () => {
+  it("Bienvenida con la marca de la app", async () => {
     await abrir();
-    expect(await screen.findByText("Cadena Norte")).toBeTruthy();
-    await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
-    await fireEvent.press(await screen.findByTestId("fila-cadena"));
-    await fireEvent.press(await screen.findByRole("radio", { name: "Cadena Sur" }));
-    await fireEvent.press(await screen.findByRole("tab", { name: "Inicio" }));
-    expect(await screen.findByText("Cadena Sur")).toBeTruthy();
+    expect(await screen.findByText("Cadena Norte (dev)")).toBeTruthy();
+  });
+});
+
+describe("Requirement: Acceso solo para personas de la cadena", () => {
+  it("Persona de otra cadena: no ve pestañas y puede cerrar sesión", async () => {
+    mockEstado.sesion = SESION;
+    mockEstado.membresias = [];
+    await abrir();
+    expect(await screen.findByText("Todavía no sos parte de Cadena Norte (dev)")).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar sesión" }));
+    expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
+  });
+});
+
+describe("Requirement: Servicio dado de baja", () => {
+  it("Cadena de baja, sin sesión: servicio finalizado y sin ingreso", async () => {
+    mockEstado.servicio = "baja";
+    await abrir();
+    expect(await screen.findByText("Este servicio finalizó")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ingresar" })).toBeNull();
+  });
+
+  it("Cadena de baja, con sesión: servicio finalizado y sin pestañas", async () => {
+    socioDeNorte();
+    mockEstado.servicio = "baja";
+    await abrir();
+    expect(await screen.findByText("Este servicio finalizó")).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+});
+
+describe("Requirement: Servicio suspendido", () => {
+  it("Cadena suspendida: aviso y pestañas visibles", async () => {
+    socioDeNorte();
+    mockEstado.servicio = "suspendido";
+    await abrir();
+    expect(await screen.findByText("Servicio suspendido")).toBeTruthy();
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
   });
 });

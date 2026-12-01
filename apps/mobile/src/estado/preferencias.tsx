@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from "react-native";
 import { supabase } from "@/lib/supabase";
 import type { EscalaTexto } from "@/tema/apariencia";
+import { useCadenaDeLaApp } from "./cadena-de-la-app";
 import { useSesion } from "./sesion";
 
 export interface Preferencias {
@@ -41,54 +42,58 @@ const PreferenciasContexto = createContext<EstadoPreferencias>({
   cambiar: () => {},
 });
 
-const claveCache = (usuarioId: string) => `preferencias:${usuarioId}`;
+const claveCache = (usuarioId: string, gimnasioId: string) => `preferencias:${usuarioId}:${gimnasioId}`;
 
 /**
- * Design D3: se leen del perfil; cada cambio se aplica al instante, se guarda en caché local y
+ * Design D3 (C-04) y D1 (C-51): se leen del perfil del socio en la cadena de la app; cada cambio se aplica al instante, se guarda en caché local y
  * después en el perfil. Si no hay conexión, queda pendiente y se reintenta al volver a la app.
  */
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
   const { sesion } = useSesion();
+  const { cadena } = useCadenaDeLaApp();
   const usuarioId = sesion?.user.id ?? null;
+  const gimnasioId = cadena?.id ?? null;
   const [preferencias, setPreferencias] = useState<Preferencias>(PREFERENCIAS_POR_DEFECTO);
   const [perfil, setPerfil] = useState<DatosPerfil>({ nombre: null, apellido: null });
   const pendiente = useRef<Preferencias | null>(null);
 
   const guardarRemoto = useCallback(
     async (p: Preferencias) => {
-      if (!usuarioId) return;
+      if (!usuarioId || !gimnasioId) return;
       const { error } = await supabase
-        .from("perfil")
+        .from("perfil_cadena")
         .update({ unidad_peso: p.unidadPeso, tema: TEMA_DB[p.tema], tamano_texto: p.escala })
-        .eq("id", usuarioId);
+        .eq("usuario_id", usuarioId)
+        .eq("gimnasio_id", gimnasioId);
       pendiente.current = error ? p : null;
     },
-    [usuarioId],
+    [usuarioId, gimnasioId],
   );
 
   useEffect(() => {
-    if (!usuarioId) return;
+    if (!usuarioId || !gimnasioId) return;
     let activo = true;
     (async () => {
-      const cache = await AsyncStorage.getItem(claveCache(usuarioId));
+      const cache = await AsyncStorage.getItem(claveCache(usuarioId, gimnasioId));
       if (cache && activo) setPreferencias(JSON.parse(cache) as Preferencias);
       const { data } = await supabase
-        .from("perfil")
+        .from("perfil_cadena")
         .select("nombre, apellido, unidad_peso, tema, tamano_texto")
-        .eq("id", usuarioId)
+        .eq("usuario_id", usuarioId)
+        .eq("gimnasio_id", gimnasioId)
         .maybeSingle();
       if (!data || !activo) return;
       setPerfil({ nombre: data.nombre, apellido: data.apellido });
       if (!pendiente.current) {
         const remotas: Preferencias = { unidadPeso: data.unidad_peso, tema: data.tema, escala: aEscala(data.tamano_texto) };
         setPreferencias(remotas);
-        await AsyncStorage.setItem(claveCache(usuarioId), JSON.stringify(remotas));
+        await AsyncStorage.setItem(claveCache(usuarioId, gimnasioId), JSON.stringify(remotas));
       }
     })();
     return () => {
       activo = false;
     };
-  }, [usuarioId]);
+  }, [usuarioId, gimnasioId]);
 
   // Reintento de cambios pendientes al volver a la app.
   useEffect(() => {
@@ -102,14 +107,14 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
     (cambios: Partial<Preferencias>) => {
       setPreferencias((actual) => {
         const nuevas = { ...actual, ...cambios };
-        if (usuarioId) {
-          void AsyncStorage.setItem(claveCache(usuarioId), JSON.stringify(nuevas));
+        if (usuarioId && gimnasioId) {
+          void AsyncStorage.setItem(claveCache(usuarioId, gimnasioId), JSON.stringify(nuevas));
           void guardarRemoto(nuevas);
         }
         return nuevas;
       });
     },
-    [usuarioId, guardarRemoto],
+    [usuarioId, gimnasioId, guardarRemoto],
   );
 
   // Sin sesión, valores por defecto (derivados, sin setState en efectos).

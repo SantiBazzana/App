@@ -7,7 +7,7 @@ import { Boton } from "@/componentes/Boton";
 import { Texto } from "@/componentes/Texto";
 import { t } from "@/i18n/t";
 import { supabase } from "@/lib/supabase";
-import { AparienciaProvider, useApariencia } from "@/tema/apariencia";
+import { useApariencia } from "@/tema/apariencia";
 
 /**
  * Ingreso de DESARROLLO (design D5): solo en builds de desarrollo, con los usuarios ficticios
@@ -16,16 +16,7 @@ import { AparienciaProvider, useApariencia } from "@/tema/apariencia";
  */
 export default function Ingresar() {
   if (!__DEV__) return <Redirect href="/bienvenida" />;
-  return <IngresoDesarrollo />;
-}
-
-function IngresoDesarrollo() {
-  const { tema, escala } = useApariencia();
-  return (
-    <AparienciaProvider tema={tema} escala={escala} colorAcento={null}>
-      <Formulario />
-    </AparienciaProvider>
-  );
+  return <Formulario />;
 }
 
 function Formulario() {

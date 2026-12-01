@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-51 · Una app por cadena</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .tbd { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  /* Sin sesión no se conoce la cadena: la bienvenida usa siempre la marca de la plataforma. */
+  .marca-plataforma { --brand-accent: #b8f23a; --brand-accent-hover: #c9f765; --brand-on-accent: #0f1405;
+                      --brand-accent-text: #b8f23a; --brand-accent-soft: rgb(184 242 58 / 0.14); }
+  [data-theme="light"] .marca-plataforma { --brand-accent-text: #4d7c0f; --brand-accent-soft: rgb(132 190 20 / 0.16); }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-2); }
+  .gym { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .gym i { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); display: inline-block; }
+  .title { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: 700; }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+  .card h3 { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .stat b { display: block; font-size: var(--text-xl); font-weight: 700; }
+  .stat small { color: var(--color-text-muted); font-size: var(--text-xs); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); cursor: pointer; width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: transparent; color: var(--brand-accent-text); }
+  .btn-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+
+  .empty { text-align: center; padding: var(--space-6) var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+  .empty .ico { width: 56px; height: 56px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .empty .ico svg { width: 28px; height: 28px; }
+  .empty b { font-size: var(--text-lg); }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 260px; }
+
+  .notice { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm);
+            background: var(--color-info-soft); border-left: 3px solid var(--color-info); }
+
+  /* Listas y preferencias */
+  .section-label { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0 0 calc(-1 * var(--space-2)); }
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .row:first-child { border-top: 0; }
+  .row small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .row .val { color: var(--color-text-muted); font-size: var(--text-sm); display: flex; align-items: center; gap: var(--space-1); }
+  .chev { color: var(--color-text-subtle); }
+  .seg { display: inline-flex; background: var(--color-surface-2); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
+  .seg button { min-height: 40px; min-width: 48px; padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .row.col { flex-direction: column; align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--color-surface-2); font-size: var(--text-sm); }
+  .chip.acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); font-weight: 600; }
+
+  .perfil-hdr { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-2); }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent); color: var(--brand-on-accent); display: grid; place-items: center; font-size: var(--text-xl); font-weight: 700; flex: none; }
+
+  /* Tab bar */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-height: var(--touch-min); }
+  .tab svg { width: 24px; height: 24px; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+
+  /* Bienvenida */
+  .welcome { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-8) var(--space-6) var(--space-6); }
+  .logo { width: 160px; height: 48px; color: var(--color-text-muted); background: currentColor;
+          -webkit-mask: url(../../../../design-system/assets/logo.svg) center / contain no-repeat; mask: url(../../../../design-system/assets/logo.svg) center / contain no-repeat; }
+  .hero { display: flex; flex-direction: column; gap: var(--space-4); }
+  .hero h2 { margin: 0; font-size: var(--text-3xl); line-height: var(--leading-tight); }
+  .hero p { margin: 0; color: var(--color-text-muted); }
+  .actions { display: flex; flex-direction: column; gap: var(--space-3); }
+  .legal { text-align: center; font-size: var(--text-xs); color: var(--color-text-subtle); margin: 0; }
+
+  /* Hoja */
+  .overlay { position: absolute; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: var(--space-3) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .grab { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--color-border-strong); align-self: center; }
+  .sheet h3 { margin: 0; font-size: var(--text-lg); }
+  .opt { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); width: 100%; text-align: left; cursor: pointer; }
+  .opt[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .opt .grow { flex: 1; }
+  .opt small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .check { color: var(--brand-accent-text); font-weight: 700; }
+  .opt[aria-checked="false"] .check { visibility: hidden; }
+
+  @media (max-width: 720px) { .grid { gap: var(--space-6); } .phone { border-radius: var(--radius-xl); } }
+  /* C-51: marca del gimnasio en la bienvenida y pantallas de estado */
+  .gym-mark { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3);
+              border: 1.5px dashed var(--brand-accent); border-radius: var(--radius-md); color: var(--brand-accent-text);
+              font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; align-self: flex-start; }
+  .app-name { font-size: var(--text-sm); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+  .state { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-4); padding: var(--space-8) var(--space-6); }
+  .state .ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; }
+  .state .ico svg { width: 36px; height: 36px; }
+  .state h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); }
+  .state p { margin: 0; color: var(--color-text-muted); max-width: 290px; }
+  .ico-acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .ico-neutral { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .state .btns { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); }
+  .banner b { display: block; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-51 · Una app por cadena</h1>
+      <p class="meta">Mockup para aprobación · design system rev. 1 · <span class="tbd">APROBADO 2026-11-30</span> · Nombres, logos y colores de cadenas ficticios (como el seed)</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 1. Bienvenida con la marca de la cadena -->
+    <figure>
+      <div class="phone" aria-label="Bienvenida">
+        <div class="status"></div>
+        <div class="welcome">
+          <span class="gym-mark" role="img" aria-label="Logo provisorio del gimnasio">Logo del gimnasio · provisorio</span>
+          <div class="hero">
+            <p class="app-name" data-gym-name>Cadena Norte</p>
+            <h2>Entrená y comé mejor, con tu gimnasio</h2>
+            <p>Registrá tus entrenamientos y tus comidas, seguí tu progreso y compartilo con tu entrenador.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-lg">Ingresar</button>
+            <button class="btn btn-secondary btn-lg">Tengo un código de invitación</button>
+            <p class="legal">Al continuar aceptás los términos y la política de privacidad.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>1. Bienvenida</b> · ya con el nombre, el logo y el color del gimnasio (antes: los de la plataforma)</figcaption>
+    </figure>
+
+    <!-- 2. Sin membresía en esta cadena -->
+    <figure>
+      <div class="phone" aria-label="Todavía no sos parte">
+        <div class="status"></div>
+        <div class="state">
+          <span class="ico ico-acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="4"/><path d="M3 21c1-4 4-6 7-6s4 .8 5 2"/><path d="M19 14v6M16 17h6"/></svg></span>
+          <h2>Todavía no sos parte de <span data-gym-name>Cadena Norte</span></h2>
+          <p>Ingresaste con <b>socio.sur@ejemplo.test</b>, pero esa cuenta no es socia de este gimnasio. Pedile a la recepción un código de invitación.</p>
+          <div class="btns">
+            <button class="btn btn-primary btn-lg" disabled>Tengo un código de invitación</button>
+            <button class="btn btn-ghost">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>2. Sin membresía</b> · inició sesión una persona de otra cadena o dada de baja. El canje del código llega en C-07</figcaption>
+    </figure>
+
+    <!-- 3. Servicio finalizado -->
+    <figure>
+      <div class="phone" aria-label="Servicio finalizado">
+        <div class="status"></div>
+        <div class="state">
+          <span class="ico ico-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span>
+          <h2>Este servicio finalizó</h2>
+          <p>La app de <span data-gym-name>Cadena Norte</span> ya no está disponible. Consultá con tu gimnasio.</p>
+        </div>
+      </div>
+      <figcaption><b>3. Servicio finalizado</b> · cadena de baja: se ve con o sin sesión, sin pestañas ni ingreso</figcaption>
+    </figure>
+
+    <!-- 4. Inicio con servicio suspendido -->
+    <figure>
+      <div class="phone" aria-label="Inicio con servicio suspendido">
+        <div class="status"></div>
+        <div class="scroll">
+          <div class="hdr"><span class="gym"><i></i><span data-gym-name>Cadena Norte</span></span></div>
+          <div class="banner" role="status"><span aria-hidden="true">⚠</span><span><b>Servicio suspendido</b>Podés ver tus datos, pero no cargar ni modificar nada por ahora.</span></div>
+          <div><h2 class="title">Hola, Santiago</h2><p class="sub">Lunes 30 de noviembre</p></div>
+          <div class="card">
+            <h3>Esta semana</h3>
+            <div class="stats num">
+              <div class="stat"><b>0</b><small>entrenamientos</small></div>
+              <div class="stat"><b>0</b><small>semanas de racha</small></div>
+              <div class="stat"><b>0 kg</b><small>volumen</small></div>
+            </div>
+          </div>
+          <div class="empty">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg></span>
+            <b>Todavía no entrenaste esta semana</b>
+            <p>Cuando registres tus entrenamientos vas a ver acá tu semana, tu racha y tus récords.</p>
+            <button class="btn btn-primary btn-lg" disabled>Empezar entrenamiento</button>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Entrenamiento</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9 3h6"/></svg>Nutrición</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>4. Servicio suspendido</b> · aviso fijo arriba en todas las pestañas; se puede mirar, no modificar</figcaption>
+    </figure>
+
+    <!-- 5. Perfil sin "Cambiar de gimnasio" -->
+    <figure>
+      <div class="phone" aria-label="Perfil">
+        <div class="status"></div>
+        <div class="scroll">
+          <div class="perfil-hdr">
+            <span class="avatar" data-iniciales>DS</span>
+            <div><h2 class="title" style="font-size:var(--text-xl)" data-nombre>Dolores Socia Dos Cadenas</h2><p class="sub">socio.dos.cadenas@ejemplo.test</p></div>
+          </div>
+          <p class="section-label">Mi gimnasio</p>
+          <div class="list">
+            <div class="row"><span><span data-gym-name>Cadena Norte</span><small>Socia</small></span></div>
+            <div class="row col"><span>Mis sedes</span><span class="chips" data-sedes><span class="chip acc">Centro</span></span></div>
+          </div>
+          <p class="section-label">Preferencias</p>
+          <div class="list">
+            <div class="row"><span>Unidad de peso</span><span class="seg"><button aria-pressed="true">kg</button><button aria-pressed="false">lb</button></span></div>
+            <div class="row"><span>Tema</span><span class="seg"><button data-tema="dark" aria-pressed="true">Oscuro</button><button data-tema="light" aria-pressed="false">Claro</button></span></div>
+            <div class="row col"><span>Tamaño de texto</span><span class="seg"><button data-escala="0.9" aria-pressed="false">A−</button><button data-escala="1" aria-pressed="true">A</button><button data-escala="1.15" aria-pressed="false">A+</button><button data-escala="1.3" aria-pressed="false">A++</button></span></div>
+          </div>
+          <div class="list">
+            <div class="row"><span>Privacidad y consentimientos</span><span class="chev">›</span></div>
+            <div class="row"><span style="color:var(--color-danger)">Cerrar sesión</span></div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Entrenamiento</button>
+          <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9 3h6"/></svg>Nutrición</button>
+          <button class="tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>5. Perfil</b> · sin "Cambiar de gimnasio". La misma socia ve "Dolores" en Cadena Norte y "Lola" en Cadena Sur</figcaption>
+    </figure>
+
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var datos = {
+      norte: { nombre: "Cadena Norte", persona: "Dolores Socia Dos Cadenas", ini: "DS", sedes: ["Centro"] },
+      sur:   { nombre: "Cadena Sur",   persona: "Lola Socia Dos Cadenas",    ini: "LS", sedes: ["Única"] }
+    };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      var tema = document.getElementById("theme").value;
+      var escala = document.getElementById("scale").value;
+      var d = datos[gym];
+      root.setAttribute("data-theme", tema);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", escala);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = d.nombre; });
+      document.querySelectorAll("[data-nombre]").forEach(function (el) { el.textContent = d.persona; });
+      document.querySelectorAll("[data-iniciales]").forEach(function (el) { el.textContent = d.ini; });
+      document.querySelectorAll("[data-sedes]").forEach(function (el) {
+        el.innerHTML = d.sedes.map(function (s) { return '<span class="chip acc">' + s + "</span>"; }).join("");
+      });
+      document.querySelectorAll("[data-tema]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tema === tema)); });
+      document.querySelectorAll("[data-escala]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.escala === escala)); });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

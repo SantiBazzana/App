@@ -153,11 +153,13 @@ export function SelectorSegmentado<T extends string | number>({
   seleccionado,
   onCambio,
   etiqueta,
+  deshabilitado = false,
 }: {
   opciones: readonly OpcionSegmento<T>[];
   seleccionado: T;
   onCambio: (v: T) => void;
   etiqueta: string;
+  deshabilitado?: boolean;
 }) {
   const { tokens } = useApariencia();
   return (
@@ -173,9 +175,11 @@ export function SelectorSegmentado<T extends string | number>({
             key={String(o.valor)}
             accessibilityRole="radio"
             accessibilityLabel={o.etiquetaAccesible ?? o.etiqueta}
-            accessibilityState={{ selected: activa }}
+            accessibilityState={{ selected: activa, disabled: deshabilitado }}
+            disabled={deshabilitado}
             onPress={() => onCambio(o.valor)}
             style={{
+              opacity: deshabilitado ? 0.5 : 1,
               minHeight: tokens.touchMin,
               minWidth: tokens.touchMin,
               paddingHorizontal: tokens.space3,
@@ -222,24 +226,39 @@ export function EstadoVacio({ icono, titulo, texto, children }: { icono: ReactNo
 }
 
 /** Aviso informativo (borde izquierdo de color info). */
-export function Aviso({ texto }: { texto: string }) {
+export function Aviso({
+  texto,
+  titulo,
+  tono = "info",
+  testID,
+}: {
+  texto: string;
+  titulo?: string;
+  tono?: "info" | "advertencia";
+  testID?: string;
+}) {
   const { tokens } = useApariencia();
+  const advertencia = tono === "advertencia";
   return (
     <View
-      accessibilityRole="text"
+      accessibilityRole={advertencia ? "alert" : "text"}
+      testID={testID}
       style={{
         flexDirection: "row",
         gap: tokens.space3,
         padding: tokens.space3,
         paddingHorizontal: tokens.space4,
         borderRadius: tokens.radiusMd,
-        backgroundColor: tokens.colorInfoSoft,
+        backgroundColor: advertencia ? tokens.colorWarningSoft : tokens.colorInfoSoft,
         borderLeftWidth: 3,
-        borderLeftColor: tokens.colorInfo,
+        borderLeftColor: advertencia ? tokens.colorWarning : tokens.colorInfo,
       }}
     >
-      <Texto tamanio="sm">ℹ</Texto>
-      <Texto tamanio="sm" style={{ flexShrink: 1 }}>{texto}</Texto>
+      <Texto tamanio="sm">{advertencia ? "⚠" : "ℹ"}</Texto>
+      <View style={{ flexShrink: 1 }}>
+        {titulo ? <Texto tamanio="sm" peso="bold">{titulo}</Texto> : null}
+        <Texto tamanio="sm">{texto}</Texto>
+      </View>
     </View>
   );
 }

@@ -1,10 +1,9 @@
 import { etiquetas } from "@app/shared";
-import { router } from "expo-router";
 import { View } from "react-native";
 import { Chip, EtiquetaSeccion, FilaLista, Lista, SelectorSegmentado } from "@/componentes/Basicos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
-import { useCadenaActiva } from "@/estado/cadena-activa";
+import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { usePreferencias } from "@/estado/preferencias";
 import { useSesion } from "@/estado/sesion";
 import { t } from "@/i18n/t";
@@ -25,7 +24,9 @@ export default function Perfil() {
   const { tokens } = useApariencia();
   const { sesion, cerrarSesion } = useSesion();
   const { preferencias, perfil, cambiar } = usePreferencias();
-  const { cadenas, activa } = useCadenaActiva();
+  const { cadena, servicio } = useCadenaDeLaApp();
+  // Cadena suspendida: solo lectura (spec app-de-la-cadena, "Servicio suspendido").
+  const soloLectura = servicio === "suspendido";
 
   return (
     <Pantalla conCadena={false}>
@@ -50,14 +51,12 @@ export default function Perfil() {
 
       <EtiquetaSeccion>{t("perfil.miGimnasio")}</EtiquetaSeccion>
       <Lista>
-        {activa ? (
+        {cadena ? (
           <>
             <FilaLista
               primera
-              titulo={activa.nombre}
-              subtitulo={activa.roles.map((r) => etiquetas.rol[r]).join(" · ")}
-              valor={cadenas.length > 1 ? t("perfil.cambiarGimnasio") : undefined}
-              onPress={cadenas.length > 1 ? () => router.push("/cambiar-gimnasio") : undefined}
+              titulo={cadena.nombre}
+              subtitulo={cadena.roles.map((r) => etiquetas.rol[r]).join(" · ")}
               testID="fila-cadena"
             />
             <FilaLista
@@ -65,8 +64,8 @@ export default function Perfil() {
               titulo={t("perfil.misSedes")}
               derecha={
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: tokens.space2 }} testID="sedes">
-                  {activa.sedes.length > 0
-                    ? activa.sedes.map((s) => <Chip key={s.id} texto={s.nombre} acento />)
+                  {cadena.sedes.length > 0
+                    ? cadena.sedes.map((s) => <Chip key={s.id} texto={s.nombre} acento />)
                     : <Chip texto={t("perfil.sinSedes")} />}
                 </View>
               }
@@ -90,6 +89,7 @@ export default function Perfil() {
                 { valor: "lb", etiqueta: t("unidades.lb") },
               ]}
               seleccionado={preferencias.unidadPeso}
+              deshabilitado={soloLectura}
               onCambio={(unidadPeso) => cambiar({ unidadPeso })}
             />
           }
@@ -104,6 +104,7 @@ export default function Perfil() {
                 { valor: "claro", etiqueta: t("perfil.temaClaro") },
               ]}
               seleccionado={preferencias.tema}
+              deshabilitado={soloLectura}
               onCambio={(tema) => cambiar({ tema })}
             />
           }
@@ -116,6 +117,7 @@ export default function Perfil() {
               etiqueta={t("perfil.tamanoTexto")}
               opciones={ESCALAS}
               seleccionado={preferencias.escala}
+              deshabilitado={soloLectura}
               onCambio={(escala) => cambiar({ escala })}
             />
           }

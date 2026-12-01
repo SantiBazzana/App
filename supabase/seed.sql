@@ -46,12 +46,9 @@ select gen_random_uuid(), u.id, u.id::text,
 from auth.users u
 where u.email like '%@ejemplo.test';
 
--- Datos de perfil de prueba (el trigger ya creó las filas).
+-- Cuenta del superadmin (el trigger ya creó las cuentas). Los perfiles por cadena se crean
+-- al dar de alta las membresías (C-51); sus datos de prueba se cargan más abajo.
 update public.perfil set es_superadmin = true where id = 'a0000000-0000-4000-8000-000000000001';
-update public.perfil set fecha_nacimiento = '2010-05-01', sexo = 'masculino', altura_cm = 170
- where id = 'a0000000-0000-4000-8000-000000000011';
-update public.perfil set fecha_nacimiento = '1996-01-15', sexo = 'masculino', altura_cm = 180
- where id = 'a0000000-0000-4000-8000-000000000009';
 
 -- ---------------------------------------------------------------------------
 -- Plan, cadenas y sedes
@@ -119,6 +116,18 @@ insert into public.membresia_sede (membresia_id, sede_id, origen)
 select m.id, 'c0000000-0000-4000-8000-000000000003', 'elegida'
 from public.membresia m
 where m.gimnasio_id = 'b0000000-0000-4000-8000-000000000002' and m.rol = 'socio';
+
+-- ---------------------------------------------------------------------------
+-- Datos de perfil por cadena (C-51). Las filas las creó el trigger de membresía.
+-- ---------------------------------------------------------------------------
+update public.perfil_cadena set fecha_nacimiento = '2010-05-01', sexo = 'masculino', altura_cm = 170
+ where usuario_id = 'a0000000-0000-4000-8000-000000000011';
+update public.perfil_cadena set fecha_nacimiento = '1996-01-15', sexo = 'masculino', altura_cm = 180
+ where usuario_id = 'a0000000-0000-4000-8000-000000000009';
+-- La misma persona con datos distintos en cada cadena: cada app ve solo los suyos.
+update public.perfil_cadena set nombre = 'Lola', tema = 'claro'
+ where usuario_id = 'a0000000-0000-4000-8000-000000000012'
+   and gimnasio_id = 'b0000000-0000-4000-8000-000000000002';
 
 -- ---------------------------------------------------------------------------
 -- Invitaciones de ejemplo

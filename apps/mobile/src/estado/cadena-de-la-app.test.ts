@@ -1,0 +1,46 @@
+import { colorDeLaApp, pantallaSegun } from "./reglas-cadena-de-la-app";
+
+const CLIENTE = "#ff7a3d";
+
+describe("Requirement: Color de la cadena activa (color de la app)", () => {
+  it("Cadena con color propio válido: usa el de la plataforma", () => {
+    expect(colorDeLaApp("#4cc3ff", CLIENTE)).toBe("#4cc3ff");
+  });
+
+  it("Sin cadena activa (sin sesión): usa el color del build", () => {
+    expect(colorDeLaApp(null, CLIENTE)).toBe(CLIENTE);
+  });
+
+  it("Color inválido en la plataforma: usa el color del build", () => {
+    expect(colorDeLaApp("naranja", CLIENTE)).toBe(CLIENTE);
+    expect(colorDeLaApp("#FFF", CLIENTE)).toBe(CLIENTE);
+  });
+});
+
+describe("Qué pantalla corresponde (design D7)", () => {
+  it("Mientras no se conoce el estado del servicio: cargando", () => {
+    expect(pantallaSegun({ servicio: null, conSesion: false, membresia: "cargando" })).toBe("cargando");
+  });
+
+  it("Cadena de baja: servicio finalizado, con o sin sesión", () => {
+    expect(pantallaSegun({ servicio: "baja", conSesion: false, membresia: "cargando" })).toBe("servicio-finalizado");
+    expect(pantallaSegun({ servicio: "baja", conSesion: true, membresia: "si" })).toBe("servicio-finalizado");
+  });
+
+  it("Sin sesión: parte pública", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: false, membresia: "cargando" })).toBe("publica");
+  });
+
+  it("Con sesión, mientras se busca la membresía: cargando", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "cargando" })).toBe("cargando");
+  });
+
+  it("Persona de otra cadena: sin membresía", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "no" })).toBe("sin-membresia");
+  });
+
+  it("Socio de la cadena, activa o suspendida: pestañas", () => {
+    expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "si" })).toBe("pestanas");
+    expect(pantallaSegun({ servicio: "suspendido", conSesion: true, membresia: "si" })).toBe("pestanas");
+  });
+});

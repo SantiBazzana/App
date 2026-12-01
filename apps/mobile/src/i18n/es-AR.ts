@@ -11,7 +11,19 @@ export const textos = {
     ingresar: "Ingresar",
     tengoCodigo: "Tengo un código de invitación",
     legal: "Al continuar aceptás los términos y la política de privacidad.",
-    logoProvisorio: "Logo provisorio de la plataforma",
+    logoProvisorio: "Logo provisorio del gimnasio",
+    logoProvisorioTexto: "Logo del gimnasio · provisorio",
+  },
+  appDeLaCadena: {
+    sinMembresiaTitulo: "Todavía no sos parte de {gimnasio}",
+    sinMembresiaTexto:
+      "Ingresaste con {email}, pero esa cuenta no es socia de este gimnasio. Pedile a la recepción un código de invitación.",
+    tengoCodigo: "Tengo un código de invitación",
+    cerrarSesion: "Cerrar sesión",
+    finalizadoTitulo: "Este servicio finalizó",
+    finalizadoTexto: "La app de {gimnasio} ya no está disponible. Consultá con tu gimnasio.",
+    suspendidoTitulo: "Servicio suspendido",
+    suspendidoTexto: "Podés ver tus datos, pero no cargar ni modificar nada por ahora.",
   },
   ingresoDesarrollo: {
     titulo: "Ingreso de desarrollo",
@@ -62,7 +74,6 @@ export const textos = {
   },
   perfil: {
     miGimnasio: "Mi gimnasio",
-    cambiarGimnasio: "Cambiar de gimnasio",
     misSedes: "Mis sedes",
     sinSedes: "Sin sedes todavía",
     sinGimnasio: "Todavía no sos parte de ningún gimnasio",
@@ -76,11 +87,5 @@ export const textos = {
     tamanosAccesibles: { chico: "Chico", normal: "Normal", grande: "Grande", muyGrande: "Muy grande" },
     privacidad: "Privacidad y consentimientos",
     cerrarSesion: "Cerrar sesión",
-  },
-  cambiarGimnasio: {
-    titulo: "Cambiar de gimnasio",
-    aviso:
-      "Tus entrenamientos, comidas y medidas te acompañan en todos tus gimnasios. Las rutinas y desafíos son de cada gimnasio.",
-    sedesDe: "{rol} · {sedes}",
   },
 } as const;
