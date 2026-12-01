@@ -9,7 +9,7 @@ Convenciones que aplican a todo el documento:
 - **Governance**: `BAJO` (autonomía plena si pasan los tests), `MEDIO` (implementar con checkpoints), `ALTO` (proponer y esperar revisión antes de escribir), `CRITICO` (auth, RLS/tenencia, consentimientos/privacidad, facturación: solo análisis hasta tener aprobación humana explícita).
 - **Visual**: los changes marcados con `Visual: SI` requieren un **mockup aprobado antes de `apply`** (política del proyecto `system-and-mockups`, design system rev. 1 aprobado en `design-system/`). Flujo: explore → propose → design system (ya aprobado) → design (mockup) → apply → verify → archive.
 - **Resoluciones de `10_preguntas_abiertas.md` aplicadas**: IN-01 (enlace compartido siempre solo lectura; el profesional invitado edita metas solo con `puede_editar_metas`), IN-02 (consentimiento global `compartir_entrenador` + `visible_entrenador` por entrenamiento), IN-03 (pantalla web mínima de superadmin para gimnasios e invitaciones en Fase 1, C-08), IN-04 (consentimientos, términos, privacidad, exportar y borrar cuenta en Fase 1, C-06 y C-25), IN-05 (en Fase 1 el socio ve rutinas asignadas cargadas por seed; la asignación desde el panel llega en Fase 3, C-39), IN-06 (cuatro pestañas: Inicio, Entrenamiento, Nutrición, Perfil).
-- **Supuestos de trabajo** hasta que se resuelvan las preguntas abiertas: SU-01 (un usuario puede tener varias membresías; en F1 la app opera con un gimnasio activo), SU-02 (no hay B2C), PA-06 resuelto como "nutrición solo online en F1" (offline solo para entrenamientos), PA-15 propuesto como "al borrar la cuenta quedan solo agregados anónimos".
+- **Supuestos de trabajo** hasta que se resuelvan las preguntas abiertas: SU-01 (un usuario puede tener varias membresías; desde C-51 cada cadena tiene su propia app y sus propios datos, DD-13), SU-02 (no hay B2C), PA-06 resuelto como "nutrición solo online en F1" (offline solo para entrenamientos), PA-15 propuesto como "al borrar la cuenta quedan solo agregados anónimos".
 
 ---
 
@@ -39,10 +39,11 @@ C-01 foundation-monorepo
  │    │    │         │                   └── C-34 medidas-fotos-progreso [F2]
  │    │    │         ├── C-19 exportar-historial-csv
  │    │    │         └── C-47 apple-salud-health-connect [F4]  (+ C-15)
- │    └── C-05 auth-email-google-apple   (+ C-04)
+ │    └── C-51 app-por-cadena   (+ C-04)
  ├── C-03 shared-domain-package
  │    └── C-04 mobile-shell-theming-i18n
- │         ├── C-05 auth-email-google-apple
+ │         ├── C-51 app-por-cadena   (+ C-02)
+ │         ├── C-05 auth-email-google-apple   (+ C-51)
  │         │    ├── C-06 consentimientos-privacidad-legal
  │         │    │    ├── C-20 db-nutricion-alimentos-rls   (+ C-02)
  │         │    │    │    ├── C-21 import-alimentos-argenfoods-usda
@@ -94,6 +95,9 @@ GATE 2: C-02 ✓ + C-03 ✓
   → C-09 db-ejercicios-maquinas-rls                   [Agente A]
 
 GATE 3: C-04 ✓ (y C-02 ✓)
+  → C-51 app-por-cadena                               [Agente A + C]
+
+GATE 3b: C-51 ✓
   → C-05 auth-email-google-apple                      [Agente B]
 
 GATE 4: C-09 ✓                                         ← FORK
@@ -144,13 +148,13 @@ GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46;  C-15 ✓ → C-47;  C-
 GATE 15 (Cierre): todo ✓ → C-49 go-live-produccion
 ```
 
-### Camino crítico (11 changes — mínimo irreducible)
+### Camino crítico (12 changes — mínimo irreducible)
 
 ```
-C-01 → C-03 → C-04 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49
+C-01 → C-03 → C-04 → C-51 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49
 ```
 
-Co-crítico (misma longitud, rama de nutrición): `C-01 → C-03 → C-04 → C-05 → C-06 → C-20 → C-22 → C-23 → C-24 → C-26`\*. También es crítico, aunque no figura en la cadena lineal, que C-02 (tenencia/RLS) y C-14 (sync) estén listos antes de C-15 y C-25. Todo lo que es CRITICO (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48) necesita aprobación humana antes de escribir código: planificá esas revisiones con anticipación porque son el verdadero cuello de botella.
+Co-crítico (misma longitud, rama de nutrición): `C-01 → C-03 → C-04 → C-51 → C-05 → C-06 → C-20 → C-22 → C-23 → C-24 → C-26`\*. También es crítico, aunque no figura en la cadena lineal, que C-02 (tenencia/RLS) y C-14 (sync) estén listos antes de C-15 y C-25. Todo lo que es CRITICO (C-02, C-51, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48) necesita aprobación humana antes de escribir código: planificá esas revisiones con anticipación porque son el verdadero cuello de botella.
 
 ### Plan óptimo con 3 agentes
 
@@ -267,19 +271,34 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-06
   - `design-system/README.md`, `design-system/components.html`
 
-### [C-05] `auth-email-google-apple`
+### [C-51] `app-por-cadena`
 - **Estado**: `[ ]` pendiente
-- **Scope**:
-  - Supabase Auth: email y contraseña, Google OAuth, Sign in with Apple (obligatorio en iOS si hay Google, RN-AU-01); recuperar contraseña por email.
-  - Móvil: pantallas bienvenida, registro, login, recuperar contraseña (US-001); refresh de JWT y cierre de sesión.
-  - Web: `/login` y `/recuperar-clave` en `apps/web`, middleware de sesión y helper de servidor con cliente Supabase SSR.
-  - Alta de `perfil` con nombre, apellido, fecha de nacimiento (para detectar menores, RN-AU-04) y sexo.
-  - Rate limiting y mensajes de error sin filtrar información de existencia de cuentas.
-  - Tests: flujo de login por cada proveedor (mock), sesión expirada, recuperación, acceso a ruta protegida sin sesión.
+- **Scope** (DD-13, decidido por el usuario el 2026-11-30):
+  - Migración: el `perfil` global queda como cuenta (identidad) y los datos personales y las preferencias pasan a `perfil_cadena` (persona × cadena), creado al activarse la primera membresía; RLS y tests pgTAP de aislamiento entre cadenas de la misma persona.
+  - RPC pública `estado_servicio(slug)` (solo el estado: activo, suspendido o baja) para el interruptor de servicio.
+  - App móvil: configuración por cliente (`apps/mobile/clientes/`, `app.config.ts`, `APP_CLIENTE`), app fija a su cadena (se quitan la cadena activa y "Cambiar de gimnasio"), bienvenida con la marca del gimnasio, pantallas "Todavía no sos parte de…" y "Servicio finalizado", aviso de servicio suspendido.
+  - KB: DD-13 (reemplaza DD-11 y en parte DD-05), PA-17 y arquitectura.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-02`, `C-04`
 - **Governance**: CRITICO
 - **Leer antes**:
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-10, DD-12, DD-13
+  - `knowledge-base/08_arquitectura_propuesta.md` §Patrones, §Variables de entorno
+
+### [C-05] `auth-email-google-apple`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Supabase Auth: email y contraseña, Google OAuth, Sign in with Apple (obligatorio en iOS si hay Google, RN-AU-01); recuperar contraseña por email.
+  - Móvil: pantallas bienvenida, registro, login, recuperar contraseña (US-001), dentro de la app de una cadena (DD-13: reemplazan el ingreso de desarrollo de C-04); refresh de JWT y cierre de sesión.
+  - Web: `/login` y `/recuperar-clave` en `apps/web`, middleware de sesión y helper de servidor con cliente Supabase SSR.
+  - Carga de nombre, apellido, fecha de nacimiento (para detectar menores, RN-AU-04) y sexo en el `perfil_cadena` de la cadena de la app (DD-13); la cuenta global no guarda datos personales.
+  - Rate limiting y mensajes de error sin filtrar información de existencia de cuentas.
+  - Tests: flujo de login por cada proveedor (mock), sesión expirada, recuperación, acceso a ruta protegida sin sesión.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-02`, `C-04`, `C-51`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-13
   - `knowledge-base/06_funcionalidades.md` US-001
   - `knowledge-base/05_reglas_de_negocio.md` RN-AU-01, RN-AU-04
   - `knowledge-base/03_actores_y_roles.md` §Rutas públicas
@@ -311,7 +330,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Códigos cortos y legibles, rol de la invitación, `usos_max`, `vence_en`; rate limit por IP y usuario.
   - **Invitación atada a email** (RN-AU-06): solo la canjea una cuenta con ese email verificado. Al registrarse con un email que tiene una invitación pendiente, el canje es automático, sin escribir el código.
   - Servicio de envío de mails transaccionales con la marca de la cadena (proveedor a definir acá; secretos solo en servidor).
-  - Móvil: ingreso de código y escaneo de QR (expo-camera), errores claros (vencido, agotado, inexistente), refresh de claims y aplicación de la marca del gimnasio (US-002).
+  - Móvil: ingreso de código y escaneo de QR (expo-camera) desde la bienvenida y desde "Todavía no sos parte de…" (C-51); solo se aceptan invitaciones de la cadena de la app (DD-13); errores claros (vencido, agotado, inexistente, de otro gimnasio) y refresh de claims (US-002).
   - Web: landing pública `/invitacion/[codigo]` con la marca del gimnasio y enlaces a las tiendas.
   - Continuación hacia el onboarding de consentimientos (C-06).
   - Tests: carrera de dos canjes simultáneos con el último uso, código vencido, mismo usuario dos veces, aislamiento entre gimnasios, invitación atada a email canjeada por otra cuenta (rechazada) y canje automático al registrarse con el email invitado.
@@ -334,6 +353,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
     - ver el avance (sumados y pendientes) y reenviar.
   - Server Actions con service role solo en servidor; verificación de `es_superadmin` en cada acción; log de acciones de superadmin.
   - Script CLI equivalente documentado como alternativa (`pnpm tools:crear-gimnasio`).
+  - Checklist de alta de un cliente nuevo (DD-13): archivo en `apps/mobile/clientes/`, slug de la cadena, assets de marca y cuentas de tienda del gimnasio.
   - Tests: usuario no superadmin recibe 403, creación de gimnasio e invitación end-to-end.
   - **Visual: SI** — requiere mockup aprobado antes de `apply` (puede ser una pantalla simple).
 - **Dependencias**: `C-07`
@@ -603,7 +623,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Edge Function de exportación completa de los datos del titular (JSON/CSV: perfil, entrenamientos, medidas, comidas, consentimientos) en un archivo con URL firmada de vida corta (US-100, RN-PV-04).
-  - Edge Function `borrar-mi-cuenta`: borra datos personales, fotos del Storage y el usuario de Auth; deja solo agregados anónimos en métricas (PA-15, propuesta) (US-101, Flujo 7).
+  - Edge Function `borrar-mi-cuenta`: por cadena (DD-13): borra los datos personales y las fotos de esa cadena y da de baja la membresía; borra el usuario de Auth solo si no le quedan otras cadenas; deja solo agregados anónimos en métricas (PA-15, propuesta) (US-101, Flujo 7). La exportación también es por cadena.
+  - Baja de una cadena cliente (fin de contrato): exportación para el gimnasio y borrado de los datos de esa cadena en el plazo acordado.
   - UI en Perfil > Privacidad con confirmación fuerte (reautenticación) y mensaje claro de que es irreversible.
   - Tests: cuenta borrada sin rastros en tablas personales ni buckets, métricas agregadas conservadas, export incluye todas las tablas del titular.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
@@ -798,7 +819,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Edición de nombre de la app, logo (Storage), color primario y de acento por el admin (US-072); validación de contraste accesible.
-  - La app móvil consume la marca vía tokens en runtime (C-04) y se refresca al cambiar.
+  - La app móvil consume el color vía tokens en runtime (C-04, C-51) y se refresca al cambiar. El nombre de la app, el ícono y el splash quedan fijos en el build de cada cliente (DD-13): cambiarlos requiere publicar una versión nueva.
   - Tests: contraste mínimo, logo con tipo y tamaño permitidos, solo el admin del propio gimnasio edita.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-04`, `C-35`
@@ -985,7 +1006,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Scope**:
   - Regresión completa (pgTAP de RLS de todas las tablas nuevas de F2 a F4, e2e de las rutas críticas) y verificación visual contra todos los mockups aprobados.
   - Carga de contenido de producción (biblioteca de ejercicios con imágenes licenciadas según PA-04, base de alimentos con licencia confirmada), monitoreo, alertas, backups y plan de restauración de Supabase.
-  - Publicación en tiendas, dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
+  - Publicación en tiendas **por cliente** (DD-13): cuenta de empresa de cada gimnasio en Apple y Google (D-U-N-S), perfiles de EAS Build/Submit por cliente y canales de EAS Update por cliente; dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
 - **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-47`, `C-48`
 - **Governance**: ALTO
 - **Leer antes**:
@@ -1015,14 +1036,14 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 
 | Fase | Changes | Rango |
 |------|---------|-------|
-| 1 — Fundaciones, tenencia, identidad y consentimientos | 8 | C-01 a C-08 |
+| 1 — Fundaciones, tenencia, identidad y consentimientos | 9 | C-01 a C-08 y C-51 |
 | 2 — Ejercicios, rutinas y entrenamiento en vivo | 11 | C-09 a C-19 |
 | 3 — Nutrición, privacidad del titular y cierre del MVP | 7 | C-20 a C-26 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
 | 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
 | 6 — Integraciones, cobro y producción | 6 | C-45 a C-50 |
-| **Total** | **50** | |
+| **Total** | **51** | |
 
-Governance: CRITICO 12 (C-02, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 34 (requieren mockup aprobado antes de `apply`).
+Governance: CRITICO 13 (C-02, C-51, C-05, C-06, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 35 (requieren mockup aprobado antes de `apply`). C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05.
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).

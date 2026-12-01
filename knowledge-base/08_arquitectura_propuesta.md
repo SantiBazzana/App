@@ -11,6 +11,7 @@
 | Lógica de dominio pura compartida | `packages/shared` (Epley, Mifflin-St Jeor, volumen, validación 15 %, conversión de unidades) | Mismo cálculo en móvil, web y servidor; fácil de testear |
 | Backend-for-frontend en Edge Functions | IA, PDF, invitaciones, push, borrado de cuenta | Secretos, cuotas y reintentos fuera del cliente |
 | Theming por tokens | App y panel | Marca blanca: los colores del gimnasio se inyectan como tokens |
+| Una app por cliente (DD-13) | App móvil: `apps/mobile/clientes/<cliente>.ts` + `app.config.ts` (`APP_CLIENTE`) | Cada cadena tiene su app en las tiendas con su nombre, ícono e identificadores; mismo código, un build por cliente |
 | Feature folders | Móvil y web | Cada módulo (entrenamiento, nutrición...) es autocontenido |
 
 ## Estructura de directorios
@@ -19,6 +20,7 @@
 App/
 ├── apps/
 │   ├── mobile/                 # Expo + Expo Router
+│   │   ├── clientes/           # configuración de cada app por cadena (DD-13)
 │   │   ├── app/                # rutas: (auth), (tabs)/inicio|entrenamiento|nutricion|perfil, sesion/[id]
 │   │   └── src/
 │   │       ├── features/       # entrenamiento, rutinas, ejercicios, nutricion, progreso, perfil
@@ -61,7 +63,8 @@ App/
 
 | Variable | Descripción | Ejemplo | Sensible |
 |---|---|---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase | `https://xyz.supabase.co` | N |
+| `APP_CLIENTE` | Qué cliente (cadena) se compila: nombre, identificadores, cadena y color (DD-13) | `desarrollo-norte` | N |
+| `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (por cliente: hoy todos apuntan a la misma base) | `https://xyz.supabase.co` | N |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anon | `eyJ...` | N (pública, protegida por RLS) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Ídem, para la web | | N |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ídem, para la web | | N |

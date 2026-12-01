@@ -135,17 +135,43 @@ isOneToOne: false
                   ]
                 },"perfil": {
                   Row: {
-                    "actualizado_en": string,"altura_cm": number | null,"apellido": string | null,"borrado_en": string | null,"creado_en": string,"es_superadmin": boolean,"fecha_nacimiento": string | null,"id": string,"nombre": string | null,"sexo": Database["public"]['Enums']["sexo"] | null,"tamano_texto": number,"tema": Database["public"]['Enums']["tema"],"tutor_autorizado_en": string | null,"unidad_peso": Database["public"]['Enums']["unidad_peso"]
+                    "actualizado_en": string,"borrado_en": string | null,"creado_en": string,"es_superadmin": boolean,"id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"fecha_nacimiento"?: string | null,"id": string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"]
+                    "actualizado_en"?: string,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"id": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"fecha_nacimiento"?: string | null,"id"?: string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"]
+                    "actualizado_en"?: string,"borrado_en"?: string | null,"creado_en"?: string,"es_superadmin"?: boolean,"id"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"perfil_cadena": {
+                  Row: {
+                    "actualizado_en": string,"altura_cm": number | null,"apellido": string | null,"creado_en": string,"fecha_nacimiento": string | null,"gimnasio_id": string,"nombre": string | null,"sexo": Database["public"]['Enums']["sexo"] | null,"tamano_texto": number,"tema": Database["public"]['Enums']["tema"],"tutor_autorizado_en": string | null,"unidad_peso": Database["public"]['Enums']["unidad_peso"],"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"gimnasio_id": string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"gimnasio_id"?: string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "perfil_cadena_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "perfil_cadena_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"plan": {
                   Row: {
@@ -224,6 +250,9 @@ isOneToOne: false
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"estado_servicio":
+{ Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
 "personas_de_mi_alcance":
 { Args: { "p_gimnasio": string }; Returns: {

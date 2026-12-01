@@ -2,23 +2,36 @@ import { type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApariencia } from "@/tema/apariencia";
-import { useCadenaActiva } from "@/estado/cadena-activa";
+import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { t } from "@/i18n/t";
+import { Aviso } from "./Basicos";
 import { Texto } from "./Texto";
 
-/** Contenedor de pantalla: fondo del tema, área segura superior y scroll. */
+/**
+ * Contenedor de pantalla: fondo del tema, área segura superior y scroll.
+ * Con la cadena suspendida muestra el aviso fijo (spec app-de-la-cadena, "Servicio suspendido").
+ */
 export function Pantalla({ children, conCadena = true }: { children: ReactNode; conCadena?: boolean }) {
   const { tokens } = useApariencia();
-  const { activa } = useCadenaActiva();
+  const { nombre, servicio } = useCadenaDeLaApp();
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: tokens.colorBg }}>
       <ScrollView contentContainerStyle={{ padding: tokens.space4, gap: tokens.space4 }}>
-        {conCadena && activa ? (
+        {conCadena ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space2 }}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tokens.brandAccent }} />
             <Texto tamanio="xs" tono="muted" peso="semibold" mayusculas testID="cadena-activa">
-              {activa.nombre}
+              {nombre}
             </Texto>
           </View>
+        ) : null}
+        {servicio === "suspendido" ? (
+          <Aviso
+            tono="advertencia"
+            titulo={t("appDeLaCadena.suspendidoTitulo")}
+            texto={t("appDeLaCadena.suspendidoTexto")}
+            testID="servicio-suspendido"
+          />
         ) : null}
         {children}
       </ScrollView>

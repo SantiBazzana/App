@@ -29,6 +29,19 @@ module.exports = defineConfig([
           message: "No hardcodees colores: usá los tokens de useApariencia() (regla dura 9).",
         },
       ],
+      // DD-13: el bundle de una cadena no lleva datos de otras. La app lee su cliente del
+      // manifiesto (src/lib/cliente.ts) y solo puede importar el esquema.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "clientes(/index(\\.ts)?|/desarrollo-[a-z-]+(\\.ts)?)?$",
+              message: "No importes la lista de clientes en la app: usá `cliente` de @/lib/cliente (DD-13).",
+            },
+          ],
+        },
+      ],
     },
   },
   {

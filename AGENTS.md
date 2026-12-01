@@ -3,7 +3,7 @@
 > Este archivo (y su copia `CLAUDE.md`) es lo PRIMERO que todo agente lee al entrar al repo.
 > Generado a partir de `knowledge-base/` y `CHANGES.md`. No editar a mano sin re-sincronizar ambos archivos.
 
-SaaS multi-gimnasio con marca blanca: los socios registran entrenamientos (offline-first) y comidas (manual y con foto analizada por IA) desde una app Expo; los gimnasios gestionan socios, rutinas, desafíos y retención desde un panel Next.js. Todo sobre Supabase, con aislamiento por gimnasio mediante RLS. Nombre de la plataforma: provisorio (PA-17). Idioma de trabajo: español rioplatense.
+SaaS multi-gimnasio con marca blanca: los socios registran entrenamientos (offline-first) y comidas (manual y con foto analizada por IA) desde una app Expo propia de cada gimnasio (DD-13: un build por cadena, mismo código); los gimnasios gestionan socios, rutinas, desafíos y retención desde un panel Next.js. Todo sobre Supabase, con aislamiento por gimnasio mediante RLS. Nombre de la plataforma: provisorio (PA-17). Idioma de trabajo: español rioplatense.
 
 ---
 
@@ -73,10 +73,10 @@ Cargá la skill correspondiente al contexto ANTES de escribir código.
 
 El plan de implementación completo está en [CHANGES.md](CHANGES.md). Resumen:
 
-- **Total**: 50 changes (C-01 a C-50) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
-- **Camino crítico** (11): `C-01 → C-03 → C-04 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49`.
+- **Total**: 51 changes (C-01 a C-51) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
+- **Camino crítico** (12): `C-01 → C-03 → C-04 → C-51 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49`.
 - **Primer change**: `C-01` (foundation-monorepo).
-- **Governance**: 12 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 34 changes visuales → mockup aprobado antes de `apply`.
+- **Governance**: 13 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 35 changes visuales → mockup aprobado antes de `apply`.
 
 **Antes de cualquier propuesta**: leé [CHANGES.md](CHANGES.md), identificá las dependencias del change y los archivos de "Leer antes".
 

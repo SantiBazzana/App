@@ -29,6 +29,8 @@
 **Trade-offs**: hay que mantener el esquema local y las migraciones del cliente. Si más adelante se necesita offline completo (nutrición incluida), reevaluar PowerSync (PA-06).
 
 ### DD-05 — Los datos personales pertenecen al usuario, no al gimnasio
+> **Reemplazada en parte por DD-13 (2026-11-30)**: los datos personales siguen siendo del titular (Ley 25.326), pero se guardan **por cadena** y no viajan entre las apps de distintas cadenas. Vale lo que sigue sobre que el admin nunca ve nutrición y sobre las métricas agregadas.
+
 **Decisión**: nutrición, medidas, fotos y contenido personal se asocian a `usuario_id`; `gimnasio_id` en entrenamientos solo como contexto para métricas agregadas.
 **Justificación**: la spec dice que el admin nunca ve nutrición; la Ley 25.326 pone al titular en el centro; el socio puede cambiar de gimnasio.
 **Trade-offs**: las métricas del gimnasio se calculan con RPC agregadas en lugar de consultas directas.
@@ -63,6 +65,8 @@
 **Trade-offs aceptados**: las políticas de los roles de sede (admin de sede, entrenador) suman una condición por sede.
 
 ### DD-11 — Una persona, una cadena activa
+> **Reemplazada por DD-13 (2026-11-30)**: ya no hay "cadena activa" ni "Cambiar de gimnasio"; cada cadena tiene su propia app. Se conserva como historial.
+
 **Decisión** (usuario, 2026-11-30, resuelve PA-01):
 - Cada persona tiene **un solo login**. Puede tener membresías en más de una cadena, pero la app muestra **una cadena activa por vez**, con su marca, rutinas, desafíos y entrenadores. Si se suma a otra cadena, aparece "cambiar de gimnasio", como cambiar de cuenta.
 - Lo que es de la cadena queda en la cadena; ninguna cadena ve a otra.
@@ -78,12 +82,24 @@
 - **Socio**: membresía con la cadena y una o más **sedes habituales**. Una sede se suma de tres formas: (a) la elige el socio, (b) automáticamente cuando registra un entrenamiento o escanea una máquina en esa sede, (c) automáticamente cuando entra por el control de acceso de la sede (integración futura, PA-19). Se guarda el origen de cada una.
 **Justificación**: cada cadena define cuántos administradores tiene por sede, y la plataforma no lo impone.
 
+### DD-13 — Una app por cadena, con datos por cadena
+**Decisión** (usuario, 2026-11-30; change C-51, reemplaza DD-11 y en parte DD-05):
+- Cada cadena cliente tiene **su propia app** en las tiendas (por ejemplo, "LEVEL GYM TRAINING"), generada desde el mismo código con una configuración por cliente (`apps/mobile/clientes/`, `APP_CLIENTE`). La app queda fija a su cadena: no hay "Cambiar de gimnasio".
+- Cada gimnasio publica con **su propia cuenta de empresa** de Apple y Google (con D-U-N-S), y el proveedor de la plataforma es administrador. En la tienda figura el gimnasio como vendedor (Apple 4.2.6: las apps de plantilla las publica el dueño del contenido).
+- **Una sola base** por ahora. Con nuevos clientes se decide si van a la misma base o a un proyecto nuevo; la conexión es configuración de cada build (`EXPO_PUBLIC_SUPABASE_*`).
+- **Cuentas (opción A)**: un mismo email es un mismo usuario de Auth (misma contraseña, Google o Apple), pero **todo lo demás es de cada cadena**: perfil (`perfil_cadena`), preferencias, entrenamientos, comidas, medidas y fotos. Los datos no viajan entre apps. Si un socio cambia de gimnasio, empieza de cero, salvo que se lleve sus datos con la exportación (C-25).
+- **Interruptor de servicio**: la app consulta sin sesión el estado de su cadena (`estado_servicio`). De baja, muestra "Este servicio finalizó"; suspendida, muestra un aviso y deja solo leer.
+- **Regla para los changes que vienen**: toda tabla de datos personales lleva `gimnasio_id` y su RLS exige `usuario_id = auth.uid()` **y** membresía en esa cadena. La exportación y el borrado de C-25 trabajan por cadena.
+**Contexto**: el usuario espera que los dueños valoren la exclusividad de tener su propia app, y que una baja por contrato sea limpia (exportar y borrar solo los datos de esa cadena).
+**Alternativas consideradas**: una sola app con varias cadenas (DD-11, descartada); contraseñas independientes por app, que requieren una base por cliente (queda como opción premium).
+**Trade-offs aceptados**: una persona en dos cadenas carga sus datos dos veces; la contraseña es la misma en todas las apps; cada release se compila una vez por cliente (se automatiza en C-49).
+
 ## Supuestos inferidos
 
 ### SU-01 — Un usuario puede tener varias membresías
 **Supuesto**: la misma cuenta puede ser socio de más de un gimnasio, o socio y entrenador.
 **Origen**: la spec define Membresía como usuario-gimnasio-rol.
-**Estado**: **confirmado** por el usuario el 2026-11-30 (ver DD-10, DD-11 y DD-12): membresías por cadena, una cadena activa en la app y roles por sede.
+**Estado**: **confirmado** por el usuario el 2026-11-30 (ver DD-10, DD-12 y DD-13): membresías por cadena y roles por sede. Desde DD-13, la misma cuenta usa una app distinta por cada cadena.
 
 ### SU-02 — No hay usuarios sin gimnasio
 **Supuesto**: todo socio entra por invitación de un gimnasio; no hay versión B2C.

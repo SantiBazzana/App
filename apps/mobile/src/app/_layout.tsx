@@ -1,44 +1,49 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { type ReactNode } from "react";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { CadenaActivaProvider, useCadenaActiva } from "@/estado/cadena-activa";
-import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
-import { SesionProvider, useSesion } from "@/estado/sesion";
 import { View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { CadenaDeLaAppProvider, useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
+import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
+import { SesionProvider, useSesion } from "@/estado/sesion";
 import { AparienciaProvider, useApariencia } from "@/tema/apariencia";
 
-/** Une preferencias (tema, escala) y cadena activa (color) en el proveedor de apariencia (D2). */
+/** Une preferencias (tema, escala) y la marca de la app (color) en el proveedor de apariencia. */
 function Apariencia({ children }: { children: ReactNode }) {
   const { preferencias } = usePreferencias();
-  const { activa } = useCadenaActiva();
+  const { colorAcento } = useCadenaDeLaApp();
   return (
-    <AparienciaProvider tema={preferencias.tema} escala={preferencias.escala} colorAcento={activa?.colorAcento ?? null}>
+    <AparienciaProvider tema={preferencias.tema} escala={preferencias.escala} colorAcento={colorAcento}>
       {children}
     </AparienciaProvider>
   );
 }
 
 /**
- * Guarda de sesión con Stack.Protected (design D1): sin sesión solo existe la parte pública;
- * con sesión, solo las pestañas y la hoja de cambio de gimnasio. El router redirige solo.
+ * Guardas con Stack.Protected (C-04 D1, C-51 D7): servicio finalizado, parte pública,
+ * "todavía no sos parte" o pestañas. El router redirige solo cuando cambia la guarda.
  */
 function Navegacion() {
   const { tokens, tema } = useApariencia();
   const { sesion, cargando } = useSesion();
-  if (cargando) return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
+  const { servicio, membresia } = useCadenaDeLaApp();
+  const pantalla = cargando ? "cargando" : pantallaSegun({ servicio, conSesion: !!sesion, membresia });
+  if (pantalla === "cargando") return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
   return (
     <>
       <StatusBar style={tema === "claro" ? "dark" : "light"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.colorBg } }}>
-        <Stack.Protected guard={!!sesion}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="cambiar-gimnasio"
-            options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [0.5, 0.9] }}
-          />
+        <Stack.Protected guard={pantalla === "servicio-finalizado"}>
+          <Stack.Screen name="servicio-finalizado" />
         </Stack.Protected>
-        <Stack.Protected guard={!sesion}>
+        <Stack.Protected guard={pantalla === "pestanas"}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={pantalla === "sin-membresia"}>
+          <Stack.Screen name="sin-membresia" />
+        </Stack.Protected>
+        <Stack.Protected guard={pantalla === "publica"}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
@@ -50,13 +55,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SesionProvider>
-        <PreferenciasProvider>
-          <CadenaActivaProvider>
+        <CadenaDeLaAppProvider>
+          <PreferenciasProvider>
             <Apariencia>
               <Navegacion />
             </Apariencia>
-          </CadenaActivaProvider>
-        </PreferenciasProvider>
+          </PreferenciasProvider>
+        </CadenaDeLaAppProvider>
       </SesionProvider>
     </SafeAreaProvider>
   );
