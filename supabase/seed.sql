@@ -200,3 +200,92 @@ values ('f2000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000
 insert into public.maquina_ejercicio (maquina_id, ejercicio_id)
 values ('f2000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001'),
        ('f2000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000006');
+
+-- ---------------------------------------------------------------------------
+-- Rutinas (C-12, design D10). Plantillas de desarrollo con los ejercicios de arriba; en
+-- producción las plantillas generales las carga C-10 por `clave`. Textos propios (regla 12).
+-- La asignación de ejemplo (IN-05) se inserta directo, sin consentimientos: los tests que
+-- necesitan `compartir_entrenador` lo dan dentro de su transacción.
+-- ---------------------------------------------------------------------------
+insert into public.rutina (id, propietario, gimnasio_id, usuario_id, clave, nombre, notas, es_plantilla, orden)
+values
+  ('f3000000-0000-4000-8000-000000000001', 'plataforma', null, null, 'torso-pierna-torso', 'Torso/Pierna · Torso',
+   'Día de torso de una división en dos días. Alternalo con el día de pierna.', true, 1),
+  ('f3000000-0000-4000-8000-000000000002', 'plataforma', null, null, 'torso-pierna-pierna', 'Torso/Pierna · Pierna',
+   'Día de pierna de una división en dos días.', true, 2),
+  ('f3000000-0000-4000-8000-000000000003', 'plataforma', null, null, 'empuje-traccion-pierna-empuje', 'Empuje/Tracción/Pierna · Empuje',
+   'Pecho, hombros y tríceps.', true, 3),
+  ('f3000000-0000-4000-8000-000000000004', 'plataforma', null, null, 'empuje-traccion-pierna-traccion', 'Empuje/Tracción/Pierna · Tracción',
+   'Espalda y bíceps.', true, 4),
+  ('f3000000-0000-4000-8000-000000000005', 'plataforma', null, null, 'empuje-traccion-pierna-pierna', 'Empuje/Tracción/Pierna · Pierna',
+   'Piernas y zona media.', true, 5),
+  ('f3000000-0000-4000-8000-000000000006', 'plataforma', null, null, 'cuerpo-completo-principiantes', 'Cuerpo completo para principiantes',
+   'Tres veces por semana, con un día de descanso entre sesiones.', true, 6),
+  ('f3000000-0000-4000-8000-000000000101', 'gimnasio', 'b0000000-0000-4000-8000-000000000001', null, null, 'Rutina de la casa',
+   'La clásica del gimnasio, con la máquina de hip thrust.', true, 1),
+  ('f3000000-0000-4000-8000-000000000201', 'entrenador', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', null,
+   'Fuerza base 3 días', 'Subí el peso cuando completes todas las series.', true, 1),
+  ('f3000000-0000-4000-8000-000000000202', 'entrenador', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000008', null,
+   'Plan de Santiago · Semana 1', 'Primera semana: priorizá la técnica.', false, 2),
+  ('f3000000-0000-4000-8000-000000000301', 'socio', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000009', null,
+   'Mi rutina de piernas', null, false, 1);
+
+insert into public.ejercicio_de_rutina (rutina_id, ejercicio_id, orden, grupo_superserie, series_objetivo, reps_objetivo,
+                                        reps_min, reps_max, peso_objetivo_kg, duracion_objetivo_s, distancia_objetivo_m, descanso_s, notas)
+values
+  -- Torso/Pierna · Torso
+  ('f3000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001', 1, null, 4, null, 6, 10, null, null, null, 120, null),
+  ('f3000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000010', 2, null, 4, null, 8, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000006', 3, null, 3, null, 8, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000008', 4, null, 3, null, 10, 15, null, null, null, 60, null),
+  -- Torso/Pierna · Pierna
+  ('f3000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000002', 1, null, 4, null, 6, 10, null, null, null, 150, null),
+  ('f3000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000003', 2, null, 3, null, 5, 8, null, null, null, 180, null),
+  ('f3000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000012', 3, null, 3, 15, null, null, null, null, null, 60, null),
+  ('f3000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000007', 4, null, 3, null, null, null, null, 45, null, 60, null),
+  -- Empuje
+  ('f3000000-0000-4000-8000-000000000003', 'f1000000-0000-4000-8000-000000000001', 1, null, 4, null, 6, 10, null, null, null, 120, null),
+  ('f3000000-0000-4000-8000-000000000003', 'f1000000-0000-4000-8000-000000000006', 2, null, 3, null, 8, 12, null, null, null, 90, null),
+  -- Tracción
+  ('f3000000-0000-4000-8000-000000000004', 'f1000000-0000-4000-8000-000000000004', 1, null, 4, null, 6, 10, null, null, null, 120, null),
+  ('f3000000-0000-4000-8000-000000000004', 'f1000000-0000-4000-8000-000000000010', 2, null, 3, null, 10, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000004', 'f1000000-0000-4000-8000-000000000008', 3, null, 3, null, 10, 15, null, null, null, 60, null),
+  ('f3000000-0000-4000-8000-000000000004', 'f1000000-0000-4000-8000-000000000011', 4, null, 3, null, null, null, null, null, 40, 90, null),
+  -- Empuje/Tracción/Pierna · Pierna
+  ('f3000000-0000-4000-8000-000000000005', 'f1000000-0000-4000-8000-000000000002', 1, null, 5, 5, null, null, null, null, null, 180, null),
+  ('f3000000-0000-4000-8000-000000000005', 'f1000000-0000-4000-8000-000000000003', 2, null, 3, null, 6, 8, null, null, null, 180, null),
+  ('f3000000-0000-4000-8000-000000000005', 'f1000000-0000-4000-8000-000000000012', 3, null, 3, 15, null, null, null, null, null, 60, null),
+  -- Cuerpo completo para principiantes (curl y plancha en superserie)
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000002', 1, null, 3, null, 8, 12, null, null, null, 120, 'Empezá con poco peso y cuidá la técnica.'),
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000001', 2, null, 3, null, 8, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000005', 3, null, 3, null, 8, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000008', 4, 1, 2, 12, null, null, null, null, null, 0, null),
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000007', 5, 1, 2, null, null, null, null, 30, null, 60, null),
+  ('f3000000-0000-4000-8000-000000000006', 'f1000000-0000-4000-8000-000000000009', 6, null, 1, null, null, null, null, 600, null, null, 'Para terminar, a ritmo suave.'),
+  -- Rutina de la casa (Cadena Norte)
+  ('f3000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000101', 1, null, 4, null, 10, 12, null, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000002', 2, null, 3, null, 8, 10, null, null, null, 120, null),
+  ('f3000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000102', 3, null, 1, null, null, null, null, 900, null, null, null),
+  -- Fuerza base 3 días (plantilla de la entrenadora)
+  ('f3000000-0000-4000-8000-000000000201', 'f1000000-0000-4000-8000-000000000002', 1, null, 5, 5, null, null, null, null, null, 180, null),
+  ('f3000000-0000-4000-8000-000000000201', 'f1000000-0000-4000-8000-000000000001', 2, null, 5, 5, null, null, null, null, null, 180, null),
+  ('f3000000-0000-4000-8000-000000000201', 'f1000000-0000-4000-8000-000000000003', 3, null, 1, 5, null, null, null, null, null, null, null),
+  -- Plan de Santiago · Semana 1 (asignada; curl y fondos en superserie)
+  ('f3000000-0000-4000-8000-000000000202', 'f1000000-0000-4000-8000-000000000001', 1, null, 4, 8, null, null, 60, null, null, 120, 'Bajá la barra controlando.'),
+  ('f3000000-0000-4000-8000-000000000202', 'f1000000-0000-4000-8000-000000000010', 2, null, 3, null, 10, 12, 45, null, null, 90, null),
+  ('f3000000-0000-4000-8000-000000000202', 'f1000000-0000-4000-8000-000000000008', 3, 1, 3, 12, null, null, 12, null, null, 0, null),
+  ('f3000000-0000-4000-8000-000000000202', 'f1000000-0000-4000-8000-000000000006', 4, 1, 3, 10, null, null, 5, null, null, 90, null),
+  -- Mi rutina de piernas (propia de socio.centro, con su ejercicio personal)
+  ('f3000000-0000-4000-8000-000000000301', 'f1000000-0000-4000-8000-000000000002', 1, null, 4, 8, null, null, 80, null, null, 150, null),
+  ('f3000000-0000-4000-8000-000000000301', 'f1000000-0000-4000-8000-000000000201', 2, null, 3, 15, null, null, null, null, null, 60, null);
+
+insert into public.carpeta_rutina (id, gimnasio_id, usuario_id, nombre, orden)
+values ('f4000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
+        'a0000000-0000-4000-8000-000000000009', 'Lunes y jueves', 1);
+update public.rutina set carpeta_id = 'f4000000-0000-4000-8000-000000000001'
+ where id = 'f3000000-0000-4000-8000-000000000301';
+
+insert into public.asignacion_rutina (id, gimnasio_id, rutina_id, entrenador_id, socio_id)
+values ('f5000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
+        'f3000000-0000-4000-8000-000000000202', 'a0000000-0000-4000-8000-000000000008',
+        'a0000000-0000-4000-8000-000000000009');

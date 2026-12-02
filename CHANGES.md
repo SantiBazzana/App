@@ -414,8 +414,9 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Script en `data/importadores/` que carga la biblioteca global de >= 300 ejercicios: todos los grupos musculares, todos los equipamientos y cardio, con tipo y músculos secundarios (RN-EJ-01, RN-EJ-02).
   - Instrucciones y errores comunes en español rioplatense; `media_path` vacío hasta resolver PA-04 (imágenes propias o con licencia, RN-EJ-07: nunca copiar de otras apps).
   - Carga idempotente (upsert por clave natural) y validación con los esquemas Zod de `packages/shared`.
-  - Tests: conteo >= 300, cobertura de todos los músculos y equipamientos, sin duplicados de nombre.
-- **Dependencias**: `C-09`
+  - Plantillas generales de rutinas (Torso/Pierna, Empuje/Tracción/Pierna, Cuerpo completo para principiantes) con sus ejercicios, cargadas por `rutina.clave` sin duplicarlas (C-12, design D9). Hoy solo existen en el seed de desarrollo.
+  - Tests: conteo >= 300, cobertura de todos los músculos y equipamientos, sin duplicados de nombre, plantillas recargadas sin duplicar.
+- **Dependencias**: `C-09`, `C-12` (para las plantillas)
 - **Governance**: BAJO
 - **Leer antes**:
   - `knowledge-base/05_reglas_de_negocio.md` RN-EJ-01, RN-EJ-02, RN-EJ-03, RN-EJ-07
@@ -459,6 +460,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Crear y editar rutinas con ejercicios ordenados y objetivos, carpetas, reordenar manteniendo presionado, superseries y circuitos (US-020).
   - "Explorar" plantillas generales, del gimnasio y de entrenadores; copiar a "Mis rutinas" (US-021).
   - Lista de rutinas asignadas con etiqueta del entrenador, solo lectura y copiable (US-022, parte F1).
+  - Rutinas no verificadas por el gimnasio: no hay casilla aparte. Lo cubre la sección "Rutinas que armás vos" de los términos y condiciones (versión `2026-12-provisorio-2`, agregada en C-12 a pedido del usuario el 2026-12-02), que el socio acepta al registrarse.
   - Tests: reordenamiento, agrupación en superserie, copia independiente de la plantilla.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-11`, `C-12`

@@ -126,8 +126,9 @@ describe("Requirement: Términos y privacidad obligatorios", () => {
     await abrir();
     await fireEvent.press(await screen.findByText("Términos y condiciones"));
     expect(await screen.findByText("Texto provisorio")).toBeTruthy();
-    expect(screen.getByText(/Versión 2026-12-provisorio-1/)).toBeTruthy();
+    expect(screen.getByText(/Versión 2026-12-provisorio-2/)).toBeTruthy();
     expect(screen.getByText("Qué es esta app")).toBeTruthy();
+    expect(screen.getByText("Rutinas que armás vos")).toBeTruthy();
   });
 });
 
