@@ -392,7 +392,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 > La biblioteca (C-09 a C-11) y las rutinas (C-12, C-13) se pueden avanzar en paralelo con la rama de consentimientos (C-06, C-07). La sesión en vivo (C-16) necesita rutinas y offline.
 
 ### [C-09] `db-ejercicios-maquinas-rls`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-02, PR #17, archivado en `openspec/changes/archive/2026-12-02-c-09-db-ejercicios-maquinas-rls/`). Pendiente de decisión del usuario: si se usa el módulo de máquinas con QR.
 - **Scope**:
   - Migración 002: `ejercicio` (ámbito `global | gimnasio | personal`, check de coherencia con `gimnasio_id`/`usuario_id`, `duplicado_de`, `borrado_en`), `maquina`, `maquina_ejercicio` (`codigo_qr` único).
   - Extensiones `pg_trgm` y `unaccent`; índices trigram sobre `nombre` y `(equipamiento, musculo_primario)`.
