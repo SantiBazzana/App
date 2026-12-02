@@ -455,7 +455,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-05
 
 ### [C-13] `mobile-rutinas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-02, PR #23, archivado en `openspec/changes/archive/2026-12-02-c-13-mobile-rutinas/`)
 - **Scope**:
   - Crear y editar rutinas con ejercicios ordenados y objetivos, carpetas, reordenar manteniendo presionado, superseries y circuitos (US-020).
   - "Explorar" plantillas generales, del gimnasio y de entrenadores; copiar a "Mis rutinas" (US-021).
