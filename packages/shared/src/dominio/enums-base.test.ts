@@ -7,6 +7,8 @@ import {
   ROLES,
   TIPOS_CONSENTIMIENTO,
   TIPOS_EJERCICIO,
+  TIPOS_RECORD,
+  TIPOS_SERIE,
 } from "./enums";
 
 // Los enums de la base (generados con `pnpm db:types`) y los de `enums.ts` tienen que ser
@@ -27,5 +29,10 @@ describe("enums de la base alineados con packages/shared", () => {
 
   it("dueños de rutina coinciden en valores y orden (C-12)", () => {
     expect(base.propietario_rutina).toEqual(PROPIETARIOS_RUTINA);
+  });
+
+  it("tipos de serie y de récord coinciden en valores y orden (C-14)", () => {
+    expect(base.tipo_serie).toEqual(TIPOS_SERIE);
+    expect(base.tipo_record).toEqual(TIPOS_RECORD);
   });
 });

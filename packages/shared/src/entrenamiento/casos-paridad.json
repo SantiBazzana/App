@@ -1,0 +1,58 @@
+{
+  "kilosEfectivos": [
+    { "tipo": "peso_reps", "pesoKg": 60, "pesoCorporalKg": null, "esperado": 60 },
+    { "tipo": "peso_reps", "pesoKg": 62.5, "pesoCorporalKg": 80, "esperado": 62.5 },
+    { "tipo": "duracion_peso", "pesoKg": 20, "pesoCorporalKg": null, "esperado": 20 },
+    { "tipo": "peso_distancia", "pesoKg": 32, "pesoCorporalKg": null, "esperado": 32 },
+    { "tipo": "reps_peso_corporal", "pesoKg": null, "pesoCorporalKg": 78.5, "esperado": 78.5 },
+    { "tipo": "reps_peso_corporal", "pesoKg": null, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_corporal_lastre", "pesoKg": 10, "pesoCorporalKg": 78, "esperado": 88 },
+    { "tipo": "peso_corporal_lastre", "pesoKg": null, "pesoCorporalKg": 78, "esperado": 78 },
+    { "tipo": "peso_corporal_lastre", "pesoKg": 10, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_corporal_asistido", "pesoKg": 25, "pesoCorporalKg": 80, "esperado": 55 },
+    { "tipo": "peso_corporal_asistido", "pesoKg": 90, "pesoCorporalKg": 80, "esperado": 0 },
+    { "tipo": "duracion", "pesoKg": null, "pesoCorporalKg": 80, "esperado": null },
+    { "tipo": "distancia_duracion", "pesoKg": null, "pesoCorporalKg": 80, "esperado": null }
+  ],
+  "volumenSerie": [
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 60, "reps": 8 }, "pesoCorporalKg": null, "esperado": 480 },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "calentamiento", "completada": true, "pesoKg": 40, "reps": 10 }, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "normal", "completada": false, "pesoKg": 60, "reps": 8 }, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "drop", "completada": true, "pesoKg": 42.5, "reps": 6 }, "pesoCorporalKg": null, "esperado": 255 },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "fallo", "completada": true, "pesoKg": 60, "reps": 0 }, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_corporal_lastre", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 10, "reps": 10 }, "pesoCorporalKg": 78, "esperado": 880 },
+    { "tipo": "peso_corporal_lastre", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 10, "reps": 10 }, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_corporal_asistido", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 25, "reps": 8 }, "pesoCorporalKg": 80, "esperado": 440 },
+    { "tipo": "reps_peso_corporal", "serie": { "tipoSerie": "normal", "completada": true, "reps": 12 }, "pesoCorporalKg": 70, "esperado": 840 },
+    { "tipo": "duracion", "serie": { "tipoSerie": "normal", "completada": true, "duracionS": 60 }, "pesoCorporalKg": 70, "esperado": null },
+    { "tipo": "duracion_peso", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 20, "duracionS": 60 }, "pesoCorporalKg": null, "esperado": null },
+    { "tipo": "peso_distancia", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 32, "distanciaM": 40 }, "pesoCorporalKg": null, "esperado": null }
+  ],
+  "estimar1RM": [
+    { "kilos": 100, "reps": 1, "esperado": 100 },
+    { "kilos": 100, "reps": 5, "esperado": 116.7 },
+    { "kilos": 80, "reps": 5, "esperado": 93.3 },
+    { "kilos": 62.5, "reps": 10, "esperado": 83.3 },
+    { "kilos": 88, "reps": 10, "esperado": 117.3 },
+    { "kilos": 60, "reps": 12, "esperado": 84 },
+    { "kilos": 50, "reps": 13, "esperado": null },
+    { "kilos": 0, "reps": 5, "esperado": null },
+    { "kilos": 100, "reps": 0, "esperado": null }
+  ],
+  "recordsDeSerie": [
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 80, "reps": 5 }, "pesoCorporalKg": null, "esperado": { "mayor_peso": 80, "mejor_1rm": 93.3, "mayor_volumen_serie": 400, "mas_reps": 5 } },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 50, "reps": 15 }, "pesoCorporalKg": null, "esperado": { "mayor_peso": 50, "mayor_volumen_serie": 750, "mas_reps": 15 } },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "calentamiento", "completada": true, "pesoKg": 100, "reps": 5 }, "pesoCorporalKg": null, "esperado": {} },
+    { "tipo": "peso_reps", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 0, "reps": 10 }, "pesoCorporalKg": null, "esperado": { "mas_reps": 10 } },
+    { "tipo": "peso_corporal_lastre", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 10, "reps": 10 }, "pesoCorporalKg": 78, "esperado": { "mayor_peso": 88, "mejor_1rm": 117.3, "mayor_volumen_serie": 880, "mas_reps": 10 } },
+    { "tipo": "peso_corporal_lastre", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 10, "reps": 10 }, "pesoCorporalKg": null, "esperado": { "mas_reps": 10 } },
+    { "tipo": "peso_corporal_asistido", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 90, "reps": 6 }, "pesoCorporalKg": 80, "esperado": { "mas_reps": 6 } },
+    { "tipo": "reps_peso_corporal", "serie": { "tipoSerie": "normal", "completada": true, "reps": 12 }, "pesoCorporalKg": 70, "esperado": { "mayor_volumen_serie": 840, "mas_reps": 12 } },
+    { "tipo": "reps_peso_corporal", "serie": { "tipoSerie": "normal", "completada": true, "reps": 12 }, "pesoCorporalKg": null, "esperado": { "mas_reps": 12 } },
+    { "tipo": "duracion", "serie": { "tipoSerie": "normal", "completada": true, "duracionS": 75 }, "pesoCorporalKg": null, "esperado": { "mayor_duracion": 75 } },
+    { "tipo": "duracion", "serie": { "tipoSerie": "normal", "completada": false, "duracionS": 90 }, "pesoCorporalKg": null, "esperado": {} },
+    { "tipo": "duracion_peso", "serie": { "tipoSerie": "normal", "completada": true, "pesoKg": 20, "duracionS": 60 }, "pesoCorporalKg": null, "esperado": { "mayor_peso": 20, "mayor_duracion": 60 } },
+    { "tipo": "distancia_duracion", "serie": { "tipoSerie": "normal", "completada": true, "distanciaM": 5000, "duracionS": 1500 }, "pesoCorporalKg": null, "esperado": { "mayor_distancia": 5000 } },
+    { "tipo": "peso_distancia", "serie": { "tipoSerie": "fallo", "completada": true, "pesoKg": 32, "distanciaM": 40 }, "pesoCorporalKg": null, "esperado": { "mayor_peso": 32, "mayor_distancia": 40 } }
+  ]
+}

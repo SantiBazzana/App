@@ -289,3 +289,52 @@ insert into public.asignacion_rutina (id, gimnasio_id, rutina_id, entrenador_id,
 values ('f5000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
         'f3000000-0000-4000-8000-000000000202', 'a0000000-0000-4000-8000-000000000008',
         'a0000000-0000-4000-8000-000000000009');
+
+-- ---------------------------------------------------------------------------
+-- Entrenamientos (C-14, design D12). Dos entrenamientos terminados de socio.centro en
+-- Cadena Norte, con calentamientos y series normales. El primero es visible para su
+-- entrenadora (sin consentimiento en el seed: los tests que lo necesitan lo dan en su
+-- transacción). Volumen y récords los calcula el servidor, como en la sincronización.
+-- ---------------------------------------------------------------------------
+insert into public.entrenamiento (id, usuario_id, gimnasio_id, sede_id, rutina_id, dispositivo_id, titulo, notas,
+  inicio, fin, peso_corporal_kg, visible_entrenador, version)
+values
+  ('f6000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001',
+   'c0000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000202', 'dispositivo-de-desarrollo',
+   'Plan de Santiago · Semana 1', 'Me costó la última serie de fondos.',
+   date_trunc('day', now()) - interval '3 days' + interval '18 hours',
+   date_trunc('day', now()) - interval '3 days' + interval '19 hours 5 minutes', 78, true, 1),
+  ('f6000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001',
+   'c0000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000301', 'dispositivo-de-desarrollo',
+   'Mi rutina de piernas', null,
+   date_trunc('day', now()) - interval '1 day' + interval '8 hours',
+   date_trunc('day', now()) - interval '1 day' + interval '9 hours', 78, false, 1);
+
+insert into public.ejercicio_de_entrenamiento (id, entrenamiento_id, ejercicio_id, orden, grupo_superserie, descanso_s)
+values
+  ('f6000000-0000-4000-8000-000000000101', 'f6000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001', 1, null, 120),
+  ('f6000000-0000-4000-8000-000000000102', 'f6000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000006', 2, null, 90),
+  ('f6000000-0000-4000-8000-000000000103', 'f6000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000007', 3, null, 60),
+  ('f6000000-0000-4000-8000-000000000201', 'f6000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000002', 1, null, 150),
+  ('f6000000-0000-4000-8000-000000000202', 'f6000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000201', 2, null, 60);
+
+insert into public.serie_registrada (ejercicio_entrenamiento_id, numero, tipo_serie, peso_kg, reps, duracion_s, rpe, completada, completada_en)
+select d, n, t::public.tipo_serie, p, r, s, e, true, i.inicio + make_interval(mins => 5 * n)
+  from (values
+    ('f6000000-0000-4000-8000-000000000101'::uuid, 1, 'calentamiento', 40, 10, null::integer, null::numeric),
+    ('f6000000-0000-4000-8000-000000000101'::uuid, 2, 'normal', 60, 8, null, 7.5),
+    ('f6000000-0000-4000-8000-000000000101'::uuid, 3, 'normal', 60, 8, null, 8),
+    ('f6000000-0000-4000-8000-000000000102'::uuid, 1, 'normal', 5, 10, null, 8.5),
+    ('f6000000-0000-4000-8000-000000000102'::uuid, 2, 'fallo', 5, 8, null, 10),
+    ('f6000000-0000-4000-8000-000000000103'::uuid, 1, 'normal', null, null, 45, null),
+    ('f6000000-0000-4000-8000-000000000201'::uuid, 1, 'calentamiento', 40, 10, null, null),
+    ('f6000000-0000-4000-8000-000000000201'::uuid, 2, 'normal', 80, 8, null, 8),
+    ('f6000000-0000-4000-8000-000000000201'::uuid, 3, 'normal', 80, 7, null, 9),
+    ('f6000000-0000-4000-8000-000000000202'::uuid, 1, 'normal', null, 15, null, null)
+  ) as x(d, n, t, p, r, s, e)
+  join public.ejercicio_de_entrenamiento de on de.id = x.d
+  join public.entrenamiento i on i.id = de.entrenamiento_id;
+
+select privado.recalcular_entrenamiento(id) from public.entrenamiento where id::text like 'f6000000-%';
+select privado.recalcular_records('a0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001',
+  array(select distinct ejercicio_id from public.ejercicio_de_entrenamiento where id::text like 'f6000000-%'));

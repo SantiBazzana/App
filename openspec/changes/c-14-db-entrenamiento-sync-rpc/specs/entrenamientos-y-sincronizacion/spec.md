@@ -1,0 +1,188 @@
+## ADDED Requirements
+
+### Requirement: Entrenamientos del socio por cadena
+Todo entrenamiento SHALL pertenecer a un socio dentro de una cadena y MUST tener un identificador generado en el teléfono, un inicio y una versión positiva. El fin MAY faltar mientras la sesión está en curso, y si está MUST NOT ser anterior al inicio. El título MUST tener entre 1 y 120 caracteres y las notas hasta 2000. La visibilidad para el entrenador SHALL empezar apagada.
+
+#### Scenario: Entrenamiento terminado
+- **WHEN** un socio de "Cadena Norte" sincroniza un entrenamiento con inicio a las 18:00 y fin a las 19:05
+- **THEN** el sistema lo guarda con una duración de 3900 segundos
+
+#### Scenario: Fin anterior al inicio
+- **WHEN** un socio sincroniza un entrenamiento con fin anterior al inicio
+- **THEN** el sistema lo rechaza con `DATOS_INVALIDOS`
+
+#### Scenario: Visibilidad por defecto
+- **WHEN** un socio sincroniza un entrenamiento sin indicar la visibilidad
+- **THEN** el entrenamiento queda no visible para el entrenador
+
+### Requirement: Series válidas según el tipo de ejercicio
+Cada serie SHALL tener un tipo (calentamiento, normal, al fallo o drop set) y solo los campos que admite el tipo de su ejercicio: peso, repeticiones, duración o distancia. El sistema MUST rechazar un campo que el tipo no admite con `CAMPO_NO_PERMITIDO`, valores fuera de rango con `DATOS_INVALIDOS`, y una serie con RPE y RIR a la vez. Una serie completada MUST tener la hora en que se completó. Los pesos SHALL guardarse en kilos.
+
+#### Scenario: Duración en un ejercicio de peso y repeticiones
+- **WHEN** un socio sincroniza una serie de "Press de banca" con duración de 30 segundos
+- **THEN** el sistema la rechaza con `CAMPO_NO_PERMITIDO`
+
+#### Scenario: RPE y RIR juntos
+- **WHEN** un socio sincroniza una serie con RPE 8 y RIR 2
+- **THEN** el sistema la rechaza con `DATOS_INVALIDOS`
+
+#### Scenario: Serie de plancha
+- **WHEN** un socio sincroniza una serie de "Plancha" con 45 segundos
+- **THEN** el sistema la guarda
+
+### Requirement: Ejercicios permitidos en un entrenamiento
+Un entrenamiento SHALL usar solo ejercicios que el socio puede usar en esa cadena: globales, del gimnasio de la cadena o personales propios, sin borrar. El sistema MUST rechazar cualquier otro con `EJERCICIO_NO_PERMITIDO`, y MUST aceptar hasta 50 ejercicios por entrenamiento y 50 series por ejercicio.
+
+#### Scenario: Ejercicio personal de otro socio
+- **WHEN** un socio sincroniza un entrenamiento con un ejercicio personal de otro socio
+- **THEN** el sistema lo rechaza con `EJERCICIO_NO_PERMITIDO`
+
+#### Scenario: Demasiadas series
+- **WHEN** un socio sincroniza un ejercicio con 51 series
+- **THEN** el sistema lo rechaza con `DATOS_INVALIDOS`
+
+### Requirement: Sincronización idempotente
+El sistema SHALL guardar un entrenamiento con la RPC `sync_entrenamiento`, que recibe el entrenamiento completo y devuelve el estado final con volumen, cantidad de series, duración, si aplicó cambios y los récords nuevos. Reenviar la misma versión MUST NOT cambiar nada ni duplicar series.
+
+#### Scenario: Reintento tras perder la respuesta
+- **GIVEN** un entrenamiento sincronizado en la versión 2
+- **WHEN** el teléfono reenvía la versión 2 porque no recibió la respuesta
+- **THEN** el sistema devuelve el mismo estado, indica que no aplicó cambios y no duplica ninguna serie
+
+### Requirement: Conflictos por versión sin perder series
+Ante una versión mayor que la guardada, el sistema SHALL reemplazar los datos del entrenamiento y su lista de ejercicios, y fusionar las series por identificador. Ante una versión menor, el sistema MUST conservar los datos guardados pero sumar las series que no existían. Una serie marcada como borrada MUST NOT volver con una versión menor.
+
+#### Scenario: Versión mayor
+- **GIVEN** un entrenamiento guardado en la versión 2 con el título "Torso"
+- **WHEN** llega la versión 3 con el título "Torso pesado"
+- **THEN** el entrenamiento queda con el título "Torso pesado" y la versión 3
+
+#### Scenario: Versión vieja con una serie nueva
+- **GIVEN** un entrenamiento guardado en la versión 3
+- **WHEN** llega la versión 2 con una serie que el servidor no tenía
+- **THEN** el sistema conserva los datos de la versión 3 y suma esa serie
+
+#### Scenario: Serie borrada no revive
+- **GIVEN** una serie borrada en la versión 3
+- **WHEN** llega la versión 2 con esa serie sin borrar
+- **THEN** la serie sigue borrada
+
+#### Scenario: Mismo identificador de otro socio
+- **WHEN** un socio sincroniza un entrenamiento cuyo identificador pertenece a otro socio
+- **THEN** el sistema lo rechaza con `ENTRENAMIENTO_AJENO`
+
+### Requirement: Borrar un entrenamiento
+El socio SHALL poder borrar un entrenamiento sincronizando una versión mayor marcada como borrada. El entrenamiento borrado MUST dejar de verse y de contar para volumen y récords, y MUST NOT volver con una versión menor o igual.
+
+#### Scenario: Borrar y recalcular récords
+- **GIVEN** un entrenamiento con el récord de mayor peso en "Press de banca" con 80 kg y otro anterior con 75 kg
+- **WHEN** el socio borra el entrenamiento de 80 kg
+- **THEN** el récord de mayor peso en "Press de banca" pasa a 75 kg
+
+### Requirement: Volumen calculado por el servidor
+El servidor SHALL calcular el volumen como la suma de kilos efectivos por repeticiones de las series completadas que no son de calentamiento, con los kilos efectivos de RN-EN-07 y el peso corporal informado en el entrenamiento. Sin peso corporal, las series de ejercicios de peso corporal MUST NOT sumar volumen. Los ejercicios de duración o distancia MUST NOT sumar volumen. El cálculo MUST dar el mismo resultado que `packages/shared` para los casos de paridad.
+
+#### Scenario: Calentamiento excluido
+- **GIVEN** una serie de calentamiento de 40 kg × 10 y una serie normal de 60 kg × 8 en "Press de banca"
+- **WHEN** el socio sincroniza el entrenamiento
+- **THEN** el volumen es 480 kg
+
+#### Scenario: Dominadas con lastre
+- **GIVEN** un socio de 78 kg con una serie de "Fondos con lastre" de 10 kg × 10
+- **WHEN** sincroniza el entrenamiento
+- **THEN** el volumen es 880 kg
+
+### Requirement: Récords personales
+El servidor SHALL guardar, por socio, cadena, ejercicio y tipo de récord, el mejor valor histórico con la serie y la fecha en que se logró. Solo cuentan series completadas que no son de calentamiento, de entrenamientos no borrados. El 1RM estimado MUST usar Epley y MUST NOT calcularse con más de 12 repeticiones. Ante un empate, el récord SHALL seguir siendo el más antiguo. Después de cada cambio, los récords de los ejercicios tocados MUST recalcularse sobre todo el historial.
+
+#### Scenario: Nuevo récord de peso
+- **GIVEN** un socio con récord de mayor peso de 75 kg en "Press de banca"
+- **WHEN** sincroniza una serie de 80 kg × 5
+- **THEN** el récord pasa a 80 kg y la respuesta lo informa como récord nuevo
+
+#### Scenario: Más de 12 repeticiones
+- **WHEN** un socio sincroniza una única serie de 50 kg × 15 en "Press de banca"
+- **THEN** no se registra récord de 1RM estimado para esa serie
+
+#### Scenario: Plancha más larga
+- **GIVEN** un socio con récord de 60 segundos en "Plancha"
+- **WHEN** sincroniza una serie de 75 segundos
+- **THEN** el récord de mayor duración pasa a 75 segundos
+
+### Requirement: Una sesión en curso por dispositivo
+El sistema SHALL admitir una sola sesión en curso (sin fin) por socio y dispositivo. Una segunda sesión en curso en el mismo dispositivo MUST rechazarse con `SESION_EN_CURSO`.
+
+#### Scenario: Segunda sesión en el mismo teléfono
+- **GIVEN** un socio con una sesión en curso en su teléfono
+- **WHEN** sincroniza otra sesión en curso desde el mismo teléfono
+- **THEN** el sistema la rechaza con `SESION_EN_CURSO`
+
+#### Scenario: Sesión en otro dispositivo
+- **GIVEN** un socio con una sesión en curso en su teléfono
+- **WHEN** sincroniza una sesión en curso desde su tablet
+- **THEN** el sistema la acepta
+
+### Requirement: Quién ve los entrenamientos
+El socio SHALL ver sus entrenamientos, ejercicios, series, récords y los comentarios sobre ellos. Un entrenador SHALL ver un entrenamiento solo si es visible para el entrenador, no está borrado y el socio le comparte sus datos con el consentimiento vigente en una sede común. Nadie de otra cadena, ni los administradores ni el superadmin, MUST ver entrenamientos. Nadie MUST escribir en las tablas de entrenamiento salvo por la RPC de sincronización.
+
+#### Scenario: Entrenamiento visible para la entrenadora
+- **GIVEN** un socio que comparte sus datos con su entrenadora y un entrenamiento visible para ella
+- **WHEN** la entrenadora consulta los entrenamientos del socio
+- **THEN** ve ese entrenamiento con sus series
+
+#### Scenario: Consentimiento retirado
+- **GIVEN** un entrenamiento visible para la entrenadora y un socio que retiró el consentimiento de compartir con el entrenador
+- **WHEN** la entrenadora consulta los entrenamientos del socio
+- **THEN** no ve ninguno
+
+#### Scenario: Administrador del gimnasio
+- **WHEN** un administrador de sede de "Cadena Norte" consulta entrenamientos
+- **THEN** no ve ninguno
+
+#### Scenario: Escritura directa
+- **WHEN** un socio intenta insertar una serie directo en la tabla
+- **THEN** el sistema lo rechaza
+
+### Requirement: Comentarios del entrenador
+Un entrenador SHALL poder comentar un entrenamiento que puede ver, con un texto de 1 a 1000 caracteres, y editar o borrar sus comentarios. El socio SHALL leer los comentarios de sus entrenamientos.
+
+#### Scenario: Comentario en un entrenamiento visible
+- **WHEN** la entrenadora comenta "Buena técnica en la sentadilla" en un entrenamiento visible para ella
+- **THEN** el socio ve el comentario
+
+#### Scenario: Comentario en un entrenamiento no visible
+- **WHEN** la entrenadora intenta comentar un entrenamiento no visible para ella
+- **THEN** el sistema lo rechaza
+
+### Requirement: Cadena suspendida
+Con la cadena suspendida, el socio SHALL seguir viendo sus entrenamientos y SHALL poder sincronizar los que empezaron antes de la suspensión. Un entrenamiento que empezó después de la suspensión MUST rechazarse con `CADENA_SUSPENDIDA`, y comentar MUST rechazarse con `CADENA_SUSPENDIDA`. Con la cadena dada de baja, toda sincronización MUST rechazarse. El sistema SHALL registrar el momento en que la cadena se suspendió y borrarlo cuando se reactiva.
+
+#### Scenario: Entrenamiento anterior a la suspensión
+- **GIVEN** "Cadena Norte" suspendida el martes
+- **WHEN** un socio sincroniza un entrenamiento que empezó el lunes
+- **THEN** el sistema lo guarda
+
+#### Scenario: Entrenamiento posterior a la suspensión
+- **GIVEN** "Cadena Norte" suspendida el martes
+- **WHEN** un socio sincroniza un entrenamiento que empezó el miércoles
+- **THEN** el sistema lo rechaza con `CADENA_SUSPENDIDA`
+
+#### Scenario: Cadena reactivada
+- **GIVEN** "Cadena Norte" suspendida y después reactivada
+- **WHEN** un socio sincroniza el entrenamiento que había quedado pendiente
+- **THEN** el sistema lo guarda
+
+### Requirement: Fotos del entrenamiento
+El sistema SHALL guardar las fotos de entrenamiento en un espacio privado, en la carpeta del socio. Solo el socio MUST poder subir, ver y borrar sus fotos.
+
+#### Scenario: Foto de otro socio
+- **WHEN** un socio intenta ver la foto del entrenamiento de otro socio
+- **THEN** el sistema se lo niega
+
+### Requirement: Ejercicios recientes
+El sistema SHALL devolver los ejercicios que el socio usó en sus entrenamientos no borrados de la cadena, del más reciente al más viejo, sin repetir, hasta el límite pedido y solo si todavía puede verlos.
+
+#### Scenario: Recientes en orden
+- **GIVEN** un socio que hizo "Sentadilla con barra" el lunes y "Press de banca" el miércoles
+- **WHEN** pide sus ejercicios recientes
+- **THEN** recibe primero "Press de banca" y después "Sentadilla con barra"

@@ -25,6 +25,7 @@ export {
   type VolumenSerie,
 } from "./entrenamiento/volumen";
 export { estimar1RM, mejor1RM, MAX_REPS_1RM } from "./entrenamiento/uno-rm";
+export { recordsDeSerie, type RecordsDeSerie } from "./entrenamiento/records";
 export {
   distribucionMuscular,
   PESO_MUSCULO_SECUNDARIO,
@@ -83,6 +84,19 @@ export {
   type EjercicioDeRutinaEntrada,
   type Rutina,
 } from "./validacion/rutina";
+export {
+  ejercicioDeEntrenamientoSchema,
+  entrenamientoSyncSchema,
+  MAX_EJERCICIOS_ENTRENAMIENTO,
+  MAX_NOTA_EJERCICIO_ENTRENAMIENTO,
+  MAX_NOTAS_ENTRENAMIENTO,
+  MAX_SERIES_EJERCICIO,
+  MAX_TITULO_ENTRENAMIENTO,
+  RANGO_PESO_CORPORAL_KG,
+  serieRegistradaSchema,
+  type EntrenamientoSync,
+  type EntrenamientoSyncEntrada,
+} from "./validacion/entrenamiento";
 export {
   advertenciaKcalMacros,
   alimentoPersonalizadoSchema,
