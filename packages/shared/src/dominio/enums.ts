@@ -82,6 +82,22 @@ export const TIPOS_SERIE = ["calentamiento", "normal", "fallo", "drop"] as const
 export type TipoSerie = (typeof TIPOS_SERIE)[number];
 export const tipoSerieSchema = z.enum(TIPOS_SERIE);
 
+/**
+ * RN-PR-01 y C-14 (D7): tipos de récord personal. `mayor_duracion` se suma a los de la KB (por ejemplo,
+ * la plancha más larga). `menor_tiempo` existe pero no se calcula en Fase 1.
+ */
+export const TIPOS_RECORD = [
+  "mayor_peso",
+  "mejor_1rm",
+  "mayor_volumen_serie",
+  "mas_reps",
+  "mayor_distancia",
+  "menor_tiempo",
+  "mayor_duracion",
+] as const;
+export type TipoRecord = (typeof TIPOS_RECORD)[number];
+export const tipoRecordSchema = z.enum(TIPOS_RECORD);
+
 /** C-12: dueño de una rutina (plantillas generales, del gimnasio, del entrenador y rutinas del socio). */
 export const PROPIETARIOS_RUTINA = ["socio", "entrenador", "gimnasio", "plataforma"] as const;
 export type PropietarioRutina = (typeof PROPIETARIOS_RUTINA)[number];

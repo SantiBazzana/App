@@ -97,6 +97,7 @@ Reglas específicas de este proyecto, confirmadas por el usuario el 2026-11-24. 
 ### Código
 5. **NUNCA** usar `any` → `unknown` + validación Zod; `strict` en todos los `tsconfig` del monorepo.
 6. **NUNCA** duplicar cálculos de dominio (Epley, Mifflin-St Jeor, volumen, conversión de unidades, validación del 15 %) → viven en `packages/shared`, con tests.
+   - **Excepción aprobada (C-14, 2026-12-02)**: la base recalcula kilos efectivos, volumen de serie, Epley y récords en SQL (`supabase/migrations/20261209120000_entrenamientos.sql`, sección 3) para que el servidor no confíe en el teléfono. La paridad la prueban los casos de `packages/shared/src/entrenamiento/casos-paridad.json`, que generan `supabase/tests/225_paridad_calculos.test.sql` (`pnpm --filter @app/shared paridad:generar`). Si cambiás una de esas fórmulas, cambiala en los dos lados y regenerá el test.
 7. **NUNCA** guardar libras → se almacena en kg y metros; la conversión es solo de presentación.
 8. **NUNCA** escribir lógica de dominio o RPC sin test primero → TDD con Vitest / pgTAP contra Supabase local real, sin mockear la base.
 

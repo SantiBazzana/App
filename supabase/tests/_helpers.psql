@@ -43,3 +43,31 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 grant execute on all functions in schema tests to anon, authenticated;
+
+-- C-14: arman pedidos de sync_entrenamiento (forma del pedido en design.md, D3).
+-- Por defecto: Cadena Norte, telefono-1, empezó hace 2 días y duró 65 minutos.
+create or replace function tests.pedido(p_id uuid, p_version integer, p_ejercicios jsonb, p_extra jsonb default '{}')
+returns jsonb language sql as $$
+  select jsonb_build_object(
+    'id', p_id, 'gimnasioId', 'b0000000-0000-4000-8000-000000000001', 'version', p_version,
+    'dispositivoId', 'telefono-1', 'titulo', 'Torso',
+    'inicio', date_trunc('minute', now()) - interval '2 days',
+    'fin', date_trunc('minute', now()) - interval '2 days' + interval '65 minutes',
+    'ejercicios', p_ejercicios) || p_extra;
+$$;
+
+create or replace function tests.ej(p_id uuid, p_ejercicio uuid, p_orden integer, p_series jsonb default '[]')
+returns jsonb language sql as $$
+  select jsonb_build_object('id', p_id, 'ejercicioId', p_ejercicio, 'orden', p_orden, 'series', p_series);
+$$;
+
+-- Serie normal y completada de peso y repeticiones; p_extra pisa o agrega campos.
+create or replace function tests.serie(p_id uuid, p_numero integer, p_peso numeric, p_reps integer, p_extra jsonb default '{}')
+returns jsonb language sql as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'id', p_id, 'numero', p_numero, 'tipoSerie', 'normal', 'pesoKg', p_peso, 'reps', p_reps,
+    'completada', true, 'completadaEn', date_trunc('minute', now()) - interval '2 days' + interval '10 minutes')) || p_extra;
+$$;
+
+grant execute on function tests.pedido(uuid, integer, jsonb, jsonb), tests.ej(uuid, uuid, integer, jsonb),
+  tests.serie(uuid, integer, numeric, integer, jsonb) to anon, authenticated;
