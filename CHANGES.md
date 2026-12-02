@@ -471,7 +471,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §rutina, §ejercicio_de_rutina
 
 ### [C-14] `db-entrenamiento-sync-rpc`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-02, PR #25, archivado en `openspec/changes/archive/2026-12-02-c-14-db-entrenamiento-sync-rpc/`)
 - **Scope**:
   - Migración 004: `entrenamiento` (UUID del cliente, `version`, `visible_entrenador`, `borrado_en`), `ejercicio_de_entrenamiento`, `serie_registrada` (checks por tipo de ejercicio), `record_personal`, `comentario`.
   - RPC `sync_entrenamiento`: upsert idempotente por UUID + `version`, fusión de series por UUID (SU-04), validación de campos según tipo (RN-EJ-03), recálculo autoritativo de volumen y récords (RN-PR-02) devolviendo el estado final.
