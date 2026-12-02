@@ -91,12 +91,14 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 > `asignacion_entrenador` se eliminó del modelo (2026-11-30): el entrenador ve a los socios de sus sedes (DD-12). La asignación de rutinas sigue en `asignacion_rutina`.
 
 ### ejercicio
-- `id`, `ambito` (`global | gimnasio | personal`), `gimnasio_id` (si ámbito gimnasio), `usuario_id` (si personal), `nombre`, `equipamiento` (enum, ver RN-EJ-02), `musculo_primario` (enum), `musculos_secundarios` (enum[]), `tipo` (enum de 8 tipos, RN-EJ-03), `instrucciones`, `errores_comunes`, `media_path`, `duplicado_de → ejercicio`, `borrado_en`.
-- Check: coherencia entre `ambito` y `gimnasio_id`/`usuario_id`.
-- Índices: trigram sobre `nombre` (búsqueda), `(equipamiento, musculo_primario)`.
+- `id`, `ambito` (`global | gimnasio | personal`), `gimnasio_id` (ámbito gimnasio y también personal: la cadena donde se creó, DD-13), `usuario_id` (si personal), `clave` (solo globales, única; upsert del importador de C-10), `nombre`, `equipamiento` (enum, ver RN-EJ-02), `musculo_primario` (enum), `musculos_secundarios` (enum[]), `tipo` (enum de 8 tipos, RN-EJ-03), `instrucciones`, `errores_comunes`, `media_path`, `duplicado_de → ejercicio`, `borrado_en`.
+- Check: coherencia entre `ambito` y `gimnasio_id`/`usuario_id` (global: ninguno; gimnasio: solo `gimnasio_id`; personal: los dos).
+- Nombre único (sin acentos ni mayúsculas) por ámbito y dueño entre los no borrados.
+- Índices: trigram sobre el nombre normalizado (búsqueda), `(equipamiento, musculo_primario)`.
+- Implementado en C-09 (`supabase/migrations/20261205120000_ejercicios_y_maquinas.sql`).
 
 ### maquina / maquina_ejercicio
-- `maquina`: `id`, `gimnasio_id`, `sede_id → sede`, `nombre`, `foto_path`, `ubicacion` (dentro de la sede, por ejemplo "planta alta"), `codigo_qr` (único).
+- `maquina`: `id`, `gimnasio_id`, `sede_id → sede`, `nombre`, `foto_path`, `ubicacion` (dentro de la sede, por ejemplo "planta alta"), `codigo_qr` (único, lo genera la base: 12 caracteres sin ambiguos, no editable), `borrado_en`.
 - Módulo **opcional** (RN-EJ-09): las tablas existen siempre, pero solo se usan si `gimnasio.modulo_qr_maquinas = true`.
 - `maquina_ejercicio`: `(maquina_id, ejercicio_id)`.
 

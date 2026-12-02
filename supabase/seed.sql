@@ -156,3 +156,47 @@ values
   -- individual atada a un email (canje automático al registrarse con ese email)
   ('e0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
    'EMAXNV26', 'nueva.socia@ejemplo.test', 'socio', 1, 0, now() + interval '365 days', null, 'a0000000-0000-4000-8000-000000000002');
+
+-- ---------------------------------------------------------------------------
+-- Ejercicios y máquinas (C-09). La biblioteca global completa la carga C-10;
+-- acá solo hay algunos de cada ámbito para desarrollo. Textos propios (RN-EJ-07).
+-- ---------------------------------------------------------------------------
+insert into public.ejercicio (id, ambito, clave, nombre, equipamiento, musculo_primario, musculos_secundarios, tipo, instrucciones)
+values
+  ('f1000000-0000-4000-8000-000000000001', 'global', 'press-de-banca', 'Press de banca', 'barra', 'pecho', '{triceps,hombros}', 'peso_reps',
+   'Acostate en el banco, bajá la barra hasta el pecho y empujá hasta estirar los brazos.'),
+  ('f1000000-0000-4000-8000-000000000002', 'global', 'sentadilla-con-barra', 'Sentadilla con barra', 'barra', 'cuadriceps', '{gluteos,isquiotibiales,espalda_baja}', 'peso_reps',
+   'Con la barra sobre la espalda alta, bajá con la espalda recta hasta que los muslos queden paralelos al piso.'),
+  ('f1000000-0000-4000-8000-000000000003', 'global', 'peso-muerto', 'Peso muerto', 'barra', 'isquiotibiales', '{gluteos,espalda_baja,trapecios}', 'peso_reps', null),
+  ('f1000000-0000-4000-8000-000000000004', 'global', 'dominadas', 'Dominadas', 'ninguno', 'dorsales', '{biceps,antebrazos}', 'reps_peso_corporal', null),
+  ('f1000000-0000-4000-8000-000000000005', 'global', 'dominadas-asistidas-en-maquina', 'Dominadas asistidas en máquina', 'maquina', 'dorsales', '{biceps}', 'peso_corporal_asistido', null),
+  ('f1000000-0000-4000-8000-000000000006', 'global', 'fondos-con-lastre', 'Fondos con lastre', 'disco', 'triceps', '{pecho,hombros}', 'peso_corporal_lastre', null),
+  ('f1000000-0000-4000-8000-000000000007', 'global', 'plancha', 'Plancha', 'ninguno', 'abdominales', '{}', 'duracion', null),
+  ('f1000000-0000-4000-8000-000000000008', 'global', 'curl-de-biceps-con-mancuernas', 'Curl de bíceps con mancuernas', 'mancuerna', 'biceps', '{antebrazos}', 'peso_reps', null),
+  ('f1000000-0000-4000-8000-000000000009', 'global', 'cinta-de-correr', 'Cinta de correr', 'cardio', 'cardio', '{}', 'distancia_duracion', null),
+  ('f1000000-0000-4000-8000-000000000010', 'global', 'jalon-al-pecho-en-polea', 'Jalón al pecho en polea', 'polea', 'dorsales', '{biceps}', 'peso_reps', null),
+  ('f1000000-0000-4000-8000-000000000011', 'global', 'paseo-del-granjero', 'Paseo del granjero', 'mancuerna', 'antebrazos', '{trapecios}', 'peso_distancia', null),
+  ('f1000000-0000-4000-8000-000000000012', 'global', 'swing-con-pesa-rusa', 'Swing con pesa rusa', 'pesa_rusa', 'gluteos', '{isquiotibiales}', 'peso_reps', null);
+
+-- Del gimnasio (Cadena Norte) y personales (el personal de la persona de dos cadenas, uno en cada una).
+insert into public.ejercicio (id, ambito, gimnasio_id, usuario_id, nombre, equipamiento, musculo_primario, musculos_secundarios, tipo)
+values
+  ('f1000000-0000-4000-8000-000000000101', 'gimnasio', 'b0000000-0000-4000-8000-000000000001', null,
+   'Hip thrust en máquina de la casa', 'maquina', 'gluteos', '{isquiotibiales}', 'peso_reps'),
+  ('f1000000-0000-4000-8000-000000000102', 'gimnasio', 'b0000000-0000-4000-8000-000000000001', null,
+   'Circuito funcional de la casa', 'otro', 'cuerpo_completo', '{}', 'duracion'),
+  ('f1000000-0000-4000-8000-000000000201', 'personal', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000009',
+   'Remo con banda en casa', 'banda_resistencia', 'dorsales', '{biceps}', 'reps_peso_corporal'),
+  ('f1000000-0000-4000-8000-000000000202', 'personal', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000012',
+   'Estocadas caminando', 'mancuerna', 'cuadriceps', '{gluteos}', 'peso_reps'),
+  ('f1000000-0000-4000-8000-000000000203', 'personal', 'b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000012',
+   'Saltos al cajón', 'ninguno', 'cuadriceps', '{gemelos}', 'reps_peso_corporal');
+
+-- Módulo de máquinas encendido solo en Cadena Norte (en Sur queda apagado, como es lo predeterminado).
+update public.gimnasio set modulo_qr_maquinas = true where id = 'b0000000-0000-4000-8000-000000000001';
+insert into public.maquina (id, gimnasio_id, sede_id, nombre, ubicacion)
+values ('f2000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
+        'c0000000-0000-4000-8000-000000000001', 'Banco plano 1', 'Planta baja, al fondo');
+insert into public.maquina_ejercicio (maquina_id, ejercicio_id)
+values ('f2000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001'),
+       ('f2000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000006');

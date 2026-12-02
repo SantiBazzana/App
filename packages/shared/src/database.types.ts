@@ -49,6 +49,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ejercicio": {
+                  Row: {
+                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en": string | null,"clave": string | null,"creado_en": string,"duplicado_de": string | null,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes": string | null,"gimnasio_id": string | null,"id": string,"instrucciones": string | null,"media_path": string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios": (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"equipamiento"?: Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario"?: Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre"?: string,"tipo"?: Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ejercicio_duplicado_de_fkey"
+      columns: ["duplicado_de"]
+isOneToOne: false
+      referencedRelation: "ejercicio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ejercicio_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ejercicio_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"gimnasio": {
                   Row: {
                     "actualizado_en": string,"color_acento": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"zona_horaria": string
@@ -119,6 +151,58 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "sede"
       referencedColumns: ["id","gimnasio_id"]
+    }
+                  ]
+                },"maquina": {
+                  Row: {
+                    "actualizado_en": string,"borrado_en": string | null,"codigo_qr": string,"creado_en": string,"foto_path": string | null,"gimnasio_id": string,"id": string,"nombre": string,"sede_id": string,"ubicacion": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"borrado_en"?: string | null,"codigo_qr": string,"creado_en"?: string,"foto_path"?: string | null,"gimnasio_id": string,"id"?: string,"nombre": string,"sede_id": string,"ubicacion"?: string | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"borrado_en"?: string | null,"codigo_qr"?: string,"creado_en"?: string,"foto_path"?: string | null,"gimnasio_id"?: string,"id"?: string,"nombre"?: string,"sede_id"?: string,"ubicacion"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maquina_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maquina_sede_id_gimnasio_id_fkey"
+      columns: ["sede_id","gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "sede"
+      referencedColumns: ["id","gimnasio_id"]
+    }
+                  ]
+                },"maquina_ejercicio": {
+                  Row: {
+                    "creado_en": string,"ejercicio_id": string,"maquina_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"ejercicio_id": string,"maquina_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"ejercicio_id"?: string,"maquina_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maquina_ejercicio_ejercicio_id_fkey"
+      columns: ["ejercicio_id"]
+isOneToOne: false
+      referencedRelation: "ejercicio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maquina_ejercicio_maquina_id_fkey"
+      columns: ["maquina_id"]
+isOneToOne: false
+      referencedRelation: "maquina"
+      referencedColumns: ["id"]
     }
                   ]
                 },"membresia": {
@@ -288,6 +372,32 @@ isOneToOne: false
 "baja_jefe_admin":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
                            },
+"buscar_ejercicios":
+{ Args: { "p_desde"?: number,"p_equipamientos"?: (Database["public"]['Enums']["equipamiento"])[],"p_gimnasio": string,"p_limite"?: number,"p_musculos"?: (Database["public"]['Enums']["musculo"])[],"p_texto"?: string }; Returns: {
+              "actualizado_en": string,
+"ambito": Database["public"]['Enums']["ambito_ejercicio"],
+"borrado_en": string | null,
+"clave": string | null,
+"creado_en": string,
+"duplicado_de": string | null,
+"equipamiento": Database["public"]['Enums']["equipamiento"],
+"errores_comunes": string | null,
+"gimnasio_id": string | null,
+"id": string,
+"instrucciones": string | null,
+"media_path": string | null,
+"musculo_primario": Database["public"]['Enums']["musculo"],
+"musculos_secundarios": (Database["public"]['Enums']["musculo"])[],
+"nombre": string,
+"tipo": Database["public"]['Enums']["tipo_ejercicio"],
+"usuario_id": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "ejercicio"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "canjear_invitacion":
 { Args: { "p_codigo": string,"p_slug": string }; Returns: {
               "gimnasio_id": string,"resultado": string,"rol": Database["public"]['Enums']["rol_membresia"]
@@ -312,6 +422,9 @@ isOneToOne: false
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"duplicar_ejercicio":
+{ Args: { "p_ejercicio": string,"p_gimnasio": string }; Returns: string
                            },
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
@@ -343,7 +456,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor","unidad_peso": "kg"|"lb"
+            "ambito_ejercicio": "global"|"gimnasio"|"personal","equipamiento": "ninguno"|"banda_resistencia"|"banda_suspension"|"barra"|"disco"|"mancuerna"|"maquina"|"maquina_smith"|"polea"|"pesa_rusa"|"cardio"|"otro","estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_sede": "activa"|"cerrada","musculo": "abdominales"|"abductores"|"aductores"|"antebrazos"|"biceps"|"cardio"|"cuadriceps"|"cuello"|"dorsales"|"espalda_superior"|"espalda_baja"|"gemelos"|"gluteos"|"hombros"|"isquiotibiales"|"pecho"|"trapecios"|"triceps"|"cuerpo_completo","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor","tipo_ejercicio": "peso_reps"|"reps_peso_corporal"|"peso_corporal_lastre"|"peso_corporal_asistido"|"duracion"|"duracion_peso"|"distancia_duracion"|"peso_distancia","unidad_peso": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -463,7 +576,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor"],"unidad_peso": ["kg", "lb"]
+            "ambito_ejercicio": ["global", "gimnasio", "personal"],"equipamiento": ["ninguno", "banda_resistencia", "banda_suspension", "barra", "disco", "mancuerna", "maquina", "maquina_smith", "polea", "pesa_rusa", "cardio", "otro"],"estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_sede": ["activa", "cerrada"],"musculo": ["abdominales", "abductores", "aductores", "antebrazos", "biceps", "cardio", "cuadriceps", "cuello", "dorsales", "espalda_superior", "espalda_baja", "gemelos", "gluteos", "hombros", "isquiotibiales", "pecho", "trapecios", "triceps", "cuerpo_completo"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor"],"tipo_ejercicio": ["peso_reps", "reps_peso_corporal", "peso_corporal_lastre", "peso_corporal_asistido", "duracion", "duracion_peso", "distancia_duracion", "peso_distancia"],"unidad_peso": ["kg", "lb"]
           }
         }
 } as const
