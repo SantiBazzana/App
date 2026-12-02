@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { equipamientoSchema, musculoSchema, tipoEjercicioSchema } from "../dominio/enums";
 
+/** Largo máximo de las instrucciones y de los errores comunes de un ejercicio. */
+export const MAX_TEXTO_EJERCICIO = 2000;
+
+/** Texto libre opcional: se recorta y, si queda vacío, no tiene valor. */
+const textoOpcional = z
+  .string()
+  .trim()
+  .max(MAX_TEXTO_EJERCICIO)
+  .optional()
+  .transform((texto) => (texto ? texto : undefined));
+
 /** Ejercicio personalizado del socio o del gimnasio (RN-EJ-04). */
 export const ejercicioPersonalizadoSchema = z
   .object({
@@ -9,6 +20,8 @@ export const ejercicioPersonalizadoSchema = z
     musculoPrimario: musculoSchema,
     musculosSecundarios: z.array(musculoSchema).default([]),
     tipo: tipoEjercicioSchema,
+    instrucciones: textoOpcional,
+    erroresComunes: textoOpcional,
   })
   .superRefine((ejercicio, ctx) => {
     const secundarios = ejercicio.musculosSecundarios;

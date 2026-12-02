@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-11 · Biblioteca de ejercicios</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .tbd { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .title { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: 700; }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .iconbtn { width: var(--touch-min); height: var(--touch-min); display: grid; place-items: center; border: 0; background: none; border-radius: var(--radius-full); color: var(--color-text); cursor: pointer; }
+  .iconbtn.acc { color: var(--brand-accent-text); }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); }
+  .navbar .txtbtn[disabled] { color: var(--color-text-subtle); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); cursor: pointer; width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: transparent; color: var(--brand-accent-text); }
+  .btn-danger { background: var(--color-danger); color: #fff; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+  .section-label { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0; }
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .row:first-child { border-top: 0; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .chev { color: var(--color-text-subtle); }
+
+  /* Buscador y filtros */
+  .search { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md);
+            background: var(--color-surface-2); color: var(--color-text-subtle); font-size: var(--text-md); flex: none; }
+  .search.on { color: var(--color-text); box-shadow: var(--focus-ring); }
+  .search .q { flex: 1; }
+  .search .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--brand-accent); vertical-align: middle; margin-left: 1px; }
+  .filters { display: flex; gap: var(--space-2); flex: none; overflow: hidden; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-full);
+           border: 1px solid var(--color-border-strong); background: var(--color-surface); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+  .fchip.on { background: var(--brand-accent-soft); border-color: var(--brand-accent); color: var(--brand-accent-text); }
+  .fchip.clear { border: 0; background: none; color: var(--color-text-muted); font-weight: 500; }
+  .count { font-size: var(--text-xs); color: var(--color-text-muted); margin: 0; }
+
+  /* Filas de ejercicio */
+  .ex { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .ex:first-child { border-top: 0; }
+  .thumb { width: 44px; height: 44px; border-radius: var(--radius-md); flex: none; display: grid; place-items: center; font-weight: 700; font-size: var(--text-md);
+           background: var(--brand-accent-soft); color: var(--brand-accent-text); overflow: hidden; }
+  .thumb.photo { background: linear-gradient(135deg, #59616c, #2a2e34); color: #e6e8eb; }
+  .ex .grow { flex: 1; min-width: 0; }
+  .ex b { display: block; font-weight: 600; font-size: var(--text-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex b mark { background: none; color: var(--brand-accent-text); }
+  .ex small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .tag { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); flex: none; }
+  .tag.pers { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .tag.gym { background: var(--color-info-soft); color: var(--color-info); }
+  .letter { font-size: var(--text-xs); font-weight: 700; color: var(--brand-accent-text); padding: var(--space-2) var(--space-4) 0; background: var(--color-surface); }
+
+  .empty { text-align: center; padding: var(--space-5) var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 270px; }
+  .empty b { font-size: var(--text-md); }
+  .state { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6); }
+  .state .ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); color: var(--color-text-muted); }
+  .state .ico svg { width: 30px; height: 30px; }
+  .state h2 { margin: 0; font-size: var(--text-xl); }
+  .state p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 280px; }
+  .state .btns { width: 100%; display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+
+  /* Ficha */
+  .media { height: 230px; flex: none; margin: 0 calc(-1 * var(--space-4)); display: grid; place-items: center; position: relative; }
+  .media.ph { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .media.ph .big { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-3xl); font-weight: 800; background: var(--color-bg); }
+  .media.ph small { position: absolute; bottom: var(--space-3); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .media.photo { background: radial-gradient(circle at 35% 40%, #7c8794 0, #3a4048 55%, #22262b 100%); color: #e6e8eb; }
+  .media.photo small { position: absolute; bottom: var(--space-3); right: var(--space-4); font-size: var(--text-xs); background: rgb(0 0 0 / .45); padding: 2px 8px; border-radius: var(--radius-full); }
+  .exname { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--color-surface-2); font-size: var(--text-sm); }
+  .chip.acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); font-weight: 600; }
+  .chip.sel { background: var(--brand-accent); color: var(--brand-on-accent); font-weight: 600; }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .card p, .card ol { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .card ol { padding-left: var(--space-5); display: flex; flex-direction: column; gap: 4px; }
+  .typeline { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .typeline b { font-size: var(--text-md); }
+  .cols { display: flex; gap: var(--space-2); }
+  .col { font-size: var(--text-xs); font-weight: 700; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text-muted); }
+  .hist { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .hist .ico { width: 40px; height: 40px; border-radius: 50%; background: var(--color-surface-2); display: grid; place-items: center; flex: none; }
+  .footer { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); }
+  .banner b { display: block; }
+
+  /* Formulario */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: var(--text-sm); font-weight: 600; }
+  .field label .opt { color: var(--color-text-subtle); font-weight: 400; }
+  .input { min-height: var(--touch-min); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-3);
+           border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); }
+  .input.placeholder { color: var(--color-text-subtle); }
+  .input.err { border-color: var(--color-danger); }
+  .input.area { min-height: 72px; align-items: flex-start; padding-top: var(--space-3); }
+  .help { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .help.err { color: var(--color-danger); }
+  .photo-add { display: flex; align-items: center; gap: var(--space-3); min-height: 72px; padding: var(--space-3); border-radius: var(--radius-md);
+               border: 1px dashed var(--color-border-strong); color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); }
+  .photo-add .sq { width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--brand-accent-soft); display: grid; place-items: center; }
+
+  /* Hojas y diálogos */
+  .overlay { position: absolute; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; }
+  .overlay.mid { align-items: center; justify-content: center; padding: var(--space-6); }
+  .sheet { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: var(--space-3) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .grab { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--color-border-strong); align-self: center; }
+  .sheet h3 { margin: 0; font-size: var(--text-lg); }
+  .sheet .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .menu { display: flex; flex-direction: column; }
+  .menu button { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); border: 0; background: none; padding: 0 var(--space-2); text-align: left; font-size: var(--text-md); cursor: pointer; }
+  .menu button.danger { color: var(--color-danger); }
+  .dialog { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl); padding: var(--space-6) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .dialog h3 { margin: 0; font-size: var(--text-lg); }
+  .dialog p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Tab bar */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-height: var(--touch-min); }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+  .gymname { margin: 0; font-size: var(--text-xs); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding-top: var(--space-2); }
+  .ico-circle { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent-soft); color: var(--brand-accent-text); flex: none; }
+
+  @media (max-width: 720px) { .grid { gap: var(--space-6); } .phone { border-radius: var(--radius-xl); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 5-3M22 8.5A15 15 0 0 0 11 4.6M5.5 12a10 10 0 0 1 3-2M18.5 12a10 10 0 0 0-4-2.3M9 15.5a5 5 0 0 1 6 0M12 19h0M3 3l18 18"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h0"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-11 · Biblioteca de ejercicios en la app</h1>
+      <p class="meta">Mockup para aprobación · design system rev. 1 · <span class="tbd">PENDIENTE DE APROBACIÓN</span> · Gimnasios, personas y fotos ficticios; los globales se ven sin imagen mientras siga abierta PA-04</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <h2 class="section-title">Entrar y buscar</h2>
+
+    <!-- 1 Entrenamiento -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <p class="gymname" data-gym-name>Cadena Norte</p>
+          <h2 class="title">Entrenamiento</h2>
+          <button class="btn btn-primary btn-lg" disabled>Empezar entrenamiento vacío</button>
+          <div class="list">
+            <div class="row"><span class="ico-circle"><svg class="i"><use href="#i-book"/></svg></span>
+              <span class="grow"><b>Ejercicios</b><small>Buscá, mirá cómo se hacen y creá los tuyos</small></span>
+              <svg class="i chev"><use href="#i-chev"/></svg></div>
+          </div>
+          <p class="section-label">Mis rutinas</p>
+          <div class="empty"><b>Todavía no tenés rutinas</b><p>Cuando armes o te asignen una rutina, va a aparecer acá.</p></div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>1. Entrenamiento</b> · nueva fila "Ejercicios"</figcaption>
+    </figure>
+
+    <!-- 2 Biblioteca inicio -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><button class="iconbtn acc" aria-label="Crear ejercicio"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="scroll">
+          <div class="search"><svg class="i sm"><use href="#i-search"/></svg><span class="q">Buscar ejercicio</span></div>
+          <div class="filters"><span class="fchip">Equipamiento <svg class="i sm"><use href="#i-down"/></svg></span><span class="fchip">Músculo <svg class="i sm"><use href="#i-down"/></svg></span></div>
+          <p class="section-label">Recientes</p>
+          <div class="empty"><p>Acá van a aparecer los últimos ejercicios que uses en tus entrenamientos.</p></div>
+          <p class="section-label">Todos</p>
+          <div class="list">
+            <div class="letter">A</div>
+            <div class="ex"><span class="thumb">A</span><span class="grow"><b>Abdominal con rueda</b><small>Otro · Abdominales</small></span></div>
+            <div class="ex"><span class="thumb">A</span><span class="grow"><b>Aducción en máquina</b><small>Máquina · Aductores</small></span><span class="tag gym">Del gimnasio</span></div>
+            <div class="letter">B</div>
+            <div class="ex"><span class="thumb">I</span><span class="grow"><b>Buenos días con barra</b><small>Barra · Isquiotibiales</small></span></div>
+            <div class="letter">C</div>
+            <div class="ex"><span class="thumb">B</span><span class="grow"><b>Curl de bíceps con barra</b><small>Barra · Bíceps</small></span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>2. Biblioteca</b> · Recientes vacío hasta C-14, lista A–Z</figcaption>
+    </figure>
+
+    <!-- 3 Búsqueda -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><button class="iconbtn acc" aria-label="Crear ejercicio"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="scroll">
+          <div class="search on"><svg class="i sm"><use href="#i-search"/></svg><span class="q">biceps<span class="caret"></span></span><svg class="i sm"><use href="#i-x"/></svg></div>
+          <div class="filters"><span class="fchip">Equipamiento <svg class="i sm"><use href="#i-down"/></svg></span><span class="fchip">Músculo <svg class="i sm"><use href="#i-down"/></svg></span></div>
+          <div class="list">
+            <div class="ex"><span class="thumb">B</span><span class="grow"><b><mark>Bíceps</mark> en polea alta</b><small>Polea o cable · Bíceps</small></span></div>
+            <div class="ex"><span class="thumb">B</span><span class="grow"><b>Curl de <mark>bíceps</mark> con barra</b><small>Barra · Bíceps</small></span></div>
+            <div class="ex"><span class="thumb">B</span><span class="grow"><b>Curl de <mark>bíceps</mark> martillo</b><small>Mancuerna · Bíceps</small></span></div>
+            <div class="ex"><span class="thumb photo">B</span><span class="grow"><b>Curl de <mark>bíceps</mark> con toalla</b><small>Otro · Bíceps</small></span><span class="tag pers">Personal</span></div>
+            <div class="ex"><span class="thumb">B</span><span class="grow"><b>Curl concentrado de <mark>bíceps</mark></b><small>Mancuerna · Bíceps</small></span></div>
+            <div class="ex"><span class="thumb">D</span><span class="grow"><b>Dominadas supinas</b><small>Ninguno (peso corporal) · Dorsales</small></span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>3. Búsqueda</b> · sin acentos, primero los que empiezan con el texto</figcaption>
+    </figure>
+
+    <!-- 4 Filtros activos -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><button class="iconbtn acc" aria-label="Crear ejercicio"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="scroll">
+          <div class="search"><svg class="i sm"><use href="#i-search"/></svg><span class="q">Buscar ejercicio</span></div>
+          <div class="filters"><span class="fchip on">Mancuerna <svg class="i sm"><use href="#i-down"/></svg></span><span class="fchip on">Hombros +1 <svg class="i sm"><use href="#i-down"/></svg></span><span class="fchip clear">Limpiar</span></div>
+          <p class="count">24 ejercicios</p>
+          <div class="list">
+            <div class="ex"><span class="thumb">H</span><span class="grow"><b>Elevación frontal</b><small>Mancuerna · Hombros</small></span></div>
+            <div class="ex"><span class="thumb">H</span><span class="grow"><b>Elevación lateral</b><small>Mancuerna · Hombros</small></span></div>
+            <div class="ex"><span class="thumb">T</span><span class="grow"><b>Encogimientos</b><small>Mancuerna · Trapecios</small></span></div>
+            <div class="ex"><span class="thumb">H</span><span class="grow"><b>Pájaros</b><small>Mancuerna · Hombros</small></span></div>
+            <div class="ex"><span class="thumb">H</span><span class="grow"><b>Press militar sentado</b><small>Mancuerna · Hombros</small></span></div>
+            <div class="ex"><span class="thumb">T</span><span class="grow"><b>Remo al mentón</b><small>Mancuerna · Trapecios</small></span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>4. Filtros activos</b> · Mancuerna + Hombros y Trapecios (primario o secundario)</figcaption>
+    </figure>
+
+    <!-- 5 Hoja de filtro -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><button class="iconbtn acc"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="scroll">
+          <div class="search"><svg class="i sm"><use href="#i-search"/></svg><span class="q">Buscar ejercicio</span></div>
+        </div>
+        <div class="overlay">
+          <div class="sheet" role="dialog" aria-label="Filtrar por músculo">
+            <span class="grab"></span>
+            <h3>Músculo</h3>
+            <div class="chips">
+              <span class="chip">Abdominales</span><span class="chip">Abductores</span><span class="chip">Aductores</span><span class="chip">Antebrazos</span>
+              <span class="chip">Bíceps</span><span class="chip">Cardio</span><span class="chip">Cuádriceps</span><span class="chip">Cuello</span>
+              <span class="chip">Dorsales</span><span class="chip">Espalda superior</span><span class="chip">Espalda baja</span><span class="chip">Gemelos</span>
+              <span class="chip">Glúteos</span><span class="chip sel">Hombros</span><span class="chip">Isquiotibiales</span><span class="chip">Pecho</span>
+              <span class="chip sel">Trapecios</span><span class="chip">Tríceps</span><span class="chip">Cuerpo completo</span>
+            </div>
+            <p class="help">Incluye los ejercicios donde el músculo es primario o secundario.</p>
+            <div class="actions"><button class="btn btn-secondary">Limpiar</button><button class="btn btn-primary">Aplicar (2)</button></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>5. Hoja de filtro</b> · selección múltiple; equipamiento es igual</figcaption>
+    </figure>
+
+    <!-- 6 Sin resultados -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><button class="iconbtn acc"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="scroll">
+          <div class="search on"><svg class="i sm"><use href="#i-search"/></svg><span class="q">remo con toalla<span class="caret"></span></span><svg class="i sm"><use href="#i-x"/></svg></div>
+          <div class="state">
+            <div class="ico"><svg class="i"><use href="#i-search"/></svg></div>
+            <h2>No encontramos "remo con toalla"</h2>
+            <p>Probá con otra palabra o creá tu propio ejercicio.</p>
+            <div class="btns"><button class="btn btn-primary">Crear "remo con toalla"</button></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>6. Sin resultados</b> · crea el ejercicio con el nombre ya escrito</figcaption>
+    </figure>
+
+    <!-- 7 Sin conexión -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Ejercicios</span><span style="width:48px"></span></div>
+        <div class="scroll">
+          <div class="state">
+            <div class="ico"><svg class="i"><use href="#i-wifioff"/></svg></div>
+            <h2>Sin conexión</h2>
+            <p>Necesitás internet para ver la biblioteca. Revisá tu conexión y probá de nuevo.</p>
+            <div class="btns"><button class="btn btn-secondary">Reintentar</button></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>7. Sin conexión</b> · el uso offline llega con C-15</figcaption>
+    </figure>
+
+    <h2 class="section-title">Ficha del ejercicio</h2>
+
+    <!-- 8 Ficha global -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t"></span><span style="width:48px"></span></div>
+        <div class="scroll">
+          <div class="media ph"><span class="big">P</span><small>Sin imagen por ahora</small></div>
+          <h2 class="exname">Press de banca</h2>
+          <div class="chips"><span class="chip">Barra</span><span class="chip acc">Pecho</span><span class="chip">Tríceps</span><span class="chip">Hombros</span></div>
+          <div class="card">
+            <div class="typeline"><b>Peso y repeticiones</b><span class="cols"><span class="col">KG</span><span class="col">REPS</span></span></div>
+          </div>
+          <div class="card"><h3>Instrucciones</h3>
+            <ol><li>Acostate en el banco con los pies firmes en el piso.</li><li>Bajá la barra controlada hasta rozar el pecho.</li><li>Empujá hasta estirar los brazos sin trabar los codos.</li></ol></div>
+          <div class="card"><h3>Tu historial</h3>
+            <div class="hist"><span class="ico"><svg class="i sm"><use href="#i-history"/></svg></span>Cuando registres este ejercicio vas a ver acá tus series y tu mejor marca.</div></div>
+        </div>
+        <div class="footer"><button class="btn btn-secondary"><svg class="i sm"><use href="#i-copy"/></svg>Duplicar para editarlo</button></div>
+      </div>
+      <figcaption><b>8. Ficha de un global</b> · sin imagen (PA-04), solo "Duplicar"</figcaption>
+    </figure>
+
+    <!-- 9 Ficha personal con foto -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t"></span><button class="iconbtn" aria-label="Más acciones"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="scroll">
+          <div class="media photo"><svg class="i" style="width:72px;height:72px;opacity:.7"><use href="#i-dumbbell"/></svg><small>Foto ilustrativa</small></div>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><h2 class="exname" style="flex:1">Remo con toalla</h2><span class="tag pers">Personal</span></div>
+          <div class="chips"><span class="chip">Otro</span><span class="chip acc">Dorsales</span><span class="chip">Bíceps</span></div>
+          <div class="card"><div class="typeline"><b>Peso y repeticiones</b><span class="cols"><span class="col">KG</span><span class="col">REPS</span></span></div></div>
+          <div class="card"><h3>Errores comunes</h3><p>Encorvar la espalda al tirar.</p></div>
+          <div class="card"><h3>Tu historial</h3>
+            <div class="hist"><span class="ico"><svg class="i sm"><use href="#i-history"/></svg></span>Cuando registres este ejercicio vas a ver acá tus series y tu mejor marca.</div></div>
+        </div>
+      </div>
+      <figcaption><b>9. Ficha de un personal</b> · con foto; acciones en "⋯"</figcaption>
+    </figure>
+
+    <!-- 10 Menú acciones -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t"></span><button class="iconbtn"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="scroll"><div class="media photo"></div><h2 class="exname">Remo con toalla</h2></div>
+        <div class="overlay">
+          <div class="sheet">
+            <span class="grab"></span>
+            <div class="menu">
+              <button><svg class="i"><use href="#i-edit"/></svg>Editar</button>
+              <button><svg class="i"><use href="#i-copy"/></svg>Duplicar</button>
+              <button class="danger"><svg class="i"><use href="#i-trash"/></svg>Borrar</button>
+            </div>
+            <button class="btn btn-secondary">Cancelar</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>10. Acciones de un personal</b> · editar, duplicar y borrar</figcaption>
+    </figure>
+
+    <!-- 11 Confirmación borrado -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t"></span><button class="iconbtn"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="scroll"><div class="media photo"></div><h2 class="exname">Remo con toalla</h2></div>
+        <div class="overlay mid">
+          <div class="dialog" role="alertdialog">
+            <h3>¿Borrar "Remo con toalla"?</h3>
+            <p>Deja de aparecer en tu biblioteca. Los entrenamientos donde ya lo usaste no cambian.</p>
+            <button class="btn btn-danger">Borrar</button>
+            <button class="btn btn-ghost">Cancelar</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>11. Confirmar el borrado</b></figcaption>
+    </figure>
+
+    <!-- 12 Cadena suspendida -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="iconbtn"><svg class="i"><use href="#i-back"/></svg></button><span class="t"></span><span style="width:48px"></span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="i sm" style="color:var(--color-warning)"><use href="#i-alert"/></svg><span><b>Servicio suspendido</b>Podés ver tus ejercicios, pero no crear ni cambiar nada hasta que <span data-gym-name>Cadena Norte</span> lo reactive.</span></div>
+          <div class="media ph"><span class="big">D</span><small>Sin imagen por ahora</small></div>
+          <h2 class="exname">Dominadas supinas</h2>
+          <div class="chips"><span class="chip">Ninguno (peso corporal)</span><span class="chip acc">Dorsales</span><span class="chip">Bíceps</span></div>
+          <div class="card"><div class="typeline"><b>Repeticiones con peso corporal</b><span class="cols"><span class="col">REPS</span></span></div></div>
+        </div>
+        <div class="footer"><button class="btn btn-secondary" disabled><svg class="i sm"><use href="#i-copy"/></svg>Duplicar para editarlo</button></div>
+      </div>
+      <figcaption><b>12. Cadena suspendida</b> · se lee, no se escribe</figcaption>
+    </figure>
+
+    <h2 class="section-title">Crear y editar</h2>
+
+    <!-- 13 Crear vacío -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn" style="color:var(--color-text-muted)">Cancelar</button><span class="t">Nuevo ejercicio</span><button class="txtbtn" disabled>Guardar</button></div>
+        <div class="scroll">
+          <div class="photo-add"><span class="sq"><svg class="i"><use href="#i-camera"/></svg></span>Agregar foto <span class="help" style="margin-left:auto">Opcional</span></div>
+          <div class="field"><label>Nombre</label><div class="input placeholder">Ej.: Remo con toalla</div></div>
+          <div class="field"><label>Equipamiento</label><div class="input placeholder">Elegí <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Músculo primario</label><div class="input placeholder">Elegí <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Tipo</label><div class="input placeholder">Qué vas a registrar en cada serie <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Músculos secundarios <span class="opt">(opcional)</span></label><div class="input placeholder">Elegí uno o más <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Instrucciones <span class="opt">(opcional)</span></label><div class="input area placeholder">Cómo se hace, paso a paso</div></div>
+        </div>
+      </div>
+      <figcaption><b>13. Nuevo ejercicio</b> · "Guardar" deshabilitado hasta completar los obligatorios</figcaption>
+    </figure>
+
+    <!-- 14 Crear con error -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn" style="color:var(--color-text-muted)">Cancelar</button><span class="t">Nuevo ejercicio</span><button class="txtbtn">Guardar</button></div>
+        <div class="scroll">
+          <div class="photo-add" style="border-style:solid;color:var(--color-text)"><span class="sq" style="background:linear-gradient(135deg,#59616c,#2a2e34)"></span>Foto lista <span class="help" style="margin-left:auto;color:var(--brand-accent-text);font-weight:600">Cambiar</span></div>
+          <div class="field"><label>Nombre</label><div class="input err">remo con TOALLA</div><span class="help err">Ya tenés un ejercicio con ese nombre.</span></div>
+          <div class="field"><label>Equipamiento</label><div class="input">Otro <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Músculo primario</label><div class="input">Dorsales <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Tipo</label><div class="input">Peso y repeticiones <svg class="i sm"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label>Músculos secundarios <span class="opt">(opcional)</span></label><div class="chips"><span class="chip acc">Bíceps ✕</span><span class="chip">+ Agregar</span></div></div>
+        </div>
+      </div>
+      <figcaption><b>14. Nombre repetido</b> · el error aparece al guardar, bajo el campo</figcaption>
+    </figure>
+
+    <!-- 15 Hoja tipo -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn" style="color:var(--color-text-muted)">Cancelar</button><span class="t">Nuevo ejercicio</span><button class="txtbtn" disabled>Guardar</button></div>
+        <div class="scroll"></div>
+        <div class="overlay">
+          <div class="sheet">
+            <span class="grab"></span>
+            <h3>Tipo de ejercicio</h3>
+            <div class="list">
+              <div class="row"><span class="grow"><b>Peso y repeticiones</b><small>kg + reps</small></span><span style="color:var(--brand-accent-text);font-weight:700">✓</span></div>
+              <div class="row"><span class="grow"><b>Repeticiones con peso corporal</b><small>reps</small></span></div>
+              <div class="row"><span class="grow"><b>Peso corporal con peso añadido</b><small>reps + kg extra</small></span></div>
+              <div class="row"><span class="grow"><b>Peso corporal asistido</b><small>reps + kg de asistencia</small></span></div>
+              <div class="row"><span class="grow"><b>Duración</b><small>tiempo</small></span></div>
+              <div class="row"><span class="grow"><b>Duración y peso</b><small>kg + tiempo</small></span></div>
+              <div class="row"><span class="grow"><b>Distancia y duración</b><small>km + tiempo</small></span></div>
+              <div class="row"><span class="grow"><b>Peso y distancia</b><small>kg + metros</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>15. Elegir el tipo</b> · cada opción dice qué se registra (RN-EJ-03)</figcaption>
+    </figure>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>
