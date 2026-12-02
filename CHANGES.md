@@ -423,7 +423,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-04
 
 ### [C-11] `mobile-biblioteca-ejercicios`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-02, PR #19, archivado en `openspec/changes/archive/2026-12-02-c-11-mobile-biblioteca-ejercicios/`)
 - **Scope**:
   - Pantallas de buscador por nombre (sin acentos) con filtros de equipamiento y músculo y sección "Recientes" (US-010); ficha del ejercicio con instrucciones, errores comunes e historial personal.
   - Crear ejercicio personalizado con obligatorios nombre, equipamiento, músculo primario y tipo; opcionales media y secundarios; duplicar y editar la copia (US-011).
