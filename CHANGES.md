@@ -397,7 +397,9 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Migración 002: `ejercicio` (ámbito `global | gimnasio | personal`, check de coherencia con `gimnasio_id`/`usuario_id`, `duplicado_de`, `borrado_en`), `maquina`, `maquina_ejercicio` (`codigo_qr` único).
   - Extensiones `pg_trgm` y `unaccent`; índices trigram sobre `nombre` y `(equipamiento, musculo_primario)`.
   - RLS: globales lectura para todos y CRUD solo superadmin; del gimnasio CRUD admin; personales CRUD propio (RN-EJ-05).
-  - RPC de búsqueda sin acentos con filtros de equipamiento y músculo, y "recientes".
+  - RPC de búsqueda sin acentos con filtros de equipamiento y músculo. "Recientes" pasó a C-14 (sale de los entrenamientos; decisión del usuario 2026-12-02).
+  - Clave estable (`clave`) en los ejercicios globales para el upsert de C-10; el ejercicio personal también lleva la cadena (DD-13).
+  - Máquinas: se construyen las tablas, pero el módulo sigue opcional y apagado por defecto; si se usa o no se decide más adelante (usuario, 2026-12-02).
   - Tests pgTAP de las tres ámbitos y del acceso cruzado entre gimnasios.
 - **Dependencias**: `C-02`
 - **Governance**: ALTO
@@ -425,7 +427,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Scope**:
   - Pantallas de buscador por nombre (sin acentos) con filtros de equipamiento y músculo y sección "Recientes" (US-010); ficha del ejercicio con instrucciones, errores comunes e historial personal.
   - Crear ejercicio personalizado con obligatorios nombre, equipamiento, músculo primario y tipo; opcionales media y secundarios; duplicar y editar la copia (US-011).
-  - Subida de media del ejercicio personal a Storage privado.
+  - Bucket privado de Storage (con sus políticas) y subida de media del ejercicio personal (movido desde C-09).
+  - "Recientes" se muestra vacío hasta que C-14 agregue la RPC.
   - Tests: búsqueda con acentos, validación de obligatorios, duplicado conserva `duplicado_de`.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-04`, `C-05`, `C-09`
@@ -473,6 +476,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - RLS: CRUD propio; el entrenador solo lee entrenamientos con consentimiento `compartir_entrenador` vigente y `visible_entrenador = true` (IN-02); admin y superadmin solo agregados.
   - Bucket privado `fotos-entreno` con políticas de Storage por `usuario_id/...`.
   - Una sola sesión en vivo activa por socio y dispositivo (RN-EN-11).
+  - RPC de ejercicios "recientes" del socio en su cadena (movida desde C-09; la consume la biblioteca de C-11).
+  - Lectura de los ejercicios personales que aparecen en entrenamientos compartidos con el entrenador (pendiente de C-09; ver también C-40).
   - Tests pgTAP y de la RPC: idempotencia ante reintento, no se pierden series, conflicto con versión mayor, acceso cruzado.
 - **Dependencias**: `C-03`, `C-06`, `C-12`
 - **Governance**: ALTO
