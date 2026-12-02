@@ -32,6 +32,23 @@ export {
 } from "./entrenamiento/distribucion-muscular";
 export { rachaSemanal, semanaLocal } from "./entrenamiento/racha";
 
+// Rutinas (C-13)
+export {
+  agruparConSiguiente,
+  moverEjercicio,
+  normalizarSuperseries,
+  quitarDeSuperserie,
+  segmentosDeRutina,
+  type ConGrupo,
+  type Segmento,
+} from "./rutinas/superseries";
+export {
+  formatearDuracion,
+  resumenDeEjercicios,
+  resumenObjetivos,
+  type ObjetivosRutina,
+} from "./rutinas/resumen";
+
 // Nutrición
 export { calcularEdad, MAYORIA_DE_EDAD, type FechaISO } from "./nutricion/edad";
 export { CONSTANTE_MIFFLIN, metabolismoBasal, type DatosBasal } from "./nutricion/metabolismo";
@@ -54,6 +71,18 @@ export {
   type EjercicioPersonalizado,
 } from "./validacion/ejercicio";
 export { serieSchema, type SerieValidada } from "./validacion/serie";
+export {
+  ejercicioDeRutinaSchema,
+  ejerciciosParaGuardar,
+  MAX_EJERCICIOS_RUTINA,
+  MAX_NOMBRE_RUTINA,
+  MAX_NOTAS_EJERCICIO_RUTINA,
+  MAX_NOTAS_RUTINA,
+  rutinaSchema,
+  type EjercicioDeRutina,
+  type EjercicioDeRutinaEntrada,
+  type Rutina,
+} from "./validacion/rutina";
 export {
   advertenciaKcalMacros,
   alimentoPersonalizadoSchema,

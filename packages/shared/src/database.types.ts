@@ -560,6 +560,9 @@ isOneToOne: false
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
+"guardar_rutina":
+{ Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string }; Returns: string
+                           },
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
                            },
@@ -579,6 +582,11 @@ isOneToOne: false
                            },
 "retirar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"] }; Returns: undefined
+                           },
+"rutinas_de_la_app":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "actualizado_en": string,"asignada": boolean,"asignada_en": string,"autor_id": string,"autor_nombre": string,"cantidad_ejercicios": number,"carpeta_id": string,"es_plantilla": boolean,"gimnasio_id": string,"id": string,"nombre": string,"notas": string,"orden": number,"origen_rutina_id": string,"propietario": Database["public"]['Enums']["propietario_rutina"],"resumen": (string)[]
+            }[]
                            },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {

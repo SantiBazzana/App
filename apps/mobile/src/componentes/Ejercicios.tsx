@@ -158,12 +158,24 @@ export function MediaEjercicio({ ejercicio, tamanio }: { ejercicio: Ejercicio; t
 }
 
 /** Fila de la biblioteca: miniatura, nombre (con la búsqueda resaltada), "Equipamiento · Músculo" y marca. */
-export function FilaEjercicio({ ejercicio, busqueda, onPress }: { ejercicio: Ejercicio; busqueda: string; onPress: () => void }) {
+/** Con `elegido` definido, la fila es una casilla del modo selección (C-13). */
+export function FilaEjercicio({
+  ejercicio,
+  busqueda,
+  elegido,
+  onPress,
+}: {
+  ejercicio: Ejercicio;
+  busqueda: string;
+  elegido?: boolean;
+  onPress: () => void;
+}) {
   const { tokens } = useApariencia();
   const subtitulo = `${etiquetas.equipamiento[ejercicio.equipamiento]} · ${etiquetas.musculo[ejercicio.musculoPrimario]}`;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={elegido === undefined ? "button" : "checkbox"}
+      accessibilityState={elegido === undefined ? undefined : { checked: elegido }}
       accessibilityLabel={`${ejercicio.nombre}, ${subtitulo}`}
       onPress={onPress}
       testID={`ejercicio-${ejercicio.id}`}
@@ -193,6 +205,13 @@ export function FilaEjercicio({ ejercicio, busqueda, onPress }: { ejercicio: Eje
         <Texto tamanio="sm" tono="muted" numberOfLines={1}>{subtitulo}</Texto>
       </View>
       <MarcaAmbito ambito={ejercicio.ambito} />
+      {elegido === undefined ? null : (
+        <MaterialCommunityIcons
+          name={elegido ? "check-circle" : "circle-outline"}
+          size={24}
+          color={elegido ? tokens.brandAccentText : tokens.colorTextMuted}
+        />
+      )}
     </Pressable>
   );
 }
@@ -327,6 +346,7 @@ export function Dialogo({
   confirmar,
   cargando,
   etiquetaCargando,
+  cancelar,
   onConfirmar,
   onCancelar,
 }: {
@@ -336,6 +356,8 @@ export function Dialogo({
   confirmar: string;
   cargando?: boolean;
   etiquetaCargando?: string;
+  /** Texto del botón que cierra el diálogo; por defecto, "Cancelar". */
+  cancelar?: string;
   onConfirmar: () => void;
   onCancelar: () => void;
 }) {
@@ -352,7 +374,7 @@ export function Dialogo({
           <Texto tamanio="lg" peso="bold">{titulo}</Texto>
           <Texto tamanio="sm" tono="muted">{texto}</Texto>
           <Boton etiqueta={confirmar} variante="peligro" cargando={cargando} etiquetaCargando={etiquetaCargando} onPress={onConfirmar} />
-          <Boton etiqueta={t("fichaEjercicio.cancelar")} variante="fantasma" onPress={onCancelar} />
+          <Boton etiqueta={cancelar ?? t("fichaEjercicio.cancelar")} variante="fantasma" onPress={onCancelar} />
         </View>
       </View>
     </Modal>

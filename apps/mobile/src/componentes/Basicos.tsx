@@ -140,7 +140,8 @@ export function CampoTexto({ etiqueta, error, accesorio, ayuda, style, onFocus, 
             onBlur?.(e);
           }}
           style={[
-            { flex: 1, minHeight: tokens.touchMin, paddingHorizontal: tokens.space4, color: tokens.colorText, fontSize: texto.textMd },
+            // minWidth 0: en la web el input tiene ancho propio y desbordaría las filas de dos campos.
+            { flex: 1, minWidth: 0, minHeight: tokens.touchMin, paddingHorizontal: tokens.space4, color: tokens.colorText, fontSize: texto.textMd },
             Platform.OS === "web" ? SIN_CONTORNO_WEB : null,
             style,
           ]}
