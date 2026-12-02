@@ -4,6 +4,7 @@ import type {
   Musculo,
   NivelActividad,
   Objetivo,
+  PropietarioRutina,
   Rol,
   Sexo,
   TipoConsentimiento,
@@ -121,4 +122,27 @@ export const etiquetas = {
     kg: "Kilos (kg)",
     lb: "Libras (lb)",
   } satisfies Record<UnidadPeso, string>,
+  /** C-13: origen de una plantilla o rutina, como se muestra en el detalle. */
+  propietarioRutina: {
+    socio: "Tuya",
+    entrenador: "De tu entrenador",
+    gimnasio: "Del gimnasio",
+    plataforma: "General",
+  } satisfies Record<PropietarioRutina, string>,
+  /** C-13: ejercicios agrupados de una rutina (design.md D3). */
+  grupoRutina: {
+    superserie: "Superserie",
+    circuito: "Circuito",
+  },
+  /** C-13: palabras del resumen de objetivos ("4 series · 8–12 reps · 60 kg · descanso 1:30"). */
+  resumenRutina: {
+    serie: "serie",
+    series: "series",
+    reps: "reps",
+    descanso: "descanso",
+    sinDescanso: "sin descanso",
+    y: "y",
+    mas: "más",
+    sinEjercicios: "Sin ejercicios",
+  },
 } as const;
