@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { type ReactNode } from "react";
@@ -47,6 +48,7 @@ function Navegacion() {
           />
           <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="privacidad" />
+          <Stack.Screen name="ejercicios" />
         </Stack.Protected>
         <Stack.Protected guard={pantalla === "onboarding-legal"}>
           <Stack.Screen name="antes-de-empezar" />
@@ -65,9 +67,13 @@ function Navegacion() {
   );
 }
 
+// Caché de datos remotos (C-11 D2). Sin reintentos automáticos de mutaciones; las consultas reintentan una vez.
+const clienteConsultas = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
+      <QueryClientProvider client={clienteConsultas}>
       <SesionProvider>
         <CadenaDeLaAppProvider>
           <ConsentimientosProvider>
@@ -79,6 +85,7 @@ export default function RootLayout() {
           </ConsentimientosProvider>
         </CadenaDeLaAppProvider>
       </SesionProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>
   );
 }

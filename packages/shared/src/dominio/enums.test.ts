@@ -52,4 +52,11 @@ describe("enums del dominio", () => {
     expect(Object.keys(etiquetas.musculo)).toEqual([...MUSCULOS]);
     expect(Object.keys(etiquetas.tipoEjercicio)).toEqual([...TIPOS_EJERCICIO]);
   });
+
+  it("cada tipo de ejercicio dice qué se registra en cada serie (RN-EJ-03)", () => {
+    expect(Object.keys(etiquetas.registroTipoEjercicio)).toEqual([...TIPOS_EJERCICIO]);
+    expect(etiquetas.registroTipoEjercicio.peso_reps).toBe("peso + reps");
+    expect(etiquetas.registroTipoEjercicio.reps_peso_corporal).toBe("reps");
+    expect(etiquetas.registroTipoEjercicio.distancia_duracion).toBe("distancia + tiempo");
+  });
 });

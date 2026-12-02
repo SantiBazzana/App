@@ -58,6 +58,34 @@ describe("Requirement: Ejercicio personalizado", () => {
     const r = ejercicioPersonalizadoSchema.safeParse({ ...valido, nombre: "x".repeat(81) });
     expect(camposConError(r)).toEqual(["nombre"]);
   });
+
+  it("Instrucciones y errores comunes opcionales, recortados", () => {
+    const r = ejercicioPersonalizadoSchema.safeParse({
+      ...valido,
+      instrucciones: "  Apoyá la rodilla en el banco.  ",
+      erroresComunes: " Girar el torso. ",
+    });
+    expect(r.success && r.data.instrucciones).toBe("Apoyá la rodilla en el banco.");
+    expect(r.success && r.data.erroresComunes).toBe("Girar el torso.");
+    const sinTextos = ejercicioPersonalizadoSchema.safeParse(valido);
+    expect(sinTextos.success && sinTextos.data.instrucciones).toBeUndefined();
+  });
+
+  it("Instrucciones o errores comunes vacíos quedan sin valor", () => {
+    const r = ejercicioPersonalizadoSchema.safeParse({ ...valido, instrucciones: "   ", erroresComunes: "" });
+    expect(r.success && r.data.instrucciones).toBeUndefined();
+    expect(r.success && r.data.erroresComunes).toBeUndefined();
+  });
+
+  it("Instrucciones o errores comunes de más de 2000 caracteres", () => {
+    const r = ejercicioPersonalizadoSchema.safeParse({
+      ...valido,
+      instrucciones: "x".repeat(2001),
+      erroresComunes: "y".repeat(2001),
+    });
+    expect(camposConError(r)).toEqual(["instrucciones", "erroresComunes"]);
+    expect(ejercicioPersonalizadoSchema.safeParse({ ...valido, instrucciones: "x".repeat(2000) }).success).toBe(true);
+  });
 });
 
 describe("Requirement: Valores de una serie según el tipo de ejercicio", () => {

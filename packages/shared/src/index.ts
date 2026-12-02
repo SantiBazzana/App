@@ -48,7 +48,11 @@ export {
 
 // Validación
 export { camposConError } from "./validacion/errores";
-export { ejercicioPersonalizadoSchema, type EjercicioPersonalizado } from "./validacion/ejercicio";
+export {
+  ejercicioPersonalizadoSchema,
+  MAX_TEXTO_EJERCICIO,
+  type EjercicioPersonalizado,
+} from "./validacion/ejercicio";
 export { serieSchema, type SerieValidada } from "./validacion/serie";
 export {
   advertenciaKcalMacros,

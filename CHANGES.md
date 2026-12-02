@@ -669,6 +669,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Builds EAS (iOS y Android), configuración de tiendas, Sentry/observabilidad y pipelines de despliegue de Supabase y web; entornos staging y producción con secretos solo en Supabase/Vercel.
   - Revisión de seguridad (checklist de `08_arquitectura_propuesta.md` §Seguridad), cifrado en reposo (decisión PA-10) y revisión del aviso de salud (RN-PV-06).
   - Verificación visual contra mockups aprobados de todos los changes de F1.
+  - Job de limpieza de fotos huérfanas del bucket `ejercicios-media` (subidas y nunca guardadas, o que dejó de usar todo ejercicio no borrado), anotado en C-11 D6.
   - Tests: suite completa verde en CI; checklist de lanzamiento firmado por humano.
 - **Dependencias**: `C-08`, `C-10`, `C-18`, `C-19`, `C-24`, `C-25`
 - **Governance**: ALTO

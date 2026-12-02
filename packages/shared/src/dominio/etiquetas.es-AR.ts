@@ -60,6 +60,17 @@ export const etiquetas = {
     distancia_duracion: "Distancia y duración",
     peso_distancia: "Peso y distancia",
   } satisfies Record<TipoEjercicio, string>,
+  // Qué se registra en cada serie según el tipo (RN-EJ-03). Sin unidades: dependen de la preferencia del socio.
+  registroTipoEjercicio: {
+    peso_reps: "peso + reps",
+    reps_peso_corporal: "reps",
+    peso_corporal_lastre: "reps + peso extra",
+    peso_corporal_asistido: "reps + peso de asistencia",
+    duracion: "tiempo",
+    duracion_peso: "peso + tiempo",
+    distancia_duracion: "distancia + tiempo",
+    peso_distancia: "peso + distancia",
+  } satisfies Record<TipoEjercicio, string>,
   tipoSerie: {
     calentamiento: "Calentamiento",
     normal: "Normal",
