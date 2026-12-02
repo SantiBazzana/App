@@ -440,7 +440,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Estructura (features/ejercicios)
 
 ### [C-12] `db-rutinas-plantillas-asignacion`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-02, PR #21, archivado en `openspec/changes/archive/2026-12-02-c-12-db-rutinas-plantillas-asignacion/`)
 - **Scope**:
   - Migración 003: `carpeta_rutina`, `rutina` (propietario `socio | entrenador | gimnasio | plataforma`, `es_plantilla`, `origen_rutina_id`), `ejercicio_de_rutina` (superseries, objetivos, rango de reps, descanso), `asignacion_rutina`.
   - RLS: rutinas propias CRUD del socio; plantillas generales lectura; del gimnasio CRUD admin; asignadas lectura del socio y CRUD del entrenador sobre asignados.
@@ -881,6 +881,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Panel: plantillas de rutina del gimnasio y del entrenador (CRUD) y asignación a socios, que aparecen en "Mis rutinas" con etiqueta del entrenador (US-074, US-022 parte F3, IN-05).
+  - La RPC de asignar desde el panel va acá. C-12 dejó la tabla `asignacion_rutina`, sus permisos y el trigger de coherencia. Para asignar una plantilla, la RPC crea una rutina para asignar (no plantilla) y la asigna (C-12, design D7).
   - Tests: asignar solo a socios del propio gimnasio y asignados, el socio no edita el original.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-12`, `C-35`, `C-36`
