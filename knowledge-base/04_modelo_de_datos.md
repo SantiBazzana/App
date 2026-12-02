@@ -103,16 +103,17 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `maquina_ejercicio`: `(maquina_id, ejercicio_id)`.
 
 ### carpeta_rutina
-- `id`, `usuario_id`, `nombre`, `orden`.
+- `id`, `gimnasio_id`, `usuario_id`, `nombre`, `orden`. Es del socio dentro de una cadena (DD-13, C-12). Se borra de verdad: sus rutinas quedan sin carpeta.
 
 ### rutina
-- `id`, `propietario` (`socio | entrenador | gimnasio | plataforma`), `usuario_id` / `gimnasio_id`, `carpeta_id` (nullable), `nombre`, `notas`, `es_plantilla bool`, `origen_rutina_id` (copia de plantilla), `orden`, `borrado_en`.
+- `id`, `propietario` (`socio | entrenador | gimnasio | plataforma`), `gimnasio_id` (null solo en las de la plataforma), `usuario_id` (socio o entrenador), `carpeta_id` (nullable, solo rutinas del socio), `clave` (solo plataforma: carga idempotente de plantillas generales), `nombre`, `notas`, `es_plantilla bool`, `origen_rutina_id` (de qué rutina se copió), `orden`, `borrado_en`.
+- Las del entrenador con `es_plantilla = true` las ve toda la cadena; con `false` son rutinas para asignar (C-12, design D2 y D3).
 
 ### ejercicio_de_rutina
 - `id`, `rutina_id`, `ejercicio_id`, `orden`, `grupo_superserie` (int nullable; mismo valor = superserie/circuito), `series_objetivo`, `peso_objetivo_kg`, `reps_objetivo` (o rango `reps_min`/`reps_max`), `duracion_objetivo_s`, `distancia_objetivo_m`, `descanso_s`, `notas`.
 
 ### asignacion_rutina
-- `id`, `rutina_id`, `entrenador_id`, `socio_id`, `asignada_en`, `activa`.
+- `id`, `gimnasio_id`, `rutina_id`, `entrenador_id`, `socio_id`, `asignada_en`, `activa`, `desactivada_en`. Una sola activa por rutina y socio; se desactiva, no se borra (C-12, design D7).
 
 ### entrenamiento
 - `id` (UUID del cliente), `usuario_id`, `gimnasio_id` (contexto, para métricas agregadas), `sede_id` (nullable: sede donde se entrenó, para métricas por sede y para sumar la sede habitual), `rutina_id` (nullable = entreno vacío), `titulo`, `inicio`, `fin`, `duracion_s`, `volumen_kg` (calculado), `series_total`, `foto_path`, `visible_entrenador bool` (default false), `notas`, `version` (sync), `borrado_en`.

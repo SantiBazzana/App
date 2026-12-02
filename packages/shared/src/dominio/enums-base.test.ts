@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Constants } from "../database.types";
-import { EQUIPAMIENTOS, MUSCULOS, ROLES, TIPOS_CONSENTIMIENTO, TIPOS_EJERCICIO } from "./enums";
+import {
+  EQUIPAMIENTOS,
+  MUSCULOS,
+  PROPIETARIOS_RUTINA,
+  ROLES,
+  TIPOS_CONSENTIMIENTO,
+  TIPOS_EJERCICIO,
+} from "./enums";
 
 // Los enums de la base (generados con `pnpm db:types`) y los de `enums.ts` tienen que ser
 // los mismos ids: si una migración agrega o renombra un valor, este test avisa (C-09, D4).
@@ -16,5 +23,9 @@ describe("enums de la base alineados con packages/shared", () => {
   it("roles y tipos de consentimiento tienen los mismos valores", () => {
     expect([...base.rol_membresia].sort()).toEqual([...ROLES].sort());
     expect([...base.tipo_consentimiento].sort()).toEqual([...TIPOS_CONSENTIMIENTO].sort());
+  });
+
+  it("dueños de rutina coinciden en valores y orden (C-12)", () => {
+    expect(base.propietario_rutina).toEqual(PROPIETARIOS_RUTINA);
   });
 });

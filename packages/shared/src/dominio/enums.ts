@@ -82,6 +82,11 @@ export const TIPOS_SERIE = ["calentamiento", "normal", "fallo", "drop"] as const
 export type TipoSerie = (typeof TIPOS_SERIE)[number];
 export const tipoSerieSchema = z.enum(TIPOS_SERIE);
 
+/** C-12: dueño de una rutina (plantillas generales, del gimnasio, del entrenador y rutinas del socio). */
+export const PROPIETARIOS_RUTINA = ["socio", "entrenador", "gimnasio", "plataforma"] as const;
+export type PropietarioRutina = (typeof PROPIETARIOS_RUTINA)[number];
+export const propietarioRutinaSchema = z.enum(PROPIETARIOS_RUTINA);
+
 /** DD-12: roles por cadena. `jefe_admin` = Jefe de Administradores; `admin_sede` = administrador de sede. */
 export const ROLES = ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"] as const;
 export type Rol = (typeof ROLES)[number];

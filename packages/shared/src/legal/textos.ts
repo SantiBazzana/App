@@ -34,10 +34,10 @@ export interface TextoConsentimiento {
 
 const terminos: DocumentoLegal = {
   tipo: "terminos",
-  version: "2026-12-provisorio-1",
+  version: "2026-12-provisorio-2",
   provisorio: true,
   titulo: "Términos y condiciones",
-  actualizado: "2026-12-01",
+  actualizado: "2026-12-02",
   secciones: [
     {
       titulo: "Qué es esta app",
@@ -58,6 +58,16 @@ const terminos: DocumentoLegal = {
       parrafos: [
         "La app no reemplaza la consulta con un médico, nutricionista u otro profesional de la salud. Las metas y cálculos son orientativos.",
         "Antes de empezar una rutina o un cambio de alimentación, consultá con un profesional.",
+      ],
+    },
+    {
+      titulo: "Rutinas que armás vos",
+      parrafos: [
+        "Las rutinas que creás, copiás o modificás en la app las decidís vos: el gimnasio no las revisa ni las verifica. Esto incluye las plantillas que copiás y después cambiás.",
+        "Elegí ejercicios, pesos y cantidad de series acordes a tu experiencia y a tu estado físico. Si tenés dudas sobre cómo hacer un ejercicio, consultá con un entrenador del gimnasio.",
+        "Si sentís dolor, mareo o malestar mientras entrenás, pará y consultá con un profesional.",
+        "El gimnasio no se hace responsable por lesiones ni por otros inconvenientes causados por rutinas creadas, copiadas o modificadas por vos.",
+        "Solo las rutinas que te asigna un entrenador del gimnasio están armadas por el gimnasio; en la app se ven con su nombre.",
       ],
     },
     {
