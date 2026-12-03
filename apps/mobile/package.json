@@ -17,6 +17,7 @@
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.15",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
@@ -24,9 +25,11 @@
     "expo-image-picker": "~58.0.10",
     "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
     "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
@@ -42,12 +45,14 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.0",
+    "sql.js": "^1.17.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "@types/sql.js": "^1.16.1",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
@@ -63,7 +68,8 @@
     "build": "expo export --platform web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "test:integracion": "jest --config jest.integracion.config.js"
   },
   "private": true,
   "jest": {
