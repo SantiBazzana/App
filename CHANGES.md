@@ -491,7 +491,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-02
 
 ### [C-15] `mobile-offline-sqlite-outbox`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-04, PR #27, archivado en `openspec/changes/archive/2026-12-04-c-15-mobile-offline-sqlite-outbox/`). Pendiente manual: prueba en un teléfono (modo avión real, cierre forzado y vuelta de la red), que pasa a la verificación de C-16.
 - **Scope**:
   - Capa `src/offline/`: SQLite local, esquema local, caché de la última sesión por ejercicio (para "Anterior"), cola `outbox`, sincronizador con backoff y estado "pendiente de sincronizar".
   - Detección de sesión `en_curso` al abrir la app para retomarla; descarte local sin sincronizar (RN-EN-08).
@@ -513,6 +513,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Tipos de serie, RPE/RIR excluyentes, notas por ejercicio, agregar/reemplazar/reordenar ejercicios, descartar con confirmación; columnas según tipo de ejercicio (US-030).
   - Entrenar con rutina o vacío; QR de máquina fuera de alcance (llega en C-38).
   - Tests: registrar una serie en menos de 3 segundos con una mano (verificación manual), temporizador en segundo plano, columnas por tipo.
+  - Verificación manual heredada de C-15 (tarea 9.2): en un teléfono Android, entrenar en modo avión real, cerrar la app desde el sistema a mitad de la sesión y retomarla, y al volver la red ver el entrenamiento en Supabase.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-13`, `C-15`
 - **Governance**: MEDIO

@@ -59,7 +59,7 @@
 ## 9. Verificación
 
 - [x] 9.1 Correr `pnpm lint`, `pnpm typecheck`, `pnpm test` (todo el monorepo), `npx supabase test db` y `npx openspec validate c-15-mobile-offline-sqlite-outbox --strict`.
-- [ ] 9.2 Verificación manual en un dispositivo o emulador Android con Expo Go o un build de desarrollo: **Pendiente manual (2026-12-03): no hay dispositivo ni emulador en esta sesión.**
+- [ ] 9.2 Verificación manual en un dispositivo o emulador Android con Expo Go o un build de desarrollo: **Pasa a la verificación de C-16 (decisión del usuario, 2026-12-04): sin pantallas, la prueba pedía un botón de depuración descartable; se hace con las pantallas reales de C-16.**
   - entrenar en modo avión real;
   - cerrar la app desde el sistema a mitad de la sesión y retomarla (con un botón de depuración temporal, porque la pantalla llega en C-16);
   - volver la red y ver el entrenamiento en la base local de Supabase.
