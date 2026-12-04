@@ -11,7 +11,7 @@ Convenciones (DD-06):
 
 | Dominio | Entidades |
 |---|---|
-| Tenancy e identidad | gimnasio (= cadena, DD-10), sede, plan, perfil (usuario), membresia, membresia_sede, invitacion, ingreso_sede (futuro, C-50) |
+| Tenancy e identidad | gimnasio (= cadena, DD-10), sede, plan, perfil (cuenta), perfil_cadena (datos y preferencias por cadena, DD-13), membresia, membresia_sede, invitacion, ingreso_sede (futuro, C-50) |
 | Ejercicios | ejercicio, maquina, maquina_ejercicio |
 | Rutinas | carpeta_rutina, rutina, ejercicio_de_rutina, asignacion_rutina |
 | Entrenamiento | entrenamiento, ejercicio_de_entrenamiento, serie_registrada, record_personal, comentario |
@@ -35,6 +35,7 @@ plan 1──* gimnasio(cadena) 1──* membresia *──1 perfil(auth.users)
                 ├──* desafio 1──* participacion_desafio *──1 perfil
                 └──* aviso
 
+perfil 1──* perfil_cadena *──1 gimnasio   (una fila por persona × cadena, DD-13)
 perfil 1──* ejercicio (ambito=personal)
 perfil 1──* carpeta_rutina 1──* rutina 1──* ejercicio_de_rutina *──1 ejercicio
 perfil 1──* entrenamiento 1──* ejercicio_de_entrenamiento 1──* serie_registrada
@@ -59,8 +60,18 @@ perfil 1──* consentimiento ; perfil 1──* enlace_compartido ; perfil 1─
 - `id`, `nombre`, `max_socios`, `analisis_ia_por_socio_dia`, `precio_mensual_centavos`, `moneda`, `activo`.
 
 ### perfil
-Extiende `auth.users` (1:1).
-- `id = auth.users.id`, `nombre`, `apellido`, `fecha_nacimiento`, `sexo` (`femenino | masculino | otro`; ver PA-08), `altura_cm`, `unidad_peso` (`kg | lb`), `tema` (`oscuro | claro`), `tamano_texto`, `es_superadmin bool`, `tutor_autorizado_en` (menores), `borrado_en`.
+La **cuenta**: extiende `auth.users` (1:1) y es la misma en todas las cadenas (DD-13, "opción A"). Los datos personales y las preferencias no viven acá sino en `perfil_cadena` (C-51).
+- `id = auth.users.id`, `es_superadmin bool`, `borrado_en`.
+- Se crea al registrarse, sin datos personales. El socio no la edita: nunca toma `es_superadmin` de los metadatos del registro.
+
+### perfil_cadena
+Datos personales y preferencias de una persona **en una cadena** (C-51, DD-13). Cada app de cadena tiene los suyos; nunca se copian de otra cadena.
+- PK `(usuario_id → perfil, gimnasio_id → gimnasio)`.
+- Datos personales: `nombre`, `apellido` (hasta 80 caracteres), `fecha_nacimiento`, `sexo` (`femenino | masculino | otro`; ver PA-08), `altura_cm` (100–250).
+- Preferencias: `unidad_peso` (`kg | lb`, default `kg`), `tema` (`oscuro | claro`, default `oscuro`), `tamano_texto` (`0.9 | 1 | 1.15 | 1.3`), `entrenos_visibles_entrenador bool` (default `false`; con qué visibilidad empieza cada entrenamiento nuevo si el consentimiento `compartir_entrenador` está vigente, RN-EN-10, C-17).
+- `tutor_autorizado_en`: autorización del tutor de un menor ante esa cadena.
+- Se crea al activarse la primera membresía en la cadena, con los valores por defecto y el nombre y apellido del registro si son válidos.
+- RLS: el socio ve su propia fila mientras tenga o haya tenido membresía en esa cadena (con la baja la sigue viendo para exportar sus datos, C-25); el superadmin las ve todas. Solo edita la suya, con membresía activa y la cadena activa, y solo las columnas de datos personales y preferencias. El staff no lee la tabla: usa funciones de alcance.
 
 ### sede
 Lugar físico de una cadena (DD-10).
