@@ -1,4 +1,4 @@
-import { conLetras, etiquetaFiltro, letraDe, resaltar } from "./lista-ejercicios";
+import { coincide, conLetras, etiquetaFiltro, letraDe, resaltar } from "./lista-ejercicios";
 
 describe("Resaltado de la búsqueda sin acentos", () => {
   it("resalta la coincidencia aunque el nombre tenga acento", () => {
@@ -37,5 +37,14 @@ describe("Etiqueta del chip de filtro", () => {
     expect(etiquetaFiltro("Músculo", [])).toBe("Músculo");
     expect(etiquetaFiltro("Músculo", ["Hombros"])).toBe("Hombros");
     expect(etiquetaFiltro("Músculo", ["Hombros", "Trapecios"])).toBe("Hombros +1");
+  });
+});
+
+describe("coincide (C-16, D9: búsqueda sin conexión)", () => {
+  it("busca sin acentos ni mayúsculas, en cualquier parte del nombre", () => {
+    expect(coincide("Dominadas asistidas en máquina", "MAQUINA")).toBe(true);
+    expect(coincide("Dominadas", "domin")).toBe(true);
+    expect(coincide("Press de banca", "sentadilla")).toBe(false);
+    expect(coincide("Press de banca", "  ")).toBe(true);
   });
 });

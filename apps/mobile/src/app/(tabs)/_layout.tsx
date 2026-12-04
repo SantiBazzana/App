@@ -1,4 +1,6 @@
 import { Tabs } from "expo-router";
+import { View } from "react-native";
+import { AvisoSesion, BarraSesionEnCurso } from "@/componentes/sesion/BarraSesionEnCurso";
 import { TabBar, type PestanaDef } from "@/componentes/TabBar";
 import { t } from "@/i18n/t";
 
@@ -15,14 +17,19 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{ headerShown: false }}
       tabBar={(props) => (
-        <TabBar
-          pestanas={PESTANAS}
-          state={props.state}
-          irA={(nombre) => {
-            const ruta = props.state.routes.find((r) => r.name === nombre);
-            if (ruta) props.navigateToTab(ruta.key);
-          }}
-        />
+        <View>
+          {/* C-16 (D2, D3): aviso de entrenamiento guardado y la sesión en curso, sobre las pestañas. */}
+          <AvisoSesion />
+          <BarraSesionEnCurso />
+          <TabBar
+            pestanas={PESTANAS}
+            state={props.state}
+            irA={(nombre) => {
+              const ruta = props.state.routes.find((r) => r.name === nombre);
+              if (ruta) props.navigateToTab(ruta.key);
+            }}
+          />
+        </View>
       )}
     >
       {PESTANAS.map((p) => (

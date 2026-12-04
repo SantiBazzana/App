@@ -173,6 +173,8 @@ export function useAccionesOffline() {
       reordenarEjercicios: (id: string, ids: readonly string[]) => despues(sesionLocal.reordenarEjercicios(ctx, id, ids), true),
       editarEjercicio: (id: string, c: Parameters<typeof sesionLocal.editarEjercicio>[2]) =>
         despues(sesionLocal.editarEjercicio(ctx, id, c), true),
+      reemplazarEjercicio: (id: string, nuevo: Parameters<typeof sesionLocal.reemplazarEjercicio>[2]) =>
+        despues(sesionLocal.reemplazarEjercicio(ctx, id, nuevo)),
       agregarSerie: (id: string) => despues(sesionLocal.agregarSerie(ctx, id), true),
       editarSerie: (id: string, c: sesionLocal.CambiosSerie) => despues(sesionLocal.editarSerie(ctx, id, c), true),
       marcarSerie: (id: string, completada: boolean) => despues(sesionLocal.marcarSerie(ctx, id, completada), true),

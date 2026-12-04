@@ -49,3 +49,23 @@ jest.mock("expo-constants", () => {
   });
   return { ...real, __esModule: true, default: conCliente };
 });
+
+// C-16 (D6): el aviso de fin del descanso y la vibración son nativos; los tests miran las llamadas.
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { HIGH: 4 },
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: "timeInterval" },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  getPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  scheduleNotificationAsync: jest.fn(async () => "notificacion-de-prueba"),
+  cancelScheduledNotificationAsync: jest.fn(async () => undefined),
+}));
+jest.mock("expo-haptics", () => ({
+  NotificationFeedbackType: { Success: "success" },
+  ImpactFeedbackStyle: { Light: "light" },
+  notificationAsync: jest.fn(async () => undefined),
+  impactAsync: jest.fn(async () => undefined),
+}));
+// Código de mostrador (C-07): mantiene la pantalla encendida.
+jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn(), activateKeepAwakeAsync: jest.fn(), deactivateKeepAwake: jest.fn() }));

@@ -66,6 +66,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           microphonePermission: false,
         },
       ],
+      // C-16 (D6): aviso de fin del descanso con la app en segundo plano o cerrada.
+      ["expo-notifications", { color: cliente.colorFondo }],
       ...(cliente.google?.iosClientId
         ? [
             [

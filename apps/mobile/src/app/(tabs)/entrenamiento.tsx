@@ -10,6 +10,7 @@ import { Pantalla } from "@/componentes/Pantalla";
 import { DialogoTexto, EncabezadoCarpeta, Etiqueta, FilaRutina, OpcionMenu } from "@/componentes/Rutinas";
 import { Texto } from "@/componentes/Texto";
 import { useCarpetas, useContextoRutinas, useMutacionesRutina, useRutinas } from "@/estado/rutinas";
+import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
 import { codigoDeErrorRutina, primerNombre, seccionesMisRutinas, type Carpeta, type ResumenRutina } from "@/lib/rutinas";
 import { useApariencia } from "@/tema/apariencia";
@@ -21,9 +22,10 @@ type DialogoCarpeta = { tipo: "nueva" } | { tipo: "renombrar"; carpeta: Carpeta 
 const subtitulo = (r: ResumenRutina) => resumenDeEjercicios(r.resumen, r.cantidadEjercicios);
 const abrirRutina = (id: string) => router.push({ pathname: "/rutinas/[id]", params: { id } });
 
-// "Mis rutinas" en la pestaña Entrenamiento (C-13 D1). La sesión en vivo llega con C-16.
+// "Mis rutinas" en la pestaña Entrenamiento (C-13 D1) y el empezar vacío de la sesión en vivo (C-16).
 export default function Entrenamiento() {
   const { tokens } = useApariencia();
+  const sesionNueva = useEmpezarSesion();
   const { usuarioId, soloLectura } = useContextoRutinas();
   const rutinas = useRutinas();
   const carpetas = useCarpetas();
@@ -171,7 +173,14 @@ export default function Entrenamiento() {
   return (
     <Pantalla>
       <Texto tamanio="2xl" peso="bold">{t("entrenamiento.titulo")}</Texto>
-      <Boton etiqueta={t("entrenamiento.empezarVacio")} grande disabled />
+      <Boton
+        etiqueta={t("entrenamiento.empezarVacio")}
+        grande
+        disabled={!sesionNueva.disponible}
+        onPress={() => sesionNueva.empezar({ titulo: tituloSesionVacia() })}
+        testID="empezar-vacio"
+      />
+      {sesionNueva.dialogo}
       <Lista>
         <Pressable
           accessibilityRole="button"
