@@ -64,7 +64,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-EN-01**: La sesión se guarda localmente en cada cambio y se sincroniza cuando hay conexión. Nunca se pierde una serie (idempotencia por UUID del cliente).
 - **RN-EN-02**: La columna "Anterior" muestra lo hecho en la misma posición de serie del mismo ejercicio en la última sesión que lo incluyó (ejemplo: "55 kg x 10").
 - **RN-EN-03**: Los campos de kg y reps vienen precargados con la sesión anterior; si no hay sesión anterior, con el objetivo de la rutina.
-- **RN-EN-04**: Al marcar una serie como hecha arranca el temporizador de descanso del ejercicio, con sonido y vibración al terminar, aunque la app esté en segundo plano (notificación local).
+- **RN-EN-04**: Al marcar una serie como hecha arranca el temporizador de descanso del ejercicio **solo si ese ejercicio tiene un descanso definido** (no hay descanso por defecto); en una superserie arranca con el último ejercicio del grupo. El socio también puede empezar un descanso a mano, eligiendo el tiempo. Al terminar suena y vibra, aunque la app esté en segundo plano (notificación local). Ajustado el 2026-12-04 en C-16 (DD-14).
 - **RN-EN-05**: Tipos de serie: calentamiento, normal, al fallo y drop set. Las series de calentamiento no cuentan para récords ni para volumen (supuesto SU-06).
 - **RN-EN-06**: RPE (1–10) y RIR son opcionales y excluyentes por serie (supuesto SU-07).
 - **RN-EN-07**: Volumen = Σ (kg efectivos × reps) de las series completadas que no son de calentamiento. Kg efectivos:

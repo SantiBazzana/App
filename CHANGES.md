@@ -506,7 +506,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-EN-01, RN-EN-11
 
 ### [C-16] `mobile-sesion-en-vivo`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-04, PR #29, archivado en `openspec/changes/archive/2026-12-04-c-16-mobile-sesion-en-vivo/`). Prueba manual en iPhone con Expo Go, incluida la heredada de C-15; el canal de notificación "Descanso" de Android queda sin probar en un teléfono. El descanso se aparta de RN-EN-04 (DD-14).
 - **Scope**:
   - Pantalla de sesión: cronómetro, botón de descanso, "Terminar"; tabla por ejercicio con Serie, Anterior, Kg, Reps y check; precarga con la sesión anterior o con el objetivo de la rutina (RN-EN-02, RN-EN-03).
   - Temporizador de descanso al marcar la serie, con sonido, vibración y notificación local en segundo plano (RN-EN-04).

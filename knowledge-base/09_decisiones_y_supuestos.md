@@ -94,6 +94,16 @@
 **Alternativas consideradas**: una sola app con varias cadenas (DD-11, descartada); contraseñas independientes por app, que requieren una base por cliente (queda como opción premium).
 **Trade-offs aceptados**: una persona en dos cadenas carga sus datos dos veces; la contraseña es la misma en todas las apps; cada release se compila una vez por cliente (se automatiza en C-49).
 
+### DD-14 — Sesión en vivo: descanso opcional, series sin marcar y pantalla que se bloquea
+**Decisión** (usuario, 2026-12-04; change C-16):
+- **Descanso**: no hay descanso por defecto. Al marcar una serie, el temporizador arranca solo si el ejercicio tiene un descanso definido (en la rutina o desde la sesión); en una superserie, con el último ejercicio del grupo. El botón de descanso deja elegir un tiempo a mano: rápidos de 0:30 a 5:00 o a medida, de 0:05 a 15:00. Ajusta RN-EN-04, que decía que el descanso arrancaba siempre al marcar.
+- **Terminar**: pide confirmación y muestra el aviso "Entrenamiento guardado"; el resumen llega en C-17. Las series sin marcar se guardan como no hechas (no suman volumen ni récords) y la confirmación las cuenta; sin ninguna marcada no se puede terminar.
+- **Presentación**: la sesión ocupa la pantalla completa y, minimizada, queda una barra sobre las pestañas para volver.
+- **Pantalla**: la sesión no mantiene la pantalla encendida; el teléfono se bloquea con el tiempo que tenga configurado cada persona.
+**Contexto**: el usuario prefiere que el descanso sea algo que cada uno elige y no un temporizador que aparece en todas las series. Lo de la pantalla lo decidió después de probarlo en su iPhone: una sesión de dos horas con la pantalla prendida gasta mucha batería, y el fin del descanso igual llega como notificación.
+**Alternativas consideradas**: descanso por defecto para todos los ejercicios (RN-EN-04 original); descartar las series sin marcar al terminar; mantener la pantalla encendida durante la sesión.
+**Trade-offs aceptados**: quien no define descansos no tiene temporizador automático; con la pantalla bloqueada hay que desbloquear el teléfono para registrar la serie siguiente.
+
 ## Supuestos inferidos
 
 ### SU-01 — Un usuario puede tener varias membresías
