@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-17 · Resumen, récords y visibilidad</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .tbd { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; }
+  .navbar .sp { width: 72px; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); cursor: pointer; width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: transparent; color: var(--brand-accent-text); }
+  .btn-sm { min-height: 40px; font-size: var(--text-sm); width: auto; padding: 0 var(--space-4); }
+
+  .section-label { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0; }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; }
+  .footer { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.info { background: var(--color-info-soft); border-left-color: var(--color-info); }
+  .banner b { display: block; }
+  .banner .btn { margin-top: var(--space-2); }
+
+  /* Encabezado del resumen */
+  .hero { display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
+  .done-badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--color-success); }
+  .titlefield { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-3); margin: 0 calc(-1 * var(--space-3));
+                border-radius: var(--radius-md); border: 1px solid transparent; }
+  .titlefield b { flex: 1; font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titlefield .pen { color: var(--color-text-subtle); }
+  .titlefield.on { border-color: var(--brand-accent); background: var(--color-surface); }
+  .titlefield.on b::after { content: ""; display: inline-block; width: 2px; height: 1em; background: var(--brand-accent); margin-left: 2px; vertical-align: middle; }
+  .count80 { font-size: var(--text-xs); color: var(--color-text-subtle); text-align: right; margin-top: -4px; }
+  .when { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Métricas */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); flex: none; }
+  .stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
+  .stat small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .stat b { font-size: var(--text-xl); font-weight: 700; line-height: 1.2; }
+  .stat b span { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); margin-left: 2px; }
+  .stat.rec { background: var(--brand-accent-soft); border-color: var(--brand-accent); }
+  .stat.rec b, .stat.rec small { color: var(--brand-accent-text); }
+  .note { font-size: var(--text-xs); color: var(--color-text-muted); display: flex; gap: 6px; align-items: flex-start; margin: 0; flex: none; }
+
+  /* Récords */
+  .records { position: relative; overflow: hidden; background: var(--brand-accent-soft); border-color: var(--brand-accent); }
+  .records h3 { color: var(--brand-accent-text); }
+  .rec-row { display: flex; align-items: center; gap: var(--space-3); }
+  .trophy { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent); color: var(--brand-on-accent); flex: none; }
+  .rec-row .grow { flex: 1; min-width: 0; }
+  .rec-row b { display: block; font-weight: 600; }
+  .rec-row small { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .rec-row .val { font-weight: 700; font-size: var(--text-lg); color: var(--brand-accent-text); }
+  .burst { position: absolute; inset: 0; pointer-events: none; }
+  .burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--brand-accent); opacity: .55; }
+  .pending { display: flex; gap: var(--space-3); align-items: center; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .pending .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); flex: none; }
+  .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--color-border-strong); border-top-color: var(--brand-accent); }
+
+  /* Músculos */
+  .mus { display: grid; grid-template-columns: 96px 1fr 36px; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+  .mus .bar { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; }
+  .mus .bar i { display: block; height: 100%; background: var(--brand-accent); border-radius: inherit; }
+  .mus .bar i.sec { opacity: .55; }
+  .mus .n { text-align: right; color: var(--color-text-muted); }
+
+  /* Foto */
+  .photo-add { display: flex; align-items: center; gap: var(--space-3); min-height: 72px; padding: var(--space-3); border-radius: var(--radius-md);
+               border: 1px dashed var(--color-border-strong); color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); }
+  .photo-add .sq { width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--brand-accent-soft); display: grid; place-items: center; }
+  .photo { position: relative; height: 180px; border-radius: var(--radius-md); background: radial-gradient(circle at 35% 40%, #7c8794 0, #3a4048 55%, #22262b 100%); color: #e6e8eb; }
+  .photo .act { position: absolute; right: var(--space-2); bottom: var(--space-2); display: flex; gap: var(--space-2); }
+  .photo .act span { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: rgb(0 0 0 / .55); font-size: var(--text-xs); font-weight: 600; }
+  .photo .tag { position: absolute; left: var(--space-2); top: var(--space-2); font-size: var(--text-xs); padding: 2px 8px; border-radius: var(--radius-full); background: rgb(0 0 0 / .55); display: inline-flex; gap: 4px; align-items: center; }
+
+  /* Interruptor */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--touch-min); }
+  .toggle-row span { flex: 1; }
+  .toggle-row small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .switch { position: relative; width: 52px; height: 32px; flex: none; border-radius: var(--radius-full); border: 0; background: var(--color-surface-3); }
+  .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+  .switch[aria-checked="true"] { background: var(--brand-accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--brand-on-accent); }
+  .switch[disabled] { opacity: .45; }
+  .lock-line { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); }
+
+  /* Listas (Privacidad) */
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; flex: none; }
+  .lrow { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
+  .lrow:first-child { border-top: 0; }
+  .lrow .grow { flex: 1; min-width: 0; }
+  .lrow small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .lrow .more { display: block; color: var(--brand-accent-text); font-size: var(--text-xs); font-weight: 600; margin-top: 2px; }
+  .lrow.dim .grow > span { color: var(--color-text-muted); }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .chev { color: var(--color-text-subtle); }
+
+  /* Hoja */
+  .overlay { position: absolute; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: var(--space-3) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .grab { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--color-border-strong); align-self: center; }
+  .sheet h3 { margin: 0; font-size: var(--text-lg); }
+  .menu { display: flex; flex-direction: column; }
+  .menu button { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); border: 0; background: none; padding: 0 var(--space-2); text-align: left; font-size: var(--text-md); }
+  .menu button.danger { color: var(--color-danger); }
+
+  /* Pestañas (para la vuelta) */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+  .gymname { margin: 0; font-size: var(--text-xs); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding-top: var(--space-2); }
+  .wk { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+  .wk .grow { flex: 1; min-width: 0; }
+  .wk b { display: block; font-weight: 600; }
+  .wk small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .pill { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-muted); display: inline-flex; gap: 4px; align-items: center; }
+  .pill.vis { background: var(--color-success-soft); color: var(--color-success); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10M10 5.5A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2 8.3M3 3l18 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-17 · Resumen, récords y visibilidad</h1>
+      <p class="meta">Mockup para aprobar · design system rev. 1 · Decisiones del 2026-12-04: resumen editable después de guardar (D2-A), récords confirmados por el servidor (D3-A), preferencia en Perfil → Privacidad · Datos ficticios · <span class="tbd">Peso corporal TBD (C-34)</span></p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <h2 class="section-title">Resumen al terminar</h2>
+
+    <!-- 1 Resumen con récords -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="hero">
+            <span class="done-badge"><svg class="i sm"><use href="#i-checkc"/></svg>Entrenamiento guardado</span>
+            <div class="titlefield"><b>Piernas A</b><svg class="i sm pen"><use href="#i-edit"/></svg></div>
+            <p class="when">Jueves 4 de diciembre · 18:05 a 18:57</p>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>Duración</small><b class="num">52<span>min</span></b></div>
+            <div class="stat"><small>Volumen</small><b class="num">7.420<span>kg</span></b></div>
+            <div class="stat"><small>Series</small><b class="num">16</b></div>
+            <div class="stat rec"><small>Récords nuevos</small><b class="num">2</b></div>
+          </div>
+          <div class="card records">
+            <div class="burst" aria-hidden="true">
+              <i style="top:10px;left:62%;transform:rotate(20deg)"></i><i style="top:22px;left:80%;transform:rotate(-30deg)"></i>
+              <i style="top:6px;left:90%;transform:rotate(45deg);width:6px;height:6px"></i><i style="top:30px;left:70%;transform:rotate(10deg);width:5px;height:5px"></i>
+            </div>
+            <h3>¡Superaste tus marcas!</h3>
+            <div class="rec-row"><span class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></span><div class="grow"><b>Sentadilla</b><small>Mayor peso</small></div><span class="val num">105 kg</span></div>
+            <div class="rec-row"><span class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></span><div class="grow"><b>Prensa 45°</b><small>1RM estimado</small></div><span class="val num">214 kg</span></div>
+          </div>
+          <div class="card">
+            <h3>Músculos trabajados <span style="text-transform:none;letter-spacing:0;font-weight:500">series</span></h3>
+            <div class="mus"><span>Cuádriceps</span><span class="bar"><i style="width:100%"></i></span><span class="n num">10</span></div>
+            <div class="mus"><span>Glúteos</span><span class="bar"><i style="width:65%"></i></span><span class="n num">6,5</span></div>
+            <div class="mus"><span>Isquiotibiales</span><span class="bar"><i style="width:50%"></i></span><span class="n num">5</span></div>
+            <div class="mus"><span>Gemelos</span><span class="bar"><i style="width:40%"></i></span><span class="n num">4</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>1. Resumen con récords</b> · se abre al confirmar "Terminar"; la tarjeta de récords aparece con una animación breve y una vibración, una sola vez</figcaption>
+    </figure>
+
+    <!-- 2 Parte de abajo: título, foto, visibilidad -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Músculos trabajados <span style="text-transform:none;letter-spacing:0;font-weight:500">series</span></h3>
+            <div class="mus"><span>Gemelos</span><span class="bar"><i style="width:40%"></i></span><span class="n num">4</span></div>
+            <div class="mus"><span>Abdominales</span><span class="bar"><i class="sec" style="width:15%"></i></span><span class="n num">1,5</span></div>
+          </div>
+          <p class="note"><svg class="i sm"><use href="#i-info"/></svg>Un músculo secundario suma media serie.</p>
+          <div class="card">
+            <h3>Foto</h3>
+            <div class="photo-add"><span class="sq"><svg class="i"><use href="#i-camera"/></svg></span>Agregar una foto del entrenamiento</div>
+          </div>
+          <div class="card">
+            <h3>Tu entrenador</h3>
+            <div class="toggle-row"><span>Visible para mi entrenador<small>Lo va a ver en tus entrenamientos y lo puede comentar.</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Visible para mi entrenador"></button></div>
+            <p class="lock-line"><svg class="i sm"><use href="#i-lock"/></svg>Por defecto, tus entrenamientos son privados. Podés cambiarlo en Perfil → Privacidad.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>2. Más abajo en el resumen</b> · foto y visibilidad (privado por defecto, con el consentimiento vigente)</figcaption>
+    </figure>
+
+    <!-- 3 Editando el título -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="hero">
+            <span class="done-badge"><svg class="i sm"><use href="#i-checkc"/></svg>Entrenamiento guardado</span>
+            <div class="titlefield on"><b>Piernas pesado</b></div>
+            <p class="count80 num">14 / 80</p>
+            <p class="when">Jueves 4 de diciembre · 18:05 a 18:57</p>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>Duración</small><b class="num">52<span>min</span></b></div>
+            <div class="stat"><small>Volumen</small><b class="num">7.420<span>kg</span></b></div>
+            <div class="stat"><small>Series</small><b class="num">16</b></div>
+            <div class="stat rec"><small>Récords nuevos</small><b class="num">2</b></div>
+          </div>
+        </div>
+        <div style="flex:none;background:var(--color-surface-3);height:260px;display:grid;place-items:center;color:var(--color-text-subtle);font-size:var(--text-sm)">Teclado del sistema</div>
+      </div>
+      <figcaption><b>3. Cambiar el título</b> · se toca el título; hasta 80 caracteres; se guarda al instante</figcaption>
+    </figure>
+
+    <!-- 4 Hoja de foto -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="card"><h3>Foto</h3><div class="photo-add"><span class="sq"><svg class="i"><use href="#i-camera"/></svg></span>Agregar una foto del entrenamiento</div></div>
+        </div>
+        <div class="overlay">
+          <div class="sheet">
+            <span class="grab"></span>
+            <h3>Foto del entrenamiento</h3>
+            <div class="menu">
+              <button><svg class="i"><use href="#i-camera"/></svg>Sacar una foto</button>
+              <button><svg class="i"><use href="#i-image"/></svg>Elegir de la galería</button>
+            </div>
+            <button class="btn btn-secondary">Cancelar</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>4. Agregar foto</b> · cámara o galería; si ya hay foto, la hoja suma "Quitar foto"</figcaption>
+    </figure>
+
+    <!-- 5 Con foto y visible -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Foto</h3>
+            <div class="photo"><span class="act"><span><svg class="i sm"><use href="#i-edit"/></svg>Cambiar</span><span><svg class="i sm"><use href="#i-trash"/></svg>Quitar</span></span></div>
+          </div>
+          <div class="card">
+            <h3>Tu entrenador</h3>
+            <div class="toggle-row"><span>Visible para mi entrenador<small>Lo va a ver en tus entrenamientos y lo puede comentar.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Visible para mi entrenador"></button></div>
+            <p class="lock-line"><svg class="i sm"><use href="#i-eye"/></svg>Empezó visible porque así lo elegiste en Privacidad.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>5. Con foto y visible</b> · el socio activó "visibles por defecto": el control arranca encendido y lo puede apagar para este entrenamiento</figcaption>
+    </figure>
+
+    <!-- 6 Sin consentimiento -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Foto</h3>
+            <div class="photo-add"><span class="sq"><svg class="i"><use href="#i-camera"/></svg></span>Agregar una foto del entrenamiento</div>
+          </div>
+          <div class="card">
+            <h3>Tu entrenador</h3>
+            <div class="toggle-row"><span>Visible para mi entrenador<small>Privado</small></span><button class="switch" role="switch" aria-checked="false" aria-disabled="true" disabled aria-label="Visible para mi entrenador"></button></div>
+            <p class="lock-line"><svg class="i sm"><use href="#i-lock"/></svg>Para que tu entrenador vea tus entrenamientos, primero activá "Compartir con mi entrenador" en Privacidad.</p>
+            <a class="link">Ir a Privacidad<svg class="i sm"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>6. Sin el consentimiento</b> · el control no se puede activar; explica por qué y lleva a Privacidad</figcaption>
+    </figure>
+
+    <h2 class="section-title">Sin conexión y casos especiales</h2>
+
+    <!-- 7 Sin conexión -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="hero">
+            <span class="done-badge"><svg class="i sm"><use href="#i-checkc"/></svg>Guardado en el teléfono</span>
+            <div class="titlefield"><b>Empuje</b><svg class="i sm pen"><use href="#i-edit"/></svg></div>
+            <p class="when">Jueves 4 de diciembre · 08:10 a 09:02</p>
+          </div>
+          <div class="banner"><svg class="i sm"><use href="#i-cloudoff"/></svg><span><b>Sin conexión</b>Se va a sincronizar cuando vuelva la conexión.</span></div>
+          <div class="stats">
+            <div class="stat"><small>Duración</small><b class="num">52<span>min</span></b></div>
+            <div class="stat"><small>Volumen</small><b class="num">5.180<span>kg</span></b></div>
+            <div class="stat"><small>Series</small><b class="num">14</b></div>
+            <div class="stat"><small>Récords nuevos</small><b class="num" style="color:var(--color-text-subtle)">—</b></div>
+          </div>
+          <div class="card">
+            <h3>Récords</h3>
+            <div class="pending"><span class="ico"><svg class="i sm"><use href="#i-cloud"/></svg></span>Los récords se calculan al sincronizar. Si tenés el resumen abierto, aparecen solos.</div>
+          </div>
+          <div class="card">
+            <h3>Foto</h3>
+            <div class="photo" style="height:120px"><span class="tag"><svg class="i sm"><use href="#i-cloud"/></svg>Se sube al volver la conexión</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>7. Sin conexión</b> · métricas calculadas en el teléfono; récords y foto quedan pendientes</figcaption>
+    </figure>
+
+    <!-- 8 Sincronizando -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="hero">
+            <span class="done-badge"><svg class="i sm"><use href="#i-checkc"/></svg>Entrenamiento guardado</span>
+            <div class="titlefield"><b>Empuje</b><svg class="i sm pen"><use href="#i-edit"/></svg></div>
+            <p class="when">Jueves 4 de diciembre · 08:10 a 09:02</p>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>Duración</small><b class="num">52<span>min</span></b></div>
+            <div class="stat"><small>Volumen</small><b class="num">5.180<span>kg</span></b></div>
+            <div class="stat"><small>Series</small><b class="num">14</b></div>
+            <div class="stat"><small>Récords nuevos</small><b class="num" style="color:var(--color-text-subtle)">…</b></div>
+          </div>
+          <div class="card">
+            <h3>Récords</h3>
+            <div class="pending"><span class="ico"><span class="spinner"></span></span>Buscando récords nuevos…</div>
+          </div>
+          <div class="card">
+            <h3>Récords · sin novedades</h3>
+            <div class="pending"><span class="ico"><svg class="i sm"><use href="#i-check"/></svg></span>Esta vez no hubo récords. Sumaste 5.180 kg de volumen.</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>8. Sincronizando y sin récords</b> · arriba, el estado de los primeros segundos con conexión; abajo, cómo queda si el servidor no confirma récords</figcaption>
+    </figure>
+
+    <!-- 9 Peso corporal y libras -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><span class="sp"></span><span class="t">Resumen</span><button class="txtbtn">Listo</button></div>
+        <div class="scroll">
+          <div class="hero">
+            <span class="done-badge"><svg class="i sm"><use href="#i-checkc"/></svg>Entrenamiento guardado</span>
+            <div class="titlefield"><b>Espalda y bíceps</b><svg class="i sm pen"><use href="#i-edit"/></svg></div>
+            <p class="when">Miércoles 3 de diciembre · 19:30 a 20:15</p>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>Duración</small><b class="num">45<span>min</span></b></div>
+            <div class="stat"><small>Volumen</small><b class="num">4.233<span>lb</span></b></div>
+            <div class="stat"><small>Series</small><b class="num">15</b></div>
+            <div class="stat"><small>Récords nuevos</small><b class="num">0</b></div>
+          </div>
+          <p class="note"><svg class="i sm"><use href="#i-info"/></svg>Las 4 series de dominadas no suman volumen hasta que registres tu peso corporal.</p>
+          <div class="card">
+            <h3>Músculos trabajados <span style="text-transform:none;letter-spacing:0;font-weight:500">series</span></h3>
+            <div class="mus"><span>Dorsales</span><span class="bar"><i style="width:100%"></i></span><span class="n num">11</span></div>
+            <div class="mus"><span>Bíceps</span><span class="bar"><i style="width:80%"></i></span><span class="n num">8,5</span></div>
+            <div class="mus"><span>Trapecio</span><span class="bar"><i class="sec" style="width:28%"></i></span><span class="n num">3</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>9. Peso corporal y libras</b> · volumen en lb (se guarda en kg); las dominadas no suman hasta C-34</figcaption>
+    </figure>
+
+    <!-- 10 Volver con Listo -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <p class="gymname" data-gym-name>Cadena Norte</p>
+          <h2 class="bigtitle">Entrenamiento</h2>
+          <div class="list">
+            <div class="wk"><div class="grow"><b>Piernas pesado</b><small>Hoy · 52 min · 7.420 kg · 2 récords</small></div><span class="pill vis"><svg class="i sm"><use href="#i-eye"/></svg>Visible</span></div>
+          </div>
+          <button class="btn btn-primary btn-lg"><svg class="i sm"><use href="#i-play"/></svg>Empezar entrenamiento</button>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>10. Después de "Listo"</b> · vuelve a la pestaña de origen, sin barra de sesión en curso <span class="tbd">El historial es de C-18</span></figcaption>
+    </figure>
+
+    <h2 class="section-title">Perfil → Privacidad</h2>
+
+    <!-- 11 Privacidad con consentimiento -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Perfil</button><span class="t"></span><span class="sp"></span></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Privacidad</h2>
+          <div class="list">
+            <div class="lrow"><div class="grow"><span>Registro nutricional</span><small>Activado el 28/11/2026</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Registro nutricional"></button></div>
+            <div class="lrow"><div class="grow"><span>Análisis de fotos con IA</span><small>Desactivado</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Análisis de fotos con IA"></button></div>
+            <div class="lrow"><div class="grow"><span>Compartir con mi entrenador</span><small>Activado el 28/11/2026 · solo entrenamientos</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Compartir con mi entrenador"></button></div>
+            <div class="lrow"><div class="grow"><span>Compartir con profesionales</span><small>Desactivado</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Compartir con profesionales"></button></div>
+          </div>
+          <p class="section-label">Tus entrenamientos</p>
+          <div class="list">
+            <div class="lrow"><div class="grow"><span>Visibles para mi entrenador por defecto</span><small>Cada entrenamiento nuevo empieza visible. Lo podés cambiar al terminar.</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Visibles para mi entrenador por defecto"></button></div>
+          </div>
+          <p class="note" style="margin:0">Lo que actives o desactives vale solo en <span data-gym-name>Cadena Norte</span>.</p>
+        </div>
+      </div>
+      <figcaption><b>11. Privacidad con el consentimiento</b> · nueva sección "Tus entrenamientos" debajo de los consentimientos (apagada de entrada)</figcaption>
+    </figure>
+
+    <!-- 12 Privacidad sin consentimiento -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Perfil</button><span class="t"></span><span class="sp"></span></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Privacidad</h2>
+          <div class="list">
+            <div class="lrow"><div class="grow"><span>Registro nutricional</span><small>Activado el 28/11/2026</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Registro nutricional"></button></div>
+            <div class="lrow"><div class="grow"><span>Análisis de fotos con IA</span><small>Desactivado</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Análisis de fotos con IA"></button></div>
+            <div class="lrow"><div class="grow"><span>Compartir con mi entrenador</span><small>Desactivado</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Compartir con mi entrenador"></button></div>
+            <div class="lrow"><div class="grow"><span>Compartir con profesionales</span><small>Desactivado</small><span class="more">Ver qué incluye</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Compartir con profesionales"></button></div>
+          </div>
+          <p class="section-label">Tus entrenamientos</p>
+          <div class="list">
+            <div class="lrow dim"><div class="grow"><span>Visibles para mi entrenador por defecto</span><small>Activá "Compartir con mi entrenador" para usar esta opción. Mientras tanto, tus entrenamientos son privados.</small></div><button class="switch" role="switch" aria-checked="false" aria-disabled="true" disabled aria-label="Visibles para mi entrenador por defecto"></button></div>
+          </div>
+          <p class="note" style="margin:0">Lo que actives o desactives vale solo en <span data-gym-name>Cadena Norte</span>.</p>
+        </div>
+      </div>
+      <figcaption><b>12. Privacidad sin el consentimiento</b> · la opción se ve deshabilitada; si estaba activada y retirás el consentimiento, se conserva pero no se aplica</figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

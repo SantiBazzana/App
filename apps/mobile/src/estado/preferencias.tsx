@@ -12,6 +12,8 @@ export interface Preferencias {
   unidadPeso: UnidadPeso;
   tema: Tema;
   escala: EscalaTexto;
+  /** C-17: los entrenamientos nuevos empiezan visibles para el entrenador (solo con el consentimiento vigente). */
+  entrenosVisibles: boolean;
 }
 
 export interface DatosPerfil {
@@ -19,7 +21,7 @@ export interface DatosPerfil {
   apellido: string | null;
 }
 
-export const PREFERENCIAS_POR_DEFECTO: Preferencias = { unidadPeso: "kg", tema: "oscuro", escala: 1 };
+export const PREFERENCIAS_POR_DEFECTO: Preferencias = { unidadPeso: "kg", tema: "oscuro", escala: 1, entrenosVisibles: false };
 
 const TEMA_DB = { oscuro: "oscuro", claro: "claro" } as const;
 const ESCALAS: readonly EscalaTexto[] = [0.9, 1, 1.15, 1.3];
@@ -62,7 +64,12 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
       if (!usuarioId || !gimnasioId) return;
       const { error } = await supabase
         .from("perfil_cadena")
-        .update({ unidad_peso: p.unidadPeso, tema: TEMA_DB[p.tema], tamano_texto: p.escala })
+        .update({
+          unidad_peso: p.unidadPeso,
+          tema: TEMA_DB[p.tema],
+          tamano_texto: p.escala,
+          entrenos_visibles_entrenador: p.entrenosVisibles,
+        })
         .eq("usuario_id", usuarioId)
         .eq("gimnasio_id", gimnasioId);
       pendiente.current = error ? p : null;
@@ -75,17 +82,23 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
     let activo = true;
     (async () => {
       const cache = await AsyncStorage.getItem(claveCache(usuarioId, gimnasioId));
-      if (cache && activo) setPreferencias(JSON.parse(cache) as Preferencias);
+      // Una caché anterior a C-17 no tiene entrenosVisibles: se completa con los valores por defecto.
+      if (cache && activo) setPreferencias({ ...PREFERENCIAS_POR_DEFECTO, ...(JSON.parse(cache) as Partial<Preferencias>) });
       const { data } = await supabase
         .from("perfil_cadena")
-        .select("nombre, apellido, unidad_peso, tema, tamano_texto")
+        .select("nombre, apellido, unidad_peso, tema, tamano_texto, entrenos_visibles_entrenador")
         .eq("usuario_id", usuarioId)
         .eq("gimnasio_id", gimnasioId)
         .maybeSingle();
       if (!data || !activo) return;
       setPerfil({ nombre: data.nombre, apellido: data.apellido });
       if (!pendiente.current) {
-        const remotas: Preferencias = { unidadPeso: data.unidad_peso, tema: data.tema, escala: aEscala(data.tamano_texto) };
+        const remotas: Preferencias = {
+          unidadPeso: data.unidad_peso,
+          tema: data.tema,
+          escala: aEscala(data.tamano_texto),
+          entrenosVisibles: data.entrenos_visibles_entrenador,
+        };
         setPreferencias(remotas);
         await AsyncStorage.setItem(claveCache(usuarioId, gimnasioId), JSON.stringify(remotas));
       }

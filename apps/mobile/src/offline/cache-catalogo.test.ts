@@ -39,7 +39,7 @@ const piernas = (id = RUTINA, nombre = "Piernas"): DetalleRutina => ({
       distanciaObjetivoM: null,
       descansoS: 150,
       notas: "Bajar lento",
-      ejercicio: { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null, borrado: false },
+      ejercicio: { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null, borrado: false },
     },
     {
       id: "x2",
@@ -55,7 +55,7 @@ const piernas = (id = RUTINA, nombre = "Piernas"): DetalleRutina => ({
       distanciaObjetivoM: null,
       descansoS: null,
       notas: null,
-      ejercicio: { id: PLANCHA, nombre: "Plancha", tipo: "duracion", musculoPrimario: "abdominales", mediaPath: null, borrado: false },
+      ejercicio: { id: PLANCHA, nombre: "Plancha", tipo: "duracion", musculoPrimario: "abdominales", musculosSecundarios: [], mediaPath: null, borrado: false },
     },
   ],
 });
@@ -95,9 +95,32 @@ describe("Requirement: Rutinas y ejercicios disponibles sin conexión", () => {
 
   it("los ejercicios de la biblioteca se guardan para buscarlos sin red", async () => {
     const { ctx } = await contextoNuevo();
-    await guardarEjercicios(ctx, [{ id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null }]);
+    await guardarEjercicios(ctx, [{ id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null }]);
     expect(await ejerciciosSinConexion(ctx)).toEqual([
-      { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null },
+      { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null },
+    ]);
+  });
+
+  it("C-17: guarda y lee los músculos secundarios", async () => {
+    const { ctx } = await contextoNuevo();
+    await guardarEjercicios(ctx, [
+      { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: ["triceps", "hombros"], mediaPath: null },
+    ]);
+    expect((await ejerciciosSinConexion(ctx))[0]?.musculosSecundarios).toEqual(["triceps", "hombros"]);
+    const r = piernas();
+    r.ejercicios[0]!.ejercicio.musculosSecundarios = ["triceps"];
+    await guardarRutina(ctx, r);
+    expect((await rutinaSinConexion(ctx, RUTINA))?.ejercicios[0]?.ejercicio.musculosSecundarios).toEqual(["triceps"]);
+  });
+
+  it("C-17: un ejercicio guardado antes, sin secundarios, se lee con la lista vacía", async () => {
+    const { ctx } = await contextoNuevo();
+    await ctx.base.ejecutar(
+      `insert into cache_catalogo (usuario_id, gimnasio_id, tipo, id, datos, actualizado_en) values (?, ?, 'ejercicio', ?, ?, ?)`,
+      [ctx.usuarioId, ctx.gimnasioId, BANCA, JSON.stringify({ id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null }), "2026-12-01T00:00:00.000Z"],
+    );
+    expect(await ejerciciosSinConexion(ctx)).toEqual([
+      { id: BANCA, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null },
     ]);
   });
 

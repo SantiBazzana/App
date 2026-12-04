@@ -14,6 +14,8 @@ export default function LayoutSesion() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tokens.colorBg } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="elegir-ejercicios" />
+      {/* C-17: al terminar, el resumen reemplaza a la sesión; el gesto atrás hace lo mismo que "Listo". */}
+      <Stack.Screen name="resumen" />
     </Stack>
   );
 }

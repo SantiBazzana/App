@@ -169,7 +169,15 @@ export function itemDesdeEjercicio(e: Ejercicio): ItemBorrador {
     ejercicioId: e.id,
     grupoSuperserie: null,
     objetivos: {},
-    info: { id: e.id, nombre: e.nombre, tipo: e.tipo, musculoPrimario: e.musculoPrimario, mediaPath: e.mediaPath, borrado: false },
+    info: {
+      id: e.id,
+      nombre: e.nombre,
+      tipo: e.tipo,
+      musculoPrimario: e.musculoPrimario,
+      musculosSecundarios: e.musculosSecundarios,
+      mediaPath: e.mediaPath,
+      borrado: false,
+    },
   };
 }
 

@@ -13,12 +13,13 @@ import { HojaEjercicio, HojaReordenar, HojaSerie } from "@/componentes/sesion/Ho
 import { TarjetaEjercicio, type AccionesTarjeta } from "@/componentes/sesion/Tabla";
 import { Texto } from "@/componentes/Texto";
 import { useAccionesOffline, useCatalogoSinConexion, useSesionEnCurso } from "@/estado/offline";
+import { useConsentimientos } from "@/estado/consentimientos";
 import { usePreferencias } from "@/estado/preferencias";
-import { useAvisoSesion, useDescanso } from "@/estado/sesion-en-vivo";
+import { useDescanso } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
 import { descansoAlMarcar } from "@/lib/descanso";
+import { visibilidadInicial } from "@/lib/resumen";
 import { conteoDeSeries } from "@/lib/sesion";
-import { hayRed } from "@/offline/red";
 import type { EjercicioLocal, SerieLocal } from "@/offline/tipos";
 import { MAX_NOTA_EJERCICIO_ENTRENAMIENTO } from "@app/shared";
 import { useApariencia } from "@/tema/apariencia";
@@ -52,12 +53,12 @@ const mover = <T,>(xs: readonly T[], desde: number, hasta: number): T[] => {
 export default function PantallaSesion() {
   const { tokens } = useApariencia();
   const { preferencias } = usePreferencias();
+  const consentimientos = useConsentimientos();
   const enCurso = useSesionEnCurso();
   const catalogo = useCatalogoSinConexion();
   const acciones = useAccionesOffline();
   const sesion = enCurso.data ?? null;
   const descanso = useDescanso(sesion?.id ?? null);
-  const avisoSesion = useAvisoSesion();
   const saliendo = useRef(false);
 
   const [opcionesDe, setOpcionesDe] = useState<string | null>(null);
@@ -130,14 +131,23 @@ export default function PantallaSesion() {
     onAgregarSerie: () => void conError(acciones.agregarSerie(ej.id)),
   });
 
+  // C-17 (D2-A, D4): se guarda con la visibilidad inicial y se pasa al resumen. Se marca la salida
+  // antes de guardar: al terminar, la sesión en curso pasa a "ninguna" y esta pantalla se cerraría sola.
   const terminar = async () => {
+    saliendo.current = true;
     try {
       await descanso.cancelar();
-      await acciones.terminar(sesion.id, {});
-      avisoSesion.mostrar(t((await hayRed()) ? "sesion.guardado" : "sesion.guardadoSinConexion"));
+      await acciones.terminar(sesion.id, {
+        visibleEntrenador: visibilidadInicial({
+          cargados: consentimientos.legal !== "cargando",
+          vigentes: consentimientos.vigentes,
+          preferencia: preferencias.entrenosVisibles,
+        }),
+      });
       setDialogo(null);
-      salir();
+      router.replace({ pathname: "/sesion/resumen", params: { id: sesion.id } });
     } catch {
+      saliendo.current = false;
       setDialogo(null);
       setError(t("sesion.errorGuardar"));
     }

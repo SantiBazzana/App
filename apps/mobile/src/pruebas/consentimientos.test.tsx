@@ -13,10 +13,11 @@ const mockEstado: {
   escuchas: Set<Escucha>;
   servicio: string;
   vigentes: Fila[];
-  perfil: { fecha_nacimiento: string | null; tutor_autorizado_en: string | null };
+  perfil: { fecha_nacimiento: string | null; tutor_autorizado_en: string | null; entrenos_visibles_entrenador?: boolean };
+  actualizaciones: { tabla: string; valores: Record<string, unknown> }[];
   rpcs: { funcion: string; args: Record<string, unknown> }[];
   errorOtorgar: string | null;
-} = { sesion: null, escuchas: new Set(), servicio: "activo", vigentes: [], perfil: { fecha_nacimiento: null, tutor_autorizado_en: null }, rpcs: [], errorOtorgar: null };
+} = { sesion: null, escuchas: new Set(), servicio: "activo", vigentes: [], perfil: { fecha_nacimiento: null, tutor_autorizado_en: null }, actualizaciones: [], rpcs: [], errorOtorgar: null };
 
 jest.mock("@/lib/supabase", () => {
   const MEMBRESIA = {
@@ -30,10 +31,13 @@ jest.mock("@/lib/supabase", () => {
       eq: () => q,
       is: () => q,
       in: () => q,
-      update: () => q,
+      update: (valores: Record<string, unknown>) => {
+        mockEstado.actualizaciones.push({ tabla, valores });
+        return q;
+      },
       maybeSingle: () =>
         Promise.resolve({
-          data: tabla === "perfil_cadena" ? { nombre: "Santiago", apellido: "Socio", unidad_peso: "kg", tema: "oscuro", tamano_texto: 1, ...mockEstado.perfil } : null,
+          data: tabla === "perfil_cadena" ? { nombre: "Santiago", apellido: "Socio", unidad_peso: "kg", tema: "oscuro", tamano_texto: 1, entrenos_visibles_entrenador: false, ...mockEstado.perfil } : null,
           error: null,
         }),
       then: (ok: (r: unknown) => unknown) =>
@@ -246,5 +250,44 @@ describe("Requirement: Nutrición bloqueada para menores sin autorización", () 
     await abrir();
     await irA("Nutrición");
     expect(await screen.findByRole("button", { name: "Activar" })).toBeTruthy();
+  });
+});
+
+describe("Requirement: Visibilidad por defecto para el entrenador (C-17)", () => {
+  const abrirPrivacidad = async () => {
+    await abrir();
+    await irA("Perfil");
+    await fireEvent.press(await screen.findByTestId("ir-privacidad"));
+  };
+
+  it("Activar la preferencia: se guarda en el perfil de la cadena", async () => {
+    mockEstado.vigentes = [...legalAlDia(), fila("compartir_entrenador")];
+    await abrirPrivacidad();
+    const interruptor = await screen.findByTestId("privacidad-entrenos-visibles");
+    expect(interruptor.props.value).toBe(false);
+    expect(interruptor.props.disabled).toBe(false);
+    await fireEvent(interruptor, "valueChange", true);
+    await waitFor(() => expect(screen.getByTestId("privacidad-entrenos-visibles").props.value).toBe(true));
+    expect(mockEstado.actualizaciones).toContainEqual({
+      tabla: "perfil_cadena",
+      valores: expect.objectContaining({ entrenos_visibles_entrenador: true }),
+    });
+  });
+
+  it("La preferencia guardada se ve activada", async () => {
+    mockEstado.vigentes = [...legalAlDia(), fila("compartir_entrenador")];
+    mockEstado.perfil = { ...mockEstado.perfil, entrenos_visibles_entrenador: true };
+    await abrirPrivacidad();
+    await waitFor(() => expect(screen.getByTestId("privacidad-entrenos-visibles").props.value).toBe(true));
+  });
+
+  it("Sin consentimiento: deshabilitada, con la explicación", async () => {
+    mockEstado.vigentes = legalAlDia();
+    mockEstado.perfil = { ...mockEstado.perfil, entrenos_visibles_entrenador: true };
+    await abrirPrivacidad();
+    const interruptor = await screen.findByTestId("privacidad-entrenos-visibles");
+    expect(interruptor.props.disabled).toBe(true);
+    expect(interruptor.props.value).toBe(false);
+    expect(screen.getByText(/Activá "Compartir con mi entrenador" para usar esta opción/)).toBeTruthy();
   });
 });
