@@ -63,7 +63,8 @@ async function montar(hayRed: boolean) {
     },
     rutinas: { listarRutinas: async () => [], obtenerRutinas: async () => [] },
   };
-  const consultas = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // gcTime infinito: al desmontar, las consultas inactivas no dejan un timer de 5 min que cuelga a Jest.
+  const consultas = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const arbol = () => (
     <QueryClientProvider client={consultas}>
       <OfflineProvider abrir={async () => base} dependencias={dependencias} archivos={{ guardar: async (o) => o, borrar: async () => undefined }}>
