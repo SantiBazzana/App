@@ -371,6 +371,18 @@ export async function obtenerRutina(id: string): Promise<DetalleRutina> {
   return detalleDesdeFila(data as unknown as FilaDetalle);
 }
 
+/** Detalle de varias rutinas en una sola consulta (C-15 D12: refresco de la caché sin conexión). */
+export async function obtenerRutinas(ids: readonly string[]): Promise<DetalleRutina[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("rutina")
+    .select(COLUMNAS_DETALLE)
+    .in("id", [...ids])
+    .is("borrado_en", null);
+  if (error) fallar(error);
+  return ((data ?? []) as unknown as FilaDetalle[]).map(detalleDesdeFila);
+}
+
 /** Guarda nombre, notas y la lista completa de ejercicios en un solo paso (D4). */
 export async function guardarRutina(gimnasioId: string, rutinaId: string | null, rutina: Rutina): Promise<string> {
   const { data, error } = await supabase.rpc("guardar_rutina", {

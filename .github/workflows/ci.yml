@@ -58,6 +58,9 @@ jobs:
       - name: Tests pgTAP
         run: pnpm test:db
 
+      - name: Integración de la app con la base (C-15)
+        run: pnpm --filter mobile test:integracion
+
       - name: Tipos de la base sincronizados
         run: |
           pnpm db:types

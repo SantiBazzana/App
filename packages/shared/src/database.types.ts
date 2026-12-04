@@ -754,6 +754,11 @@ isOneToOne: false
                            },
 "sync_entrenamiento":
 { Args: { "p_entrenamiento": Json }; Returns: Json
+                           },
+"ultimas_series_por_ejercicio":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "ejercicio_id": string,"entrenamiento_id": string,"inicio": string,"series": Json
+            }[]
                            }
           }
           Enums: {

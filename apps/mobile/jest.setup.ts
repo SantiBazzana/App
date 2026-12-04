@@ -12,6 +12,30 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
+// C-15 (D13): la base local de la app es el mismo SQLite, en memoria con sql.js; expo-sqlite es nativo.
+jest.mock("./src/offline/base/abrir-base", () => ({
+  abrirBase: async () => {
+    const { crearBaseLocal } = jest.requireActual("./src/offline/base/base-local");
+    const { abrirMotorSqlJs } = jest.requireActual("./src/offline/base/motor-sqljs");
+    return crearBaseLocal(await abrirMotorSqlJs());
+  },
+}));
+
+// C-15 (D4): el id del dispositivo y los de la sesión local salen de randomUUID, que es nativo.
+jest.mock("expo-crypto", () => ({
+  ...jest.requireActual("expo-crypto"),
+  randomUUID: () => jest.requireActual<typeof import("node:crypto")>("node:crypto").randomUUID(),
+}));
+
+// C-15 (D9): sin red por defecto, para que ningún test de pantalla le hable al servidor al arrancar.
+jest.mock("expo-network", () => ({
+  getNetworkStateAsync: jest.fn(async () => ({ isConnected: false, isInternetReachable: false })),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
+
+// C-15 (D10): las fotos del entreno usan archivos del teléfono; los tests inyectan los suyos.
+jest.mock("expo-file-system", () => ({ Directory: jest.fn(), File: jest.fn(), Paths: { document: {} } }));
+
 // Cliente del build (C-51): en los tests, el de desarrollo de "Cadena Norte" del seed.
 jest.mock("expo-constants", () => {
   const real = jest.requireActual("expo-constants");

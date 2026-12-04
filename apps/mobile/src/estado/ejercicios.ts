@@ -12,7 +12,9 @@ import {
   TAMANIO_PAGINA,
   urlFirmada,
 } from "@/lib/ejercicios";
+import { guardarEjercicios } from "@/offline/cache-catalogo";
 import { useCadenaDeLaApp } from "./cadena-de-la-app";
+import { useOffline } from "./offline";
 import { useSesion } from "./sesion";
 
 /** Debounce del texto de búsqueda (D2). */
@@ -45,10 +47,15 @@ export const claveEjercicios = (gimnasioId: string | null) => ["ejercicios", gim
 export function useBuscarEjercicios(texto: string, equipamientos: readonly Equipamiento[], musculos: readonly Musculo[]) {
   const { gimnasioId } = useContextoEjercicios();
   const textoDemorado = useDemorado(texto, DEBOUNCE_BUSQUEDA_MS);
+  const offline = useOffline();
   return useInfiniteQuery({
     queryKey: [...claveEjercicios(gimnasioId), "buscar", textoDemorado.trim(), equipamientos, musculos],
-    queryFn: ({ pageParam }) =>
-      buscarEjercicios({ gimnasioId: gimnasioId!, texto: textoDemorado, equipamientos, musculos }, pageParam),
+    queryFn: async ({ pageParam }) => {
+      const pagina = await buscarEjercicios({ gimnasioId: gimnasioId!, texto: textoDemorado, equipamientos, musculos }, pageParam);
+      // C-15 D12: write-through para poder agregarlos a una sesión sin conexión.
+      if (offline) void guardarEjercicios(offline.ctx, pagina).catch(() => undefined);
+      return pagina;
+    },
     initialPageParam: 0,
     getNextPageParam: (ultima, paginas) => (ultima.length === TAMANIO_PAGINA ? paginas.length : undefined),
     enabled: !!gimnasioId,

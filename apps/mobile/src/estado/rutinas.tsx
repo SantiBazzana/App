@@ -23,7 +23,9 @@ import {
   type DetalleRutina,
   type InfoEjercicio,
 } from "@/lib/rutinas";
+import { guardarRutina as guardarRutinaSinConexion } from "@/offline/cache-catalogo";
 import { useContextoEjercicios } from "./ejercicios";
+import { useOffline } from "./offline";
 
 /** Cadena activa, persona y si se puede escribir: el mismo criterio que la biblioteca (D11). */
 export const useContextoRutinas = useContextoEjercicios;
@@ -50,9 +52,15 @@ export function useCarpetas() {
 
 export function useRutina(id: string | undefined) {
   const { gimnasioId } = useContextoRutinas();
+  const offline = useOffline();
   return useQuery({
     queryKey: [...claveRutinas(gimnasioId), "detalle", id],
-    queryFn: () => obtenerRutina(id!),
+    queryFn: async () => {
+      const rutina = await obtenerRutina(id!);
+      // C-15 D12: write-through a la caché para poder empezarla sin conexión. Un fallo acá no molesta.
+      if (offline) void guardarRutinaSinConexion(offline.ctx, rutina).catch(() => undefined);
+      return rutina;
+    },
     enabled: !!id,
   });
 }

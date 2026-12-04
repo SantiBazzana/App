@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CadenaDeLaAppProvider, useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { ConsentimientosProvider, useConsentimientos } from "@/estado/consentimientos";
+import { OfflineProvider } from "@/estado/offline";
 import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
 import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
 import { SesionProvider, useSesion } from "@/estado/sesion";
@@ -76,13 +77,16 @@ export default function RootLayout() {
       <QueryClientProvider client={clienteConsultas}>
       <SesionProvider>
         <CadenaDeLaAppProvider>
-          <ConsentimientosProvider>
-            <PreferenciasProvider>
-              <Apariencia>
-                <Navegacion />
-              </Apariencia>
-            </PreferenciasProvider>
-          </ConsentimientosProvider>
+          {/* C-15: base local, sincronizador y cachés para entrenar sin conexión. */}
+          <OfflineProvider>
+            <ConsentimientosProvider>
+              <PreferenciasProvider>
+                <Apariencia>
+                  <Navegacion />
+                </Apariencia>
+              </PreferenciasProvider>
+            </ConsentimientosProvider>
+          </OfflineProvider>
         </CadenaDeLaAppProvider>
       </SesionProvider>
       </QueryClientProvider>
