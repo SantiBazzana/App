@@ -524,7 +524,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
 
 ### [C-17] `sesion-resumen-records-visibilidad`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-04, PR #31, archivado en `openspec/changes/archive/2026-12-04-c-17-sesion-resumen-records-visibilidad/`). Resumen editable después de guardar (D2-A) y récords confirmados por el servidor (D3-A); la preferencia "visible por defecto" vive en Perfil → Privacidad (`perfil_cadena.entrenos_visibles_entrenador`). Prueba manual en iPhone con Expo Go.
 - **Scope**:
   - Resumen al terminar: duración, volumen, series, récords nuevos y músculos trabajados, calculados en cliente con `packages/shared` y confirmados por el servidor (US-032).
   - Título, foto del entreno y visibilidad para el entrenador (por defecto privada, RN-EN-10); preferencia "visible por defecto" en Perfil, condicionada al consentimiento `compartir_entrenador` (IN-02).
