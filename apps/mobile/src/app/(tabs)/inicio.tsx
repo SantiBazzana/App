@@ -5,6 +5,7 @@ import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { usePreferencias } from "@/estado/preferencias";
+import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
 import { formatearPeso } from "@/lib/formato";
 import { useApariencia } from "@/tema/apariencia";
@@ -26,6 +27,7 @@ function Dato({ valor, etiqueta }: { valor: string; etiqueta: string }) {
 export default function Inicio() {
   const { tokens } = useApariencia();
   const { perfil, preferencias } = usePreferencias();
+  const sesionNueva = useEmpezarSesion();
   return (
     <Pantalla>
       <View>
@@ -47,8 +49,15 @@ export default function Inicio() {
         titulo={t("inicio.vacioTitulo")}
         texto={t("inicio.vacioTexto")}
       >
-        <Boton etiqueta={t("inicio.empezar")} grande disabled />
+        <Boton
+          etiqueta={t("inicio.empezar")}
+          grande
+          disabled={!sesionNueva.disponible}
+          onPress={() => sesionNueva.empezar({ titulo: tituloSesionVacia() })}
+          testID="empezar-inicio"
+        />
       </EstadoVacio>
+      {sesionNueva.dialogo}
     </Pantalla>
   );
 }

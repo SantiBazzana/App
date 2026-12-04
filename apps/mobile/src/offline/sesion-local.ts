@@ -322,6 +322,40 @@ export async function editarEjercicio(
   });
 }
 
+/**
+ * Cambia el ejercicio de una posición de la sesión en curso (C-16, D10): conserva orden, superserie,
+ * descanso y nota; borra sus series (la sesión en curso nunca se mandó) y crea la misma cantidad para
+ * el nuevo, con lo de su última vez o vacías.
+ */
+export async function reemplazarEjercicio(
+  ctx: Contexto,
+  ejercicioLocalId: string,
+  nuevo: { ejercicioId: string; tipoEjercicio: TipoEjercicio },
+): Promise<void> {
+  const tipo = tipoEjercicioSchema.safeParse(nuevo.tipoEjercicio);
+  if (!tipo.success) throw new ErrorOffline("DATOS_INVALIDOS");
+  await ctx.base.transaccion(async (tx) => {
+    const { fila } = await ejercicioPropio(tx, ctx, ejercicioLocalId);
+    if (texto(fila, "estado") !== "en_curso") throw new ErrorOffline("NO_EDITABLE");
+    const vivas = await tx.primero("select count(*) as n from serie_local where ejercicio_local_id = ? and borrada = 0", [
+      ejercicioLocalId,
+    ]);
+    const cantidad = Math.min(Math.max(numero(vivas!, "n"), 1), MAX_SERIES_EJERCICIO);
+    await tx.ejecutar("delete from serie_local where ejercicio_local_id = ?", [ejercicioLocalId]);
+    await tx.ejecutar("update ejercicio_local set ejercicio_id = ?, tipo_ejercicio = ? where id = ?", [
+      nuevo.ejercicioId,
+      tipo.data,
+      ejercicioLocalId,
+    ]);
+    const anterior = await anteriorDe(tx, ctx, nuevo.ejercicioId);
+    for (let n = 1; n <= cantidad; n++) {
+      const previa = anterior[n - 1];
+      await insertarSerie(tx, ejercicioLocalId, ctx.nuevoId(), n, soloCamposDelTipo(tipo.data, previa ? desdeAnterior(previa) : VACIA));
+    }
+    await registrarCambio(tx, ctx, fila);
+  });
+}
+
 export async function agregarSerie(ctx: Contexto, ejercicioLocalId: string): Promise<string> {
   return ctx.base.transaccion(async (tx) => {
     const { ej, fila } = await ejercicioPropio(tx, ctx, ejercicioLocalId);

@@ -9,9 +9,11 @@ import { Avatar, AvisoBreve, DialogoTexto, Etiqueta, ListaEjerciciosRutina, Opci
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { usePreferencias } from "@/estado/preferencias";
-import { useCarpetas, useContextoRutinas, useMutacionesRutina, useRutina, useRutinas } from "@/estado/rutinas";
+import { useCarpetas, useContextoRutinas, useMutacionesRutina, useRutina, useRutinaGuardada, useRutinas } from "@/estado/rutinas";
+import { useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
 import { codigoDeErrorRutina, origenDeLaCopia, tipoDeRutina, type DetalleRutina, type ResumenRutina } from "@/lib/rutinas";
+import { planDeRutina } from "@/offline/cache-catalogo";
 import { useApariencia } from "@/tema/apariencia";
 
 type AvisoCopia = "copiada" | "duplicada";
@@ -57,6 +59,10 @@ export default function DetalleRutinaPantalla() {
   const { preferencias } = usePreferencias();
   const { usuarioId, soloLectura } = useContextoRutinas();
   const consulta = useRutina(id);
+  // C-16 (D11): sin conexión, la última versión guardada en el teléfono.
+  const sinConexion = !consulta.data && consulta.isError && codigoDeErrorRutina(consulta.error) === "SIN_CONEXION";
+  const guardada = useRutinaGuardada(id, sinConexion);
+  const sesionNueva = useEmpezarSesion();
   const lista = useRutinas();
   const carpetas = useCarpetas();
   const { copiar, borrar, mover, crearCarpeta } = useMutacionesRutina();
@@ -68,7 +74,8 @@ export default function DetalleRutinaPantalla() {
   const [avisoBreve, setAvisoBreve] = useState<string | null>(aviso ? t(aviso === "copiada" ? "rutinas.copiada" : "rutinas.duplicada") : null);
   const cerrarAviso = useCallback(() => setAvisoBreve(null), []);
 
-  const detalle = consulta.data;
+  const detalle = consulta.data ?? (sinConexion ? (guardada.data ?? undefined) : undefined);
+  const deLaCopiaGuardada = !consulta.data && !!detalle;
   const resumen = useMemo(() => lista.data?.find((r) => r.id === id), [lista.data, id]);
   const tipo = detalle
     ? tipoDeRutina(
@@ -123,7 +130,7 @@ export default function DetalleRutinaPantalla() {
     }
   };
 
-  if (consulta.isPending) {
+  if (consulta.isPending || (sinConexion && guardada.isPending)) {
     return (
       <PantallaEjercicios>
         <BarraNavegacion respaldo="/entrenamiento" />
@@ -137,7 +144,7 @@ export default function DetalleRutinaPantalla() {
       <PantallaEjercicios>
         <BarraNavegacion respaldo="/entrenamiento" />
         {codigo === "SIN_CONEXION" ? (
-          <EstadoCentrado icono="wifi-off" titulo={t("rutinas.sinConexionTitulo")} texto={t("rutinas.sinConexionTexto")} testID="sin-conexion">
+          <EstadoCentrado icono="wifi-off" titulo={t("rutinas.necesitasConexionTitulo")} texto={t("rutinas.necesitasConexionTexto")} testID="sin-conexion">
             <Boton etiqueta={t("rutinas.reintentar")} variante="secundario" onPress={() => void consulta.refetch()} />
           </EstadoCentrado>
         ) : (
@@ -172,6 +179,9 @@ export default function DetalleRutinaPantalla() {
         {soloLectura ? (
           <Aviso tono="advertencia" titulo={t("rutinas.suspendidoTitulo")} texto={t("rutinas.suspendidoTexto", { cadena: nombreCadena })} testID="rutinas-suspendido" />
         ) : null}
+        {deLaCopiaGuardada ? (
+          <Aviso tono="advertencia" titulo={t("rutinas.guardadaTitulo")} texto={t("rutinas.guardadaTexto")} testID="rutina-guardada" />
+        ) : null}
         <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{detalle.nombre}</Texto>
         <Origen detalle={detalle} resumen={resumen} tipo={tipo} />
         {detalle.notas ? <Texto tamanio="sm" tono="muted">{detalle.notas}</Texto> : null}
@@ -195,8 +205,14 @@ export default function DetalleRutinaPantalla() {
           />
         ) : (
           <>
-            <Boton etiqueta={t("rutinas.empezar")} grande disabled testID="empezar-rutina" />
-            {puedeCopiar ? (
+            <Boton
+              etiqueta={t("rutinas.empezar")}
+              grande
+              disabled={!sesionNueva.disponible}
+              onPress={() => sesionNueva.empezar(planDeRutina(detalle))}
+              testID="empezar-rutina"
+            />
+            {puedeCopiar && !deLaCopiaGuardada ? (
               <Boton
                 etiqueta={t("rutinas.copiarParaEditar")}
                 variante="secundario"
@@ -206,13 +222,12 @@ export default function DetalleRutinaPantalla() {
                 onPress={() => void copiarYAbrir("copiada")}
                 testID="copiar-rutina"
               />
-            ) : (
-              <Texto tamanio="xs" tono="muted" centrado>{t("rutinas.empezarPronto")}</Texto>
-            )}
+            ) : null}
           </>
         )}
       </View>
       <AvisoBreve texto={avisoBreve} onFin={cerrarAviso} />
+      {sesionNueva.dialogo}
 
       <Hoja visible={menu} onCerrar={() => setMenu(false)} testID="menu-rutina" pie={<Boton etiqueta={t("rutinas.cancelar")} variante="secundario" onPress={() => setMenu(false)} />}>
         <OpcionMenu

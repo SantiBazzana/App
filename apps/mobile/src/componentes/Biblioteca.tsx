@@ -21,15 +21,64 @@ import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useBuscarEjercicios, useContextoEjercicios } from "@/estado/ejercicios";
 import { t } from "@/i18n/t";
 import { codigoDeError, type Ejercicio } from "@/lib/ejercicios";
-import { conLetras, etiquetaFiltro, type ItemLista } from "@/lib/lista-ejercicios";
+import { coincide, conLetras, etiquetaFiltro, resaltar, type ItemLista } from "@/lib/lista-ejercicios";
+import type { EjercicioSinConexion } from "@/offline/cache-catalogo";
 import { useApariencia } from "@/tema/apariencia";
 
-/** Modo selección (C-13): elegir varios ejercicios para una rutina. */
+/** Modo selección (C-13): elegir varios ejercicios para una rutina; C-16 lo usa para la sesión. */
 export interface SeleccionEjercicios {
-  elegidos: readonly Ejercicio[];
+  elegidos: readonly { id: string }[];
   alternar: (ejercicio: Ejercicio) => void;
   onCancelar: () => void;
   onAgregar: () => void;
+  /** C-16: título y botón propios (por ejemplo, "Reemplazar ejercicio"). */
+  titulo?: string;
+  etiquetaAgregar?: (n: number) => string;
+  /** C-16 (D9): sin conexión, los ejercicios guardados en el teléfono, filtrados por la búsqueda. */
+  guardados?: { ejercicios: readonly EjercicioSinConexion[]; alternar: (ejercicio: EjercicioSinConexion) => void };
+}
+
+/** Un ejercicio guardado en el teléfono (sin conexión), como casilla. */
+function FilaGuardado({ ejercicio, busqueda, elegido, onPress }: { ejercicio: EjercicioSinConexion; busqueda: string; elegido: boolean; onPress: () => void }) {
+  const { tokens } = useApariencia();
+  const musculo = etiquetas.musculo[ejercicio.musculoPrimario];
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: elegido }}
+      accessibilityLabel={`${ejercicio.nombre}, ${musculo}`}
+      onPress={onPress}
+      testID={`guardado-${ejercicio.id}`}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: tokens.space3,
+        minHeight: tokens.touchPrimary + tokens.space2,
+        paddingHorizontal: tokens.space4,
+        paddingVertical: tokens.space2,
+        backgroundColor: pressed ? tokens.colorSurface2 : tokens.colorSurface,
+        borderTopWidth: 1,
+        borderTopColor: tokens.colorBorder,
+      })}
+    >
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: tokens.brandAccentSoft, alignItems: "center", justifyContent: "center" }}>
+        <Texto peso="bold" tono="acento">{musculo.charAt(0)}</Texto>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Texto peso="semibold" numberOfLines={2}>
+          {resaltar(ejercicio.nombre, busqueda).map((tramo, i) =>
+            tramo.marcado ? (
+              <Texto key={i} peso="bold" tono="acento">{tramo.texto}</Texto>
+            ) : (
+              tramo.texto
+            ),
+          )}
+        </Texto>
+        <Texto tamanio="sm" tono="muted" numberOfLines={1}>{musculo}</Texto>
+      </View>
+      <MaterialCommunityIcons name={elegido ? "check-circle" : "circle-outline"} size={24} color={elegido ? tokens.brandAccentText : tokens.colorTextMuted} />
+    </Pressable>
+  );
 }
 
 const SIN_CONTORNO_WEB = { outlineStyle: "none", outlineWidth: 0 } as unknown as TextStyle;
@@ -93,8 +142,30 @@ export function PantallaBiblioteca({ seleccion }: { seleccion?: SeleccionEjercic
     </View>
   );
 
+  const guardados = seleccion?.guardados;
   const vacio = consulta.isPending ? (
     <ActivityIndicator style={{ marginTop: tokens.space8 }} color={tokens.brandAccentText} />
+  ) : error === "SIN_CONEXION" && guardados ? (
+    <View testID="sin-conexion-guardados" style={{ gap: tokens.space2 }}>
+      <View style={{ paddingHorizontal: tokens.space4 }}>
+        <Aviso tono="advertencia" titulo={t("sesion.sinConexionTitulo")} texto={t("sesion.sinConexionAgregar")} />
+      </View>
+      {guardados.ejercicios.filter((e) => coincide(e.nombre, texto)).length === 0 ? (
+        <Texto tamanio="sm" tono="muted" centrado style={{ padding: tokens.space4 }}>{t("sesion.sinGuardados")}</Texto>
+      ) : (
+        guardados.ejercicios
+          .filter((e) => coincide(e.nombre, texto))
+          .map((e) => (
+            <FilaGuardado
+              key={e.id}
+              ejercicio={e}
+              busqueda={texto}
+              elegido={seleccion.elegidos.some((x) => x.id === e.id)}
+              onPress={() => guardados.alternar(e)}
+            />
+          ))
+      )}
+    </View>
   ) : error === "SIN_CONEXION" ? (
     <EstadoCentrado icono="wifi-off" titulo={t("ejercicios.sinConexionTitulo")} texto={t("ejercicios.sinConexionTexto")} testID="sin-conexion">
       <Boton etiqueta={t("ejercicios.reintentar")} variante="secundario" onPress={() => void consulta.refetch()} />
@@ -128,7 +199,7 @@ export function PantallaBiblioteca({ seleccion }: { seleccion?: SeleccionEjercic
     <PantallaEjercicios testID={seleccion ? "elegir-ejercicios" : "biblioteca"}>
       {seleccion ? (
         <BarraNavegacion
-          titulo={t("elegirEjercicios.titulo")}
+          titulo={seleccion.titulo ?? t("elegirEjercicios.titulo")}
           izquierda={<BotonTexto texto={t("elegirEjercicios.cancelar")} onPress={seleccion.onCancelar} />}
         />
       ) : (
@@ -230,7 +301,13 @@ export function PantallaBiblioteca({ seleccion }: { seleccion?: SeleccionEjercic
       {seleccion ? (
         <View style={{ padding: tokens.space4, borderTopWidth: 1, borderTopColor: tokens.colorBorder }}>
           <Boton
-            etiqueta={seleccion.elegidos.length ? t("elegirEjercicios.agregarN", { n: seleccion.elegidos.length }) : t("elegirEjercicios.agregar")}
+            etiqueta={
+              seleccion.etiquetaAgregar
+                ? seleccion.etiquetaAgregar(seleccion.elegidos.length)
+                : seleccion.elegidos.length
+                  ? t("elegirEjercicios.agregarN", { n: seleccion.elegidos.length })
+                  : t("elegirEjercicios.agregar")
+            }
             grande
             disabled={seleccion.elegidos.length === 0}
             onPress={seleccion.onAgregar}

@@ -52,3 +52,9 @@ export function etiquetaFiltro(nombre: string, elegidos: readonly string[]): str
   if (primero === undefined) return nombre;
   return elegidos.length === 1 ? primero : `${primero} +${elegidos.length - 1}`;
 }
+
+/** El nombre contiene la búsqueda, sin acentos ni mayúsculas (C-16, D9: ejercicios guardados sin conexión). */
+export function coincide(nombre: string, busqueda: string): boolean {
+  const buscado = normalizarPorCaracter(busqueda.trim());
+  return !buscado || normalizarPorCaracter(nombre).includes(buscado);
+}

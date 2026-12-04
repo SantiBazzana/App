@@ -1,4 +1,5 @@
 import { reabrir } from "./pruebas/base-de-prueba";
+import { guardarAnterior } from "./cache-anterior";
 import { BANCA, contextoDePrueba, contextoNuevo, OTRO_USUARIO, PLANCHA, SENTADILLA } from "./pruebas/contexto-de-prueba";
 import {
   agregarEjercicio,
@@ -13,6 +14,7 @@ import {
   marcarSerie,
   quitarEjercicio,
   quitarSerie,
+  reemplazarEjercicio,
   reordenarEjercicios,
   sesionEnCurso,
   terminar,
@@ -223,5 +225,44 @@ describe("Requirement: Socios separados en el mismo teléfono", () => {
     expect(await codigo(leerEntrenamiento(otro, id))).toBe("NO_ENCONTRADO");
     expect(await codigo(descartar(otro, id))).toBe("NO_ENCONTRADO");
     await expect(empezar(otro, { titulo: "De B" })).resolves.toEqual(expect.any(String));
+  });
+});
+
+describe("Reemplazar un ejercicio (C-16, D10)", () => {
+  it("conserva posición, descanso, nota y superserie y deja las series del nuevo con lo de su última vez o vacías", async () => {
+    const { ctx } = await contextoNuevo();
+    await ctx.base.transaccion((tx) =>
+      guardarAnterior(tx, ctx, SENTADILLA, "e0000000-0000-4000-8000-000000000009", "2026-12-01T10:00:00.000Z", [
+        { numero: 1, tipoSerie: "normal", pesoKg: 100, reps: 5, duracionS: null, distanciaM: null, rpe: null, rir: null },
+      ]),
+    );
+    const id = await empezar(ctx, { titulo: "Torso", ejercicios: [plancha, { ...banca, nota: "Agarre cerrado", grupoSuperserie: 2 }] });
+    const viejo = (await leerEntrenamiento(ctx, id)).ejercicios[1]!;
+    await marcarSerie(ctx, viejo.series[0]!.id, true);
+
+    await reemplazarEjercicio(ctx, viejo.id, { ejercicioId: SENTADILLA, tipoEjercicio: "peso_reps" });
+
+    const e = await leerEntrenamiento(ctx, id);
+    expect(e.ejercicios).toHaveLength(2);
+    const nuevo = e.ejercicios[1]!;
+    expect(nuevo).toMatchObject({ id: viejo.id, ejercicioId: SENTADILLA, orden: 2, descansoS: 120, nota: "Agarre cerrado", grupoSuperserie: 2 });
+    expect(nuevo.series.map((s) => [s.numero, s.pesoKg, s.reps, s.completada])).toEqual([
+      [1, 100, 5, false],
+      [2, null, null, false],
+      [3, null, null, false],
+    ]);
+    expect(await ctx.base.primero("select count(*) as n from serie_local where ejercicio_local_id = ?", [viejo.id])).toEqual({ n: 3 });
+  });
+
+  it("con otro tipo de ejercicio las series quedan solo con sus campos; sin tipo no se reemplaza", async () => {
+    const { ctx } = await contextoNuevo();
+    const id = await empezar(ctx, { titulo: "Torso", ejercicios: [banca] });
+    const ej = (await leerEntrenamiento(ctx, id)).ejercicios[0]!;
+    await reemplazarEjercicio(ctx, ej.id, { ejercicioId: PLANCHA, tipoEjercicio: "duracion" });
+    const series = (await leerEntrenamiento(ctx, id)).ejercicios[0]!.series;
+    expect(series.every((s) => s.pesoKg == null && s.reps == null && s.duracionS == null)).toBe(true);
+    expect(
+      await codigo(reemplazarEjercicio(ctx, ej.id, { ejercicioId: BANCA, tipoEjercicio: "no_existe" as never })),
+    ).toBe("DATOS_INVALIDOS");
   });
 });

@@ -23,9 +23,9 @@ import {
   type DetalleRutina,
   type InfoEjercicio,
 } from "@/lib/rutinas";
-import { guardarRutina as guardarRutinaSinConexion } from "@/offline/cache-catalogo";
+import { guardarRutina as guardarRutinaSinConexion, rutinaSinConexion } from "@/offline/cache-catalogo";
 import { useContextoEjercicios } from "./ejercicios";
-import { useOffline } from "./offline";
+import { CLAVE_OFFLINE, useOffline } from "./offline";
 
 /** Cadena activa, persona y si se puede escribir: el mismo criterio que la biblioteca (D11). */
 export const useContextoRutinas = useContextoEjercicios;
@@ -62,6 +62,16 @@ export function useRutina(id: string | undefined) {
       return rutina;
     },
     enabled: !!id,
+  });
+}
+
+/** C-16 (D11): la última versión guardada en el teléfono, para mostrarla y empezarla sin conexión. */
+export function useRutinaGuardada(id: string | undefined, habilitada: boolean) {
+  const offline = useOffline();
+  return useQuery({
+    queryKey: [CLAVE_OFFLINE, offline?.ctx.usuarioId ?? null, offline?.ctx.gimnasioId ?? null, "rutina", id],
+    queryFn: () => rutinaSinConexion(offline!.ctx, id!),
+    enabled: !!offline && !!id && habilitada,
   });
 }
 
