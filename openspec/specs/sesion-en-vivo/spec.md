@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change c-16-mobile-sesion-en-vivo. Update Purpose after archive.
+Define la sesión de entrenamiento en vivo en la app del socio: empezarla vacía o con una rutina, la pantalla completa con la tabla de series por tipo de ejercicio, la columna Anterior y los valores precargados, la edición de series y ejercicios, el temporizador de descanso (solo si el ejercicio lo tiene o elegido a mano) con aviso en segundo plano, terminar y descartar, y la barra de sesión en curso sobre las pestañas.
 
 ## Requirements
 
