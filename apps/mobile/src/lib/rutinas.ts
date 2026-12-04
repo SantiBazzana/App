@@ -161,6 +161,7 @@ export interface InfoEjercicio {
   nombre: string;
   tipo: TipoEjercicio;
   musculoPrimario: Musculo;
+  musculosSecundarios: Musculo[];
   mediaPath: string | null;
   borrado: boolean;
 }
@@ -217,6 +218,7 @@ export interface FilaEjercicioDeRutina {
     nombre: string;
     tipo: TipoEjercicio;
     musculo_primario: Musculo;
+    musculos_secundarios?: Musculo[] | null;
     media_path: string | null;
     borrado_en: string | null;
   } | null;
@@ -271,6 +273,7 @@ export function detalleDesdeFila(f: FilaDetalle): DetalleRutina {
           nombre: d.ejercicio?.nombre ?? "",
           tipo: d.ejercicio?.tipo ?? "peso_reps",
           musculoPrimario: d.ejercicio?.musculo_primario ?? "cuerpo_completo",
+          musculosSecundarios: d.ejercicio?.musculos_secundarios ?? [],
           mediaPath: d.ejercicio?.media_path ?? null,
           borrado: !d.ejercicio || d.ejercicio.borrado_en != null,
         },
@@ -341,7 +344,7 @@ const COLUMNAS_DETALLE = `id, propietario, gimnasio_id, usuario_id, carpeta_id, 
   origen:origen_rutina_id(propietario),
   ejercicio_de_rutina(id, ejercicio_id, orden, grupo_superserie, series_objetivo, peso_objetivo_kg, reps_objetivo, reps_min,
     reps_max, duracion_objetivo_s, distancia_objetivo_m, descanso_s, notas,
-    ejercicio(id, nombre, tipo, musculo_primario, media_path, borrado_en))`;
+    ejercicio(id, nombre, tipo, musculo_primario, musculos_secundarios, media_path, borrado_en))`;
 
 export async function listarRutinas(gimnasioId: string): Promise<ResumenRutina[]> {
   const { data, error } = await supabase.rpc("rutinas_de_la_app", { p_gimnasio: gimnasioId });

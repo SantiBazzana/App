@@ -459,14 +459,14 @@ isOneToOne: false
                   ]
                 },"perfil_cadena": {
                   Row: {
-                    "actualizado_en": string,"altura_cm": number | null,"apellido": string | null,"creado_en": string,"fecha_nacimiento": string | null,"gimnasio_id": string,"nombre": string | null,"sexo": Database["public"]['Enums']["sexo"] | null,"tamano_texto": number,"tema": Database["public"]['Enums']["tema"],"tutor_autorizado_en": string | null,"unidad_peso": Database["public"]['Enums']["unidad_peso"],"usuario_id": string
+                    "actualizado_en": string,"altura_cm": number | null,"apellido": string | null,"creado_en": string,"entrenos_visibles_entrenador": boolean,"fecha_nacimiento": string | null,"gimnasio_id": string,"nombre": string | null,"sexo": Database["public"]['Enums']["sexo"] | null,"tamano_texto": number,"tema": Database["public"]['Enums']["tema"],"tutor_autorizado_en": string | null,"unidad_peso": Database["public"]['Enums']["unidad_peso"],"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"gimnasio_id": string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id": string
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"entrenos_visibles_entrenador"?: boolean,"fecha_nacimiento"?: string | null,"gimnasio_id": string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"fecha_nacimiento"?: string | null,"gimnasio_id"?: string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id"?: string
+                    "actualizado_en"?: string,"altura_cm"?: number | null,"apellido"?: string | null,"creado_en"?: string,"entrenos_visibles_entrenador"?: boolean,"fecha_nacimiento"?: string | null,"gimnasio_id"?: string,"nombre"?: string | null,"sexo"?: Database["public"]['Enums']["sexo"] | null,"tamano_texto"?: number,"tema"?: Database["public"]['Enums']["tema"],"tutor_autorizado_en"?: string | null,"unidad_peso"?: Database["public"]['Enums']["unidad_peso"],"usuario_id"?: string
                   }
                   Relationships: [
                     {

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { baseDePrueba } from "./pruebas/base-de-prueba";
 import { SIN_RED } from "./pruebas/servidor-falso";
 import { crearServidorSupabase } from "./servidor-supabase";
-import { empezar, leerEntrenamiento, marcarSerie, terminar } from "./sesion-local";
+import { editarSerie, empezar, leerEntrenamiento, marcarSerie, terminar } from "./sesion-local";
 import { procesarCola, type Servidor } from "./sincronizador";
 import { armarPedido } from "./armar-pedido";
 
@@ -84,6 +84,42 @@ describe("Sincronización contra la Supabase local", () => {
     expect(series.data).toHaveLength(3);
 
     // Limpieza: se borra (borrado lógico) para no dejar historial de prueba en la socia del seed.
+    const pedido = await prueba.base.transaccion((tx) => armarPedido(tx, ctx, id));
+    await real.sincronizar({ ...pedido, version: 2, borrado: true });
+  });
+
+  // C-17 (tarea 5.3, RN-PR-02): los récords del resumen son los que confirma el servidor, y una serie de
+  // calentamiento nunca es récord aunque pese más que cualquier marca anterior.
+  it("un calentamiento más pesado que el récord no genera récord", async () => {
+    const { data, error } = await cliente.auth.signInWithPassword({ email: EMAIL_SEED, password: CONTRASENIA_SEED });
+    if (error || !data.user) throw error ?? new Error("Sin usuario");
+
+    const prueba = await baseDePrueba();
+    const ctx = {
+      base: prueba.base,
+      usuarioId: data.user.id,
+      gimnasioId: CADENA_NORTE,
+      dispositivoId: `integracion-${randomUUID()}`,
+      ahora: () => new Date(),
+      nuevoId: randomUUID,
+    };
+    const id = await empezar(ctx, {
+      titulo: "Integración C-17",
+      ejercicios: [{ ejercicioId: BANCA, tipoEjercicio: "peso_reps", seriesObjetivo: 2, pesoObjetivoKg: 20, repsObjetivo: 1 }],
+    });
+    const [calentamiento, normal] = (await leerEntrenamiento(ctx, id)).ejercicios[0]!.series;
+    await editarSerie(ctx, calentamiento!.id, { tipoSerie: "calentamiento", pesoKg: 500, reps: 1 });
+    await marcarSerie(ctx, calentamiento!.id, true);
+    await marcarSerie(ctx, normal!.id, true);
+    await terminar(ctx, id, {});
+
+    const real = crearServidorSupabase(cliente);
+    await procesarCola(ctx, { servidor: real, hayRed: async () => true });
+    const sincronizado = await leerEntrenamiento(ctx, id);
+    expect(sincronizado.estado).toBe("sincronizado");
+    expect(sincronizado.recordsNuevos.filter((r) => r.serieId === calentamiento!.id)).toEqual([]);
+    expect(sincronizado.recordsNuevos.filter((r) => r.valor >= 500)).toEqual([]);
+
     const pedido = await prueba.base.transaccion((tx) => armarPedido(tx, ctx, id));
     await real.sincronizar({ ...pedido, version: 2, borrado: true });
   });

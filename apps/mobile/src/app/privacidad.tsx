@@ -7,6 +7,7 @@ import { FilaConsentimiento, HojaRetiro } from "@/componentes/Consentimientos";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useConsentimientos } from "@/estado/consentimientos";
+import { usePreferencias } from "@/estado/preferencias";
 import { t } from "@/i18n/t";
 import { fechaCorta } from "@/lib/fecha";
 
@@ -17,6 +18,8 @@ import { fechaCorta } from "@/lib/fecha";
 export default function Privacidad() {
   const { nombre, servicio } = useCadenaDeLaApp();
   const { vigente, otorgar, retirar, nutricionBloqueada } = useConsentimientos();
+  const { preferencias, cambiar: cambiarPreferencias } = usePreferencias();
+  const comparte = !!vigente("compartir_entrenador");
   const [aRetirar, setARetirar] = useState<TipoConsentimientoOpcional | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +81,20 @@ export default function Privacidad() {
         })}
       </Lista>
       {nutricionBloqueada ? <Aviso texto={t("privacidad.avisoMenor")} testID="aviso-menor" /> : null}
+
+      {/* C-17 (D4, D5): sin el consentimiento, la preferencia se conserva pero no se aplica. */}
+      <EtiquetaSeccion>{t("privacidad.tusEntrenamientos")}</EtiquetaSeccion>
+      <Lista>
+        <FilaConsentimiento
+          primera
+          titulo={t("privacidad.visiblesPorDefecto")}
+          texto={comparte ? t("privacidad.visiblesPorDefectoTexto") : t("privacidad.visiblesSinConsentimiento")}
+          valor={comparte && preferencias.entrenosVisibles}
+          deshabilitado={!comparte}
+          onCambio={(v) => cambiarPreferencias({ entrenosVisibles: v })}
+          testID="privacidad-entrenos-visibles"
+        />
+      </Lista>
 
       <EtiquetaSeccion>{t("privacidad.documentos")}</EtiquetaSeccion>
       <Lista>

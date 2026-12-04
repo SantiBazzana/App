@@ -32,6 +32,12 @@ export {
   type DistribucionMuscular,
 } from "./entrenamiento/distribucion-muscular";
 export { rachaSemanal, semanaLocal } from "./entrenamiento/racha";
+export {
+  resumenDeEntrenamiento,
+  type DatosResumen,
+  type MusculoTrabajado,
+  type ResumenEntrenamiento,
+} from "./entrenamiento/resumen";
 
 // Rutinas (C-13)
 export {

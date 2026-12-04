@@ -21,6 +21,8 @@ const ejercicioSchema = z.object({
   nombre: z.string(),
   tipo: tipoEjercicioSchema,
   musculoPrimario: musculoSchema,
+  // C-17: para los músculos trabajados del resumen. Un dato guardado antes no lo tiene: lista vacía.
+  musculosSecundarios: z.array(musculoSchema).default([]),
   mediaPath: nulo(z.string()),
 });
 
@@ -115,7 +117,14 @@ export async function guardarEjercicios(ctx: Duenio, ejercicios: readonly Ejerci
   await guardar(
     ctx,
     "ejercicio",
-    ejercicios.map(({ id, nombre, tipo, musculoPrimario, mediaPath }) => ({ id, nombre, tipo, musculoPrimario, mediaPath })),
+    ejercicios.map(({ id, nombre, tipo, musculoPrimario, musculosSecundarios, mediaPath }) => ({
+      id,
+      nombre,
+      tipo,
+      musculoPrimario,
+      musculosSecundarios,
+      mediaPath,
+    })),
   );
 }
 

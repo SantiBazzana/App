@@ -126,7 +126,7 @@ const ej = (id: string, nombre: string, extra: Partial<EjercicioEnRutina> = {}, 
   distanciaObjetivoM: null,
   descansoS: null,
   notas: null,
-  ejercicio: { id, nombre, tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null, borrado: false, ...info },
+  ejercicio: { id, nombre, tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null, borrado: false, ...info },
   ...extra,
 });
 

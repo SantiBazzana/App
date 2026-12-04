@@ -1,3 +1,5 @@
+import * as Haptics from "expo-haptics";
+import { AccessibilityInfo } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { randomUUID } from "node:crypto";
@@ -12,6 +14,7 @@ import DetalleRutina from "@/app/rutinas/[id]/index";
 import LayoutSesion from "@/app/sesion/_layout";
 import ElegirEjerciciosSesion from "@/app/sesion/elegir-ejercicios";
 import PantallaSesion from "@/app/sesion/index";
+import PantallaResumen from "@/app/sesion/resumen";
 import { OfflineProvider } from "@/estado/offline";
 import * as libEjercicios from "@/lib/ejercicios";
 import type { Ejercicio } from "@/lib/ejercicios";
@@ -22,7 +25,7 @@ import { crearBaseLocal, type BaseLocal } from "@/offline/base/base-local";
 import { migrar } from "@/offline/base/migraciones";
 import { abrirMotorSqlJs } from "@/offline/base/motor-sqljs";
 import { guardarAnterior } from "@/offline/cache-anterior";
-import { guardarEjercicios, guardarRutina } from "@/offline/cache-catalogo";
+import { guardarEjercicios, guardarRutina, type EjercicioSinConexion } from "@/offline/cache-catalogo";
 import type { Contexto } from "@/offline/contexto";
 import { servidorFalso } from "@/offline/pruebas/servidor-falso";
 import * as sesionLocal from "@/offline/sesion-local";
@@ -32,10 +35,19 @@ import * as sesionLocal from "@/offline/sesion-local";
 
 // La pestaña de nutrición no importa acá: un reemplazo mínimo.
 const Nutricion = () => null;
+const Privacidad = () => null;
 
 const USUARIO = "a0000000-0000-4000-8000-000000000001";
 const CADENA = "b0000000-0000-4000-8000-000000000001";
-const mockContexto: { unidad: "kg" | "lb"; servicio: "activo" | "suspendido" } = { unidad: "kg", servicio: "activo" };
+const mockContexto: {
+  unidad: "kg" | "lb";
+  servicio: "activo" | "suspendido";
+  entrenosVisibles: boolean;
+  compartir: boolean;
+  consentimientosCargados: boolean;
+  red: boolean;
+  alCambiarRed: ((hay: boolean) => void) | null;
+} = { unidad: "kg", servicio: "activo", entrenosVisibles: false, compartir: false, consentimientosCargados: true, red: false, alCambiarRed: null };
 
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
 jest.mock("@/estado/cadena-de-la-app", () => ({
@@ -54,10 +66,30 @@ jest.mock("@/estado/sesion", () => ({
 }));
 jest.mock("@/estado/preferencias", () => ({
   usePreferencias: () => ({
-    preferencias: { unidadPeso: mockContexto.unidad, tema: "oscuro", escala: 1 },
+    preferencias: { unidadPeso: mockContexto.unidad, tema: "oscuro", escala: 1, entrenosVisibles: mockContexto.entrenosVisibles },
     perfil: { nombre: "Sofía", apellido: null },
     cambiar: () => {},
   }),
+}));
+jest.mock("@/estado/consentimientos", () => {
+  const vigentes = () =>
+    mockContexto.compartir ? [{ tipo: "compartir_entrenador", version: "v1", otorgadoEn: "2026-11-28T10:00:00Z" }] : [];
+  return {
+    useConsentimientos: () => ({
+      legal: mockContexto.consentimientosCargados ? "al-dia" : "cargando",
+      vigentes: vigentes(),
+      nutricionBloqueada: false,
+      vigente: (tipo: string) => vigentes().find((c) => c.tipo === tipo),
+      otorgar: async () => ({ ok: true }),
+      retirar: async () => ({ ok: true }),
+    }),
+  };
+});
+jest.mock("expo-image-picker", () => ({
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  requestMediaLibraryPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///camara/foto.jpg", width: 1200, height: 900 }] })),
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///galeria/foto.jpg", width: 1200, height: 900 }] })),
 }));
 jest.mock("@/lib/rutinas", () => {
   const real = jest.requireActual<typeof import("@/lib/rutinas")>("@/lib/rutinas");
@@ -85,14 +117,14 @@ const ID = {
   dominadas: "f1000000-0000-4000-8000-000000000007",
 } as const;
 
-const GUARDADOS = [
-  { id: ID.banca, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null },
-  { id: ID.sentadilla, nombre: "Sentadilla con barra", tipo: "peso_reps", musculoPrimario: "cuadriceps", mediaPath: null },
-  { id: ID.curl, nombre: "Curl de bíceps", tipo: "peso_reps", musculoPrimario: "biceps", mediaPath: null },
-  { id: ID.plancha, nombre: "Plancha", tipo: "duracion", musculoPrimario: "abdominales", mediaPath: null },
-  { id: ID.cinta, nombre: "Cinta", tipo: "distancia_duracion", musculoPrimario: "cuadriceps", mediaPath: null },
-  { id: ID.dominadas, nombre: "Dominadas", tipo: "reps_peso_corporal", musculoPrimario: "dorsales", mediaPath: null },
-] as const;
+const GUARDADOS: EjercicioSinConexion[] = [
+  { id: ID.banca, nombre: "Press de banca", tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: ["triceps", "hombros"], mediaPath: null },
+  { id: ID.sentadilla, nombre: "Sentadilla con barra", tipo: "peso_reps", musculoPrimario: "cuadriceps", musculosSecundarios: ["gluteos"], mediaPath: null },
+  { id: ID.curl, nombre: "Curl de bíceps", tipo: "peso_reps", musculoPrimario: "biceps", musculosSecundarios: [], mediaPath: null },
+  { id: ID.plancha, nombre: "Plancha", tipo: "duracion", musculoPrimario: "abdominales", musculosSecundarios: [], mediaPath: null },
+  { id: ID.cinta, nombre: "Cinta", tipo: "distancia_duracion", musculoPrimario: "cuadriceps", musculosSecundarios: ["gluteos"], mediaPath: null },
+  { id: ID.dominadas, nombre: "Dominadas", tipo: "reps_peso_corporal", musculoPrimario: "dorsales", musculosSecundarios: ["biceps"], mediaPath: null },
+];
 
 const MANCUERNAS: Ejercicio = {
   id: ID.mancuernas,
@@ -124,7 +156,7 @@ const ej = (id: string, nombre: string, extra: Partial<EjercicioEnRutina> = {}):
   distanciaObjetivoM: null,
   descansoS: null,
   notas: null,
-  ejercicio: { id, nombre, tipo: "peso_reps", musculoPrimario: "pecho", mediaPath: null, borrado: false },
+  ejercicio: { id, nombre, tipo: "peso_reps", musculoPrimario: "pecho", musculosSecundarios: [], mediaPath: null, borrado: false },
   ...extra,
 });
 
@@ -151,10 +183,17 @@ const PIERNAS = rutina("r-piernas", "Piernas", [ej(ID.sentadilla, "Sentadilla co
 
 let ctx: Contexto;
 
+const servidor = servidorFalso();
 const dependencias: DependenciasOffline = {
-  servidor: servidorFalso(),
-  hayRed: async () => false,
-  fuentes: { escucharRed: () => () => undefined, escucharPrimerPlano: () => () => undefined },
+  servidor,
+  hayRed: async () => mockContexto.red,
+  fuentes: {
+    escucharRed: (cb) => {
+      mockContexto.alCambiarRed = cb;
+      return () => undefined;
+    },
+    escucharPrimerPlano: () => () => undefined,
+  },
   rutinas: { listarRutinas: async () => [], obtenerRutinas: async () => [] },
 };
 
@@ -190,6 +229,8 @@ async function abrir(url: string, base: BaseLocal) {
       "sesion/_layout": LayoutSesion,
       "sesion/index": PantallaSesion,
       "sesion/elegir-ejercicios": ElegirEjerciciosSesion,
+      "sesion/resumen": PantallaResumen,
+      privacidad: Privacidad,
     },
     { initialUrl: url },
   );
@@ -231,6 +272,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockContexto.unidad = "kg";
   mockContexto.servicio = "activo";
+  mockContexto.entrenosVisibles = false;
+  mockContexto.compartir = false;
+  mockContexto.consentimientosCargados = true;
+  mockContexto.red = false;
+  mockContexto.alCambiarRed = null;
   mockRutinas.listarRutinas.mockResolvedValue([]);
   mockRutinas.listarCarpetas.mockResolvedValue([]);
   mockRutinas.obtenerRutina.mockImplementation(async (id) => {
@@ -596,7 +642,7 @@ describe("Requirement: Terminar la sesión", () => {
     const dialogo = await screen.findByTestId("dialogo-terminar");
     expect(within(dialogo).getByText(/Quedan 2 sin marcar/)).toBeTruthy();
     await fireEvent.press(within(dialogo).getByTestId("confirmar-terminar"));
-    expect(await screen.findByText("Entrenamiento guardado. Se va a sincronizar cuando haya conexión.")).toBeTruthy();
+    expect(await screen.findByTestId("resumen")).toBeTruthy();
     expect(await sesionLocal.sesionEnCurso(ctx)).toBeNull();
     const filas = await ctx.base.consultar("select estado from entrenamiento_local");
     expect(filas).toEqual([{ estado: "pendiente" }]);
@@ -669,5 +715,197 @@ describe("Requirement: Detalle de la rutina sin conexión", () => {
 afterEach(async () => {
   await act(async () => {
     jest.runOnlyPendingTimers();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// C-17 Resumen al terminar
+// ---------------------------------------------------------------------------
+
+type Ajuste = (e: Awaited<ReturnType<typeof enCurso>>) => Promise<void>;
+
+/** Arma la sesión en la base, la abre, la termina desde la pantalla y espera el resumen. */
+async function terminarCon(plan: sesionLocal.Empezar, ajustar: Ajuste) {
+  const base = await prepararBase();
+  await sesionLocal.empezar(ctx, plan);
+  await ajustar(await enCurso());
+  const id = (await enCurso()).id;
+  await abrir("/sesion", base);
+  await fireEvent.press(await screen.findByTestId("terminar"));
+  await fireEvent.press(within(await screen.findByTestId("dialogo-terminar")).getByTestId("confirmar-terminar"));
+  expect(await screen.findByTestId("resumen")).toBeTruthy();
+  return id;
+}
+
+/** Marca las primeras `n` series de cada ejercicio. */
+const marcarPrimeras = (n: number): Ajuste => async (e) => {
+  for (const ej of e.ejercicios) for (const s of ej.series.slice(0, n)) await sesionLocal.marcarSerie(ctx, s.id, true);
+};
+
+const fila = async (id: string) => (await ctx.base.consultar("select titulo, visible_entrenador, foto_local from entrenamiento_local where id = ?", [id]))[0]!;
+
+describe("Requirement: Resumen al terminar / Qué cuenta en el resumen", () => {
+  it("Resumen sin conexión: duración, volumen, series y músculos", async () => {
+    await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(2));
+    expect(screen.getByTestId("estado-guardado")).toHaveTextContent(/Guardado en el teléfono/);
+    expect(screen.getByTestId("metrica-volumen")).toHaveTextContent(/800 kg$/);
+    expect(screen.getByTestId("metrica-series")).toHaveTextContent(/\D2$/);
+    expect(screen.getByTestId("metrica-duracion")).toHaveTextContent(/\d+ min/);
+    expect(screen.getByTestId("musculo-pecho")).toHaveTextContent(/\D2$/);
+    expect(screen.getByTestId("musculo-triceps")).toHaveTextContent(/\D1$/);
+    expect(screen.getByText(/Los récords se calculan al sincronizar/)).toBeTruthy();
+  });
+
+  it("Calentamiento y series sin marcar no cuentan", async () => {
+    const seis = { ...banca, seriesObjetivo: 6 };
+    await terminarCon({ titulo: "Torso", ejercicios: [seis] }, async (e) => {
+      const s = e.ejercicios[0]!.series;
+      for (const [i, serie] of s.entries()) {
+        const calentamiento = i < 2;
+        await sesionLocal.editarSerie(ctx, serie.id, calentamiento ? { tipoSerie: "calentamiento", pesoKg: 40, reps: 10 } : { pesoKg: 80, reps: 8 });
+        if (i < 5) await sesionLocal.marcarSerie(ctx, serie.id, true);
+      }
+    });
+    expect(screen.getByTestId("metrica-volumen")).toHaveTextContent(/1.920 kg$/);
+    expect(screen.getByTestId("metrica-series")).toHaveTextContent(/\D3$/);
+  });
+
+  it("Volumen en libras, sin cambiar lo guardado", async () => {
+    mockContexto.unidad = "lb";
+    await terminarCon({ titulo: "Torso", ejercicios: [{ ...banca, seriesObjetivo: 3, pesoObjetivoKg: 80, repsObjetivo: 8 }] }, marcarPrimeras(3));
+    expect(screen.getByTestId("metrica-volumen")).toHaveTextContent(/4.233 lb$/);
+  });
+
+  it("Series con peso corporal sin peso registrado: no suman y se aclara", async () => {
+    const dominadas: sesionLocal.EjercicioParaEmpezar = { ejercicioId: ID.dominadas, tipoEjercicio: "reps_peso_corporal", seriesObjetivo: 3, repsObjetivo: 8 };
+    await terminarCon({ titulo: "Espalda", ejercicios: [dominadas, banca] }, marcarPrimeras(3));
+    expect(screen.getByTestId("metrica-volumen")).toHaveTextContent(/1.200 kg$/);
+    expect(screen.getByText("Las series con peso corporal (3) no suman volumen hasta que registres tu peso corporal.")).toBeTruthy();
+  });
+});
+
+describe("Requirement: Título y foto del entrenamiento", () => {
+  it("Cambiar el título: se guarda al terminar de escribir", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    const campo = screen.getByTestId("titulo-resumen");
+    await fireEvent.changeText(campo, "Piernas pesado");
+    await fireEvent(screen.getByTestId("titulo-resumen"), "endEditing");
+    await enLaBase(async () => expect((await fila(id)).titulo).toBe("Piernas pesado"));
+  });
+
+  it("Foto sin conexión: se ve en el resumen y queda pendiente de subir", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    await fireEvent.press(screen.getByTestId("agregar-foto"));
+    await fireEvent.press(await screen.findByText("Elegir de la galería"));
+    await enLaBase(async () => expect((await fila(id)).foto_local).toBe("file:///galeria/foto.jpg"));
+    expect(await screen.findByTestId("foto-pendiente")).toBeTruthy();
+  });
+
+  it("Quitar la foto", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    await fireEvent.press(screen.getByTestId("agregar-foto"));
+    await fireEvent.press(await screen.findByText("Sacar una foto"));
+    await enLaBase(async () => expect((await fila(id)).foto_local).toBe("file:///camara/foto.jpg"));
+    await fireEvent.press(await screen.findByTestId("quitar-foto"));
+    await enLaBase(async () => expect((await fila(id)).foto_local).toBeNull());
+  });
+});
+
+describe("Requirement: Visibilidad para el entrenador", () => {
+  it("Privado por defecto con el consentimiento y sin la preferencia", async () => {
+    mockContexto.compartir = true;
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    const control = screen.getByTestId("visible-entrenador");
+    expect(control.props.value).toBe(false);
+    expect(control.props.disabled).toBe(false);
+    expect((await fila(id)).visible_entrenador).toBe(0);
+  });
+
+  it("Visible por la preferencia (también al terminar, en la base)", async () => {
+    mockContexto.compartir = true;
+    mockContexto.entrenosVisibles = true;
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    expect(screen.getByTestId("visible-entrenador").props.value).toBe(true);
+    expect(screen.getByText("Empezó visible porque así lo elegiste en Privacidad.")).toBeTruthy();
+    expect((await fila(id)).visible_entrenador).toBe(1);
+  });
+
+  it("Sin consentimiento: no se activa, explica y lleva a Privacidad", async () => {
+    mockContexto.entrenosVisibles = true;
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    const control = screen.getByTestId("visible-entrenador");
+    expect(control.props.disabled).toBe(true);
+    expect(control.props.value).toBe(false);
+    expect((await fila(id)).visible_entrenador).toBe(0);
+    expect(screen.getByText(/primero activá "Compartir con mi entrenador" en Privacidad/)).toBeTruthy();
+    await fireEvent.press(screen.getByText("Ir a Privacidad"));
+    await waitFor(() => expect(screen).toHavePathname("/privacidad"));
+  });
+
+  it("Consentimientos sin cargar: privado", async () => {
+    mockContexto.compartir = true;
+    mockContexto.entrenosVisibles = true;
+    mockContexto.consentimientosCargados = false;
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    expect((await fila(id)).visible_entrenador).toBe(0);
+  });
+
+  it("Cambiar la visibilidad en el resumen", async () => {
+    mockContexto.compartir = true;
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    await fireEvent(screen.getByTestId("visible-entrenador"), "valueChange", true);
+    await enLaBase(async () => expect((await fila(id)).visible_entrenador).toBe(1));
+  });
+});
+
+describe("Requirement: Salir del resumen", () => {
+  it("Listo: vuelve y la barra de sesión en curso ya no se ve", async () => {
+    await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    await fireEvent.press(screen.getByTestId("listo-resumen"));
+    await waitFor(() => expect(screen.queryByTestId("resumen")).toBeNull());
+    expect(screen.queryByTestId("barra-sesion-en-curso")).toBeNull();
+  });
+
+  it("Un entrenamiento que ya no está en el teléfono: vuelve al inicio en vez de quedarse cargando", async () => {
+    const base = await prepararBase();
+    await abrir("/sesion/resumen?id=no-existe", base);
+    await waitFor(() => expect(screen).toHavePathname("/inicio"));
+  });
+});
+
+describe("Requirement: Récords nuevos confirmados por el servidor / Celebración", () => {
+  /** Vuelve la conexión con el resumen abierto: el servidor confirma `records`. */
+  async function volverLaRed(id: string, records: { ejercicioId: string; tipoRecord: string; valor: number; serieId: string }[]) {
+    servidor.records.set(id, records);
+    mockContexto.red = true;
+    await act(async () => {
+      mockContexto.alCambiarRed?.(true);
+    });
+    await enLaBase(async () => expect((await sesionLocal.leerEntrenamiento(ctx, id)).estado).toBe("sincronizado"));
+  }
+
+  it("Récord confirmado al sincronizar con el resumen abierto, celebrado una vez", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    const serieId = (await sesionLocal.leerEntrenamiento(ctx, id)).ejercicios[0]!.series[0]!.id;
+    await volverLaRed(id, [{ ejercicioId: ID.banca, tipoRecord: "mayor_peso", valor: 40, serieId }]);
+    expect(await screen.findByText("¡Superaste tus marcas!")).toBeTruthy();
+    expect(screen.getByTestId(`record-${ID.banca}-mayor_peso`)).toHaveTextContent(/Press de banca.*Mayor peso.*40 kg/);
+    expect(screen.getByTestId("metrica-records")).toHaveTextContent(/\D1$/);
+    await waitFor(() => expect(jest.mocked(Haptics.notificationAsync)).toHaveBeenCalledTimes(1));
+  });
+
+  it("Sin récords: lo dice", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    await volverLaRed(id, []);
+    expect(await screen.findByText(/Esta vez no hubo récords/)).toBeTruthy();
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+
+  it("Reducir movimiento: el récord se destaca sin animación", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    const serieId = (await sesionLocal.leerEntrenamiento(ctx, id)).ejercicios[0]!.series[0]!.id;
+    await volverLaRed(id, [{ ejercicioId: ID.banca, tipoRecord: "mayor_peso", valor: 40, serieId }]);
+    expect(await screen.findByTestId("records-sin-movimiento")).toBeTruthy();
   });
 });
