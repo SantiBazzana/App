@@ -85,7 +85,7 @@
 
 - [x] 4.1 `tools/crear-gimnasio.ts` y el script raíz `tools:crear-gimnasio`. Test con credenciales de Jefe que deben dar `SIN_PERMISO`.
 - [x] 4.2 `apps/mobile/clientes/ALTA_DE_CLIENTE.md` (checklist de DD-13)
-- [ ] 4.3 `.env.example` (pendiente: el agente no tiene permiso para leer ni editar `.env*`; el bloque a pegar está en el informe del apply):
+- [x] 4.3 `.env.example` (lo completó el usuario, porque el agente no tiene permiso sobre `.env*`):
   - `SUPABASE_SERVICE_ROLE_KEY`, `MAIL_PROVEEDOR`, `RESEND_API_KEY`, `MAIL_REMITENTE`, `NEXT_PUBLIC_SITIO_URL`, `SUPERADMIN_EMAIL` y `SUPERADMIN_CLAVE`, todos vacíos;
   - cómo marcar a un superadmin por SQL.
 - [x] 4.4 KB:
