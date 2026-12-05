@@ -192,7 +192,7 @@ Cambios respecto del plan aprobado. Ninguno cambia el alcance ni las reglas de a
 
 ## Migration Plan
 
-1. Tests pgTAP en rojo (`310_plataforma.test.sql`, `320_alta_masiva.test.sql`):
+1. Tests pgTAP en rojo (`340_plataforma.test.sql`, `350_alta_masiva.test.sql`):
    - `SIN_PERMISO` para jefe, admin de sede, entrenador y socio en cada RPC nueva y en las de plataforma;
    - `anon` sin ejecución;
    - RLS de `accion_plataforma` y `lote_alta` entre cadenas y roles;

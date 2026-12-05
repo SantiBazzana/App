@@ -162,35 +162,42 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 ### foto_progreso
 - `id`, `usuario_id`, `fecha`, `storage_path`, `nota`. Bucket privado.
 
+> Implementado en C-20 (`supabase/migrations/20261213120000_nutricion.sql`). Todas las tablas personales de nutrición llevan `usuario_id` y `gimnasio_id` (DD-13). RLS: solo el titular, con membresía de socio activa en esa cadena y el consentimiento `registro_nutricional` vigente; escribe además con la cadena activa. Retirar el consentimiento corta el acceso sin borrar nada. Nadie más lee datos personales de nutrición: ni entrenador, ni admin, ni jefe, ni superadmin, ni profesional (este último llega en F2, C-33).
+
 ### meta_nutricional
-- `id`, `usuario_id`, `vigente_desde`, `tipo_dia` (`entreno | descanso | todos`), `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `agua_ml`, `origen` (`calculada | manual | profesional`), `editada_por`, `parametros` (jsonb: sexo, edad, altura, peso, actividad, objetivo).
+- `id`, `usuario_id`, `gimnasio_id`, `vigente_desde`, `tipo_dia` (`entreno | descanso | todos`), `kcal` (500–10 000), `proteinas_g`, `carbohidratos_g`, `grasas_g`, `agua_ml`, `objetivo` (`bajar_grasa | mantener | ganar_musculo`, obligatorio), `origen` (`calculada | manual | profesional`), `editada_por` (lo completa la base), `parametros` (jsonb: sexo, edad, altura, peso, actividad).
+- Único `(usuario_id, gimnasio_id, tipo_dia, vigente_desde)`. El socio no guarda origen `profesional` en F1.
+- RN-NU-08 en la base: "bajar grasa" se rechaza para menores de 18 según `perfil_cadena.fecha_nacimiento` (`OBJETIVO_NO_PERMITIDO_MENOR`) y sin fecha de nacimiento (`FALTA_FECHA_NACIMIENTO`). La autorización del tutor no lo habilita.
 
 ### alimento
-- `id`, `ambito` (`global | personal`), `usuario_id`, `nombre`, `marca`, `categoria` (enum), `kcal_100g`, `proteinas_100g`, `carbohidratos_100g`, `grasas_100g`, `fibra_100g`, `azucares_100g`, `sodio_mg_100g`, `fuente` (`argenfoods | usda | open_food_facts | usuario | plataforma`), `fuente_ref` (id en la fuente), `codigo_barras`, `verificado bool`.
-- Índices: trigram + `unaccent` sobre `nombre`, `codigo_barras`.
+- `id`, `ambito` (`global | personal`), `usuario_id` y `gimnasio_id` (solo personal), `nombre`, `marca`, `categoria` (enum de 16, ver `CATEGORIAS_ALIMENTO`), `kcal_100g`, `proteinas_100g`, `carbohidratos_100g`, `grasas_100g`, `fibra_100g`, `azucares_100g`, `sodio_mg_100g`, `fuente` (`argenfoods | usda | open_food_facts | usuario | plataforma`), `fuente_ref` (id en la fuente), `codigo_barras` (8–14 dígitos, no único), `verificado bool` (solo global), `borrado_en`.
+- Global: lo lee cualquiera con sesión y lo escribe el superadmin (o el importador). Personal: `fuente = 'usuario'`, del socio en su cadena.
+- Índices: trigram sobre `privado.normalizar(nombre)` (sin acentos ni mayúsculas), `codigo_barras`, único `(fuente, fuente_ref)`.
 
 ### porcion_alimento
-- `id`, `alimento_id`, `nombre` (`unidad | rodaja | cucharada | taza | plato | presa | ...`), `gramos`.
+- `id`, `alimento_id`, `nombre` (`unidad | rodaja | cucharada | taza | plato | presa | ...`, único por alimento sin acentos), `gramos`. Mismos permisos que su alimento.
 
 ### receta / ingrediente_receta
-- `receta`: `id`, `usuario_id`, `nombre`, `porciones`, totales calculados por porción.
-- `ingrediente_receta`: `receta_id`, `alimento_id`, `gramos`.
+- `receta`: `id`, `usuario_id`, `gimnasio_id`, `nombre`, `porciones` (1–100), y por porción `gramos_porcion`, `kcal_porcion`, `proteinas_porcion_g`, `carbohidratos_porcion_g`, `grasas_porcion_g` (los mantiene la base al cambiar ingredientes o porciones), `borrado_en`.
+- `ingrediente_receta`: `id`, `receta_id`, `alimento_id`, `gramos` (hasta 50 por receta).
 
 ### comida_guardada
-- `id`, `usuario_id`, `nombre`, `items` (jsonb con alimento/receta + gramos).
+- `id`, `usuario_id`, `gimnasio_id`, `nombre`, `items` (jsonb, 1 a 50: `{alimentoId, gramos}`, `{alimentoId, porcionId, cantidadPorciones}` o `{recetaId, cantidadPorciones}`; lo valida la base).
 
 ### registro_comida
-- `id`, `usuario_id`, `fecha_local` (date), `momento` (`desayuno | almuerzo | merienda | cena | colacion` o personalizado), `hora`, `nota`, `carga_rapida_kcal` (nullable, para la carga rápida sin detalle), `borrado_en`.
+- `id`, `usuario_id`, `gimnasio_id`, `fecha_local` (date, entre 2000-01-01 y mañana), `momento` (`desayuno | almuerzo | merienda | cena | colacion`), `momento_nombre` (nombre propio opcional), `hora_local`, `nota`, `borrado_en`.
 
 ### item_registro_comida
-- `id`, `registro_id`, `alimento_id` o `receta_id`, `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g` (se congela al guardar para que el historial no cambie si se corrige el alimento), `origen` (`manual | ia | rapida | copia`), `confianza_ia` (nullable).
+- `id`, `registro_id`, `alimento_id` o `receta_id` (o ninguno), `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `nombre`, `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `origen` (`manual | ia | rapida | copia`), `confianza_ia` (nullable).
+- Con alimento o receta, la base calcula y congela el snapshot al guardar e ignora lo que mande el teléfono; corregir el alimento después no cambia el historial (RN-NU-06).
+- La **carga rápida** es un ítem sin alimento ni receta, con `origen = 'rapida'`, nombre y kcal. Los ítems `ia` los crea el servicio de análisis (C-27), no el teléfono.
 
 ### foto_comida / analisis_ia
 - `foto_comida`: `id`, `usuario_id`, `registro_id`, `storage_path`, `tomada_en`.
 - `analisis_ia`: `id`, `foto_id`, `estado` (`pendiente | ok | error | reintentando`), `modelo`, `respuesta_json`, `intentos`, `costo_estimado`, `creado_en`. Sirve para cuota diaria, auditoría y reintentos.
 
 ### registro_agua
-- `id`, `usuario_id`, `fecha_local`, `ml`.
+- `id`, `usuario_id`, `gimnasio_id`, `fecha_local`, `ml` (1–5 000).
 
 ### consentimiento
 - `id`, `usuario_id`, `gimnasio_id` (cada consentimiento vale solo en su cadena, DD-13; C-06), `tipo` (`registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`), `version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`.

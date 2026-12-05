@@ -10,7 +10,7 @@
 
 ## 1. Base de datos (pgTAP primero)
 
-- [x] 1.1 `supabase/tests/310_plataforma.test.sql` en rojo, con estos casos:
+- [x] 1.1 `supabase/tests/340_plataforma.test.sql` en rojo, con estos casos:
   - `SIN_PERMISO` para jefe, admin de sede, entrenador y socio en cada RPC nueva y en las de plataforma;
   - `anon` sin ejecución;
   - RLS de `accion_plataforma` (solo la lee el superadmin y nadie la escribe ni la borra);
@@ -19,7 +19,7 @@
   - `usuario_por_email`;
   - revocar, reabrir sede y cambiar plan y marca;
   - políticas del bucket `marcas`.
-- [x] 1.2 `supabase/tests/320_alta_masiva.test.sql` en rojo, con estos casos:
+- [x] 1.2 `supabase/tests/350_alta_masiva.test.sql` en rojo, con estos casos:
   - lote con duplicados (`YA_ES_SOCIO`, `YA_INVITADO`);
   - sede de otra cadena o cerrada;
   - vencimiento a 30 días;

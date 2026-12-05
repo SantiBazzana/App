@@ -338,3 +338,29 @@ select d, n, t::public.tipo_serie, p, r, s, e, true, i.inicio + make_interval(mi
 select privado.recalcular_entrenamiento(id) from public.entrenamiento where id::text like 'f6000000-%';
 select privado.recalcular_records('a0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000001',
   array(select distinct ejercicio_id from public.ejercicio_de_entrenamiento where id::text like 'f6000000-%'));
+
+-- ---------------------------------------------------------------------------
+-- Nutrición (C-20): unos pocos alimentos genéricos de la plataforma con porciones caseras,
+-- para desarrollar C-22 y C-23 antes del importador (C-21). Valores aproximados por 100 g.
+-- Sin datos de nutrición de socios.
+-- ---------------------------------------------------------------------------
+insert into public.alimento (id, ambito, nombre, categoria, kcal_100g, proteinas_100g, carbohidratos_100g, grasas_100g,
+                             fibra_100g, fuente, verificado)
+values
+  ('f7000000-0000-4000-8000-000000000001', 'global', 'Arroz blanco cocido', 'cereales_y_derivados', 130, 2.7, 28, 0.3, 0.4, 'plataforma', true),
+  ('f7000000-0000-4000-8000-000000000002', 'global', 'Pechuga de pollo a la plancha', 'carnes', 165, 31, 0, 3.6, 0, 'plataforma', true),
+  ('f7000000-0000-4000-8000-000000000003', 'global', 'Banana', 'frutas', 89, 1.1, 23, 0.3, 2.6, 'plataforma', true),
+  ('f7000000-0000-4000-8000-000000000004', 'global', 'Leche entera', 'lacteos', 61, 3.2, 4.8, 3.3, 0, 'plataforma', true),
+  ('f7000000-0000-4000-8000-000000000005', 'global', 'Pan francés', 'cereales_y_derivados', 270, 9, 55, 1.5, 2.5, 'plataforma', true),
+  ('f7000000-0000-4000-8000-000000000006', 'global', 'Huevo duro', 'huevos', 155, 13, 1.1, 11, 0, 'plataforma', true);
+
+insert into public.porcion_alimento (alimento_id, nombre, gramos)
+values
+  ('f7000000-0000-4000-8000-000000000001', 'taza', 160),
+  ('f7000000-0000-4000-8000-000000000001', 'plato', 250),
+  ('f7000000-0000-4000-8000-000000000002', 'unidad', 150),
+  ('f7000000-0000-4000-8000-000000000003', 'unidad', 120),
+  ('f7000000-0000-4000-8000-000000000004', 'taza', 240),
+  ('f7000000-0000-4000-8000-000000000005', 'unidad', 60),
+  ('f7000000-0000-4000-8000-000000000005', 'rodaja', 25),
+  ('f7000000-0000-4000-8000-000000000006', 'unidad', 50);

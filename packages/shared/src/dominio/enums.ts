@@ -126,6 +126,52 @@ export const MOMENTOS_COMIDA = ["desayuno", "almuerzo", "merienda", "cena", "col
 export type MomentoComida = (typeof MOMENTOS_COMIDA)[number];
 export const momentoComidaSchema = z.enum(MOMENTOS_COMIDA);
 
+/** C-20: alimento del catálogo global o personal del socio. */
+export const AMBITOS_ALIMENTO = ["global", "personal"] as const;
+export type AmbitoAlimento = (typeof AMBITOS_ALIMENTO)[number];
+export const ambitoAlimentoSchema = z.enum(AMBITOS_ALIMENTO);
+
+/** RN-AL-02: de dónde sale cada alimento. */
+export const FUENTES_ALIMENTO = ["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"] as const;
+export type FuenteAlimento = (typeof FUENTES_ALIMENTO)[number];
+export const fuenteAlimentoSchema = z.enum(FUENTES_ALIMENTO);
+
+/** C-20 (design D1): C-21 mapea las categorías de ARGENFOODS y USDA a esta lista. */
+export const CATEGORIAS_ALIMENTO = [
+  "lacteos",
+  "carnes",
+  "pescados_y_mariscos",
+  "huevos",
+  "cereales_y_derivados",
+  "legumbres",
+  "verduras",
+  "frutas",
+  "frutos_secos_y_semillas",
+  "grasas_y_aceites",
+  "azucares_y_dulces",
+  "bebidas",
+  "comidas_preparadas",
+  "snacks",
+  "suplementos",
+  "otros",
+] as const;
+export type CategoriaAlimento = (typeof CATEGORIAS_ALIMENTO)[number];
+export const categoriaAlimentoSchema = z.enum(CATEGORIAS_ALIMENTO);
+
+/** US-050: metas distintas para días de entrenamiento y de descanso. */
+export const TIPOS_DIA = ["entreno", "descanso", "todos"] as const;
+export type TipoDia = (typeof TIPOS_DIA)[number];
+export const tipoDiaSchema = z.enum(TIPOS_DIA);
+
+export const ORIGENES_META = ["calculada", "manual", "profesional"] as const;
+export type OrigenMeta = (typeof ORIGENES_META)[number];
+export const origenMetaSchema = z.enum(ORIGENES_META);
+
+/** RN-NU-05 y RN-NU-07: cómo se cargó cada ítem de una comida. */
+export const ORIGENES_ITEM_COMIDA = ["manual", "ia", "rapida", "copia"] as const;
+export type OrigenItemComida = (typeof ORIGENES_ITEM_COMIDA)[number];
+export const origenItemComidaSchema = z.enum(ORIGENES_ITEM_COMIDA);
+
 export const OBJETIVOS = ["bajar_grasa", "mantener", "ganar_musculo"] as const;
 export type Objetivo = (typeof OBJETIVOS)[number];
 export const objetivoSchema = z.enum(OBJETIVOS);

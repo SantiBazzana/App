@@ -573,7 +573,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 > La rama de nutrición (C-20 a C-24) arranca apenas están los consentimientos (C-06) y corre en paralelo con la rama de entrenamiento. En F1 la nutrición funciona solo online (PA-06 resuelto como supuesto).
 
 ### [C-20] `db-nutricion-alimentos-rls`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-05, archivado en `openspec/changes/archive/2026-12-05-c-20-db-nutricion-alimentos-rls/`). Migración `20261213120000_nutricion.sql` con 9 tablas. RLS: solo el titular, con membresía de socio y consentimiento `registro_nutricional` vigente. Snapshot calculado por la base. La carga rápida es un ítem `rapida`. "Bajar grasa" bloqueado para menores y sin fecha de nacimiento. Tests pgTAP 310, 320 y 330.
 - **Scope**:
   - Migración 005: `meta_nutricional`, `alimento` (ámbito global/personal, fuente, `verificado`), `porcion_alimento`, `receta`, `ingrediente_receta`, `comida_guardada`, `registro_comida`, `item_registro_comida` (snapshot de macros congelado), `registro_agua`.
   - RLS: todo lo personal solo del propio socio y condicionado a consentimiento `registro_nutricional` vigente; **el admin del gimnasio y el superadmin nunca leen registros de comida** (RN-GI-04, soporte solo por PA-15).
