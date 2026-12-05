@@ -31,7 +31,28 @@ export {
   PESO_MUSCULO_SECUNDARIO,
   type DistribucionMuscular,
 } from "./entrenamiento/distribucion-muscular";
-export { rachaSemanal, semanaLocal } from "./entrenamiento/racha";
+export { fechaDeDia, fechaLocal, lunesDeSemana, rachaSemanal, semanaLocal } from "./entrenamiento/racha";
+export {
+  diasEntrenados,
+  entrenamientoParaProgreso,
+  mejorSerie,
+  metricasDeSesion,
+  metricasPorSemana,
+  nivelMuscular,
+  repeticionesDeEntrenamiento,
+  semanasDelPeriodo,
+  seriesQueCuentan,
+  UMBRALES_NIVEL_MUSCULAR,
+  type EntrenamientoLocalParaProgreso,
+  type EntrenamientoParaProgreso,
+  type EntrenamientoParaSemana,
+  type MejorSerie,
+  type MetricasDeSemana,
+  type MetricasDeSesion,
+  type NivelMuscular,
+  type SemanaDelPeriodo,
+  type SesionDeEjercicio,
+} from "./entrenamiento/progreso";
 export {
   resumenDeEntrenamiento,
   type DatosResumen,

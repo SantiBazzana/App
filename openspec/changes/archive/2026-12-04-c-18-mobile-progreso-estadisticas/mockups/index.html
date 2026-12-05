@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-18 · Progreso y estadísticas</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .tbd { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); white-space: nowrap; }
+  .alt { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-info-soft); color: var(--color-info); white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; }
+  .navbar .sp { width: 72px; }
+  .gymname { margin: 0; font-size: var(--text-xs); color: var(--brand-accent-text); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding-top: var(--space-2); }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-sm { min-height: 40px; font-size: var(--text-sm); width: auto; padding: 0 var(--space-4); }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); background: none; border: 0; padding: 0; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .card h4 { margin: 0; font-size: var(--text-md); font-weight: 700; }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.info { background: var(--color-info-soft); border-left-color: var(--color-info); }
+  .banner.err { background: var(--color-danger-soft); border-left-color: var(--color-danger); }
+  .banner b { display: block; }
+  .banner .btn { margin-top: var(--space-2); }
+
+  /* Datos */
+  .trio { display: flex; gap: var(--space-2); }
+  .trio > div { flex: 1; min-width: 0; }
+  .trio b { display: block; font-size: var(--text-xl); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .trio small { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); flex: none; }
+  .stats.three { grid-template-columns: 1fr 1fr 1fr; }
+  .stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3); min-width: 0; }
+  .stat small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .stat b { font-size: var(--text-xl); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .stat b span { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); margin-left: 2px; }
+  .stat .streak { color: var(--brand-accent-text); }
+  .stat.acc { background: var(--brand-accent-soft); border-color: var(--brand-accent); }
+  .stat.acc b, .stat.acc small { color: var(--brand-accent-text); }
+  .stats.three .stat b { font-size: var(--text-lg); }
+
+  /* Segmentados */
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .seg button { flex: 1; min-height: 36px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); padding: 0 var(--space-2); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+  .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--color-border); background: none; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+  .chip[aria-pressed="true"] { background: var(--brand-accent-soft); border-color: var(--brand-accent); color: var(--brand-accent-text); }
+
+  /* Gráficos */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid-l { stroke: var(--color-border); stroke-width: 1; }
+  .chart .axis { fill: var(--color-text-subtle); font-size: 9px; font-family: var(--font-sans); }
+  .chart .bar { fill: var(--color-surface-3); }
+  .chart .bar.on { fill: var(--brand-accent); }
+  .chart .line { fill: none; stroke: var(--brand-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .area { fill: var(--brand-accent-soft); }
+  .chart .dot { fill: var(--color-surface); stroke: var(--brand-accent); stroke-width: 2; }
+  .chart .dot.rec { fill: var(--brand-accent); }
+  .chart .tip { fill: var(--color-text); font-size: 10px; font-weight: 700; font-family: var(--font-sans); }
+  .totals { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .totals b { color: var(--color-text); }
+
+  /* Calendario */
+  .calhead { display: flex; align-items: center; justify-content: space-between; }
+  .calhead b { font-size: var(--text-md); }
+  .iconbtn { width: var(--touch-min); height: var(--touch-min); display: grid; place-items: center; border: 0; background: none; color: var(--color-text-muted); border-radius: var(--radius-md); }
+  .iconbtn[disabled] { opacity: .35; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal .dow { font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; padding-bottom: 4px; }
+  .cal .d { height: 38px; display: grid; place-items: center; font-size: var(--text-sm); border-radius: 50%; width: 38px; margin: 0 auto; border: 2px solid transparent; position: relative; }
+  .cal .d.out { color: var(--color-text-subtle); opacity: .4; }
+  .cal .d.tr { background: var(--brand-accent); color: var(--brand-on-accent); font-weight: 700; }
+  .cal .d.today { border-color: var(--color-text-muted); }
+  .cal .d.sel { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--brand-accent-text); }
+  .cal .d.two::after { content: ""; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--brand-on-accent); }
+  .legend { display: flex; gap: var(--space-4); font-size: var(--text-xs); color: var(--color-text-muted); align-items: center; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; }
+
+  /* Listas */
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; flex: none; }
+  .lrow { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
+  .lrow:first-child { border-top: 0; }
+  .lrow .grow { flex: 1; min-width: 0; }
+  .lrow b { display: block; font-weight: 600; }
+  .lrow small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .lrow .val { font-weight: 700; white-space: nowrap; }
+  .chev { color: var(--color-text-subtle); }
+  .thumb { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-surface-2); display: grid; place-items: center; color: var(--color-text-subtle); flex: none; }
+  .trophy { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent-soft); color: var(--brand-accent-text); flex: none; }
+
+  /* Mapa muscular */
+  .bodies { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .bodies figure, .bodies div.b { width: auto; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .bodies small { font-size: var(--text-xs); color: var(--color-text-subtle); }
+  svg.body { width: 100%; max-width: 150px; height: auto; }
+  svg.body .n { fill: var(--color-surface-2); stroke: var(--color-border-strong); stroke-width: .8; }
+  svg.body [data-m] { stroke: var(--color-bg); stroke-width: 1; }
+  .l0 { fill: var(--color-surface-3); background: var(--color-surface-3); }
+  .l1 { fill: color-mix(in srgb, var(--brand-accent) 30%, var(--color-surface-3)); background: color-mix(in srgb, var(--brand-accent) 30%, var(--color-surface-3)); }
+  .l2 { fill: color-mix(in srgb, var(--brand-accent) 55%, var(--color-surface-3)); background: color-mix(in srgb, var(--brand-accent) 55%, var(--color-surface-3)); }
+  .l3 { fill: color-mix(in srgb, var(--brand-accent) 80%, var(--color-surface-3)); background: color-mix(in srgb, var(--brand-accent) 80%, var(--color-surface-3)); }
+  .l4 { fill: var(--brand-accent); background: var(--brand-accent); }
+  .scale { display: flex; gap: 4px; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .scale i { width: 22px; height: 10px; border-radius: 3px; display: inline-block; }
+  .mus { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: var(--space-2); font-size: var(--text-sm); min-height: 28px; }
+  .mus i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .mus .n { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .mus2 { display: grid; grid-template-columns: 96px 1fr 36px; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+  .mus2 .bar { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; }
+  .mus2 .bar i { display: block; height: 100%; background: var(--brand-accent); border-radius: inherit; }
+  .mus2 .n { text-align: right; color: var(--color-text-muted); }
+  .weeknav { display: flex; align-items: center; justify-content: space-between; margin: -8px -8px 0; }
+  .weeknav span { font-size: var(--text-sm); font-weight: 600; }
+
+  /* Ficha */
+  .media { height: 120px; border-radius: var(--radius-lg); background: var(--color-surface-2); display: grid; place-items: center; color: var(--color-text-subtle); flex: none; }
+  .tag { font-size: var(--text-xs); font-weight: 600; padding: 4px 10px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .tag.acc { background: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: transparent; }
+  .sess { display: flex; flex-direction: column; gap: 4px; padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+  .sess:first-of-type { border-top: 0; padding-top: 0; }
+  .sess .h { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+  .sess .h b { font-weight: 600; }
+  .sess .h small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .sets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sets span { font-size: var(--text-xs); padding: 3px 8px; border-radius: var(--radius-sm); background: var(--color-surface-2); font-variant-numeric: tabular-nums; }
+  .sets span.best { background: var(--brand-accent-soft); color: var(--brand-accent-text); font-weight: 700; }
+
+  /* Vacío y esqueleto */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); }
+  .empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .empty h3 { margin: 0; font-size: var(--text-lg); }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .sk { background: var(--color-surface-2); border-radius: var(--radius-md); }
+
+  /* Pestañas */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tabbar.five { grid-template-columns: repeat(5, 1fr); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-width: 0; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10M10 5.5A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2 8.3M3 3l18 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h0"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-18 · Progreso y estadísticas</h1>
+      <p class="meta">Mockup para aprobar · design system rev. 1 · Muestra las opciones recomendadas de <code>design.md</code>: progreso desde Inicio (D1-A), mejor serie por 1RM (D5-A), gráficos propios (D6-A) y cuerpo estilizado (D7-A). Las pantallas <span class="alt">Alternativa</span> son para comparar. Datos ficticios. Hoy: viernes 4/12/2026.</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <h2 class="section-title">Inicio y Progreso</h2>
+
+    <!-- 1 Inicio -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <div><h2 class="bigtitle">Hola, Lucía</h2><p class="sub">Viernes 4 de diciembre</p></div>
+          <div class="card">
+            <h3>Esta semana <button class="link">Ver progreso<svg class="i sm"><use href="#i-chev"/></svg></button></h3>
+            <div class="trio">
+              <div><b class="num">2</b><small>Entrenamientos</small></div>
+              <div><b class="num" style="color:var(--brand-accent-text)">10</b><small>Semanas de racha</small></div>
+              <div><b class="num">9.850 kg</b><small>Volumen</small></div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg"><svg class="i sm"><use href="#i-play"/></svg>Empezar entrenamiento</button>
+        </div>
+        <nav class="tabbar">
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>1. Inicio</b> · "Esta semana" con datos reales; "Ver progreso" abre Progreso (D1-A)</figcaption>
+    </figure>
+
+    <!-- 2 Progreso arriba -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="stats">
+            <div class="stat"><small>Entrenamientos</small><b class="num">36</b></div>
+            <div class="stat acc"><small>Racha</small><b class="num">10<span>semanas</span></b></div>
+          </div>
+          <div class="card">
+            <div class="seg" role="group" aria-label="Métrica"><button aria-pressed="false">Duración</button><button aria-pressed="true">Volumen</button><button aria-pressed="false">Repeticiones</button></div>
+            <div class="chips"><button class="chip" aria-pressed="true">3 meses</button><button class="chip" aria-pressed="false">6 meses</button><button class="chip" aria-pressed="false">1 año</button></div>
+            <svg class="chart" id="weekly" viewBox="0 0 320 170" role="img" aria-label="Volumen por semana, últimas 13 semanas. Total 102.050 kg, promedio 7.850 kg por semana."></svg>
+            <div class="totals"><span>Total <b class="num">102.050 kg</b></span><span>Promedio <b class="num">7.850 kg</b>/sem</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>2. Progreso</b> · totales, racha y gráfico semanal (Volumen, 3 meses por defecto)</figcaption>
+    </figure>
+
+    <!-- 3 Calendario -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Calendario</h3>
+            <div class="calhead"><button class="iconbtn" aria-label="Mes anterior"><svg class="i"><use href="#i-back"/></svg></button><b>Noviembre 2026</b><button class="iconbtn" aria-label="Mes siguiente"><svg class="i"><use href="#i-chev"/></svg></button></div>
+            <div class="cal" id="cal-nov"></div>
+            <div class="legend"><span><i style="background:var(--brand-accent)"></i>Entrenaste</span><span>• Dos entrenos ese día</span></div>
+          </div>
+          <div class="list">
+            <div class="lrow"><div class="grow"><b>Jueves 19 de noviembre</b><small>2 entrenamientos</small></div></div>
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-dumbbell"/></svg></div><div class="grow"><b>Empuje A</b><small>08:10 · 1 h 05 min · 6.200 kg</small></div></div>
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-dumbbell"/></svg></div><div class="grow"><b>Cardio suave</b><small>19:40 · 30 min · sin volumen</small></div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>3. Calendario</b> · lunes a domingo, días entrenados en hora local; tocar un día lista sus entrenos (sin detalle)</figcaption>
+    </figure>
+
+    <!-- 4 Mapa muscular -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Músculos trabajados <span class="tbd">Dibujo TBD</span></h3>
+            <div class="weeknav"><button class="iconbtn" aria-label="Semana anterior"><svg class="i"><use href="#i-back"/></svg></button><span>Esta semana · 30/11 al 6/12</span><button class="iconbtn" disabled aria-label="Semana siguiente"><svg class="i"><use href="#i-chev"/></svg></button></div>
+            <div class="bodies" id="bodies-1"></div>
+            <div class="scale"><span>Series:</span><i class="l0"></i>0<i class="l1"></i>1–3<i class="l2"></i>3–6<i class="l3"></i>6–10<i class="l4"></i>+10</div>
+            <div id="muslist-1"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>4. Mapa muscular</b> · 1 serie por primario y 0,5 por secundario; la lista es la alternativa accesible (D7-A)</figcaption>
+    </figure>
+
+    <!-- 5 Ejercicios entrenados -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card" style="padding-bottom:var(--space-2)">
+            <h3>Músculos trabajados</h3>
+            <div id="muslist-tail"></div>
+          </div>
+          <p class="sub" style="font-weight:600;color:var(--color-text-subtle);text-transform:uppercase;letter-spacing:.06em;font-size:var(--text-xs)">Tus ejercicios</p>
+          <div class="list">
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-image"/></svg></div><div class="grow"><b>Press de banca</b><small>Última vez: ayer · 14 sesiones</small></div><svg class="i sm chev"><use href="#i-chev"/></svg></div>
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-image"/></svg></div><div class="grow"><b>Sentadilla</b><small>Última vez: martes · 12 sesiones</small></div><svg class="i sm chev"><use href="#i-chev"/></svg></div>
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-image"/></svg></div><div class="grow"><b>Dominadas</b><small>Última vez: 26/11 · 9 sesiones</small></div><svg class="i sm chev"><use href="#i-chev"/></svg></div>
+            <div class="lrow"><div class="thumb"><svg class="i sm"><use href="#i-image"/></svg></div><div class="grow"><b>Plancha</b><small>Última vez: 24/11 · 6 sesiones</small></div><svg class="i sm chev"><use href="#i-chev"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>5. Más abajo</b> · fin de la lista de músculos (cardio solo en la lista) y los ejercicios entrenados</figcaption>
+    </figure>
+
+    <h2 class="section-title">Progreso por ejercicio (ficha → "Tu historial")</h2>
+
+    <!-- 6 Ficha arriba -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Progreso</button><span class="t"></span><button class="iconbtn" aria-label="Más acciones"><svg class="i"><use href="#i-dots"/></svg></button></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Press de banca</h2>
+          <div class="chips"><span class="tag">Barra</span><span class="tag acc">Pecho</span><span class="tag">Tríceps</span><span class="tag">Hombros</span></div>
+          <div class="card">
+            <h3>Tu historial</h3>
+            <div class="stats three">
+              <div class="stat"><small>Mejor peso</small><b class="num">110<span>kg</span></b></div>
+              <div class="stat"><small>Mejor serie</small><b class="num">90×10</b></div>
+              <div class="stat acc"><small>1RM est.</small><b class="num">120<span>kg</span></b></div>
+            </div>
+            <div class="seg" role="group" aria-label="Métrica"><button aria-pressed="true">1RM</button><button aria-pressed="false">Peso</button><button aria-pressed="false">Volumen</button><button aria-pressed="false">Reps</button></div>
+            <svg class="chart" id="line" viewBox="0 0 320 160" role="img" aria-label="1RM estimado por sesión, de 101 kg el 2 de septiembre a 120 kg el 3 de diciembre."></svg>
+            <p class="sub" style="font-size:var(--text-xs)">1RM estimado con Epley; no se calcula con más de 12 repeticiones.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>6. Ficha con historial</b> · mejores valores y evolución por sesión; los puntos llenos son récords</figcaption>
+    </figure>
+
+    <!-- 7 Ficha abajo -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Progreso</button><span class="t" style="font-size:var(--text-md)">Press de banca</span><button class="iconbtn" aria-label="Más acciones"><svg class="i"><use href="#i-dots"/></svg></button></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Récords personales</h3>
+            <div class="list" style="border:0;margin:0 calc(-1*var(--space-4));border-radius:0;background:none">
+              <div class="lrow"><div class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></div><div class="grow"><b>1RM estimado</b><small>3/12/2026 · 90 kg × 10</small></div><span class="val num">120 kg</span></div>
+              <div class="lrow"><div class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></div><div class="grow"><b>Mayor peso</b><small>19/11/2026 · 110 kg × 2</small></div><span class="val num">110 kg</span></div>
+              <div class="lrow"><div class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></div><div class="grow"><b>Mayor volumen en una serie</b><small>3/12/2026</small></div><span class="val num">900 kg</span></div>
+              <div class="lrow"><div class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></div><div class="grow"><b>Más repeticiones</b><small>12/10/2026 · 60 kg</small></div><span class="val num">15</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Últimas sesiones</h3>
+            <div class="sess"><div class="h"><b>Jueves 3/12 · Empuje A</b><small>2.260 kg</small></div><div class="sets"><span>80×8</span><span class="best">90×10</span><span>90×8</span></div></div>
+            <div class="sess"><div class="h"><b>Lunes 30/11 · Empuje A</b><small>2.040 kg</small></div><div class="sets"><span>80×8</span><span>85×8</span><span class="best">90×8</span></div></div>
+            <div class="sess"><div class="h"><b>Jueves 19/11 · Empuje A</b><small>1.120 kg</small></div><div class="sets"><span>100×5</span><span class="best">110×2</span><span>100×4</span></div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>7. Más abajo</b> · récords con fecha tal como los guardó el servidor y últimas sesiones (resaltada la mejor serie)</figcaption>
+    </figure>
+
+    <!-- 8 Plancha -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Progreso</button><span class="t"></span><span class="sp"></span></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Plancha</h2>
+          <div class="chips"><span class="tag">Peso corporal</span><span class="tag acc">Abdominales</span></div>
+          <div class="card">
+            <h3>Tu historial</h3>
+            <div class="stats">
+              <div class="stat acc"><small>Mejor duración</small><b class="num">1:45</b></div>
+              <div class="stat"><small>Sesiones</small><b class="num">6</b></div>
+            </div>
+            <div class="seg" role="group" aria-label="Métrica"><button aria-pressed="true">Mejor duración</button><button aria-pressed="false">Duración total</button></div>
+            <svg class="chart" id="line2" viewBox="0 0 320 160" role="img" aria-label="Mejor duración por sesión, de 0:50 a 1:45."></svg>
+          </div>
+          <div class="card">
+            <h3>Récords personales</h3>
+            <div class="lrow" style="padding:0;min-height:auto;border:0"><div class="trophy"><svg class="i sm"><use href="#i-trophy"/></svg></div><div class="grow"><b>Mayor duración</b><small>24/11/2026</small></div><span class="val num">1:45</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>8. Ejercicio de duración</b> · sin peso ni 1RM; las métricas dependen del tipo</figcaption>
+    </figure>
+
+    <h2 class="section-title">Estados</h2>
+
+    <!-- 9 Sin conexión -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="i sm"><use href="#i-cloudoff"/></svg><div><b>Sin conexión</b>Ves lo guardado en este teléfono (los últimos 90 días). Los totales y la racha pueden ser menores.</div></div>
+          <div class="stats">
+            <div class="stat"><small>Entrenamientos</small><b class="num">21</b></div>
+            <div class="stat acc"><small>Racha</small><b class="num">9<span>semanas</span></b></div>
+          </div>
+          <div class="card">
+            <div class="seg"><button aria-pressed="false">Duración</button><button aria-pressed="true">Volumen</button><button aria-pressed="false">Repeticiones</button></div>
+            <div class="chips"><button class="chip" aria-pressed="true">3 meses</button><button class="chip" aria-pressed="false">6 meses</button><button class="chip" aria-pressed="false">1 año</button></div>
+            <svg class="chart" id="weekly-off" viewBox="0 0 320 170" role="img" aria-label="Volumen por semana con datos del teléfono."></svg>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>9. Sin conexión</b> · se calcula con lo del teléfono y lo avisa; el entreno pendiente de sincronizar ya cuenta</figcaption>
+    </figure>
+
+    <!-- 10 Vacío -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="empty">
+            <div class="ic"><svg class="i"><use href="#i-chart"/></svg></div>
+            <h3>Todavía no hay progreso para mostrar</h3>
+            <p>Cuando termines tu primer entrenamiento vas a ver acá tu racha, tu volumen por semana y los músculos que trabajaste.</p>
+          </div>
+          <button class="btn btn-primary btn-lg"><svg class="i sm"><use href="#i-play"/></svg>Empezar entrenamiento</button>
+        </div>
+      </div>
+      <figcaption><b>10. Sin entrenamientos</b> · estado vacío con la acción para empezar</figcaption>
+    </figure>
+
+    <!-- 11 Error y carga -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="banner err"><svg class="i sm"><use href="#i-alert"/></svg><div><b>No pudimos traer tu historial</b>Mientras tanto ves lo guardado en este teléfono.<button class="btn btn-secondary btn-sm"><svg class="i sm"><use href="#i-refresh"/></svg>Reintentar</button></div></div>
+          <p class="sub" style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Cargando (esqueleto)</p>
+          <div class="stats"><div class="stat"><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:24px;width:40%;margin-top:8px"></div></div><div class="stat"><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:24px;width:50%;margin-top:8px"></div></div></div>
+          <div class="card"><div class="sk" style="height:36px"></div><div class="sk" style="height:150px"></div></div>
+        </div>
+      </div>
+      <figcaption><b>11. Error y carga</b> · aviso con "Reintentar" sobre los datos locales; esqueleto mientras carga</figcaption>
+    </figure>
+
+    <h2 class="section-title">Alternativas para comparar</h2>
+
+    <!-- 12 D1-B -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Progreso</h2>
+          <div class="stats">
+            <div class="stat"><small>Entrenamientos</small><b class="num">36</b></div>
+            <div class="stat acc"><small>Racha</small><b class="num">10<span>semanas</span></b></div>
+          </div>
+          <div class="card">
+            <div class="seg"><button aria-pressed="false">Duración</button><button aria-pressed="true">Volumen</button><button aria-pressed="false">Repeticiones</button></div>
+            <svg class="chart" id="weekly-b" viewBox="0 0 320 170" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <nav class="tabbar five">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenar</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-chart"/></svg>Progreso</button>
+          <button class="tab"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><span class="alt">Alternativa D1-B</span> <b>12. Quinta pestaña</b> · "Entrenamiento" tiene que acortarse a "Entrenar" para entrar</figcaption>
+    </figure>
+
+    <!-- 13 D7-B -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Progreso</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Músculos trabajados</h3>
+            <div class="weeknav"><button class="iconbtn" aria-label="Semana anterior"><svg class="i"><use href="#i-back"/></svg></button><span>Esta semana · 30/11 al 6/12</span><button class="iconbtn" disabled aria-label="Semana siguiente"><svg class="i"><use href="#i-chev"/></svg></button></div>
+            <div id="musbars" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><span class="alt">Alternativa D7-B</span> <b>13. Solo barras</b> · mismo dato sin la figura del cuerpo</figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+
+    var NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs, parent, text) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+    // Gráfico de barras semanal (13 semanas, lunes de cada semana).
+    var semanas = ["7/9","14/9","21/9","28/9","5/10","12/10","19/10","26/10","2/11","9/11","16/11","23/11","30/11"];
+    function barras(id, valores) {
+      var s = document.getElementById(id); if (!s) return;
+      var L = 34, R = 316, T = 10, B = 142, max = 12000;
+      [0, 4000, 8000, 12000].forEach(function (v) {
+        var y = B - (v / max) * (B - T);
+        el("line", { x1: L, x2: R, y1: y, y2: y, class: "grid-l" }, s);
+        el("text", { x: L - 4, y: y + 3, "text-anchor": "end", class: "axis" }, s, v ? (v / 1000) + "k" : "0");
+      });
+      var w = (R - L) / valores.length;
+      valores.forEach(function (v, i) {
+        var h = (v / max) * (B - T), x = L + i * w + 3;
+        if (v > 0) el("rect", { x: x, y: B - h, width: w - 6, height: h, rx: 3, class: "bar" + (i === valores.length - 1 ? " on" : "") }, s);
+        else el("rect", { x: x, y: B - 2, width: w - 6, height: 2, rx: 1, class: "bar" }, s);
+        if (i % 3 === 0 || i === valores.length - 1) el("text", { x: x + (w - 6) / 2, y: B + 14, "text-anchor": "middle", class: "axis" }, s, semanas[i]);
+      });
+      var last = valores[valores.length - 1], hl = (last / max) * (B - T);
+      el("text", { x: R - (w - 6) / 2 - 3, y: B - hl - 5, "text-anchor": "middle", class: "tip" }, s, (last / 1000).toFixed(1).replace(".", ",") + "k");
+    }
+    var vol = [6200, 7400, 0, 8100, 7900, 8800, 6100, 9300, 8700, 10200, 9100, 10400, 9850];
+    barras("weekly", vol);
+    barras("weekly-b", vol);
+    barras("weekly-off", [0, 0, 0, 0, 7900, 8800, 6100, 9300, 8700, 10200, 9100, 10400, 9850]);
+
+    // Gráfico de línea por sesión.
+    function linea(id, puntos, min, max, etiquetas, fmt, recs) {
+      var s = document.getElementById(id); if (!s) return;
+      var L = 34, R = 312, T = 14, B = 128;
+      var paso = (max - min) / 3;
+      for (var k = 0; k <= 3; k++) {
+        var v = min + paso * k, y = B - ((v - min) / (max - min)) * (B - T);
+        el("line", { x1: L, x2: R, y1: y, y2: y, class: "grid-l" }, s);
+        el("text", { x: L - 4, y: y + 3, "text-anchor": "end", class: "axis" }, s, fmt(v));
+      }
+      var xs = puntos.map(function (_, i) { return L + 6 + i * ((R - L - 12) / (puntos.length - 1)); });
+      var ys = puntos.map(function (v) { return B - ((v - min) / (max - min)) * (B - T); });
+      var d = xs.map(function (x, i) { return (i ? "L" : "M") + x + " " + ys[i]; }).join(" ");
+      el("path", { d: d + " L" + xs[xs.length - 1] + " " + B + " L" + xs[0] + " " + B + " Z", class: "area", opacity: ".6" }, s);
+      el("path", { d: d, class: "line" }, s);
+      xs.forEach(function (x, i) { el("circle", { cx: x, cy: ys[i], r: 3.5, class: "dot" + (recs.indexOf(i) >= 0 ? " rec" : "") }, s); });
+      etiquetas.forEach(function (t, i) { if (t) el("text", { x: xs[i], y: B + 14, "text-anchor": "middle", class: "axis" }, s, t); });
+      el("text", { x: xs[xs.length - 1], y: ys[ys.length - 1] - 9, "text-anchor": "end", class: "tip" }, s, fmt(puntos[puntos.length - 1]) + (id === "line" ? " kg" : ""));
+    }
+    linea("line", [101, 103.3, 104, 106.7, 105, 110, 112, 113.3, 116.7, 117.3, 116, 118.7, 117.3, 120], 95, 125,
+      ["2/9", "", "", "", "7/10", "", "", "", "5/11", "", "", "", "", "3/12"], function (v) { return String(Math.round(v)); }, [0, 1, 2, 3, 5, 6, 7, 8, 9, 13]);
+    linea("line2", [50, 60, 70, 75, 90, 105], 30, 120, ["13/10", "", "27/10", "", "", "24/11"],
+      function (v) { var m = Math.floor(v / 60), s = Math.round(v % 60); return m + ":" + (s < 10 ? "0" : "") + s; }, [0, 1, 2, 3, 4, 5]);
+
+    // Calendario de noviembre 2026 (el 1 es domingo).
+    (function () {
+      var c = document.getElementById("cal-nov");
+      ["L", "M", "M", "J", "V", "S", "D"].forEach(function (d) { var x = document.createElement("div"); x.className = "dow"; x.textContent = d; c.appendChild(x); });
+      var entrenados = { 2: 1, 3: 1, 5: 1, 9: 1, 10: 1, 12: 1, 16: 1, 17: 1, 19: 2, 23: 1, 24: 1, 26: 1, 30: 1 };
+      var celdas = [26, 27, 28, 29, 30, 31].map(function (n) { return { n: n, out: true }; });
+      for (var d = 1; d <= 30; d++) celdas.push({ n: d });
+      [1, 2, 3, 4, 5, 6].forEach(function (n) { celdas.push({ n: n, out: true }); });
+      celdas.forEach(function (o) {
+        var x = document.createElement("div");
+        x.className = "d" + (o.out ? " out" : "") + (!o.out && entrenados[o.n] ? " tr" : "") + (!o.out && entrenados[o.n] === 2 ? " two" : "") + (!o.out && o.n === 19 ? " sel" : "");
+        x.textContent = o.n;
+        if (!o.out) x.setAttribute("aria-label", o.n + " de noviembre" + (entrenados[o.n] ? ", " + entrenados[o.n] + (entrenados[o.n] > 1 ? " entrenamientos" : " entrenamiento") : ""));
+        c.appendChild(x);
+      });
+    })();
+
+    // Mapa muscular.
+    var series = { pecho: 9, cuadriceps: 8, triceps: 7.5, hombros: 6, dorsales: 6, gluteos: 5, espalda_superior: 4.5, biceps: 4, isquiotibiales: 4, abdominales: 3, gemelos: 3, cardio: 2, antebrazos: 1.5, trapecios: 1 };
+    var nombresM = { pecho: "Pecho", cuadriceps: "Cuádriceps", triceps: "Tríceps", hombros: "Hombros", dorsales: "Dorsales", gluteos: "Glúteos", espalda_superior: "Espalda superior", biceps: "Bíceps", isquiotibiales: "Isquiotibiales", abdominales: "Abdominales", gemelos: "Gemelos", cardio: "Cardio", antebrazos: "Antebrazos", trapecios: "Trapecios" };
+    function nivel(v) { return !v ? 0 : v <= 3 ? 1 : v <= 6 ? 2 : v <= 10 ? 3 : 4; }
+    function fmtS(v) { return String(v).replace(".", ","); }
+    var FRENTE = [
+      ["n", "ellipse", { cx: 60, cy: 18, rx: 11, ry: 14 }],
+      ["trapecios", "path", { d: "M50 34 L60 31 L70 34 L74 42 L46 42 Z" }],
+      ["hombros", "ellipse", { cx: 39, cy: 50, rx: 10, ry: 9 }], ["hombros", "ellipse", { cx: 81, cy: 50, rx: 10, ry: 9 }],
+      ["pecho", "rect", { x: 45, y: 44, width: 14.5, height: 20, rx: 6 }], ["pecho", "rect", { x: 60.5, y: 44, width: 14.5, height: 20, rx: 6 }],
+      ["biceps", "ellipse", { cx: 33, cy: 74, rx: 7, ry: 13 }], ["biceps", "ellipse", { cx: 87, cy: 74, rx: 7, ry: 13 }],
+      ["antebrazos", "ellipse", { cx: 28, cy: 103, rx: 6, ry: 15 }], ["antebrazos", "ellipse", { cx: 92, cy: 103, rx: 6, ry: 15 }],
+      ["n", "ellipse", { cx: 25, cy: 124, rx: 5, ry: 6 }], ["n", "ellipse", { cx: 95, cy: 124, rx: 5, ry: 6 }],
+      ["abdominales", "rect", { x: 48, y: 66, width: 24, height: 40, rx: 7 }],
+      ["abductores", "ellipse", { cx: 43, cy: 114, rx: 6, ry: 10 }], ["abductores", "ellipse", { cx: 77, cy: 114, rx: 6, ry: 10 }],
+      ["cuadriceps", "ellipse", { cx: 47, cy: 148, rx: 9, ry: 26 }], ["cuadriceps", "ellipse", { cx: 73, cy: 148, rx: 9, ry: 26 }],
+      ["aductores", "ellipse", { cx: 57.5, cy: 134, rx: 3.5, ry: 14 }], ["aductores", "ellipse", { cx: 62.5, cy: 134, rx: 3.5, ry: 14 }],
+      ["n", "ellipse", { cx: 47, cy: 180, rx: 6, ry: 5 }], ["n", "ellipse", { cx: 73, cy: 180, rx: 6, ry: 5 }],
+      ["gemelos", "ellipse", { cx: 47, cy: 207, rx: 6.5, ry: 21 }], ["gemelos", "ellipse", { cx: 73, cy: 207, rx: 6.5, ry: 21 }],
+      ["n", "ellipse", { cx: 46, cy: 234, rx: 6, ry: 4 }], ["n", "ellipse", { cx: 74, cy: 234, rx: 6, ry: 4 }]
+    ];
+    var ESPALDA = [
+      ["n", "ellipse", { cx: 60, cy: 18, rx: 11, ry: 14 }],
+      ["cuello", "rect", { x: 55, y: 30, width: 10, height: 6, rx: 2 }],
+      ["trapecios", "path", { d: "M46 42 L60 34 L74 42 L66 56 L54 56 Z" }],
+      ["hombros", "ellipse", { cx: 39, cy: 50, rx: 10, ry: 9 }], ["hombros", "ellipse", { cx: 81, cy: 50, rx: 10, ry: 9 }],
+      ["espalda_superior", "rect", { x: 47, y: 56, width: 26, height: 12, rx: 4 }],
+      ["dorsales", "path", { d: "M46 58 L56 70 L56 90 L48 86 Z" }], ["dorsales", "path", { d: "M74 58 L64 70 L64 90 L72 86 Z" }],
+      ["triceps", "ellipse", { cx: 33, cy: 74, rx: 7, ry: 13 }], ["triceps", "ellipse", { cx: 87, cy: 74, rx: 7, ry: 13 }],
+      ["antebrazos", "ellipse", { cx: 28, cy: 103, rx: 6, ry: 15 }], ["antebrazos", "ellipse", { cx: 92, cy: 103, rx: 6, ry: 15 }],
+      ["n", "ellipse", { cx: 25, cy: 124, rx: 5, ry: 6 }], ["n", "ellipse", { cx: 95, cy: 124, rx: 5, ry: 6 }],
+      ["espalda_baja", "rect", { x: 52, y: 92, width: 16, height: 14, rx: 5 }],
+      ["gluteos", "ellipse", { cx: 51, cy: 118, rx: 10, ry: 11 }], ["gluteos", "ellipse", { cx: 69, cy: 118, rx: 10, ry: 11 }],
+      ["isquiotibiales", "ellipse", { cx: 49, cy: 153, rx: 9, ry: 22 }], ["isquiotibiales", "ellipse", { cx: 71, cy: 153, rx: 9, ry: 22 }],
+      ["n", "ellipse", { cx: 47, cy: 180, rx: 6, ry: 5 }], ["n", "ellipse", { cx: 73, cy: 180, rx: 6, ry: 5 }],
+      ["gemelos", "ellipse", { cx: 47, cy: 205, rx: 8, ry: 20 }], ["gemelos", "ellipse", { cx: 73, cy: 205, rx: 8, ry: 20 }],
+      ["n", "ellipse", { cx: 46, cy: 234, rx: 6, ry: 4 }], ["n", "ellipse", { cx: 74, cy: 234, rx: 6, ry: 4 }]
+    ];
+    function cuerpo(parent, formas, titulo) {
+      var w = document.createElement("div"); w.className = "b"; parent.appendChild(w);
+      var s = el("svg", { viewBox: "10 0 100 244", class: "body", "aria-hidden": "true" }, w);
+      formas.forEach(function (f) {
+        var a = {}; for (var k in f[2]) a[k] = f[2][k];
+        if (f[0] === "n") a["class"] = "n"; else { a["class"] = "l" + nivel(series[f[0]]); a["data-m"] = f[0]; }
+        el(f[1], a, s);
+      });
+      var c = document.createElement("small"); c.textContent = titulo; w.appendChild(c);
+    }
+    var b1 = document.getElementById("bodies-1");
+    cuerpo(b1, FRENTE, "Frente"); cuerpo(b1, ESPALDA, "Espalda");
+    var orden = Object.keys(series);
+    function lista(id, desde, hasta) {
+      var c = document.getElementById(id);
+      orden.slice(desde, hasta).forEach(function (m) {
+        var r = document.createElement("div"); r.className = "mus";
+        r.innerHTML = '<i class="l' + nivel(series[m]) + '"></i><span>' + nombresM[m] + '</span><span class="n">' + fmtS(series[m]) + ' series</span>';
+        c.appendChild(r);
+      });
+    }
+    lista("muslist-1", 0, 5);
+    lista("muslist-tail", 9, 14);
+    var mb = document.getElementById("musbars");
+    orden.forEach(function (m) {
+      var r = document.createElement("div"); r.className = "mus2";
+      r.innerHTML = "<span>" + nombresM[m] + '</span><span class="bar"><i style="width:' + (series[m] / 10 * 100) + '%"></i></span><span class="n">' + fmtS(series[m]) + "</span>";
+      mb.appendChild(r);
+    });
+  })();
+</script>
+</body>
+</html>

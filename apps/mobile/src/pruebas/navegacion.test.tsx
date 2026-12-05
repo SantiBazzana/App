@@ -13,7 +13,9 @@ const mockEstado: {
   membresias: unknown[];
   perfil: Record<string, unknown>;
   updates: Record<string, unknown>[];
-} = { sesion: null, escuchas: new Set(), servicio: "activo", membresias: [], perfil: {}, updates: [] };
+  /** Reemplaza la carga de la sesión guardada (falla, demora). */
+  getSession: (() => Promise<unknown>) | null;
+} = { sesion: null, escuchas: new Set(), servicio: "activo", membresias: [], perfil: {}, updates: [], getSession: null };
 
 // C-06: términos, privacidad y registro nutricional vigentes: estos tests son de pestañas, no de consentimientos.
 const mockLegalAlDia = () => {
@@ -47,7 +49,7 @@ jest.mock("@/lib/supabase", () => {
       rpc: (funcion: string) =>
         Promise.resolve(funcion === "estado_servicio" ? { data: mockEstado.servicio, error: null } : { data: null, error: null }),
       auth: {
-        getSession: () => Promise.resolve({ data: { session: mockEstado.sesion } }),
+        getSession: () => (mockEstado.getSession ? mockEstado.getSession() : Promise.resolve({ data: { session: mockEstado.sesion } })),
         onAuthStateChange: (cb: Escucha) => {
           mockEstado.escuchas.add(cb);
           return { data: { subscription: { unsubscribe: () => mockEstado.escuchas.delete(cb) } } };
@@ -85,6 +87,7 @@ beforeEach(async () => {
   mockEstado.membresias = [];
   mockEstado.perfil = { nombre: "Santiago", apellido: "Socio Centro", unidad_peso: "kg", tema: "oscuro", tamano_texto: 1 };
   mockEstado.updates = [];
+  mockEstado.getSession = null;
 });
 
 const abrir = async () => {
@@ -120,6 +123,17 @@ describe("Requirement: Sesión que se renueva y vence", () => {
     });
     expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
+  });
+});
+
+describe("Requirement: Arranque sin respuesta del servidor", () => {
+  it("Si la carga de la sesión falla, avisa y permite reintentar", async () => {
+    mockEstado.getSession = () => Promise.reject(new TypeError("Network request failed"));
+    await abrir();
+    expect(await screen.findByText("No pudimos conectar con el servidor")).toBeTruthy();
+    mockEstado.getSession = null;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
   });
 });
 

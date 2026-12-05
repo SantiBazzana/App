@@ -81,17 +81,17 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 ## Épica 5: Progreso [F1 básico / F2 medidas]
 
 ### US-040 — Estadísticas generales [F1]
-- [ ] Total de entrenamientos, gráfico semanal (Duración / Volumen / Repeticiones) con selector de período.
-- [ ] Calendario con días entrenados y racha semanal.
+- [x] Total de entrenamientos, gráfico semanal (Duración / Volumen / Repeticiones) con selector de período.
+- [x] Calendario con días entrenados y racha semanal.
 **Reglas**: RN-PR-03
 
 ### US-041 — Progreso por ejercicio [F1]
-- [ ] Mejor peso, mejor serie, volumen por sesión, total de reps, 1RM estimado, con gráfico de evolución.
-- [ ] Récords personales con fecha.
+- [x] Mejor peso, mejor serie, volumen por sesión, total de reps, 1RM estimado, con gráfico de evolución.
+- [x] Récords personales con fecha.
 **Reglas**: RN-PR-01, RN-PR-02
 
 ### US-042 — Mapa muscular [F1]
-- [ ] Distribución semanal de series por grupo muscular, sobre un cuerpo coloreado.
+- [x] Distribución semanal de series por grupo muscular, sobre un cuerpo coloreado.
 **Reglas**: RN-PR-04
 
 ### US-043 — Medidas corporales y fotos de progreso [F2]

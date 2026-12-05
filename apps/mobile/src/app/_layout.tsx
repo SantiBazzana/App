@@ -4,12 +4,15 @@ import { StatusBar } from "expo-status-bar";
 import { type ReactNode } from "react";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Boton } from "@/componentes/Boton";
+import { EstadoCentrado } from "@/componentes/Ejercicios";
 import { CadenaDeLaAppProvider, useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { ConsentimientosProvider, useConsentimientos } from "@/estado/consentimientos";
 import { OfflineProvider } from "@/estado/offline";
 import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
 import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
 import { SesionProvider, useSesion } from "@/estado/sesion";
+import { t } from "@/i18n/t";
 import { AparienciaProvider, useApariencia } from "@/tema/apariencia";
 
 /** Une preferencias (tema, escala) y la marca de la app (color) en el proveedor de apariencia. */
@@ -29,11 +32,21 @@ function Apariencia({ children }: { children: ReactNode }) {
  */
 function Navegacion() {
   const { tokens, tema } = useApariencia();
-  const { sesion, cargando } = useSesion();
+  const { sesion, cargando, sinRespuesta, reintentar } = useSesion();
   const { servicio, membresia } = useCadenaDeLaApp();
   const { legal } = useConsentimientos();
   const pantalla = cargando ? "cargando" : pantallaSegun({ servicio, conSesion: !!sesion, membresia, legal });
-  if (pantalla === "cargando") return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
+  if (pantalla === "cargando") {
+    return (
+      <View style={{ flex: 1, backgroundColor: tokens.colorBg, justifyContent: "center", padding: tokens.space4 }}>
+        {cargando && sinRespuesta ? (
+          <EstadoCentrado icono="cloud-off-outline" titulo={t("app.sinRespuestaTitulo")} texto={t("app.sinRespuestaTexto")} testID="sin-respuesta">
+            <Boton etiqueta={t("app.reintentar")} onPress={reintentar} testID="reintentar-sesion" />
+          </EstadoCentrado>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <>
       <StatusBar style={tema === "claro" ? "dark" : "light"} />
@@ -50,6 +63,7 @@ function Navegacion() {
           <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="privacidad" />
           <Stack.Screen name="ejercicios" />
+          <Stack.Screen name="progreso" />
           {/* C-16 (D2): la sesión en curso, a pantalla completa fuera de las pestañas. */}
           <Stack.Screen name="sesion" options={{ presentation: "fullScreenModal" }} />
         </Stack.Protected>
