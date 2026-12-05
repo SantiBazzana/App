@@ -1,6 +1,18 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type { Database } from "../database.types";
-import type { Rol, Sexo, UnidadPeso } from "./enums";
+import type {
+  AmbitoAlimento,
+  CategoriaAlimento,
+  FuenteAlimento,
+  MomentoComida,
+  Objetivo,
+  OrigenItemComida,
+  OrigenMeta,
+  Rol,
+  Sexo,
+  TipoDia,
+  UnidadPeso,
+} from "./enums";
 
 type EnumsDb = Database["public"]["Enums"];
 
@@ -17,5 +29,16 @@ describe("enums de la base = enums del dominio", () => {
 
   it("unidad de peso", () => {
     expectTypeOf<EnumsDb["unidad_peso"]>().toEqualTypeOf<UnidadPeso>();
+  });
+
+  it("nutrición (C-20)", () => {
+    expectTypeOf<EnumsDb["ambito_alimento"]>().toEqualTypeOf<AmbitoAlimento>();
+    expectTypeOf<EnumsDb["fuente_alimento"]>().toEqualTypeOf<FuenteAlimento>();
+    expectTypeOf<EnumsDb["categoria_alimento"]>().toEqualTypeOf<CategoriaAlimento>();
+    expectTypeOf<EnumsDb["tipo_dia"]>().toEqualTypeOf<TipoDia>();
+    expectTypeOf<EnumsDb["origen_meta"]>().toEqualTypeOf<OrigenMeta>();
+    expectTypeOf<EnumsDb["origen_item_comida"]>().toEqualTypeOf<OrigenItemComida>();
+    expectTypeOf<EnumsDb["momento_comida"]>().toEqualTypeOf<MomentoComida>();
+    expectTypeOf<EnumsDb["objetivo_nutricional"]>().toEqualTypeOf<Objetivo>();
   });
 });
