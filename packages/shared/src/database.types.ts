@@ -716,6 +716,11 @@ isOneToOne: false
               "ejercicio_id": string,"ultimo_uso": string
             }[]
                            },
+"entrenamientos_para_progreso":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "duracion_s": number,"ejercicios": Json,"fin": string,"id": string,"inicio": string,"reps": number,"series": number,"titulo": string,"volumen_kg": number
+            }[]
+                           },
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
@@ -745,6 +750,11 @@ isOneToOne: false
 "rutinas_de_la_app":
 { Args: { "p_gimnasio": string }; Returns: {
               "actualizado_en": string,"asignada": boolean,"asignada_en": string,"autor_id": string,"autor_nombre": string,"cantidad_ejercicios": number,"carpeta_id": string,"es_plantilla": boolean,"gimnasio_id": string,"id": string,"nombre": string,"notas": string,"orden": number,"origen_rutina_id": string,"propietario": Database["public"]['Enums']["propietario_rutina"],"resumen": (string)[]
+            }[]
+                           },
+"series_de_ejercicio":
+{ Args: { "p_ejercicio": string,"p_gimnasio": string }; Returns: {
+              "entrenamiento_id": string,"inicio": string,"peso_corporal_kg": number,"series": Json,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"]
             }[]
                            },
 "socios_visibles_entrenador":

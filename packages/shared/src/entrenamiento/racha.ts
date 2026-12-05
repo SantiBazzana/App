@@ -22,6 +22,21 @@ function diaLocal(instante: Date, zonaHoraria: string): number {
   return Date.UTC(valor("year"), valor("month") - 1, valor("day")) / MS_POR_DIA;
 }
 
+/** Fecha local `AAAA-MM-DD` de un instante en una zona IANA. */
+export function fechaLocal(instante: Date, zonaHoraria: string): string {
+  return fechaDeDia(diaLocal(instante, zonaHoraria));
+}
+
+/** Día (cantidad de días desde 1970-01-01) → `AAAA-MM-DD`. */
+export function fechaDeDia(dia: number): string {
+  return new Date(dia * MS_POR_DIA).toISOString().slice(0, 10);
+}
+
+/** Lunes (`AAAA-MM-DD`) de una semana local devuelta por `semanaLocal`. */
+export function lunesDeSemana(semana: number): string {
+  return fechaDeDia(semana * 7 - 3);
+}
+
 /**
  * Índice de la semana local (lunes a domingo) de un instante (RN-PR-03, SU-13).
  * El 1970-01-01 fue jueves: sumando 3 días, cada bloque de 7 empieza un lunes.

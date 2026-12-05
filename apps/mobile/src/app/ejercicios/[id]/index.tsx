@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Aviso, Chip, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, Dialogo, EstadoCentrado, Hoja, MarcaAmbito, MediaEjercicio, PantallaEjercicios, volver } from "@/componentes/Ejercicios";
+import { HistorialEjercicio } from "@/componentes/progreso/HistorialEjercicio";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useContextoEjercicios, useEjercicio, useMutacionesEjercicio } from "@/estado/ejercicios";
@@ -156,13 +157,7 @@ export default function FichaEjercicio() {
         </Tarjeta>
         <Seccion titulo={t("fichaEjercicio.instrucciones")} texto={ejercicio.instrucciones} />
         <Seccion titulo={t("fichaEjercicio.erroresComunes")} texto={ejercicio.erroresComunes} />
-        <Tarjeta>
-          <Texto peso="bold" accessibilityRole="header">{t("fichaEjercicio.historial")}</Texto>
-          <View style={{ flexDirection: "row", gap: tokens.space3, alignItems: "center" }}>
-            <MaterialCommunityIcons name="history" size={22} color={tokens.colorTextMuted} />
-            <Texto tamanio="sm" tono="muted" style={{ flexShrink: 1 }}>{t("fichaEjercicio.historialVacio")}</Texto>
-          </View>
-        </Tarjeta>
+        <HistorialEjercicio ejercicioId={ejercicio.id} tipo={ejercicio.tipo} />
         {errorAccion ? <Aviso tono="error" texto={errorAccion} testID="error-accion" /> : null}
       </ScrollView>
       {!propio || soloLectura ? (
