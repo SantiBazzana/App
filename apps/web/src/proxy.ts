@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { esRutaPublica, urlDeLogin } from "@/lib/rutas";
+import type { Database } from "@app/shared";
+import { esRutaDePlataforma, esRutaPublica, urlDeLogin } from "@/lib/rutas";
 import { supabaseClave, supabaseUrl } from "@/lib/supabase/config";
 
 /**
@@ -11,7 +12,7 @@ import { supabaseClave, supabaseUrl } from "@/lib/supabase/config";
 export async function proxy(pedido: NextRequest) {
   let respuesta = NextResponse.next({ request: pedido });
 
-  const supabase = createServerClient(supabaseUrl, supabaseClave, {
+  const supabase = createServerClient<Database>(supabaseUrl, supabaseClave, {
     cookies: {
       getAll: () => pedido.cookies.getAll(),
       setAll: (aEscribir, encabezados) => {
@@ -37,6 +38,17 @@ export async function proxy(pedido: NextRequest) {
     const redireccion = NextResponse.redirect(destino);
     respuesta.cookies.getAll().forEach((c) => redireccion.cookies.set(c));
     return redireccion;
+  }
+
+  // C-08 (design D1): el panel de plataforma responde 403 de verdad a quien no es superadmin. La página
+  // igual muestra la pantalla 403 con `forbidden()`, pero dentro de Suspense el estado ya salió como 200.
+  if (user && esRutaDePlataforma(pathname)) {
+    const { data } = await supabase.from("perfil").select("es_superadmin").eq("id", user.id).maybeSingle();
+    if (!data?.es_superadmin) {
+      const prohibido = NextResponse.rewrite(pedido.nextUrl, { request: pedido, status: 403 });
+      respuesta.cookies.getAll().forEach((c) => prohibido.cookies.set(c));
+      return prohibido;
+    }
   }
   return respuesta;
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,8 +16,15 @@ async function Conectado() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?siguiente=%2Fpanel");
+  // C-08: el enlace a la plataforma solo para superadmins (la sección igual exige el permiso).
+  const { data: perfil } = await supabase.from("perfil").select("es_superadmin").eq("id", user.id).maybeSingle();
   return (
     <span className="panel-quien">
+      {perfil?.es_superadmin ? (
+        <Link className="boton boton-secundario" href="/plataforma">
+          {textos.panel.plataforma}
+        </Link>
+      ) : null}
       <span>{user.email}</span>
       <form action={cerrarSesion}>
         <button className="boton boton-secundario" type="submit">{textos.panel.cerrarSesion}</button>

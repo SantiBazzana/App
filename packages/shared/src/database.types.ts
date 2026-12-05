@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "alimento": {
+            "accion_plataforma": {
+                  Row: {
+                    "accion": string,"actor_id": string,"creado_en": string,"detalle": NonNullable<Json>,"gimnasio_id": string | null,"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion": string,"actor_id": string,"creado_en"?: string,"detalle"?: NonNullable<Json>,"gimnasio_id"?: string | null,"id"?: never
+                  }
+                  Update: {
+                    "accion"?: string,"actor_id"?: string,"creado_en"?: string,"detalle"?: NonNullable<Json>,"gimnasio_id"?: string | null,"id"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "accion_plataforma_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "accion_plataforma_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alimento": {
                   Row: {
                     "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_alimento"],"azucares_100g": number | null,"borrado_en": string | null,"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras": string | null,"creado_en": string,"fibra_100g": number | null,"fuente": Database["public"]['Enums']["fuente_alimento"],"fuente_ref": string | null,"gimnasio_id": string | null,"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string | null,"nombre": string,"proteinas_100g": number,"sodio_mg_100g": number | null,"usuario_id": string | null,"verificado": boolean
                   }
@@ -381,14 +407,14 @@ isOneToOne: false
                   ]
                 },"invitacion": {
                   Row: {
-                    "actualizado_en": string,"codigo": string,"creada_por": string | null,"creado_en": string,"email": string | null,"gimnasio_id": string,"id": string,"revocada_en": string | null,"rol": Database["public"]['Enums']["rol_membresia"],"sede_id": string | null,"usos": number,"usos_max": number | null,"vence_en": string
+                    "actualizado_en": string,"codigo": string,"creada_por": string | null,"creado_en": string,"email": string | null,"enviada_en": string | null,"envios": number,"error_envio": string | null,"gimnasio_id": string,"id": string,"lote_id": string | null,"nombre_invitado": string | null,"revocada_en": string | null,"rol": Database["public"]['Enums']["rol_membresia"],"sede_id": string | null,"usos": number,"usos_max": number | null,"vence_en": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"codigo": string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id": string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en": string
+                    "actualizado_en"?: string,"codigo": string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"enviada_en"?: string | null,"envios"?: number,"error_envio"?: string | null,"gimnasio_id": string,"id"?: string,"lote_id"?: string | null,"nombre_invitado"?: string | null,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"codigo"?: string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"gimnasio_id"?: string,"id"?: string,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en"?: string
+                    "actualizado_en"?: string,"codigo"?: string,"creada_por"?: string | null,"creado_en"?: string,"email"?: string | null,"enviada_en"?: string | null,"envios"?: number,"error_envio"?: string | null,"gimnasio_id"?: string,"id"?: string,"lote_id"?: string | null,"nombre_invitado"?: string | null,"revocada_en"?: string | null,"rol"?: Database["public"]['Enums']["rol_membresia"],"sede_id"?: string | null,"usos"?: number,"usos_max"?: number | null,"vence_en"?: string
                   }
                   Relationships: [
                     {
@@ -402,6 +428,12 @@ isOneToOne: false
       columns: ["gimnasio_id"]
 isOneToOne: false
       referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitacion_lote_id_fkey"
+      columns: ["lote_id"]
+isOneToOne: false
+      referencedRelation: "lote_alta"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invitacion_sede_id_gimnasio_id_fkey"
@@ -446,6 +478,32 @@ isOneToOne: false
       columns: ["registro_id"]
 isOneToOne: false
       referencedRelation: "registro_comida"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lote_alta": {
+                  Row: {
+                    "creado_en": string,"creado_por": string | null,"filas_con_error": number,"gimnasio_id": string,"id": string,"invitadas": number,"nombre_archivo": string,"salteadas": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"creado_por"?: string | null,"filas_con_error"?: number,"gimnasio_id": string,"id"?: string,"invitadas"?: number,"nombre_archivo": string,"salteadas"?: number
+                  }
+                  Update: {
+                    "creado_en"?: string,"creado_por"?: string | null,"filas_con_error"?: number,"gimnasio_id"?: string,"id"?: string,"invitadas"?: number,"nombre_archivo"?: string,"salteadas"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lote_alta_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lote_alta_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
       referencedColumns: ["id"]
     }
                   ]
@@ -876,11 +934,67 @@ isOneToOne: false
               "codigo": string,"id": string,"vence_en": string
             }[]
                            },
+"admin_plataforma_actualizar_marca":
+{ Args: { "p_color_acento": string,"p_gimnasio": string,"p_logo_path": string,"p_nombre": string,"p_nombre_app": string }; Returns: undefined
+                           },
+"admin_plataforma_alta_masiva":
+{ Args: { "p_filas": Json,"p_filas_con_error": number,"p_gimnasio": string,"p_nombre_archivo": string }; Returns: Json
+                           },
+"admin_plataforma_cadenas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"jefes": (string)[],"nombre": string,"plan_id": string,"plan_nombre": string,"sedes": number,"slug": string,"socios": number
+            }[]
+                           },
 "admin_plataforma_cambiar_estado_cadena":
 { Args: { "p_estado": Database["public"]['Enums']["estado_gimnasio"],"p_gimnasio": string }; Returns: undefined
                            },
+"admin_plataforma_cambiar_plan":
+{ Args: { "p_gimnasio": string,"p_plan": string }; Returns: undefined
+                           },
 "admin_plataforma_crear_cadena":
 { Args: { "p_nombre": string,"p_plan": string,"p_slug": string }; Returns: string
+                           },
+"admin_plataforma_invitaciones_lote":
+{ Args: { "p_lote": string }; Returns: {
+              "codigo": string,"email": string,"enviada_en": string,"envios": number,"error_envio": string,"estado": string,"id": string,"nombre": string,"sede": string,"sede_id": string,"vence_en": string
+            }[]
+                           },
+"admin_plataforma_jefes":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "apellido": string,"con_contrasena": boolean,"email": string,"nombre": string,"usuario_id": string
+            }[]
+                           },
+"admin_plataforma_lotes":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "creado_en": string,"creado_por": string,"filas_con_error": number,"id": string,"invitadas": number,"nombre_archivo": string,"salteadas": number,"sumadas": number
+            }[]
+                           },
+"admin_plataforma_preparar_reenvio":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "id": string
+            }[]
+                           },
+"admin_plataforma_reabrir_sede":
+{ Args: { "p_sede": string }; Returns: undefined
+                           },
+"admin_plataforma_registrar_envios":
+{ Args: { "p_error": string,"p_ids": (string)[] }; Returns: undefined
+                           },
+"admin_plataforma_registro":
+{ Args: { "p_gimnasio"?: string }; Returns: {
+              "accion": string,"actor": string,"creado_en": string,"detalle": Json,"gimnasio": string,"gimnasio_id": string,"id": number
+            }[]
+                           },
+"admin_plataforma_revisar_alta_masiva":
+{ Args: { "p_emails": (string)[],"p_gimnasio": string }; Returns: {
+              "email": string,"motivo": string
+            }[]
+                           },
+"admin_plataforma_revocar_invitacion":
+{ Args: { "p_invitacion": string }; Returns: undefined
+                           },
+"admin_plataforma_usuario_por_email":
+{ Args: { "p_email": string }; Returns: string
                            },
 "agregar_sede_habitual":
 { Args: { "p_sede": string }; Returns: undefined

@@ -69,7 +69,13 @@ App/
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anon | `eyJ...` | N (pública, protegida por RLS) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Ídem, para la web | | N |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ídem, para la web | | N |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role (solo servidor: Next.js server y Edge Functions) | | **Y** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role (solo servidor: Next.js server y Edge Functions). En el panel, solo para crear la cuenta del Jefe inicial (C-08) | | **Y** |
+| `MAIL_PROVEEDOR` | Proveedor de mails transaccionales: `resend` o `mailpit` (default en desarrollo; en producción solo `resend`, si falta no se manda nada) | `resend` | N |
+| `RESEND_API_KEY` | API key de Resend (solo servidor) | | **Y** |
+| `MAIL_REMITENTE` | Remitente de los mails (TBD hasta tener dominio) | `Plataforma <no-responder@ejemplo.com>` | N |
+| `MAILPIT_URL` | Mailpit local para desarrollo y tests | `http://127.0.0.1:54324` | N |
+| `NEXT_PUBLIC_SITIO_URL` | URL pública del panel: enlaces de invitación, QR y mails | `https://panel.ejemplo.com` | N |
+| `SUPERADMIN_EMAIL` / `SUPERADMIN_CLAVE` | Credenciales con las que ingresa `pnpm tools:crear-gimnasio` (nunca en el repo) | | **Y** |
 | `GOOGLE_OAUTH_CLIENT_ID` / `_SECRET` | OAuth Google (config de Supabase Auth) | | **Y** |
 | `APPLE_SIGNIN_*` | Sign in with Apple (config de Supabase Auth) | | **Y** |
 | `VISION_PROVIDER` | Proveedor del modelo de visión | `anthropic` | N |

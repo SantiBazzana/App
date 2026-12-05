@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoSeguro, esRutaPublica, urlDeLogin } from "./rutas";
+import { destinoSeguro, esRutaDePlataforma, esRutaPublica, urlDeLogin } from "./rutas";
 
 describe("Requirement: Rutas protegidas del panel web", () => {
   it.each(["/login", "/recuperar-clave", "/invitacion/ABCD2345", "/compartido/token123", "/privacidad", "/terminos"])(
@@ -24,5 +24,14 @@ describe("Requirement: Rutas protegidas del panel web", () => {
     expect(destinoSeguro("//otro-sitio.test")).toBe("/panel");
     expect(destinoSeguro("/\\otro-sitio.test")).toBe("/panel");
     expect(destinoSeguro("/login")).toBe("/panel");
+  });
+});
+
+describe("Requirement: Acceso exclusivo del superadministrador (C-08)", () => {
+  it.each(["/plataforma", "/plataforma/registro", "/plataforma/cadenas/x/alta"])("%s es del panel de plataforma", (ruta) => {
+    expect(esRutaDePlataforma(ruta)).toBe(true);
+  });
+  it.each(["/panel", "/plataformas", "/login"])("%s no lo es", (ruta) => {
+    expect(esRutaDePlataforma(ruta)).toBe(false);
   });
 });

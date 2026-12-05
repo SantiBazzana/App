@@ -272,6 +272,24 @@ input {
   }
 }
 
+/* 403 (C-08) */
+.prohibido {
+  text-align: center;
+  align-items: center;
+}
+
+.prohibido .codigo-http {
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-subtle);
+  line-height: 1;
+}
+
+.prohibido .boton {
+  text-decoration: none;
+}
+
 /* Landing de invitación (C-07) */
 .pasos {
   margin: 0;

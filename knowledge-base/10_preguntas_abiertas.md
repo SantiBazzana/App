@@ -14,7 +14,8 @@
 **Impacto**: RLS del entrenador.
 **Resolución propuesta**: hacen falta las dos cosas. Consentimiento global `compartir_entrenador` y, además, `visible_entrenador` por entrenamiento (con la opción "visible por defecto" en preferencias).
 
-### IN-03 — Alta por invitación en Fase 1 sin panel de gimnasio
+### IN-03 — Alta por invitación en Fase 1 sin panel de gimnasio — ~~abierta~~ Resuelta (C-08, 2026-12-05)
+**Resolución**: se hicieron las dos cosas. El superadmin crea la cadena, su Jefe de Administradores y las invitaciones (individuales, con QR, o masivas por CSV) desde `/plataforma`, o con `pnpm tools:crear-gimnasio`. El panel completo del gimnasio sigue en la Fase 3.
 **Fase 1 dice**: "alta por invitación al gimnasio".
 **Fase 3 dice**: el panel web del gimnasio (donde se generan invitaciones) llega recién en la Fase 3.
 **Impacto**: en la Fase 1 nadie puede generar invitaciones sin acceso técnico.
