@@ -3,6 +3,9 @@
 export const textos = {
   app: {
     cargando: "Cargando…",
+    sinRespuestaTitulo: "No pudimos conectar con el servidor",
+    sinRespuestaTexto: "Revisá tu conexión a internet y probá de nuevo.",
+    reintentar: "Reintentar",
   },
   bienvenida: {
     titulo: "Entrená y comé mejor, con tu gimnasio",
