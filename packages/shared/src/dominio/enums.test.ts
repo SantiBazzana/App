@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  AMBITOS_ALIMENTO,
   CAMPOS_POR_TIPO_EJERCICIO,
+  CATEGORIAS_ALIMENTO,
+  FUENTES_ALIMENTO,
+  ORIGENES_ITEM_COMIDA,
+  ORIGENES_META,
+  TIPOS_DIA,
   EQUIPAMIENTOS,
   MUSCULOS,
   TIPOS_CONSENTIMIENTO,
@@ -58,5 +64,23 @@ describe("enums del dominio", () => {
     expect(etiquetas.registroTipoEjercicio.peso_reps).toBe("peso + reps");
     expect(etiquetas.registroTipoEjercicio.reps_peso_corporal).toBe("reps");
     expect(etiquetas.registroTipoEjercicio.distancia_duracion).toBe("distancia + tiempo");
+  });
+
+  it("define los enums de nutrición de C-20", () => {
+    expect(AMBITOS_ALIMENTO).toEqual(["global", "personal"]);
+    expect(FUENTES_ALIMENTO).toEqual(["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"]);
+    expect(CATEGORIAS_ALIMENTO).toHaveLength(16);
+    expect(CATEGORIAS_ALIMENTO).toContain("otros");
+    expect(TIPOS_DIA).toEqual(["entreno", "descanso", "todos"]);
+    expect(ORIGENES_META).toEqual(["calculada", "manual", "profesional"]);
+    expect(ORIGENES_ITEM_COMIDA).toEqual(["manual", "ia", "rapida", "copia"]);
+  });
+
+  it("los enums de nutrición tienen etiqueta en español", () => {
+    expect(Object.keys(etiquetas.categoriaAlimento)).toEqual([...CATEGORIAS_ALIMENTO]);
+    expect(Object.keys(etiquetas.fuenteAlimento)).toEqual([...FUENTES_ALIMENTO]);
+    expect(Object.keys(etiquetas.tipoDia)).toEqual([...TIPOS_DIA]);
+    expect(Object.keys(etiquetas.origenMeta)).toEqual([...ORIGENES_META]);
+    expect(Object.keys(etiquetas.origenItemComida)).toEqual([...ORIGENES_ITEM_COMIDA]);
   });
 });
