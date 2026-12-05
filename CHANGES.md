@@ -346,7 +346,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/03_actores_y_roles.md` §Rutas públicas
 
 ### [C-08] `superadmin-minimo-gimnasios-invitaciones`
-- **Estado**: `[x]` hecho (2026-12-05, sin commit todavía en `change/c-08-superadmin-minimo-gimnasios-invitaciones`, archivado en `openspec/changes/archive/2026-12-05-c-08-superadmin-minimo-gimnasios-invitaciones/`). Panel `/plataforma` y `pnpm tools:crear-gimnasio`; mails contra Mailpit (Resend sin cuenta todavía, `MAIL_REMITENTE` TBD). Pendiente: la prueba de un envío real con Resend.
+- **Estado**: `[x]` hecho (2026-12-05, PR #37, archivado en `openspec/changes/archive/2026-12-05-c-08-superadmin-minimo-gimnasios-invitaciones/`). Panel `/plataforma` y `pnpm tools:crear-gimnasio`; mails contra Mailpit (Resend sin cuenta todavía, `MAIL_REMITENTE` TBD). Pendiente: la prueba de un envío real con Resend.
 - **Scope**:
   - Resolución de IN-03 y US-090 en F1: pantalla web mínima en `apps/web/(plataforma)` solo para superadmin, para crear y suspender cadenas, sus sedes, asignar plan, cargar la marca, crear el Jefe de Administradores inicial y generar códigos de invitación (con QR descargable).
   - **Alta masiva inicial de socios** (RN-AU-06):
