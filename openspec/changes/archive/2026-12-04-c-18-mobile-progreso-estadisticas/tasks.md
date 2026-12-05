@@ -45,5 +45,6 @@
 - [x] 6.1 `pnpm turbo run lint typecheck test` en verde
 - [x] 6.2 Comparar con los mockups aprobados en Expo web contra la Supabase local (390x844 y 1440x900), capturas en `mockups/verify/`, diferencias por prioridad en `design.md`
   Resultado 6.2: ver `## UI Mockups` en design.md.
-- [ ] 6.3 Prueba manual en el iPhone con Expo Go: progreso con conexión y en modo avión, entreno recién terminado sin duplicarse
-- [ ] 6.4 Marcar C-18 en `CHANGES.md` y los criterios de US-040, US-041, US-042 en `knowledge-base/06_funcionalidades.md`
+- [x] 6.3 Prueba manual en el iPhone con Expo Go: progreso con conexión y en modo avión, entreno recién terminado sin duplicarse
+  Resultado 6.3: el usuario la hizo el 2026-12-04 en su iPhone con Expo Go contra la Supabase local: Inicio, Progreso, ficha, entreno nuevo sin duplicar, modo avión y libras, todo bien.
+- [x] 6.4 Marcar C-18 en `CHANGES.md` y los criterios de US-040, US-041, US-042 en `knowledge-base/06_funcionalidades.md`

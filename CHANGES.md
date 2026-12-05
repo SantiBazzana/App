@@ -539,7 +539,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-02
 
 ### [C-18] `mobile-progreso-estadisticas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-04, commit 3023df8 en `change/c-18-mobile-progreso-estadisticas`, archivado en `openspec/changes/archive/2026-12-04-c-18-mobile-progreso-estadisticas/`). Cuatro pestañas con Progreso desde Inicio y progreso por ejercicio en la ficha (D1-A); mejor serie por 1RM (D5-A); gráficos propios con react-native-svg (D6-A); mapa muscular con figura provisoria y lista accesible (D7-A). Prueba manual en iPhone con Expo Go.
 - **Scope**:
   - Estadísticas generales: total de entrenamientos, gráfico semanal (Duración / Volumen / Repeticiones) con selector de período, calendario con días entrenados y racha semanal (US-040, US-080 parte racha).
   - Progreso por ejercicio: mejor peso, mejor serie, volumen por sesión, reps totales, 1RM estimado, gráfico de evolución y récords con fecha (US-041).
