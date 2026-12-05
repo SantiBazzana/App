@@ -8,6 +8,11 @@ export function esRutaPublica(ruta: string): boolean {
   return PUBLICAS_EXACTAS.has(ruta) || PUBLICAS_CON_PARAMETRO.some((prefijo) => ruta.startsWith(prefijo) && ruta.length > prefijo.length);
 }
 
+/** Panel de plataforma (C-08): solo superadmins; el proxy responde 403 al resto. */
+export function esRutaDePlataforma(ruta: string): boolean {
+  return ruta === "/plataforma" || ruta.startsWith("/plataforma/");
+}
+
 /** `/login`, recordando a dónde volver después de ingresar. */
 export function urlDeLogin(ruta: string, busqueda: string): string {
   if (ruta === "/") return "/login";

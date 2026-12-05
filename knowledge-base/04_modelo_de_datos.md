@@ -11,7 +11,8 @@ Convenciones (DD-06):
 
 | Dominio | Entidades |
 |---|---|
-| Tenancy e identidad | gimnasio (= cadena, DD-10), sede, plan, perfil (cuenta), perfil_cadena (datos y preferencias por cadena, DD-13), membresia, membresia_sede, invitacion, ingreso_sede (futuro, C-50) |
+| Tenancy e identidad | gimnasio (= cadena, DD-10), sede, plan, perfil (cuenta), perfil_cadena (datos y preferencias por cadena, DD-13), membresia, membresia_sede, invitacion, lote_alta (C-08), ingreso_sede (futuro, C-50) |
+| Plataforma | accion_plataforma (registro de acciones del superadmin, C-08) |
 | Ejercicios | ejercicio, maquina, maquina_ejercicio |
 | Rutinas | carpeta_rutina, rutina, ejercicio_de_rutina, asignacion_rutina |
 | Entrenamiento | entrenamiento, ejercicio_de_entrenamiento, serie_registrada, record_personal, comentario |
@@ -54,6 +55,7 @@ perfil 1──* consentimiento ; perfil 1──* enlace_compartido ; perfil 1─
 ### gimnasio
 **Representa la cadena**, que es el cliente y el tenant (DD-10). Por ejemplo: LEVEL GYM. La marca blanca es de la cadena.
 - `id`, `nombre`, `slug` (único), `nombre_app`, `logo_path`, `color_primario`, `color_acento`, `plan_id → plan`, `estado` (`activo | suspendido | baja`), `zona_horaria` (default `America/Argentina/Buenos_Aires`), `limite_ia_diario` (override del plan, nullable), `modulo_qr_maquinas bool` (default `false`; módulo opcional de máquinas con QR, RN-EJ-09).
+- `logo_path` apunta al bucket público `marcas` de Storage (`<gimnasio_id>/logo-<marca de tiempo>.<ext>`; PNG, JPEG o WebP, hasta 1 MB, sin SVG). Solo el superadmin escribe en el bucket (C-08).
 - Índices: `slug` único.
 
 ### plan
@@ -94,6 +96,17 @@ Campos:
 
 ### invitacion
 - `id`, `gimnasio_id`, `sede_id` (nullable; para staff es la sede donde va a trabajar y para socios, una sede habitual inicial), `codigo` (único, corto, legible), `email` (nullable), `rol` (default `socio`), `usos_max`, `usos`, `vence_en`, `creada_por`.
+- Desde C-08, para el alta masiva: `lote_id → lote_alta` (nullable), `nombre_invitado`, `enviada_en`, `envios` (default 0), `error_envio`. Las invitaciones de un lote son individuales (un email, un uso) y vencen a los 30 días; reenviarlas renueva el vencimiento.
+
+### lote_alta (C-08)
+Una carga masiva de socios por CSV.
+- `id`, `gimnasio_id`, `nombre_archivo`, `invitadas`, `salteadas` (ya socias o ya invitadas), `filas_con_error`, `creado_por`, `creado_en`.
+- RLS: solo el superadmin lee y escribe (por RPC); el Jefe y los admins de sede no lo ven todavía.
+
+### accion_plataforma (C-08)
+Registro de lo que hace el superadmin. Se escribe en la misma transacción que la acción, solo desde funciones `privado.*`; nadie lo edita ni lo borra.
+- `id`, `actor_id → perfil`, `accion` (lista cerrada: `crear_cadena`, `actualizar_marca`, `alta_masiva`…), `gimnasio_id` (nullable), `detalle jsonb` (ids y cantidades, **nunca** emails ni nombres), `creado_en`.
+- Las cuentas de Jefe creadas por la plataforma llevan `app_metadata.creado_por_plataforma = true` en `auth.users`. Junto con `last_sign_in_at`, eso define "Falta crear la contraseña" en el panel.
 
 ### ingreso_sede (futuro, C-50)
 Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, reconocimiento facial). **No guarda datos biométricos** (PA-19).

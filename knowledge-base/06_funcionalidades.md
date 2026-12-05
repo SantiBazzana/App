@@ -177,6 +177,7 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 ## Épica 10: Superadministración [F1 mínimo / F4 cobro]
 
 ### US-090 — Alta y baja de gimnasios y planes [F1 por seed/SQL, F3 con interfaz]
+> **Resuelta en F1 por C-08 (2026-12-05)**: panel mínimo de superadmin en `/plataforma` (cadenas, plan, marca, sedes, Jefe de Administradores inicial, invitaciones con QR, alta masiva por CSV y registro de acciones) y el script `pnpm tools:crear-gimnasio`. La baja definitiva y el cobro siguen en F3/F4.
 ### US-091 — Base global de ejercicios y alimentos
 ### US-092 — Facturación y cobro de suscripciones [F4]
 

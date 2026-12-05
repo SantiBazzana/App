@@ -177,3 +177,47 @@ export {
   mostrarPeso,
   pesoIngresadoAKg,
 } from "./unidades/unidades";
+
+// Plataforma (C-08): alta de cadenas, Jefe inicial y alta masiva de socios
+export {
+  leerCsvSocios,
+  MAX_BYTES_CSV,
+  MAX_FILAS_CSV,
+  type ErrorArchivoCsv,
+  type ErrorFilaCsv,
+  type FilaSocioCsv,
+  type ListadoSocios,
+  type MotivoFilaCsv,
+} from "./plataforma/csv-socios";
+export {
+  cadenaNuevaSchema,
+  ESTADOS_INVITACION_LOTE,
+  invitacionPlataformaSchema,
+  jefeInicialSchema,
+  marcaSchema,
+  resumenLote,
+  ROLES_INVITABLES,
+  sedeNuevaSchema,
+  slugSchema,
+  sugerirSlug,
+  type EstadoInvitacionLote,
+  type ResumenLote,
+} from "./plataforma/esquemas";
+export {
+  codigoDeError,
+  sumarJefeInicial,
+  type DatosJefe,
+  type DependenciasJefe,
+  type JefeSumado,
+} from "./plataforma/jefe-inicial";
+
+// Mails transaccionales (C-08)
+export {
+  crearEnviadorEnMemoria,
+  crearEnviadorMailpit,
+  crearEnviadorResend,
+  type EnviadorDeMails,
+  type Mail,
+  type ResultadoEnvio,
+} from "./mails/enviador";
+export { escaparHtml, mailBienvenidaJefe, mailInvitacionSocio, type ContenidoMail, type MarcaDeMail } from "./mails/plantillas";

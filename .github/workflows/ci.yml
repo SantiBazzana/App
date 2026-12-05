@@ -65,6 +65,13 @@ jobs:
       - name: Integración de la app con la base (C-15)
         run: pnpm --filter mobile test:integracion
 
+      - name: Integración del panel de plataforma con la base y Mailpit (C-08)
+        # La service role local la da `supabase status` (la de la pila de CI, nunca una real).
+        run: |
+          SUPABASE_SERVICE_ROLE_KEY="$(pnpm exec supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"
+          export SUPABASE_SERVICE_ROLE_KEY
+          pnpm --filter web test:integracion
+
       - name: Tipos de la base sincronizados
         run: |
           pnpm db:types
