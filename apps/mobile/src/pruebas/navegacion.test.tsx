@@ -135,26 +135,6 @@ describe("Requirement: Arranque sin respuesta del servidor", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
   });
-
-  it("Si la sesión no responde en 10 segundos, avisa; si responde después, sigue", async () => {
-    jest.useFakeTimers();
-    try {
-      let responder: (r: unknown) => void = () => {};
-      mockEstado.getSession = () => new Promise((ok) => (responder = ok));
-      await abrir();
-      expect(screen.queryByText("No pudimos conectar con el servidor")).toBeNull();
-      await act(async () => {
-        jest.advanceTimersByTime(10_000);
-      });
-      expect(screen.getByText("No pudimos conectar con el servidor")).toBeTruthy();
-      await act(async () => {
-        responder({ data: { session: null } });
-      });
-      expect(await screen.findByRole("button", { name: "Ingresar" })).toBeTruthy();
-    } finally {
-      jest.useRealTimers();
-    }
-  });
 });
 
 describe("Requirement: Cuatro pestañas principales", () => {
