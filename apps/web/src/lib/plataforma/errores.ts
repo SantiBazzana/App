@@ -1,4 +1,5 @@
 import { textos } from "@/i18n/es-AR";
+import { conVariables } from "./formato";
 
 /** Códigos de error de las acciones de plataforma → estado HTTP y mensaje (design D2 y D13). */
 
@@ -16,7 +17,7 @@ const CONFLICTOS = new Set([
   "SEDE_DE_OTRA_CADENA",
   "INVITACION_NO_ENVIABLE",
 ]);
-const DEL_SERVIDOR = new Set(["DESCONOCIDO", "MAILS_SIN_CONFIGURAR", "SERVICIO_SIN_CONFIGURAR"]);
+const DEL_SERVIDOR = new Set(["DESCONOCIDO", "MAILS_SIN_CONFIGURAR", "SERVICIO_SIN_CONFIGURAR", "MAIL_RECHAZADO"]);
 
 export function estadoDeCodigo(codigo: string): EstadoHttp {
   if (PROHIBIDOS.has(codigo)) return 403;
@@ -32,8 +33,10 @@ function esConocido(codigo: string): codigo is CodigoConocido {
   return Object.hasOwn(textos.plataforma.errores, codigo);
 }
 
-export function mensajeDeError(codigo: string): string {
-  return esConocido(codigo) ? textos.plataforma.errores[codigo] : textos.plataforma.errores.DESCONOCIDO;
+/** `detalle` completa la llave {motivo} de los mensajes que la tienen (p. ej. MAIL_RECHAZADO). */
+export function mensajeDeError(codigo: string, detalle?: string): string {
+  const mensaje = esConocido(codigo) ? textos.plataforma.errores[codigo] : textos.plataforma.errores.DESCONOCIDO;
+  return conVariables(mensaje, { motivo: detalle ?? textos.plataforma.sinDetalle });
 }
 
 /** Código estable de un error de PostgREST, de Storage o de un `Error`. Un 42501 (privilegios) es `SIN_PERMISO`. */

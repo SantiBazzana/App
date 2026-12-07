@@ -101,6 +101,15 @@
 .plat .tabla tr.sel td { background: var(--color-surface-2); }
 .plat .nota-tabla { padding: var(--space-3) 0; }
 
+/* Lista con acciones por fila: el resultado de una acción (`.nota`) baja a una línea propia. */
+.plat .filas { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
+.plat .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border); }
+.plat .fila:last-child { border-bottom: 0; }
+.plat .fila .principal { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.plat .fila .fila-accion { display: contents; }
+.plat .fila .nota { flex: 1 0 100%; order: 1; }
+
 .plat .pestanas { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-6); overflow-x: auto; }
 .plat .pestanas a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium);
   white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: var(--touch-min); display: flex; align-items: center; }
@@ -193,5 +202,6 @@
   .plat .tabla td.principal { grid-column: 1 / -1; font-size: var(--text-md); }
   .plat .tabla td.der { text-align: left; }
   .plat .tabla td.acciones { grid-column: 1 / -1; margin-top: var(--space-2); }
-  .plat .grupo-botones .btn { flex: 1; }
+  .plat .grupo-botones .btn, .plat .fila .btn { flex: 1; }
+  .plat .fila .principal { flex-basis: 100%; }
 }

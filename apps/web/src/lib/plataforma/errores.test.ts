@@ -15,6 +15,7 @@ describe("Errores de la plataforma (design D2 y D13)", () => {
     ["COLOR_INVALIDO", 400],
     ["DATOS_INVALIDOS", 400],
     ["MAILS_SIN_CONFIGURAR", 500],
+    ["MAIL_RECHAZADO", 500],
     ["DESCONOCIDO", 500],
   ] as const)("%s responde %i", (codigo, estado) => {
     expect(estadoDeCodigo(codigo)).toBe(estado);
@@ -27,6 +28,13 @@ describe("Errores de la plataforma (design D2 y D13)", () => {
 
   it("un código desconocido cae en el mensaje genérico, sin mostrar el error crudo", () => {
     expect(mensajeDeError("relation does not exist")).toBe(textos.plataforma.errores.DESCONOCIDO);
+  });
+
+  it("un mail rechazado muestra el motivo del proveedor", () => {
+    expect(mensajeDeError("MAIL_RECHAZADO", "The domain gmail.com is not verified")).toBe(
+      "No pudimos mandar el mail. El proveedor respondió: «The domain gmail.com is not verified».",
+    );
+    expect(mensajeDeError("MAIL_RECHAZADO")).toBe("No pudimos mandar el mail. El proveedor respondió: «sin detalle».");
   });
 
   it("lee el código de un error de PostgREST o de un Error", () => {
