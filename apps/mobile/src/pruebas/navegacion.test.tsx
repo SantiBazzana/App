@@ -28,6 +28,7 @@ jest.mock("@/lib/supabase", () => {
     let modo: "select" | "update" = "select";
     const q = {
       select: () => q,
+      order: () => q,
       eq: () => q,
       is: () => q,
       update: (valores: Record<string, unknown>) => {

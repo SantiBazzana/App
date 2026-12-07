@@ -31,3 +31,11 @@ export function fechaCorta(iso: string): string {
   const d = new Date(iso);
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
+
+const LARGA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" });
+
+/** Fecha del teléfono → "Domingo, 6 de diciembre" (Inicio y Nutrición). */
+export function fechaLarga(fecha: Date = new Date()): string {
+  const texto = LARGA.format(fecha);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

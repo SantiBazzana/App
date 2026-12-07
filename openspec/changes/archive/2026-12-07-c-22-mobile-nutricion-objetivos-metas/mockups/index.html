@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-22 · Objetivos y metas de nutrición</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .alt { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-info-soft); color: var(--color-info); white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; }
+  .navbar .sp { width: 84px; }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .h2 { margin: 0; font-size: var(--text-xl); font-weight: 700; line-height: var(--leading-tight); }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .foot { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: none; color: var(--brand-accent-text); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); background: none; border: 0; padding: 0; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.info { background: var(--color-info-soft); border-left-color: var(--color-info); }
+  .banner.err { background: var(--color-danger-soft); border-left-color: var(--color-danger); }
+  .banner b { display: block; }
+
+  /* Avance del asistente */
+  .steps { display: flex; gap: var(--space-1); flex: none; }
+  .steps i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .steps i.on { background: var(--brand-accent); }
+  .stepl { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+
+  /* Campos */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > label, .field > .lab { font-size: var(--text-sm); font-weight: 600; }
+  .input { display: flex; align-items: center; min-height: var(--touch-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); padding: 0 var(--space-4); gap: var(--space-2); }
+  .input input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .input .u { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+  .input.ro { background: var(--color-surface-2); }
+  .input.ro input { color: var(--color-text-muted); }
+  .input.err { border-color: var(--color-danger); }
+  .help { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .help.err { color: var(--color-danger); font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .seg button { flex: 1; min-height: 40px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); padding: 0 var(--space-2); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+
+  /* Opciones */
+  .opts { display: flex; flex-direction: column; gap: var(--space-2); }
+  .opt { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border);
+         border-radius: var(--radius-lg); background: var(--color-surface); text-align: left; width: 100%; }
+  .opt .grow { flex: 1; min-width: 0; }
+  .opt b { display: block; font-weight: 600; }
+  .opt small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .opt .rd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--color-border-strong); flex: none; display: grid; place-items: center; }
+  .opt[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .opt[aria-checked="true"] .rd { border-color: var(--brand-accent); }
+  .opt[aria-checked="true"] .rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); }
+  .opt[aria-disabled="true"] { opacity: .55; background: var(--color-surface-2); cursor: not-allowed; }
+  .opt .lock { color: var(--color-text-subtle); }
+
+  /* Metas */
+  .kcal { display: flex; align-items: baseline; gap: var(--space-2); }
+  .kcal b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kcal span { color: var(--color-text-muted); font-weight: 600; }
+  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .mac { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-2); min-width: 0; }
+  .mac small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mac b { font-size: var(--text-lg); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mac b span { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: 1px; }
+  .mac .bar { height: 4px; border-radius: var(--radius-full); margin-top: 6px; }
+  .p { background: var(--color-info); } .c { background: var(--color-warning); } .g { background: var(--color-success); }
+  .edit { display: grid; grid-template-columns: 1fr 108px; gap: var(--space-2) var(--space-3); align-items: center; }
+  .edit .lbl { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--text-sm); }
+  .edit .lbl i { width: 10px; height: 10px; border-radius: 50%; }
+  .edit .lbl small { color: var(--color-text-muted); font-weight: 400; }
+  .edit .input { min-height: var(--touch-min); padding: 0 var(--space-3); }
+  .edit .input input { font-size: var(--text-md); text-align: right; }
+  .sum { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+  .sum b { color: var(--color-text); }
+  .sw { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+  .sw .grow { flex: 1; font-size: var(--text-sm); font-weight: 600; }
+  .sw .grow small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .toggle { width: 48px; height: 28px; border-radius: var(--radius-full); background: var(--color-surface-3); position: relative; flex: none; border: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-text); transition: transform var(--duration-fast) var(--ease-out); }
+  .toggle[aria-checked="true"] { background: var(--brand-accent); }
+  .toggle[aria-checked="true"]::after { transform: translateX(20px); background: var(--brand-on-accent); }
+  .pill { font-size: var(--text-xs); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: var(--brand-accent-soft); color: var(--brand-accent-text); white-space: nowrap; }
+  .pill.n { background: var(--color-surface-2); color: var(--color-text-muted); }
+
+  /* Vacío */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-2); }
+  .empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .card .empty h3 { margin: 0; font-size: var(--text-lg); color: var(--color-text); text-transform: none; letter-spacing: 0; font-weight: 700; display: block; }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Pestañas */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-width: 0; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-donut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M18.5 16.5 14.6 14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h0"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10M10 5.5A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2 8.3M3 3l18 18"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-22 · Objetivos y metas de nutrición</h1>
+      <p class="meta">Mockup para aprobar · design system rev. 1 · Muestra las opciones recomendadas de <code>design.md</code>: asistente de tres pasos (D1-A) y metas de descanso que arrancan iguales a las de entreno (D3-A). Las pantallas <span class="alt">Alternativa</span> son para comparar. Datos ficticios. Hoy: domingo 6/12/2026.</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <h2 class="section-title">Configurar los objetivos (primera vez)</h2>
+
+    <!-- 1 Nutrición sin metas -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Nutrición</h2>
+          <div class="card">
+            <div class="empty">
+              <div class="ic"><svg class="i"><use href="#i-donut"/></svg></div>
+              <h3>Configurá tus objetivos</h3>
+              <p>Con tus datos calculamos cuántas calorías y macros te conviene comer por día. Lo podés ajustar cuando quieras.</p>
+              <button class="btn btn-primary btn-lg">Configurar mis objetivos</button>
+            </div>
+          </div>
+          <div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span>Esta app no reemplaza a un nutricionista. Si tenés uno, seguí sus indicaciones.</span></div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>1. Nutrición</b> · con consentimiento y sin metas: "Configurar mis objetivos" ya habilitado</figcaption>
+    </figure>
+
+    <!-- 2 Paso 1 -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Nutrición</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div><span class="stepl">Paso 1 de 3</span><h2 class="h2">Tus datos</h2></div>
+          <div class="field"><span class="lab">Sexo</span>
+            <div class="seg" role="radiogroup"><button aria-pressed="true">Femenino</button><button aria-pressed="false">Masculino</button><button aria-pressed="false">Otro / no decir</button></div>
+          </div>
+          <div class="field"><label>Fecha de nacimiento</label>
+            <div class="input ro"><input value="15/03/2001" readonly><span class="u">25 años</span></div>
+            <span class="help">Viene de tu perfil.</span>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Altura</label><div class="input"><input value="165"><span class="u">cm</span></div></div>
+            <div class="field"><label>Peso</label><div class="input"><input value="60"><span class="u">kg</span></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Siguiente</button></div>
+      </div>
+      <figcaption><b>2. Paso 1: Tus datos</b> · sexo, fecha y altura salen del perfil; la fecha no se edita (D6)</figcaption>
+    </figure>
+
+    <!-- 3 Paso 2 -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+          <div><span class="stepl">Paso 2 de 3</span><h2 class="h2">¿Cuánto te movés?</h2><p class="sub">Contá el trabajo y el gimnasio de una semana común.</p></div>
+          <div class="opts" role="radiogroup">
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Sedentario</b><small>Trabajo sentado y casi sin ejercicio</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="true"><span class="grow"><b>Ligero</b><small>Entrenás 1 a 3 veces por semana</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Moderado</b><small>Entrenás 3 a 5 veces por semana</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Intenso</b><small>Entrenás 6 o 7 veces por semana</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Muy intenso</b><small>Dos sesiones por día o trabajo físico</small></span><span class="rd"></span></button>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Siguiente</button></div>
+      </div>
+      <figcaption><b>3. Paso 2: Actividad</b> · cinco niveles con un ejemplo cada uno</figcaption>
+    </figure>
+
+    <!-- 4 Paso 3 -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div><span class="stepl">Paso 3 de 3</span><h2 class="h2">¿Qué querés lograr?</h2></div>
+          <div class="opts" role="radiogroup">
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Bajar grasa</b><small>Comer un poco menos de lo que gastás</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="true"><span class="grow"><b>Mantener</b><small>Comer lo que gastás</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Ganar músculo</b><small>Comer un poco más de lo que gastás</small></span><span class="rd"></span></button>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Ver mis metas</button></div>
+      </div>
+      <figcaption><b>4. Paso 3: Objetivo</b> · tres opciones</figcaption>
+    </figure>
+
+    <!-- 5 Tus metas -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus metas</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span>Calculamos con valores de referencia que todavía estamos validando con un nutricionista. Si tenés uno, seguí sus indicaciones.</span></div>
+          <div class="card">
+            <h3>Por día <button class="link"><svg class="i sm"><use href="#i-refresh"/></svg>Volver a calcular</button></h3>
+            <div class="edit">
+              <span class="lbl">Calorías</span><div class="input"><input class="num" value="1850"><span class="u">kcal</span></div>
+              <span class="lbl"><i class="p"></i>Proteínas <small>1,8 g/kg</small></span><div class="input"><input class="num" value="108"><span class="u">g</span></div>
+              <span class="lbl"><i class="c"></i>Carbohidratos</span><div class="input"><input class="num" value="240"><span class="u">g</span></div>
+              <span class="lbl"><i class="g"></i>Grasas <small>25 %</small></span><div class="input"><input class="num" value="51"><span class="u">g</span></div>
+              <span class="lbl"><svg class="i sm"><use href="#i-drop"/></svg>Agua <small>opcional</small></span><div class="input"><input class="num" placeholder="—"><span class="u">ml</span></div>
+            </div>
+            <div class="sum"><span>Tus macros suman</span><b class="num">1.851 kcal</b></div>
+          </div>
+          <div class="card sw"><span class="grow">Metas distintas para días de entreno y de descanso<small>Un día cuenta como de entreno si guardaste un entrenamiento.</small></span><button class="toggle" role="switch" aria-checked="false" aria-label="Metas distintas"></button></div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><b>5. Tus metas</b> · resultado editable, suma de macros, agua opcional, interruptor y aviso (D5, D9)</figcaption>
+    </figure>
+
+    <!-- 6 Metas distintas -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus metas</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card sw"><span class="grow">Metas distintas para días de entreno y de descanso</span><button class="toggle" role="switch" aria-checked="true" aria-label="Metas distintas"></button></div>
+          <div class="seg" role="tablist"><button aria-pressed="false">Días de entreno</button><button aria-pressed="true">Días de descanso</button></div>
+          <div class="card">
+            <div class="edit">
+              <span class="lbl">Calorías</span><div class="input"><input class="num" value="1650"><span class="u">kcal</span></div>
+              <span class="lbl"><i class="p"></i>Proteínas</span><div class="input"><input class="num" value="108"><span class="u">g</span></div>
+              <span class="lbl"><i class="c"></i>Carbohidratos</span><div class="input"><input class="num" value="190"><span class="u">g</span></div>
+              <span class="lbl"><i class="g"></i>Grasas</span><div class="input"><input class="num" value="51"><span class="u">g</span></div>
+              <span class="lbl"><svg class="i sm"><use href="#i-drop"/></svg>Agua <small>opcional</small></span><div class="input"><input class="num" value="2000"><span class="u">ml</span></div>
+            </div>
+            <div class="sum"><span>Tus macros suman</span><b class="num">1.651 kcal</b></div>
+            <button class="link" style="align-self:flex-start">Restablecer los valores calculados</button>
+          </div>
+          <p class="sub">Las dos metas arrancan con los valores calculados (1.850 kcal). Acá bajaste los carbohidratos del descanso.</p>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><b>6. Metas distintas</b> · entreno y descanso, que arrancan iguales y se editan por separado (D3-A)</figcaption>
+    </figure>
+
+    <!-- 7 Nutrición con metas -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <div><h2 class="bigtitle">Nutrición</h2><p class="sub">Domingo 6 de diciembre</p></div>
+          <div class="card">
+            <h3>Tus metas de hoy <span class="pill">Día de entreno</span></h3>
+            <div class="kcal"><b>1.850</b><span>kcal</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>108<span>g</span></b><div class="bar p"></div></div>
+              <div class="mac"><small>Carbohidratos</small><b>240<span>g</span></b><div class="bar c"></div></div>
+              <div class="mac"><small>Grasas</small><b>51<span>g</span></b><div class="bar g"></div></div>
+            </div>
+            <div class="sub" style="display:flex;align-items:center;gap:6px"><svg class="i sm"><use href="#i-drop"/></svg>Agua: 2.000 ml</div>
+            <button class="btn btn-secondary">Editar metas</button>
+          </div>
+          <p class="sub">Hoy guardaste un entrenamiento, así que usamos tu meta de días de entreno. Los días sin entrenamiento usamos la de descanso (1.650 kcal).</p>
+          <div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span>Esta app no reemplaza a un nutricionista. Si tenés uno, seguí sus indicaciones.</span></div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>7. Nutrición con metas</b> · meta de hoy con el tipo de día; "Editar metas" abre Tus metas (D7). El diario de comidas llega con C-23</figcaption>
+    </figure>
+
+    <h2 class="section-title">Casos especiales</h2>
+
+    <!-- 8 Menor -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div><span class="stepl">Paso 3 de 3</span><h2 class="h2">¿Qué querés lograr?</h2></div>
+          <div class="opts" role="radiogroup">
+            <button class="opt" role="radio" aria-checked="false" aria-disabled="true"><span class="grow"><b>Bajar grasa</b><small>Solo lo puede habilitar un profesional de la salud, porque tenés menos de 18 años.</small></span><svg class="i lock"><use href="#i-lock"/></svg></button>
+            <button class="opt" role="radio" aria-checked="true"><span class="grow"><b>Mantener</b><small>Comer lo que gastás</small></span><span class="rd"></span></button>
+            <button class="opt" role="radio" aria-checked="false"><span class="grow"><b>Ganar músculo</b><small>Comer un poco más de lo que gastás</small></span><span class="rd"></span></button>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Ver mis metas</button></div>
+      </div>
+      <figcaption><b>8. Menor de 18</b> · "Bajar grasa" deshabilitado con el motivo, aunque el tutor haya autorizado (RN-NU-08)</figcaption>
+    </figure>
+
+    <!-- 9 Sin fecha -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Nutrición</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div><span class="stepl">Paso 1 de 3</span><h2 class="h2">Tus datos</h2></div>
+          <div class="field"><span class="lab">Sexo</span>
+            <div class="seg"><button aria-pressed="false">Femenino</button><button aria-pressed="true">Masculino</button><button aria-pressed="false">Otro / no decir</button></div>
+          </div>
+          <div class="field"><label>Fecha de nacimiento</label>
+            <div class="input err"><input placeholder="dd/mm/aaaa"></div>
+            <span class="help err">Necesitamos tu fecha de nacimiento para calcular tus metas.</span>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Altura</label><div class="input err"><input value="90"><span class="u">cm</span></div><span class="help err">Entre 100 y 250 cm.</span></div>
+            <div class="field"><label>Peso</label><div class="input"><input value="176"><span class="u">lb</span></div><span class="help">Usás libras.</span></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Siguiente</button></div>
+      </div>
+      <figcaption><b>9. Faltan datos</b> · sin fecha de nacimiento en el perfil, altura fuera de rango y peso en libras</figcaption>
+    </figure>
+
+    <!-- 10 Aviso de macros -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Nutrición</button><span class="t">Tus metas</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card">
+            <h3>Por día <button class="link"><svg class="i sm"><use href="#i-refresh"/></svg>Volver a calcular</button></h3>
+            <div class="edit">
+              <span class="lbl">Calorías</span><div class="input"><input class="num" value="2000"><span class="u">kcal</span></div>
+              <span class="lbl"><i class="p"></i>Proteínas</span><div class="input"><input class="num" value="150"><span class="u">g</span></div>
+              <span class="lbl"><i class="c"></i>Carbohidratos</span><div class="input"><input class="num" value="150"><span class="u">g</span></div>
+              <span class="lbl"><i class="g"></i>Grasas</span><div class="input"><input class="num" value="50"><span class="u">g</span></div>
+            </div>
+            <div class="sum"><span>Tus macros suman</span><b class="num">1.650 kcal</b></div>
+            <button class="link" style="align-self:flex-start">Restablecer los valores calculados</button>
+          </div>
+          <div class="banner"><svg class="i sm"><use href="#i-alert"/></svg><span><b>Tus macros no llegan a tu meta</b>Suman 1.650 kcal y tu meta es de 2.000 kcal. Podés guardar igual.</span></div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><b>10. Edición manual</b> · al editar desde Nutrición; el aviso de macros no bloquea el guardado (D5)</figcaption>
+    </figure>
+
+    <!-- 11 Sin conexión -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus metas</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="banner err"><svg class="i sm"><use href="#i-cloudoff"/></svg><span><b>No pudimos guardar</b>Necesitás conexión para guardar tus metas. Tus datos siguen acá.</span></div>
+          <div class="card">
+            <h3>Por día</h3>
+            <div class="kcal"><b>1.850</b><span>kcal</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>108<span>g</span></b><div class="bar p"></div></div>
+              <div class="mac"><small>Carbohidratos</small><b>240<span>g</span></b><div class="bar c"></div></div>
+              <div class="mac"><small>Grasas</small><b>51<span>g</span></b><div class="bar g"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Reintentar</button></div>
+      </div>
+      <figcaption><b>11. Sin conexión</b> · el cálculo funciona; guardar pide conexión y no pierde lo cargado (D8)</figcaption>
+    </figure>
+
+    <!-- 12 Día de descanso, una sola meta -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <div><h2 class="bigtitle">Nutrición</h2><p class="sub">Domingo 6 de diciembre</p></div>
+          <div class="card">
+            <h3>Tus metas de hoy <span class="pill n">Día de descanso</span></h3>
+            <div class="kcal"><b>1.650</b><span>kcal</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>108<span>g</span></b><div class="bar p"></div></div>
+              <div class="mac"><small>Carbohidratos</small><b>190<span>g</span></b><div class="bar c"></div></div>
+              <div class="mac"><small>Grasas</small><b>51<span>g</span></b><div class="bar g"></div></div>
+            </div>
+            <button class="btn btn-secondary">Editar metas</button>
+          </div>
+          <p class="sub">Si guardás un entrenamiento hoy, pasamos a tu meta de días de entreno.</p>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>12. Día de descanso</b> · sin entrenamiento hoy. Con una sola meta, no se muestra el tipo de día</figcaption>
+    </figure>
+
+    <h2 class="section-title">Alternativas para comparar</h2>
+
+    <!-- 13 D1-B -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Nutrición</button><span class="t">Tus objetivos</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="field"><span class="lab">Sexo</span><div class="seg"><button aria-pressed="true">Femenino</button><button aria-pressed="false">Masculino</button><button aria-pressed="false">Otro</button></div></div>
+          <div class="row2">
+            <div class="field"><label>Altura</label><div class="input"><input value="165"><span class="u">cm</span></div></div>
+            <div class="field"><label>Peso</label><div class="input"><input value="60"><span class="u">kg</span></div></div>
+          </div>
+          <div class="field"><label>Actividad</label><div class="input"><input value="Ligero (1 a 3 veces por semana)"><svg class="i sm"><use href="#i-chev"/></svg></div></div>
+          <div class="field"><span class="lab">Objetivo</span><div class="seg"><button aria-pressed="false">Bajar</button><button aria-pressed="true">Mantener</button><button aria-pressed="false">Ganar</button></div></div>
+          <div class="card">
+            <h3>Tus metas</h3>
+            <div class="kcal"><b>1.850</b><span>kcal</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>108<span>g</span></b></div>
+              <div class="mac"><small>Carbohidratos</small><b>240<span>g</span></b></div>
+              <div class="mac"><small>Grasas</small><b>51<span>g</span></b></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><span class="alt">Alternativa</span> <b>13. D1-B</b> · una sola pantalla con el resultado en vivo; más rápida para editar, pero mucho para la primera vez</figcaption>
+    </figure>
+
+    <!-- 14 D3-B -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Tus metas</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="card sw"><span class="grow">Metas distintas para días de entreno y de descanso</span><button class="toggle" role="switch" aria-checked="true" aria-label="Metas distintas"></button></div>
+          <div class="seg"><button aria-pressed="false">Días de entreno</button><button aria-pressed="true">Días de descanso</button></div>
+          <div class="card">
+            <div class="kcal"><b>1.614</b><span>kcal</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>108<span>g</span></b></div>
+              <div class="mac"><small>Carbohidratos</small><b>194<span>g</span></b></div>
+              <div class="mac"><small>Grasas</small><b>45<span>g</span></b></div>
+            </div>
+          </div>
+          <div class="banner"><svg class="i sm"><use href="#i-alert"/></svg><span>Para el descanso calculamos con un nivel de actividad menos (Ligero → Sedentario). Es un supuesto que todavía no validó un nutricionista.</span></div>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><span class="alt">Alternativa</span> <b>14. D3-B</b> · el descanso se calcula con un nivel de actividad menos: es un supuesto nuevo</figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>
