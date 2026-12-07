@@ -39,3 +39,16 @@ export function fechaLarga(fecha: Date = new Date()): string {
   const texto = LARGA.format(fecha);
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+/** AAAA-MM-DD → fecha local a las 12 (lejos de los cambios de horario). */
+export function fechaDeIso(iso: string): Date {
+  const [a, m, d] = iso.split("-").map(Number) as [number, number, number];
+  return new Date(a, m - 1, d, 12);
+}
+
+/** Suma (o resta) días a una fecha AAAA-MM-DD. */
+export function sumarDias(iso: string, dias: number): string {
+  const f = fechaDeIso(iso);
+  f.setDate(f.getDate() + dias);
+  return hoyIso(f);
+}

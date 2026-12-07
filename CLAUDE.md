@@ -73,10 +73,10 @@ Cargá la skill correspondiente al contexto ANTES de escribir código.
 
 El plan de implementación completo está en [CHANGES.md](CHANGES.md). Resumen:
 
-- **Total**: 52 changes (C-01 a C-52) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
+- **Total**: 53 changes (C-01 a C-53) en 6 fases. Fases 1–3 = MVP del producto; 4 = IA y compartir; 5 = panel del gimnasio; 6 = integraciones, cobro y go-live.
 - **Camino crítico** (12): `C-01 → C-03 → C-04 → C-51 → C-05 → C-11 → C-13 → C-16 → C-17 → C-18 → C-26 → C-49`.
 - **Primer change**: `C-01` (foundation-monorepo).
-- **Governance**: 14 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 36 changes visuales → mockup aprobado antes de `apply`.
+- **Governance**: 14 changes CRÍTICOS (auth, RLS/tenencia, consentimientos, cobro) → solo análisis hasta aprobación humana. 37 changes visuales → mockup aprobado antes de `apply`.
 
 **Antes de cualquier propuesta**: leé [CHANGES.md](CHANGES.md), identificá las dependencias del change y los archivos de "Leer antes".
 

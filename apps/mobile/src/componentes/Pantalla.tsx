@@ -10,8 +10,9 @@ import { Texto } from "./Texto";
 /**
  * Contenedor de pantalla: fondo del tema, área segura superior y scroll.
  * Con la cadena suspendida muestra el aviso fijo (spec app-de-la-cadena, "Servicio suspendido").
+ * `flotante` queda sobre el scroll, abajo (el aviso de deshacer del diario).
  */
-export function Pantalla({ children, conCadena = true }: { children: ReactNode; conCadena?: boolean }) {
+export function Pantalla({ children, conCadena = true, flotante }: { children: ReactNode; conCadena?: boolean; flotante?: ReactNode }) {
   const { tokens } = useApariencia();
   const { nombre, servicio } = useCadenaDeLaApp();
   return (
@@ -35,6 +36,7 @@ export function Pantalla({ children, conCadena = true }: { children: ReactNode; 
         ) : null}
         {children}
       </ScrollView>
+      {flotante}
     </SafeAreaView>
   );
 }

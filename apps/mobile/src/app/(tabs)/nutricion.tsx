@@ -1,17 +1,21 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState, type ReactNode } from "react";
+import { MOMENTOS_COMIDA, type FechaISO } from "@app/shared";
+import { useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { Aviso, EstadoVacio } from "@/componentes/Basicos";
+import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
-import { MetasDeHoy } from "@/componentes/nutricion/MetasDeHoy";
+import { AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useConsentimientos } from "@/estado/consentimientos";
+import { deshacerBorrado, useAguaDelDia, useBorradoPendiente, useResumenDelDia } from "@/estado/diario";
 import { useMetasDeHoy } from "@/estado/metas";
+import { useHayRed } from "@/estado/red";
 import { t } from "@/i18n/t";
-import { fechaLarga } from "@/lib/fecha";
+import { formatoKcal } from "@/lib/diario";
+import { hoyIso } from "@/lib/fecha";
 import { useApariencia } from "@/tema/apariencia";
 
 /** Estado centrado de la pestaña cuando falta el consentimiento (mockup 7 y 8). */
@@ -52,29 +56,76 @@ function EstadoNutricion({
   );
 }
 
-/** Con el consentimiento: las metas de hoy, o el estado vacío que abre el cuestionario (C-22). */
-function ConConsentimiento() {
+/**
+ * Con el consentimiento: el diario del día elegido (C-23) — resumen contra la meta, los 5 momentos
+ * y el agua. Sin metas, el resumen muestra lo comido y la acción de configurarlas (C-22).
+ */
+function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: FechaISO) => void }) {
   const { tokens } = useApariencia();
-  const { meta, configuracion, huboEntreno, cargando } = useMetasDeHoy();
-  if (cargando) return <ActivityIndicator color={tokens.brandAccent} accessibilityLabel={t("nutricion.cargando")} />;
-  if (meta) return <MetasDeHoy meta={meta} configuracion={configuracion} huboEntreno={huboEntreno} />;
+  const hoy = hoyIso();
+  const conectado = useHayRed();
+  const borrado = useBorradoPendiente();
+  const ocultos = useMemo(() => (borrado ? [borrado.item.id] : []), [borrado]);
+  const resumen = useResumenDelDia(fecha, ocultos);
+  const { agua, sumar, quitar } = useAguaDelDia(fecha);
+  const { configuracion } = useMetasDeHoy();
+  const descanso = configuracion.find((m) => m.tipoDia === "descanso");
+
   return (
-    <EstadoVacio
-      icono={<MaterialCommunityIcons name="chart-donut" size={28} color={tokens.brandAccentText} />}
-      titulo={t("nutricion.vacioTitulo")}
-      texto={t("nutricion.vacioTexto")}
-    >
-      <Boton etiqueta={t("nutricion.configurar")} grande onPress={() => router.push("/nutricion/objetivos")} testID="configurar-objetivos" />
-    </EstadoVacio>
+    <>
+      <SelectorDia fecha={fecha} hoy={hoy} onCambio={onFecha} />
+      {!conectado ? (
+        <Aviso tono="advertencia" titulo={t("diario.sinConexionTitulo")} texto={t("diario.sinConexionTexto")} testID="sin-conexion" />
+      ) : null}
+      {resumen.cargando ? (
+        <ActivityIndicator color={tokens.brandAccent} accessibilityLabel={t("diario.cargando")} />
+      ) : resumen.error ? (
+        <View style={{ gap: tokens.space3 }}>
+          <Aviso tono="error" texto={t("diario.errorCarga")} testID="error-diario" />
+          <Boton etiqueta={t("nutricion.reintentar")} variante="secundario" onPress={resumen.reintentar} />
+        </View>
+      ) : (
+        <>
+          <ResumenDelDiaTarjeta resumen={resumen} />
+          {resumen.metasDistintas && fecha === hoy ? (
+            <Texto tamanio="sm" tono="muted">
+              {resumen.huboEntreno
+                ? t("nutricion.explicacionEntreno", { kcal: formatoKcal(descanso?.kcal ?? resumen.meta?.kcal ?? 0) })
+                : t("nutricion.explicacionDescanso")}
+            </Texto>
+          ) : null}
+          {MOMENTOS_COMIDA.map((m) => (
+            <MomentoDelDia
+              key={m}
+              momento={m}
+              items={resumen.items.filter((i) => i.momento === m)}
+              subtotal={resumen.totales.porMomento[m]}
+              agregarDeshabilitado={!conectado}
+              onAgregar={() => router.push({ pathname: "/nutricion/agregar", params: { fecha, momento: m } })}
+              onItem={(i) => router.push({ pathname: "/nutricion/alimento", params: { fecha, momento: i.momento, itemId: i.id } })}
+            />
+          ))}
+          <AguaTarjeta
+            agua={agua.data ?? { totalMl: 0, ultimaId: null }}
+            metaMl={resumen.meta?.aguaMl ?? null}
+            deshabilitado={!conectado || sumar.isPending || quitar.isPending}
+            onSumar={() => sumar.mutate()}
+            onQuitar={() => quitar.mutate()}
+          />
+          <Aviso texto={t("diario.avisoEstimado")} />
+        </>
+      )}
+    </>
   );
 }
 
 export default function Nutricion() {
-  const { tokens } = useApariencia();
   const { servicio } = useCadenaDeLaApp();
   const { vigente, otorgar, nutricionBloqueada } = useConsentimientos();
   const [activando, setActivando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fecha, setFecha] = useState<FechaISO>(hoyIso());
+  const borrado = useBorradoPendiente();
   const conConsentimiento = !!vigente("registro_nutricional");
 
   const activar = async () => {
@@ -86,13 +137,10 @@ export default function Nutricion() {
   };
 
   return (
-    <Pantalla>
-      <View style={{ gap: tokens.space1 }}>
-        <Texto tamanio="2xl" peso="bold">{t("nutricion.titulo")}</Texto>
-        {conConsentimiento ? <Texto tamanio="sm" tono="muted">{fechaLarga()}</Texto> : null}
-      </View>
+    <Pantalla flotante={conConsentimiento && borrado ? <AvisoDeshacer nombre={borrado.item.nombre} onDeshacer={deshacerBorrado} /> : null}>
+      <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("nutricion.titulo")}</Texto>
       {conConsentimiento ? (
-        <ConConsentimiento />
+        <ConConsentimiento fecha={fecha} onFecha={setFecha} />
       ) : nutricionBloqueada ? (
         <EstadoNutricion bloqueada>
           <Boton etiqueta={t("nutricionConsentimiento.pedirAutorizacion")} variante="secundario" grande disabled />
@@ -115,7 +163,7 @@ export default function Nutricion() {
           />
         </EstadoNutricion>
       )}
-      <Aviso texto={t("nutricion.avisoProfesional")} />
+      {conConsentimiento ? null : <Aviso texto={t("nutricion.avisoProfesional")} />}
     </Pantalla>
   );
 }
