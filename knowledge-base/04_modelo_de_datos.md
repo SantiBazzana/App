@@ -170,9 +170,10 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - RN-NU-08 en la base: "bajar grasa" se rechaza para menores de 18 según `perfil_cadena.fecha_nacimiento` (`OBJETIVO_NO_PERMITIDO_MENOR`) y sin fecha de nacimiento (`FALTA_FECHA_NACIMIENTO`). La autorización del tutor no lo habilita.
 
 ### alimento
-- `id`, `ambito` (`global | personal`), `usuario_id` y `gimnasio_id` (solo personal), `nombre`, `marca`, `categoria` (enum de 16, ver `CATEGORIAS_ALIMENTO`), `kcal_100g`, `proteinas_100g`, `carbohidratos_100g`, `grasas_100g`, `fibra_100g`, `azucares_100g`, `sodio_mg_100g`, `fuente` (`argenfoods | usda | open_food_facts | usuario | plataforma`), `fuente_ref` (id en la fuente), `codigo_barras` (8–14 dígitos, no único), `verificado bool` (solo global), `borrado_en`.
+- `id`, `ambito` (`global | personal`), `usuario_id` y `gimnasio_id` (solo personal), `nombre`, `sinonimos` (hasta 10, de 1 a 60 caracteres; C-21), `marca`, `categoria` (enum de 16, ver `CATEGORIAS_ALIMENTO`), `kcal_100g`, `proteinas_100g`, `carbohidratos_100g`, `grasas_100g`, `fibra_100g`, `azucares_100g`, `sodio_mg_100g`, `fuente` (`argenfoods | usda | open_food_facts | usuario | plataforma`), `fuente_ref` (id en la fuente), `codigo_barras` (8–14 dígitos, no único), `verificado bool` (solo global), `borrado_en`.
 - Global: lo lee cualquiera con sesión y lo escribe el superadmin (o el importador). Personal: `fuente = 'usuario'`, del socio en su cadena.
-- Índices: trigram sobre `privado.normalizar(nombre)` (sin acentos ni mayúsculas), `codigo_barras`, único `(fuente, fuente_ref)`.
+- Importador (C-21): `importar_alimentos(jsonb)`, solo para la service role, carga en lotes de hasta 500 por `(fuente, fuente_ref)`; actualiza valores, nombre, categoría y sinónimos, no toca `verificado` ni `borrado_en` y nunca borra porciones. Fuentes cargadas: `usda` (lista elegida con nombre en español) y `plataforma` (comidas típicas, `fuente_ref = 'plato:<clave>'`).
+- Índices: trigram sobre `privado.normalizar(nombre)` y sobre los sinónimos normalizados (sin acentos ni mayúsculas), `codigo_barras`, único `(fuente, fuente_ref)`.
 
 ### porcion_alimento
 - `id`, `alimento_id`, `nombre` (`unidad | rodaja | cucharada | taza | plato | presa | ...`, único por alimento sin acentos), `gramos`. Mismos permisos que su alimento.
