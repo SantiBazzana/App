@@ -100,6 +100,18 @@ export {
   type MetaGuardada,
   type ParametrosDeMeta,
 } from "./nutricion/metas-del-dia";
+export {
+  progresoContraMeta,
+  totalesDelDia,
+  vistaPreviaItem,
+  type CantidadItem,
+  type ItemDelDia,
+  type Progreso,
+  type ProgresoDelDia,
+  type TotalesDelDia,
+  type ValoresItem,
+  type ValoresPor100g,
+} from "./nutricion/diario";
 
 // Validación
 export { camposConError } from "./validacion/errores";

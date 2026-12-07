@@ -996,8 +996,38 @@ isOneToOne: false
 "admin_plataforma_usuario_por_email":
 { Args: { "p_email": string }; Returns: string
                            },
+"agregar_a_comida":
+{ Args: { "p_fecha": string,"p_gimnasio": string,"p_item": Json,"p_momento": Database["public"]['Enums']["momento_comida"] }; Returns: {
+              "actualizado_en": string,
+"alimento_id": string | null,
+"cantidad_porciones": number | null,
+"carbohidratos_g": number,
+"confianza_ia": number | null,
+"creado_en": string,
+"gramos": number | null,
+"grasas_g": number,
+"id": string,
+"kcal": number,
+"nombre": string,
+"origen": Database["public"]['Enums']["origen_item_comida"],
+"porcion_id": string | null,
+"proteinas_g": number,
+"receta_id": string | null,
+"registro_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "item_registro_comida"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "agregar_sede_habitual":
 { Args: { "p_sede": string }; Returns: undefined
+                           },
+"alimentos_recientes":
+{ Args: { "p_gimnasio": string,"p_limite"?: number }; Returns: {
+              "alimento_id": string,"cantidad_porciones": number,"carbohidratos_100g": number,"gramos": number,"grasas_100g": number,"kcal_100g": number,"nombre": string,"orden": number,"porcion_id": string,"porcion_nombre": string,"porciones": Json,"proteinas_100g": number
+            }[]
                            },
 "alta_admin_sede":
 { Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
@@ -1013,6 +1043,11 @@ isOneToOne: false
                            },
 "baja_jefe_admin":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
+"buscar_alimentos":
+{ Args: { "p_gimnasio": string,"p_limite"?: number,"p_texto": string }; Returns: {
+              "ambito": Database["public"]['Enums']["ambito_alimento"],"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"],"fuente": Database["public"]['Enums']["fuente_alimento"],"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string,"nombre": string,"porciones": Json,"proteinas_100g": number
+            }[]
                            },
 "buscar_ejercicios":
 { Args: { "p_desde"?: number,"p_equipamientos"?: (Database["public"]['Enums']["equipamiento"])[],"p_gimnasio": string,"p_limite"?: number,"p_musculos"?: (Database["public"]['Enums']["musculo"])[],"p_texto"?: string }; Returns: {

@@ -28,6 +28,11 @@ jest.mock("@/lib/metas", () => ({
   traerPerfilParaMetas: jest.fn(async () => mockDatos.perfil),
   guardarMetas: jest.fn(async () => ({ ok: true })),
 }));
+jest.mock("@/lib/diario", () => ({
+  ...jest.requireActual<typeof import("@/lib/diario")>("@/lib/diario"),
+  traerDia: jest.fn(async () => []),
+  traerAgua: jest.fn(async () => ({ totalMl: 0, ultimaId: null })),
+}));
 jest.mock("@/estado/offline", () => ({
   CLAVE_OFFLINE: "offline",
   useOffline: () => ({ ctx: { usuarioId: "yo", gimnasioId: "norte", base: { transaccion: (fn: (tx: unknown) => unknown) => fn({}) } } }),
@@ -256,13 +261,14 @@ describe("Requirement: Resultado editable", () => {
   });
 });
 
+// C-23: la tarjeta "Tus metas de hoy" pasó a ser el resumen del diario ("Te quedan" contra la meta).
 describe("Requirement: Metas de hoy en Nutrición", () => {
   it("con el par y un entrenamiento hoy usa la meta de entreno", async () => {
     mockDatos.metas = [meta("entreno", 2200), meta("descanso", 1900)];
     mockDatos.entrenamientosHoy = [{ inicio: new Date().toISOString() }];
     await abrir("/nutricion");
     expect(await screen.findByText("Día de entreno")).toBeTruthy();
-    expect(screen.getByTestId("kcal-de-hoy")).toHaveTextContent("2.200");
+    expect(screen.getByTestId("kcal-de-hoy")).toHaveTextContent(/de 2.200 kcal/);
     expect(screen.getByText(/de descanso \(1\.900 kcal\)/)).toBeTruthy();
   });
 
@@ -270,7 +276,7 @@ describe("Requirement: Metas de hoy en Nutrición", () => {
     mockDatos.metas = [meta("entreno", 2200), meta("descanso", 1900)];
     await abrir("/nutricion");
     expect(await screen.findByText("Día de descanso")).toBeTruthy();
-    expect(screen.getByTestId("kcal-de-hoy")).toHaveTextContent("1.900");
+    expect(screen.getByTestId("kcal-de-hoy")).toHaveTextContent(/de 1.900 kcal/);
   });
 
   it("con una sola meta no muestra el tipo de día y Editar abre Tus metas", async () => {
@@ -279,7 +285,7 @@ describe("Requirement: Metas de hoy en Nutrición", () => {
     expect(await screen.findByTestId("metas-de-hoy")).toBeTruthy();
     expect(screen.queryByText("Día de entreno")).toBeNull();
     expect(screen.queryByText("Día de descanso")).toBeNull();
-    expect(screen.getByText("Agua: 2.000 ml")).toBeTruthy();
+    expect(screen.getByText(/de 2.000 ml/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("editar-metas"));
     expect(await screen.findByTestId("pantalla-metas")).toBeTruthy();
   });

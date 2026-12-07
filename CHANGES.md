@@ -51,6 +51,7 @@ C-01 foundation-monorepo
  │         │    │    │    ├── C-22 mobile-nutricion-objetivos-metas
  │         │    │    │    │    └── C-23 mobile-nutricion-diario-registro   (+ C-21)
  │         │    │    │    │         ├── C-24 alimentos-recetas-personalizados
+ │         │    │    │    │         ├── C-53 nutricion-favoritos-copias-historial
  │         │    │    │    │         ├── C-45 codigo-barras-open-food-facts [F4]
  │         │    │    │    │         ├── C-30 galeria-mis-comidas [F2]   (+ C-27)
  │         │    │    │    │         └── C-29 mobile-foto-plato-ia [F2]  (+ C-28)
@@ -383,6 +384,22 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Leer antes**:
   - `knowledge-base/05_reglas_de_negocio.md` RN-AU-04
   - `knowledge-base/10_preguntas_abiertas.md` PA-09
+
+### [C-53] `nutricion-favoritos-copias-historial`
+- **Estado**: `[ ]` pendiente. Separado de C-23 el 2026-12-07 (decisión del usuario).
+- **Scope**:
+  - Favoritos y comidas guardadas (`comida_guardada` de C-20) para cargar varios ítems de una vez (RN-NU-07).
+  - Copiar una comida o un día entero a otra fecha (origen `copia`).
+  - Historial semanal y mensual con promedios contra la meta (US-052).
+  - Limpieza de comidas que quedaron sin ítems.
+  - Tests: copia de día con snapshot nuevo, promedios con días sin registros, comida guardada con alimento dado de baja.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-23`
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md` US-051, US-052
+  - `knowledge-base/05_reglas_de_negocio.md` RN-NU-05 a RN-NU-07
+  - `knowledge-base/04_modelo_de_datos.md` §comida_guardada, §registro_comida
   - `openspec/specs/consentimientos/spec.md`
 
 ---
@@ -622,11 +639,13 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 
 ### [C-23] `mobile-nutricion-diario-registro`
 - **Estado**: `[ ]` pendiente
-- **Scope**:
-  - Diario del día: kcal consumidas y restantes, barras de P/C/G contra la meta del tipo de día, comidas editables, registro de agua opcional (US-051).
-  - Carga manual por búsqueda (trigram + `unaccent`), porciones caseras o gramos, vista previa de macros, carga rápida de calorías; recientes, favoritos, comidas guardadas, copiar comida o día (RN-NU-05, RN-NU-07).
-  - Snapshot de valores al guardar (RN-NU-06) y historial diario, semanal y mensual con promedios (US-052).
-  - Tests: snapshot inmutable, copia de día, totales vs metas.
+- **Scope** (acotado el 2026-12-07 por decisión del usuario; favoritos, comidas guardadas, copias e historial pasaron a C-53):
+  - Diario del día: kcal consumidas y restantes, barras de P/C/G contra la meta del tipo de día, los 5 momentos fijos con sus ítems, otros días hacia atrás (US-051).
+  - Carga manual por búsqueda sin acentos y por sinónimo, porciones caseras de a ½ o gramos, vista previa de macros, carga rápida de calorías y recientes (RN-NU-05, RN-NU-07).
+  - Editar y borrar ítems con deshacer de 5 segundos; snapshot de valores calculado por la base (RN-NU-06).
+  - Agua: vasos de 250 ml contra la meta de agua.
+  - RPC `agregar_a_comida`, `buscar_alimentos` y `alimentos_recientes`; cálculos en `@app/shared` (`totalesDelDia`, `progresoContraMeta`, `vistaPreviaItem`).
+  - Tests: pgTAP de las tres funciones, paridad de la vista previa con el trigger, un test de pantalla por escenario.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-21`, `C-22`
 - **Governance**: MEDIO
@@ -1070,12 +1089,12 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 |------|---------|-------|
 | 1 — Fundaciones, tenencia, identidad y consentimientos | 10 | C-01 a C-08, C-51 y C-52 |
 | 2 — Ejercicios, rutinas y entrenamiento en vivo | 11 | C-09 a C-19 |
-| 3 — Nutrición, privacidad del titular y cierre del MVP | 7 | C-20 a C-26 |
+| 3 — Nutrición, privacidad del titular y cierre del MVP | 8 | C-20 a C-26 y C-53 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
 | 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
 | 6 — Integraciones, cobro y producción | 6 | C-45 a C-50 |
-| **Total** | **52** | |
+| **Total** | **53** | |
 
-Governance: CRITICO 14 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 16, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 36 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05.
+Governance: CRITICO 14 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 17, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 37 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05. C-53 (favoritos, copias e historial de nutrición) se separó de C-23 el 2026-12-07.
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).
