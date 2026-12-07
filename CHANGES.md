@@ -590,7 +590,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-10, PA-15
 
 ### [C-21] `import-alimentos-argenfoods-usda`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-07, PR #41, archivado en `openspec/changes/archive/2026-12-07-c-21-import-alimentos-argenfoods-usda/`). 561 alimentos de USDA en español y 51 comidas típicas con receta citada. Pendiente: revisión de los platos con nutricionista (PA-07) y licencia de USDA (C-49).
 - **Scope**:
   - Catálogo global desde USDA FoodData Central: lista elegida de 400 a 600 alimentos con nombre en español rioplatense, categoría, sinónimos y porciones caseras; valores por 100 g sacados de la descarga oficial (decisión del usuario 2026-12-07).
   - 40 a 60 comidas típicas argentinas con fuente `plataforma`, calculadas desde los ingredientes de una receta publicada (enlace citado) y su peso cocido.
