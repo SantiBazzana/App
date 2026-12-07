@@ -2,7 +2,7 @@
 
 SaaS multi-gimnasio con marca blanca para que los socios registren entrenamiento y alimentación. App móvil (Expo) para socios, panel web (Next.js) para gimnasios y Supabase como backend.
 
-Contexto completo: [knowledge-base/](knowledge-base/README.md) · Roadmap: [CHANGES.md](CHANGES.md) · Reglas para agentes: [CLAUDE.md](CLAUDE.md)
+Contexto completo: [knowledge-base/](knowledge-base/README.md) · Roadmap: [CHANGES.md](CHANGES.md) · Reglas para agentes: [CLAUDE.md](CLAUDE.md) · Otra compu: [docs/setup-nueva-compu.md](docs/setup-nueva-compu.md)
 
 ## Requisitos
 
