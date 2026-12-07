@@ -1,4 +1,4 @@
-import { enmascararFecha, fechaCorta, fechaTipeadaAIso, hoyIso } from "./fecha";
+import { enmascararFecha, fechaCorta, fechaLarga, fechaTipeadaAIso, hoyIso } from "./fecha";
 
 describe("fecha de nacimiento tipeada", () => {
   it("convierte DD/MM/AAAA a ISO", () => {
@@ -26,5 +26,11 @@ describe("fecha de nacimiento tipeada", () => {
 describe("fecha corta", () => {
   it("muestra día/mes/año sin ceros a la izquierda, en la hora local", () => {
     expect(fechaCorta(new Date(2026, 11, 1, 15, 30).toISOString())).toBe("1/12/2026");
+  });
+});
+
+describe("fecha larga", () => {
+  it("día de la semana con mayúscula, día y mes", () => {
+    expect(fechaLarga(new Date(2026, 11, 6, 10, 0))).toBe("Domingo, 6 de diciembre");
   });
 });

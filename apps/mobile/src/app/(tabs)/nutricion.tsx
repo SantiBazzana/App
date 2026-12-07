@@ -1,14 +1,17 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { Aviso, EstadoVacio } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
+import { MetasDeHoy } from "@/componentes/nutricion/MetasDeHoy";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useConsentimientos } from "@/estado/consentimientos";
+import { useMetasDeHoy } from "@/estado/metas";
 import { t } from "@/i18n/t";
+import { fechaLarga } from "@/lib/fecha";
 import { useApariencia } from "@/tema/apariencia";
 
 /** Estado centrado de la pestaña cuando falta el consentimiento (mockup 7 y 8). */
@@ -49,7 +52,23 @@ function EstadoNutricion({
   );
 }
 
-// "Configurar mis objetivos" se habilita con el cuestionario nutricional (C-22).
+/** Con el consentimiento: las metas de hoy, o el estado vacío que abre el cuestionario (C-22). */
+function ConConsentimiento() {
+  const { tokens } = useApariencia();
+  const { meta, configuracion, huboEntreno, cargando } = useMetasDeHoy();
+  if (cargando) return <ActivityIndicator color={tokens.brandAccent} accessibilityLabel={t("nutricion.cargando")} />;
+  if (meta) return <MetasDeHoy meta={meta} configuracion={configuracion} huboEntreno={huboEntreno} />;
+  return (
+    <EstadoVacio
+      icono={<MaterialCommunityIcons name="chart-donut" size={28} color={tokens.brandAccentText} />}
+      titulo={t("nutricion.vacioTitulo")}
+      texto={t("nutricion.vacioTexto")}
+    >
+      <Boton etiqueta={t("nutricion.configurar")} grande onPress={() => router.push("/nutricion/objetivos")} testID="configurar-objetivos" />
+    </EstadoVacio>
+  );
+}
+
 export default function Nutricion() {
   const { tokens } = useApariencia();
   const { servicio } = useCadenaDeLaApp();
@@ -68,15 +87,12 @@ export default function Nutricion() {
 
   return (
     <Pantalla>
-      <Texto tamanio="2xl" peso="bold">{t("nutricion.titulo")}</Texto>
+      <View style={{ gap: tokens.space1 }}>
+        <Texto tamanio="2xl" peso="bold">{t("nutricion.titulo")}</Texto>
+        {conConsentimiento ? <Texto tamanio="sm" tono="muted">{fechaLarga()}</Texto> : null}
+      </View>
       {conConsentimiento ? (
-        <EstadoVacio
-          icono={<MaterialCommunityIcons name="chart-donut" size={28} color={tokens.brandAccentText} />}
-          titulo={t("nutricion.vacioTitulo")}
-          texto={t("nutricion.vacioTexto")}
-        >
-          <Boton etiqueta={t("nutricion.configurar")} grande disabled />
-        </EstadoVacio>
+        <ConConsentimiento />
       ) : nutricionBloqueada ? (
         <EstadoNutricion bloqueada>
           <Boton etiqueta={t("nutricionConsentimiento.pedirAutorizacion")} variante="secundario" grande disabled />

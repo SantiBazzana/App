@@ -1084,6 +1084,9 @@ isOneToOne: false
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
+"guardar_metas_nutricionales":
+{ Args: { "p_config": Json,"p_fecha_local": string,"p_gimnasio": string,"p_perfil"?: Json }; Returns: undefined
+                           },
 "guardar_rutina":
 { Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string }; Returns: string
                            },

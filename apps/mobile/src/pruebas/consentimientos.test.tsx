@@ -28,6 +28,7 @@ jest.mock("@/lib/supabase", () => {
   const consulta = (tabla: string) => {
     const q = {
       select: () => q,
+      order: () => q,
       eq: () => q,
       is: () => q,
       in: () => q,

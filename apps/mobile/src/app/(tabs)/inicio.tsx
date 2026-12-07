@@ -10,14 +10,10 @@ import { usePreferencias } from "@/estado/preferencias";
 import { useProgreso } from "@/estado/progreso";
 import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
+import { fechaLarga } from "@/lib/fecha";
 import { formatearPeso } from "@/lib/formato";
 import { estaSemana, zonaDelTelefono } from "@/lib/progreso";
 import { useApariencia } from "@/tema/apariencia";
-
-function fechaDeHoy(): string {
-  const texto = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 
 function Dato({ valor, etiqueta, testID }: { valor: string; etiqueta: string; testID?: string }) {
   return (
@@ -40,7 +36,7 @@ export default function Inicio() {
         <Texto tamanio="2xl" peso="bold">
           {perfil.nombre ? t("inicio.saludo", { nombre: perfil.nombre }) : t("inicio.saludoSinNombre")}
         </Texto>
-        <Texto tamanio="sm" tono="muted">{fechaDeHoy()}</Texto>
+        <Texto tamanio="sm" tono="muted">{fechaLarga()}</Texto>
       </View>
       <Tarjeta testID="tarjeta-semana">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space2 }}>

@@ -346,7 +346,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/03_actores_y_roles.md` §Rutas públicas
 
 ### [C-08] `superadmin-minimo-gimnasios-invitaciones`
-- **Estado**: `[x]` hecho (2026-12-05, PR #37, archivado en `openspec/changes/archive/2026-12-05-c-08-superadmin-minimo-gimnasios-invitaciones/`). Panel `/plataforma` y `pnpm tools:crear-gimnasio`; mails contra Mailpit (Resend sin cuenta todavía, `MAIL_REMITENTE` TBD). Pendiente: la prueba de un envío real con Resend.
+- **Estado**: `[x]` hecho (2026-12-05, PR #37, archivado en `openspec/changes/archive/2026-12-05-c-08-superadmin-minimo-gimnasios-invitaciones/`). Panel `/plataforma` y `pnpm tools:crear-gimnasio`; mails contra Mailpit (Resend sin cuenta todavía, `MAIL_REMITENTE` TBD). Envío real con Resend probado el 2026-12-06.
 - **Scope**:
   - Resolución de IN-03 y US-090 en F1: pantalla web mínima en `apps/web/(plataforma)` solo para superadmin, para crear y suspender cadenas, sus sedes, asignar plan, cargar la marca, crear el Jefe de Administradores inicial y generar códigos de invitación (con QR descargable).
   - **Alta masiva inicial de socios** (RN-AU-06):
@@ -604,7 +604,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-16
 
 ### [C-22] `mobile-nutricion-objetivos-metas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-07, archivado en `openspec/changes/archive/2026-12-07-c-22-mobile-nutricion-objetivos-metas/`). Cuestionario de 3 pasos y "Tus metas" editable, metas distintas entreno/descanso, RPC `guardar_metas_nutricionales`. Probado en el teléfono por el usuario el 2026-12-07.
 - **Scope**:
   - Cuestionario inicial (sexo, edad, altura, peso, actividad, objetivo) con cálculo de kcal y macros por Mifflin-St Jeor y reparto inicial; edición manual; metas distintas para días de entrenamiento y descanso (US-050).
   - "Otro / prefiero no decir" usa el promedio de ambas fórmulas (PA-08, resuelta; cálculo en `@app/shared`, C-03) y aviso de validación con nutricionista pendiente (PA-07).

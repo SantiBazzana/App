@@ -90,6 +90,16 @@ export {
   type MetasNutricionales,
   type PerfilNutricional,
 } from "./nutricion/metas";
+export {
+  armarParametrosDeMeta,
+  diferenciaDeMacrosNotable,
+  kcalDeMacros,
+  metaDelDia,
+  TOLERANCIA_MACROS,
+  type Macros,
+  type MetaGuardada,
+  type ParametrosDeMeta,
+} from "./nutricion/metas-del-dia";
 
 // Validación
 export { camposConError } from "./validacion/errores";
@@ -152,6 +162,13 @@ export {
   RANGO_PESO_KG,
   type CuestionarioNutricional,
 } from "./validacion/cuestionario";
+export {
+  metaEditadaSchema,
+  RANGO_AGUA_ML,
+  RANGO_KCAL,
+  RANGO_MACRO_G,
+  type MetaEditada,
+} from "./validacion/metas";
 
 // Legal (textos provisorios hasta la revisión legal de C-49)
 export {
