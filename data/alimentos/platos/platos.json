@@ -1,0 +1,2744 @@
+[
+  {
+    "clave": "albondigas-con-salsa",
+    "nombre": "Albóndigas con salsa de tomate",
+    "sinonimos": [
+      "albóndigas",
+      "albóndigas con tuco"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/la-receta-albondigas-salsita-ideal-los-cumpleanos-n1245148",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "174036",
+        "gramos": 400
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174924",
+        "gramos": 40
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 80
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 5
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 25
+      },
+      {
+        "fdcId": "2685581",
+        "gramos": 600
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 20
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 5
+      }
+    ],
+    "pesoFinalG": 1200,
+    "notaPeso": "La carne pierde ~20 % y la salsa se reduce un poco.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 300
+      }
+    ]
+  },
+  {
+    "clave": "alfajor-de-maicena",
+    "nombre": "Alfajor de maicena",
+    "sinonimos": [
+      "alfajores de maicena"
+    ],
+    "receta": {
+      "url": "https://www.lanacion.com.ar/recetas/dulces/alfajores-de-maicena-nid26092016/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169698",
+        "gramos": 300
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 200
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 200
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 150
+      },
+      {
+        "fdcId": "172184",
+        "gramos": 51
+      },
+      {
+        "fdcId": "172804",
+        "gramos": 9
+      },
+      {
+        "fdcId": "175040",
+        "gramos": 2
+      },
+      {
+        "fdcId": "173461",
+        "gramos": 400
+      },
+      {
+        "fdcId": "170170",
+        "gramos": 40
+      }
+    ],
+    "pesoFinalG": 1290,
+    "notaPeso": "Horno: las tapas pierden ~6 % de agua.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 75
+      }
+    ]
+  },
+  {
+    "clave": "arroz-con-leche",
+    "nombre": "Arroz con leche",
+    "sinonimos": [],
+    "receta": {
+      "url": "https://www.cronista.com/informacion-gral/juan-braceli-chef-y-los-secretos-para-el-arroz-con-leche-perfecto-lleva-una-rama-de-canela-1-litro-de-leche-y-120-gramos-de-arroz-doble-carolina/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171265",
+        "gramos": 1030
+      },
+      {
+        "fdcId": "168877",
+        "gramos": 120
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 90
+      },
+      {
+        "fdcId": "170859",
+        "gramos": 50
+      },
+      {
+        "fdcId": "172184",
+        "gramos": 37
+      },
+      {
+        "fdcId": "171320",
+        "gramos": 2
+      }
+    ],
+    "pesoFinalG": 1200,
+    "notaPeso": "Cocción lenta: evapora ~10 % de agua.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 200
+      }
+    ]
+  },
+  {
+    "clave": "arroz-con-pollo",
+    "nombre": "Arroz con pollo",
+    "sinonimos": [
+      "arroz con pollo cremoso"
+    ],
+    "receta": {
+      "url": "https://www.cadena3.com/noticia/recetas/receta-clasica-de-arroz-con-pollo-cremoso-un-plato-que-nunca-falla_441489",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171447",
+        "gramos": 700
+      },
+      {
+        "fdcId": "168877",
+        "gramos": 400
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "170859",
+        "gramos": 240
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 20
+      }
+    ],
+    "pesoFinalG": 2100,
+    "notaPeso": "El arroz absorbe ~700 g de caldo (tomado como agua); se evaporan ~300 g y el pollo pierde ~20 %.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "bizcochitos-de-grasa",
+    "nombre": "Bizcochitos de grasa",
+    "sinonimos": [
+      "bizcochitos"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/recetas/receta-de-bizcochitos-de-grasa-rapida-y-facil-1735825.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 10
+      },
+      {
+        "fdcId": "172804",
+        "gramos": 5
+      },
+      {
+        "fdcId": "171401",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 155
+      }
+    ],
+    "pesoFinalG": 770,
+    "notaPeso": "Horno: pierde ~11 % de agua.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 26
+      }
+    ]
+  },
+  {
+    "clave": "budin-de-pan",
+    "nombre": "Budín de pan",
+    "sinonimos": [
+      "budín de pan con caramelo"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/budin-pan-la-receta-economica-5-ingredientes-y-40-minutos-n1381410",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172675",
+        "gramos": 400
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 1030
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 300
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 250
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 5
+      }
+    ],
+    "pesoFinalG": 1750,
+    "notaPeso": "Horno a baño maría: pierde ~12 % de agua.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 220
+      }
+    ]
+  },
+  {
+    "clave": "canelones-de-verdura",
+    "nombre": "Canelones de verdura",
+    "sinonimos": [
+      "canelones de verdura con salsa blanca",
+      "canelones de espinaca y ricota"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/como-hacer-canelones-verdura-perfectos-la-receta-casera-que-preparan-las-rotiserias-n1562168",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 165
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 760
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 50
+      },
+      {
+        "fdcId": "1750353",
+        "gramos": 600
+      },
+      {
+        "fdcId": "170851",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 3
+      },
+      {
+        "fdcId": "170848",
+        "gramos": 150
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 75
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 15
+      },
+      {
+        "fdcId": "2685581",
+        "gramos": 450
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 15
+      }
+    ],
+    "pesoFinalG": 2550,
+    "notaPeso": "La espinaca pierde ~40 % de agua; el gratinado evapora algo más. Salsa blanca y de tomate armadas con ingredientes típicos (la receta da solo 500 ml de cada una).",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 280
+      },
+      {
+        "nombre": "plato",
+        "gramos": 560
+      }
+    ]
+  },
+  {
+    "clave": "carbonada",
+    "nombre": "Carbonada",
+    "sinonimos": [
+      "carbonada criolla",
+      "carbonada en zapallo"
+    ],
+    "receta": {
+      "url": "https://www.mendoza.gov.ar/prensa/carbonada-vitaminas-calor-y-sabor-para-los-dias-frios/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "2727578",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "168668",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 450
+      },
+      {
+        "fdcId": "169998",
+        "gramos": 390
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 270
+      },
+      {
+        "fdcId": "170457",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 27
+      },
+      {
+        "fdcId": "171561",
+        "gramos": 20
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 10
+      },
+      {
+        "fdcId": "171328",
+        "gramos": 2
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 500
+      }
+    ],
+    "pesoFinalG": 3200,
+    "notaPeso": "Se evaporan ~400 g y la carne pierde ~25 %.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "chocotorta",
+    "nombre": "Chocotorta",
+    "sinonimos": [
+      "choco torta"
+    ],
+    "receta": {
+      "url": "https://cookpad.com/ar/recetas/95029",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172714",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170859",
+        "gramos": 250
+      },
+      {
+        "fdcId": "173461",
+        "gramos": 250
+      },
+      {
+        "fdcId": "170879",
+        "gramos": 250
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 3
+      }
+    ],
+    "notaPeso": "Sin cocción: no cambia de peso.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 210
+      }
+    ]
+  },
+  {
+    "clave": "choripan",
+    "nombre": "Choripán",
+    "sinonimos": [
+      "chori",
+      "chorizo al pan"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/receta-exquisita-del-choripan-8-ingredientes-claves-n1304866",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171631",
+        "gramos": 440
+      },
+      {
+        "fdcId": "172675",
+        "gramos": 320
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 30
+      },
+      {
+        "fdcId": "172237",
+        "gramos": 15
+      },
+      {
+        "fdcId": "171328",
+        "gramos": 4
+      }
+    ],
+    "pesoFinalG": 950,
+    "notaPeso": "Parrilla: el chorizo pierde ~25 % y el pan ~5 %; incluye la salsa criolla.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 237
+      }
+    ]
+  },
+  {
+    "clave": "churros",
+    "nombre": "Churros",
+    "sinonimos": [
+      "churro"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/recetas/como-preparar-churros-caseros-sin-churrera-receta-facil-y-rapida-1752012.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "174158",
+        "gramos": 250
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 120
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 1
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 20
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 60
+      }
+    ],
+    "pesoFinalG": 450,
+    "notaPeso": "Fritura: pierde ~100 g de agua, absorbe ~60 g de aceite y se rebozan con ~100 g de azúcar.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 19
+      }
+    ]
+  },
+  {
+    "clave": "empanada-de-carne-al-horno",
+    "nombre": "Empanada de carne al horno",
+    "sinonimos": [
+      "empanada criolla",
+      "empanada de carne"
+    ],
+    "receta": {
+      "url": "https://www.cadena3.com/noticia/recetas/receta-de-empanadas-de-carne-facil-y-deliciosa-opcion-para-sorprender_517260",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 456
+      },
+      {
+        "fdcId": "174036",
+        "gramos": 250
+      },
+      {
+        "fdcId": "171400",
+        "gramos": 32
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170005",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171538",
+        "gramos": 60
+      },
+      {
+        "fdcId": "171329",
+        "gramos": 7
+      },
+      {
+        "fdcId": "170923",
+        "gramos": 1
+      },
+      {
+        "fdcId": "170932",
+        "gramos": 1
+      },
+      {
+        "fdcId": "173424",
+        "gramos": 100
+      },
+      {
+        "fdcId": "169096",
+        "gramos": 30
+      }
+    ],
+    "pesoFinalG": 1090,
+    "notaPeso": "Horno: relleno y masa pierden ~12 % en total.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 90
+      }
+    ]
+  },
+  {
+    "clave": "empanada-de-carne-frita",
+    "nombre": "Empanada de carne frita",
+    "sinonimos": [
+      "empanada frita"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/el-comedor/empanadas-carne-fritas-casa-n1242507/amp",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "171400",
+        "gramos": 107
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 200
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 5
+      },
+      {
+        "fdcId": "169529",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 450
+      },
+      {
+        "fdcId": "170923",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171329",
+        "gramos": 2
+      },
+      {
+        "fdcId": "170932",
+        "gramos": 1
+      },
+      {
+        "fdcId": "173424",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 130
+      }
+    ],
+    "pesoFinalG": 1750,
+    "notaPeso": "Fritura: pierde agua de carne, cebolla y masa (~250 g) y absorbe ~130 g de aceite.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 73
+      }
+    ]
+  },
+  {
+    "clave": "empanada-de-humita-al-horno",
+    "nombre": "Empanada de humita al horno",
+    "sinonimos": [
+      "empanada de choclo",
+      "empanada de humita"
+    ],
+    "receta": {
+      "url": "https://www.cronica.com.ar/Cocina/La-receta-casera-de-empanadas-de-humita-que-siempre-te-salva-y-nunca-falla-20250523-0099.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 456
+      },
+      {
+        "fdcId": "169998",
+        "gramos": 330
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "173430",
+        "gramos": 28
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 245
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 16
+      },
+      {
+        "fdcId": "171329",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 25
+      }
+    ],
+    "pesoFinalG": 1090,
+    "notaPeso": "El relleno reduce ~100 g de agua y la masa pierde ~5 % en el horno.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 91
+      }
+    ]
+  },
+  {
+    "clave": "empanada-de-jamon-y-queso-al-horno",
+    "nombre": "Empanada de jamón y queso al horno",
+    "sinonimos": [
+      "empanada de jamón y queso"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/el-comedor/empanadas-carne-fritas-casa-n1242507/amp",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 456
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 200
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 200
+      },
+      {
+        "fdcId": "173418",
+        "gramos": 30
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 25
+      }
+    ],
+    "pesoFinalG": 840,
+    "notaPeso": "Horno: pierde ~8 % por agua de la masa y grasa del queso.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 70
+      }
+    ]
+  },
+  {
+    "clave": "empanada-de-pollo-al-horno",
+    "nombre": "Empanada de pollo al horno",
+    "sinonimos": [
+      "empanada de pollo"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/recetas/empanadas-pollo-una-receta-facil-y-sabrosa-aprovechar-lo-que-quedo-n6567761",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 912
+      },
+      {
+        "fdcId": "171447",
+        "gramos": 900
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170005",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174837",
+        "gramos": 100
+      },
+      {
+        "fdcId": "169096",
+        "gramos": 50
+      },
+      {
+        "fdcId": "173424",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171328",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 30
+      }
+    ],
+    "pesoFinalG": 2190,
+    "notaPeso": "El pollo pierde ~25 %, el vino se evapora y la masa pierde ~5 % en el horno.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 91
+      }
+    ]
+  },
+  {
+    "clave": "ensalada-mixta",
+    "nombre": "Ensalada mixta",
+    "sinonimos": [
+      "ensalada de lechuga y tomate",
+      "ensalada de lechuga, tomate y cebolla"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/noticias/receta-tradicional-850936.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "2346391",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170457",
+        "gramos": 360
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 27
+      },
+      {
+        "fdcId": "172237",
+        "gramos": 15
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 2
+      }
+    ],
+    "notaPeso": "Cruda: no cambia de peso. Solo lechuga, tomate y cebolla de la receta, con aderezo estimado.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 200
+      }
+    ]
+  },
+  {
+    "clave": "ensalada-rusa",
+    "nombre": "Ensalada rusa",
+    "sinonimos": [
+      "ensalada de papa y zanahoria"
+    ],
+    "receta": {
+      "url": "https://www.canal26.com/recetas/2026/12/04/si-queres-hacer-la-mejor-ensalada-rusa-para-navidad-tenes-que-comprar-1-kilo-de-papa-3-zanahorias-3-huevos-y-tener-este-toque-secreto/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "170026",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170419",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171009",
+        "gramos": 200
+      },
+      {
+        "fdcId": "324653",
+        "gramos": 15
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 3
+      }
+    ],
+    "notaPeso": "Hervido sin pérdida relevante de peso.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 290
+      }
+    ]
+  },
+  {
+    "clave": "estofado-de-carne",
+    "nombre": "Estofado de carne",
+    "sinonimos": [
+      "estofado"
+    ],
+    "receta": {
+      "url": "https://pampling.com/comunidad/blog-de-usuarios/149139-estofado",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168668",
+        "gramos": 600
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 3
+      },
+      {
+        "fdcId": "173190",
+        "gramos": 75
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 100
+      },
+      {
+        "fdcId": "2685581",
+        "gramos": 500
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 27
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 300
+      }
+    ],
+    "pesoFinalG": 1200,
+    "notaPeso": "La carne pierde ~25 % y se evapora el agua agregada y parte del tomate.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 300
+      }
+    ]
+  },
+  {
+    "clave": "fideos-con-tuco",
+    "nombre": "Fideos con tuco",
+    "sinonimos": [
+      "tallarines con tuco",
+      "fideos con salsa"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/como-hacer-fideos-caseros-mucho-queso-la-receta-un-tuco-especial-comer-familia-n1556147",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169727",
+        "gramos": 500
+      },
+      {
+        "fdcId": "168668",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 300
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 9
+      },
+      {
+        "fdcId": "170460",
+        "gramos": 500
+      },
+      {
+        "fdcId": "173190",
+        "gramos": 30
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 30
+      },
+      {
+        "fdcId": "170848",
+        "gramos": 200
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 400
+      }
+    ],
+    "pesoFinalG": 2250,
+    "notaPeso": "La pasta fresca pasa de 500 g a ~700 g cocida; el tuco rinde ~1350 g (la carne pierde ~25 % y se evapora).",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "flan-casero",
+    "nombre": "Flan casero",
+    "sinonimos": [
+      "flan",
+      "flan de huevo"
+    ],
+    "receta": {
+      "url": "https://www.canal26.com/recetas/2026/11/05/con-10-huevos-1-litro-de-leche-y-4-ingredientes-como-hacer-flan-casero-en-90-minutos/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171287",
+        "gramos": 500
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 1030
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 250
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 2
+      }
+    ],
+    "pesoFinalG": 1650,
+    "notaPeso": "Horno a baño maría: pierde ~7 %.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 200
+      }
+    ]
+  },
+  {
+    "clave": "fugazzeta",
+    "nombre": "Fugazzeta",
+    "sinonimos": [
+      "fugazzeta rellena",
+      "fugazza con queso"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/pizza-fugazzeta-la-receta-riquisima-rapida-y-facil-20-minutos-n1357571",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 10
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 10
+      },
+      {
+        "fdcId": "175042",
+        "gramos": 25
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 300
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 50
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 400
+      }
+    ],
+    "pesoFinalG": 1550,
+    "notaPeso": "El horno evapora ~12 % del agua de la masa y la cebolla.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 190
+      }
+    ]
+  },
+  {
+    "clave": "guiso-de-lentejas",
+    "nombre": "Guiso de lentejas",
+    "sinonimos": [
+      "lentejas guisadas",
+      "guiso de lentejas con chorizo"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/como-hacer-guiso-lentejas-quedar-pipon-la-receta-exquisita-combatir-el-frio-n1548538",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172420",
+        "gramos": 500
+      },
+      {
+        "fdcId": "168668",
+        "gramos": 500
+      },
+      {
+        "fdcId": "168277",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171631",
+        "gramos": 100
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 220
+      },
+      {
+        "fdcId": "170005",
+        "gramos": 40
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 80
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 100
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170460",
+        "gramos": 250
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 20
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 1500
+      }
+    ],
+    "pesoFinalG": 3300,
+    "notaPeso": "Las lentejas secas ganan ~1,5 veces su peso en agua; la carne pierde ~25 % y el guiso evapora. El caldo se tomó como agua.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "humita-en-olla",
+    "nombre": "Humita en olla",
+    "sinonimos": [
+      "humita",
+      "humita a la olla"
+    ],
+    "receta": {
+      "url": "https://economis.com.ar/humita-en-olla-receta-tradicional-del-norte-argentino/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169998",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 103
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 30
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 100
+      }
+    ],
+    "pesoFinalG": 1150,
+    "notaPeso": "Olla: espesa y pierde ~17 % de agua.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 290
+      }
+    ]
+  },
+  {
+    "clave": "locro",
+    "nombre": "Locro",
+    "sinonimos": [
+      "locro criollo",
+      "locro patrio"
+    ],
+    "receta": {
+      "url": "https://www.lacapitalmdp.com/receta-todos-los-secretos-para-hacer-el-locro-casero-mas-rico/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168920",
+        "gramos": 600
+      },
+      {
+        "fdcId": "174252",
+        "gramos": 200
+      },
+      {
+        "fdcId": "169433",
+        "gramos": 1200
+      },
+      {
+        "fdcId": "167859",
+        "gramos": 400
+      },
+      {
+        "fdcId": "170599",
+        "gramos": 500
+      },
+      {
+        "fdcId": "168287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "168277",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171631",
+        "gramos": 600
+      },
+      {
+        "fdcId": "2727578",
+        "gramos": 500
+      },
+      {
+        "fdcId": "169246",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171029",
+        "gramos": 107
+      },
+      {
+        "fdcId": "171329",
+        "gramos": 60
+      },
+      {
+        "fdcId": "170923",
+        "gramos": 25
+      },
+      {
+        "fdcId": "170931",
+        "gramos": 20
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 20
+      },
+      {
+        "fdcId": "170005",
+        "gramos": 60
+      },
+      {
+        "fdcId": "170932",
+        "gramos": 30
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 2700
+      }
+    ],
+    "pesoFinalG": 5000,
+    "notaPeso": "Maíz y porotos secos absorben ~1,8 L de agua; la carne pierde ~20 % y el guiso evapora. Agua estimada (incluye el caldo de verduras).",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "matambre-a-la-pizza",
+    "nombre": "Matambre a la pizza",
+    "sinonimos": [
+      "matambrito a la pizza"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/como-hacer-matambre-la-pizza-perfecto-la-receta-que-se-corta-cuchara-n1566160",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169433",
+        "gramos": 1500
+      },
+      {
+        "fdcId": "170460",
+        "gramos": 250
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 375
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169096",
+        "gramos": 30
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 15
+      }
+    ],
+    "pesoFinalG": 1750,
+    "notaPeso": "El matambre pierde ~35 % al tiernizarlo y hornearlo; la cobertura ~8 %. La leche y el caldo para tiernizar no se cuentan.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 350
+      }
+    ]
+  },
+  {
+    "clave": "matambre-arrollado",
+    "nombre": "Matambre arrollado",
+    "sinonimos": [
+      "matambre relleno",
+      "matambre frío"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/el-comedor/matambre-arrollado-verduras-receta-clasica-argentina-n1241515",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169433",
+        "gramos": 900
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 150
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 160
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 30
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 12
+      }
+    ],
+    "pesoFinalG": 1100,
+    "notaPeso": "El matambre hervido pierde ~30 % de peso; el caldo no se cuenta.",
+    "porciones": [
+      {
+        "nombre": "rodaja",
+        "gramos": 75
+      },
+      {
+        "nombre": "porción",
+        "gramos": 150
+      }
+    ]
+  },
+  {
+    "clave": "medialunas-de-manteca-caseras",
+    "nombre": "Medialuna de manteca casera",
+    "sinonimos": [
+      "medialunas de manteca",
+      "medialuna",
+      "medialunas"
+    ],
+    "receta": {
+      "url": "https://www.a24.com/trends/como-hacer-medialunas-manteca-caseras-complicaciones-n1490770",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 10
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 70
+      },
+      {
+        "fdcId": "175042",
+        "gramos": 25
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 205
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 125
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 150
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 5
+      }
+    ],
+    "pesoFinalG": 960,
+    "notaPeso": "Horno: pierde ~12 % de agua.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 53
+      }
+    ]
+  },
+  {
+    "clave": "milanesa-de-carne-al-horno",
+    "nombre": "Milanesa de carne al horno",
+    "sinonimos": [
+      "milanga al horno",
+      "milanesa horneada"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/milanesas-fritas-o-al-horno-debate-y-receta-n851050",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169529",
+        "gramos": 500
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 150
+      },
+      {
+        "fdcId": "174928",
+        "gramos": 125
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 3
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 25
+      }
+    ],
+    "pesoFinalG": 700,
+    "notaPeso": "Horno: la carne pierde ~20 % de agua.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 175
+      }
+    ]
+  },
+  {
+    "clave": "milanesa-de-carne-frita",
+    "nombre": "Milanesa de carne frita",
+    "sinonimos": [
+      "milanga",
+      "milanesa de nalga",
+      "milanesa frita"
+    ],
+    "receta": {
+      "url": "https://www.lanacion.com.ar/recetas/milanesa-de-nalga-tierna-por-dentro-y-crocante-por-fuera-nid15072021/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169529",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 125
+      },
+      {
+        "fdcId": "174928",
+        "gramos": 250
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 4
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 140
+      }
+    ],
+    "pesoFinalG": 1325,
+    "notaPeso": "Fritura: la carne pierde ~20 % de agua; se suma el aceite absorbido (~9 % del peso empanado).",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 150
+      }
+    ]
+  },
+  {
+    "clave": "milanesa-de-pollo-frita",
+    "nombre": "Milanesa de pollo frita",
+    "sinonimos": [
+      "milanga de pollo",
+      "milanesa de pechuga"
+    ],
+    "receta": {
+      "url": "https://www.cronica.com.ar/Cocina/Como-preparar-las-mejores-milanesas-de-pollo-y-que-los-comensales-te-pidan-la-receta-20250423-0125.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171077",
+        "gramos": 800
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174928",
+        "gramos": 110
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 60
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 3
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 107
+      }
+    ],
+    "pesoFinalG": 1015,
+    "notaPeso": "Fritura: el pollo pierde ~20 %; se suma el aceite absorbido (~10 %).",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 250
+      }
+    ]
+  },
+  {
+    "clave": "milanesa-napolitana",
+    "nombre": "Milanesa napolitana",
+    "sinonimos": [
+      "napolitana",
+      "milanesa a la napolitana"
+    ],
+    "receta": {
+      "url": "https://www.cronica.com.ar/cocina/Textura-crujiente-y-sabor-unico-la-receta-perfecta-para-una-milanesa-a-la-napolitana-irresistible-20250612-0110.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169529",
+        "gramos": 600
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174928",
+        "gramos": 110
+      },
+      {
+        "fdcId": "171192",
+        "gramos": 245
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 200
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 80
+      }
+    ],
+    "pesoFinalG": 1390,
+    "notaPeso": "Frita y gratinada: la carne pierde ~20 % y la salsa y el queso ~25 g de agua.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 345
+      }
+    ]
+  },
+  {
+    "clave": "noquis-con-salsa-de-tomate",
+    "nombre": "Ñoquis de papa con salsa de tomate",
+    "sinonimos": [
+      "ñoquis",
+      "ñoquis del 29",
+      "ñoquis con fileto"
+    ],
+    "receta": {
+      "url": "https://www.lanacion.com.ar/recetas/noquis-de-papa-nid09122020/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "170026",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "168894",
+        "gramos": 350
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 55
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 5
+      },
+      {
+        "fdcId": "2685581",
+        "gramos": 400
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 55
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 2
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 15
+      }
+    ],
+    "pesoFinalG": 1800,
+    "notaPeso": "La papa pierde ~5 % al pelarla, la salsa se reduce y los ñoquis ganan ~70 g de agua al hervir. La salsa se agregó con proporciones simples (la receta no la trae).",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "pan-dulce",
+    "nombre": "Pan dulce",
+    "sinonimos": [
+      "pan dulce casero",
+      "panettone"
+    ],
+    "receta": {
+      "url": "https://www.cadena3.com/noticia/camino-a-la-navidad/pan-dulce-casero-la-receta-rapida-que-se-anticipa-a-la-navidad_486937",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 100
+      },
+      {
+        "fdcId": "175043",
+        "gramos": 10
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 103
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 150
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 5
+      },
+      {
+        "fdcId": "167781",
+        "gramos": 100
+      },
+      {
+        "fdcId": "168165",
+        "gramos": 50
+      },
+      {
+        "fdcId": "170187",
+        "gramos": 50
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 2
+      }
+    ],
+    "pesoFinalG": 1030,
+    "notaPeso": "Horno: pierde ~12 % de agua.",
+    "porciones": [
+      {
+        "nombre": "rodaja",
+        "gramos": 60
+      },
+      {
+        "nombre": "porción",
+        "gramos": 115
+      }
+    ]
+  },
+  {
+    "clave": "panqueques-con-dulce-de-leche",
+    "nombre": "Panqueque con dulce de leche",
+    "sinonimos": [
+      "panqueques con dulce de leche",
+      "panqueques"
+    ],
+    "receta": {
+      "url": "https://dolarhoy.com/otras-categorias/como-preparar-los-clasicos-panqueques-con-dulce-de-leche-una-delicia-argentina-2024112917380",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 120
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 245
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 1
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 5
+      },
+      {
+        "fdcId": "173461",
+        "gramos": 270
+      }
+    ],
+    "pesoFinalG": 670,
+    "notaPeso": "Sartén: la masa pierde ~15 % de agua; se suma el dulce de leche.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 75
+      }
+    ]
+  },
+  {
+    "clave": "pastafrola-de-membrillo",
+    "nombre": "Pastafrola de membrillo",
+    "sinonimos": [
+      "pastafrola",
+      "pasta frola"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/recetas/como-hacer-pastafrola-de-membrillo-casera-una-receta-facil-y-economica-1736338.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168895",
+        "gramos": 250
+      },
+      {
+        "fdcId": "169655",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 100
+      },
+      {
+        "fdcId": "173471",
+        "gramos": 5
+      },
+      {
+        "fdcId": "170645",
+        "gramos": 400
+      }
+    ],
+    "pesoFinalG": 950,
+    "notaPeso": "Horno: pierde ~10 %.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 120
+      }
+    ]
+  },
+  {
+    "clave": "pastel-de-papa",
+    "nombre": "Pastel de papa",
+    "sinonimos": [
+      "pastel de papas"
+    ],
+    "receta": {
+      "url": "https://www.cadena3.com/noticia/recetas/el-pastel-de-papa-tradicion-y-sabor-en-cada-cucharada-argentina_420951",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "174036",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 850
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "173424",
+        "gramos": 100
+      },
+      {
+        "fdcId": "173430",
+        "gramos": 50
+      },
+      {
+        "fdcId": "171265",
+        "gramos": 103
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 20
+      }
+    ],
+    "pesoFinalG": 1660,
+    "notaPeso": "La carne pierde ~25 %, las verduras ~40 g y el gratinado ~100 g.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 277
+      }
+    ]
+  },
+  {
+    "clave": "polenta-con-tuco",
+    "nombre": "Polenta con tuco y queso",
+    "sinonimos": [
+      "polenta con salsa",
+      "polenta con tuco"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/el-comedor/como-hacer-polenta-tuco-la-receta-clasica-y-rendidora-los-dias-frio-n1246666",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168867",
+        "gramos": 500
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 2000
+      },
+      {
+        "fdcId": "171561",
+        "gramos": 10
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 50
+      },
+      {
+        "fdcId": "170848",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174036",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "170460",
+        "gramos": 700
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 20
+      }
+    ],
+    "pesoFinalG": 3750,
+    "notaPeso": "La polenta absorbe casi toda el agua (se evaporan ~100 g); el tuco rinde ~1260 g.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 600
+      }
+    ]
+  },
+  {
+    "clave": "pollo-al-horno-con-papas",
+    "nombre": "Pollo al horno con papas",
+    "sinonimos": [
+      "pollo con papas",
+      "pollo asado con papas"
+    ],
+    "receta": {
+      "url": "https://www.lmneuquen.com/el-comedor/pollo-al-horno-papas-version-dona-petrona-n1235778",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171447",
+        "gramos": 1250
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "168277",
+        "gramos": 100
+      },
+      {
+        "fdcId": "173410",
+        "gramos": 28
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 27
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 9
+      },
+      {
+        "fdcId": "167747",
+        "gramos": 30
+      },
+      {
+        "fdcId": "174837",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 5
+      }
+    ],
+    "pesoFinalG": 2200,
+    "notaPeso": "El horno hace perder ~20 % (agua y grasa que queda en la fuente). Pollo sin huesos.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 450
+      }
+    ]
+  },
+  {
+    "clave": "provoleta",
+    "nombre": "Provoleta",
+    "sinonimos": [
+      "provoleta a la parrilla"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/provoleta-la-receta-riquisima-3-ingredientes-y-10-minutos-n1307275",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "170850",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 13.5
+      },
+      {
+        "fdcId": "170457",
+        "gramos": 85
+      },
+      {
+        "fdcId": "171328",
+        "gramos": 1
+      }
+    ],
+    "pesoFinalG": 275,
+    "notaPeso": "Plancha: el queso pierde ~8 % de agua y grasa al derretirse.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 135
+      }
+    ]
+  },
+  {
+    "clave": "puchero",
+    "nombre": "Puchero",
+    "sinonimos": [
+      "puchero criollo"
+    ],
+    "receta": {
+      "url": "https://www.cronista.com/clase/gourmet/para-chuparse-los-dedos-la-receta-facil-de-puchero-argentino-que-podes-hacer-en-4-simples-pasos",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169441",
+        "gramos": 700
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 300
+      },
+      {
+        "fdcId": "168482",
+        "gramos": 300
+      },
+      {
+        "fdcId": "2727578",
+        "gramos": 700
+      },
+      {
+        "fdcId": "169998",
+        "gramos": 260
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "170005",
+        "gramos": 40
+      },
+      {
+        "fdcId": "169246",
+        "gramos": 150
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 100
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 10
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 15
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 600
+      }
+    ],
+    "pesoFinalG": 3000,
+    "notaPeso": "Peso de lo que se come: piezas cocidas (la carne pierde ~25 %) y parte del caldo. Osobuco sin hueso.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 700
+      }
+    ]
+  },
+  {
+    "clave": "revuelto-gramajo",
+    "nombre": "Revuelto gramajo",
+    "sinonimos": [
+      "gramajo"
+    ],
+    "receta": {
+      "url": "https://www.cadena3.com/noticia/recetas/revuelto-gramajo-un-clasico-argentino-que-conquista-paladares_486084",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "170026",
+        "gramos": 600
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 80
+      }
+    ],
+    "pesoFinalG": 800,
+    "notaPeso": "Fritura: las papas pierden ~35 % de agua; incluye aceite absorbido.",
+    "porciones": [
+      {
+        "nombre": "plato",
+        "gramos": 300
+      }
+    ]
+  },
+  {
+    "clave": "sandwich-de-milanesa",
+    "nombre": "Sándwich de milanesa completo",
+    "sinonimos": [
+      "sándwich de milanesa",
+      "sanguche de milanesa",
+      "milanesa al pan"
+    ],
+    "receta": {
+      "url": "https://www.ciudad.com.ar/cocina/2025/03/15/sandwich-de-milanesa-tucumano-disfruta-de-un-plato-unico-con-esta-receta-simple",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169529",
+        "gramos": 480
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "174928",
+        "gramos": 150
+      },
+      {
+        "fdcId": "172675",
+        "gramos": 360
+      },
+      {
+        "fdcId": "2346391",
+        "gramos": 50
+      },
+      {
+        "fdcId": "170457",
+        "gramos": 160
+      },
+      {
+        "fdcId": "171009",
+        "gramos": 60
+      },
+      {
+        "fdcId": "172234",
+        "gramos": 20
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 70
+      }
+    ],
+    "pesoFinalG": 1354,
+    "notaPeso": "Fritura de la milanesa: la carne pierde ~20 % y suma aceite; el resto no cambia.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 338
+      }
+    ]
+  },
+  {
+    "clave": "sorrentinos-de-jamon-y-queso",
+    "nombre": "Sorrentinos de jamón y queso con salsa de tomate",
+    "sinonimos": [
+      "sorrentinos",
+      "sorrentinos de jamón y muzzarella"
+    ],
+    "receta": {
+      "url": "https://www.noticiasnqn.com.ar/noticias/2023/11/08/285865-receta-facil-como-hacer-sorrentinos-de-jamon-y-queso",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168894",
+        "gramos": 500
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 250
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 38
+      },
+      {
+        "fdcId": "172232",
+        "gramos": 20
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 200
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170848",
+        "gramos": 50
+      },
+      {
+        "fdcId": "168277",
+        "gramos": 50
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 12
+      },
+      {
+        "fdcId": "170416",
+        "gramos": 5
+      },
+      {
+        "fdcId": "2685581",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 80
+      }
+    ],
+    "pesoFinalG": 2270,
+    "notaPeso": "La pasta rellena sube ~15 % al hervir; la salsa (agregada, la receta no la trae) reduce a ~520 g.",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 63
+      },
+      {
+        "nombre": "plato",
+        "gramos": 500
+      }
+    ]
+  },
+  {
+    "clave": "tamales",
+    "nombre": "Tamal",
+    "sinonimos": [
+      "tamales",
+      "tamal salteño"
+    ],
+    "receta": {
+      "url": "https://economis.com.ar/tamal-salteno-receta-tradicional-del-norte-argentino-paso-a-paso/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169697",
+        "gramos": 1000
+      },
+      {
+        "fdcId": "171538",
+        "gramos": 1200
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 15
+      },
+      {
+        "fdcId": "168668",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 150
+      },
+      {
+        "fdcId": "171329",
+        "gramos": 5
+      },
+      {
+        "fdcId": "170932",
+        "gramos": 3
+      }
+    ],
+    "pesoFinalG": 2800,
+    "notaPeso": "Hervido o al vapor envuelto en chala: casi no pierde peso (~−2 %).",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 140
+      },
+      {
+        "nombre": "porción",
+        "gramos": 280
+      }
+    ]
+  },
+  {
+    "clave": "tarta-de-acelga",
+    "nombre": "Tarta de acelga",
+    "sinonimos": [
+      "tarta de verdura"
+    ],
+    "receta": {
+      "url": "https://www.infobae.com/tendencias/2024/05/29/receta-de-tarta-de-acelga-rapida-y-facil/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 400
+      },
+      {
+        "fdcId": "169991",
+        "gramos": 500
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "169230",
+        "gramos": 6
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170859",
+        "gramos": 200
+      },
+      {
+        "fdcId": "171247",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 14
+      }
+    ],
+    "pesoFinalG": 1230,
+    "notaPeso": "La acelga hervida pierde ~30 % y el horno ~8 % del conjunto.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 154
+      }
+    ]
+  },
+  {
+    "clave": "tarta-de-choclo",
+    "nombre": "Tarta de choclo",
+    "sinonimos": [
+      "tarta de choclo y queso"
+    ],
+    "receta": {
+      "url": "https://www.losandes.com.ar/por-las-redes/tarta-de-choclo-y-queso-la-receta-mas-facil-y-deliciosa-de-todas/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172814",
+        "gramos": 200
+      },
+      {
+        "fdcId": "169215",
+        "gramos": 300
+      },
+      {
+        "fdcId": "169214",
+        "gramos": 250
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 110
+      },
+      {
+        "fdcId": "2258590",
+        "gramos": 150
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 100
+      },
+      {
+        "fdcId": "173418",
+        "gramos": 70
+      },
+      {
+        "fdcId": "170859",
+        "gramos": 40
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 15
+      }
+    ],
+    "pesoFinalG": 1135,
+    "notaPeso": "Horno: pierde ~8 %.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 142
+      }
+    ]
+  },
+  {
+    "clave": "tarta-de-jamon-y-queso",
+    "nombre": "Tarta de jamón y queso",
+    "sinonimos": [],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/tarta-jamon-y-queso-la-rendidora-receta-y-re-facil-preparar-n1535090",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "172790",
+        "gramos": 400
+      },
+      {
+        "fdcId": "173864",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170845",
+        "gramos": 300
+      },
+      {
+        "fdcId": "171287",
+        "gramos": 100
+      },
+      {
+        "fdcId": "172232",
+        "gramos": 3
+      }
+    ],
+    "pesoFinalG": 1015,
+    "notaPeso": "Horno: pierde ~8 %.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 127
+      }
+    ]
+  },
+  {
+    "clave": "torta-frita",
+    "nombre": "Torta frita",
+    "sinonimos": [
+      "tortas fritas"
+    ],
+    "receta": {
+      "url": "https://www.diariouno.com.ar/recetas/tortas-fritas-grasa-la-receta-tradicional-la-cocina-las-abuelas-5-ingredientes-n1567442",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "168895",
+        "gramos": 500
+      },
+      {
+        "fdcId": "173468",
+        "gramos": 12
+      },
+      {
+        "fdcId": "171400",
+        "gramos": 156
+      },
+      {
+        "fdcId": "174158",
+        "gramos": 120
+      }
+    ],
+    "pesoFinalG": 720,
+    "notaPeso": "Fritura: pierde ~10 % de agua y absorbe ~100 g de grasa (incluidos en la grasa vacuna).",
+    "porciones": [
+      {
+        "nombre": "unidad",
+        "gramos": 72
+      }
+    ]
+  },
+  {
+    "clave": "tortilla-de-papa",
+    "nombre": "Tortilla de papa",
+    "sinonimos": [
+      "tortilla de papas",
+      "tortilla española"
+    ],
+    "receta": {
+      "url": "https://www.lacapitalmdp.com/cocinar-sin-secretos-dos-recetas-con-papas/",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "171287",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170026",
+        "gramos": 300
+      },
+      {
+        "fdcId": "170000",
+        "gramos": 300
+      },
+      {
+        "fdcId": "171025",
+        "gramos": 70
+      }
+    ],
+    "pesoFinalG": 800,
+    "notaPeso": "Pochado y cuajado: pierde ~17 % de agua y suma aceite absorbido.",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 200
+      }
+    ]
+  },
+  {
+    "clave": "vitel-tone",
+    "nombre": "Vitel toné",
+    "sinonimos": [
+      "vitel tonné",
+      "vitello tonnato"
+    ],
+    "receta": {
+      "url": "https://www.diariodecuyo.com.ar/recetas/receta-original-del-vitel-tone-como-preparar-en-casa-uno-de-los-platos-favoritos-de-navidad-1691375.html",
+      "consultada": "2026-12-07"
+    },
+    "ingredientes": [
+      {
+        "fdcId": "169523",
+        "gramos": 800
+      },
+      {
+        "fdcId": "173708",
+        "gramos": 600
+      },
+      {
+        "fdcId": "171009",
+        "gramos": 230
+      },
+      {
+        "fdcId": "174183",
+        "gramos": 20
+      },
+      {
+        "fdcId": "172238",
+        "gramos": 16
+      },
+      {
+        "fdcId": "2258586",
+        "gramos": 100
+      },
+      {
+        "fdcId": "2346405",
+        "gramos": 40
+      },
+      {
+        "fdcId": "174837",
+        "gramos": 100
+      },
+      {
+        "fdcId": "171413",
+        "gramos": 15
+      }
+    ],
+    "pesoFinalG": 1650,
+    "notaPeso": "La carne hervida pierde ~30 %; la salsa rinde ~1100 g (se evapora parte del vino).",
+    "porciones": [
+      {
+        "nombre": "porción",
+        "gramos": 200
+      }
+    ]
+  }
+]

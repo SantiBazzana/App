@@ -592,10 +592,11 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-21] `import-alimentos-argenfoods-usda`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Importadores en `data/importadores/` para ARGENFOODS y USDA hacia `alimento` con `fuente` y `fuente_ref`, valores por 100 g, porciones caseras (unidad, rodaja, cucharada, taza, plato, presa) y comidas típicas argentinas.
-  - Normalización de nombres (acentos, sinónimos) e idempotencia por `fuente_ref`.
-  - Bloqueo de ejecución en producción hasta confirmar la licencia de ARGENFOODS (PA-16); el seed de desarrollo usa un subconjunto.
-  - Tests: sin duplicados, macros coherentes con kcal dentro del margen, porciones con gramos > 0.
+  - Catálogo global desde USDA FoodData Central: lista elegida de 400 a 600 alimentos con nombre en español rioplatense, categoría, sinónimos y porciones caseras; valores por 100 g sacados de la descarga oficial (decisión del usuario 2026-12-07).
+  - 40 a 60 comidas típicas argentinas con fuente `plataforma`, calculadas desde los ingredientes de una receta publicada (enlace citado) y su peso cocido.
+  - Sin ARGENFOODS: el usuario no puede conseguir la tabla (PA-16 sigue abierta).
+  - Columna `alimento.sinonimos` y función `importar_alimentos` (solo service role): idempotente por `(fuente, fuente_ref)`, no toca verificado ni baja, nunca borra porciones. Comando `pnpm tools:importar-alimentos`.
+  - Tests: sin duplicados, macros coherentes con kcal dentro del margen (excepciones con motivo), porciones con gramos > 0, todas las categorías cubiertas.
 - **Dependencias**: `C-20`
 - **Governance**: MEDIO
 - **Leer antes**:

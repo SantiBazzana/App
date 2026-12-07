@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partirLineaCsv } from "../util/csv";
 import { exito, fallo, type Resultado } from "../util/resultado";
 
 /** Límites del listado de socios (spec alta-masiva-de-socios, design D9). */
@@ -29,35 +30,6 @@ export interface ListadoSocios {
 
 const emailValido = z.email();
 
-/** Parte una línea respetando comillas (RFC 4180: "" dentro de comillas es una comilla). */
-function partirLinea(linea: string, separador: string): string[] {
-  const campos: string[] = [];
-  let actual = "";
-  let entreComillas = false;
-  for (let i = 0; i < linea.length; i += 1) {
-    const c = linea[i];
-    if (entreComillas) {
-      if (c === '"' && linea[i + 1] === '"') {
-        actual += '"';
-        i += 1;
-      } else if (c === '"') {
-        entreComillas = false;
-      } else {
-        actual += c;
-      }
-    } else if (c === '"') {
-      entreComillas = true;
-    } else if (c === separador) {
-      campos.push(actual);
-      actual = "";
-    } else {
-      actual += c;
-    }
-  }
-  campos.push(actual);
-  return campos;
-}
-
 /**
  * Lee y valida el CSV de socios activos de una cadena (nombre, email, sede). Función pura:
  * la sede se resuelve después contra las sedes de la cadena, y los duplicados con la base, en el servidor.
@@ -70,7 +42,7 @@ export function leerCsvSocios(texto: string): Resultado<ListadoSocios, ErrorArch
   if (encabezado.trim() === "") return fallo("ARCHIVO_VACIO");
 
   const separador = (encabezado.match(/;/g)?.length ?? 0) > (encabezado.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const columnas = partirLinea(encabezado, separador).map((c) => c.trim().toLowerCase());
+  const columnas = partirLineaCsv(encabezado, separador).map((c) => c.trim().toLowerCase());
   const indice = { nombre: columnas.indexOf("nombre"), email: columnas.indexOf("email"), sede: columnas.indexOf("sede") };
   if (indice.nombre < 0 || indice.email < 0 || indice.sede < 0) return fallo("COLUMNAS_FALTANTES");
 
@@ -82,7 +54,7 @@ export function leerCsvSocios(texto: string): Resultado<ListadoSocios, ErrorArch
   const primeraLinea = new Map<string, number>();
 
   for (const { linea, numero } of conDatos) {
-    const campos = partirLinea(linea, separador);
+    const campos = partirLineaCsv(linea, separador);
     const fila: FilaSocioCsv = {
       linea: numero,
       nombre: (campos[indice.nombre] ?? "").trim(),

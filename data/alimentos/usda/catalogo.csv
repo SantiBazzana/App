@@ -1,0 +1,562 @@
+fdc_id,nombre,categoria,sinonimos,porciones
+169655,Azúcar blanca,azucares_y_dulces,azúcar|azúcar común|azúcar refinada|azúcar de mesa,cucharadita:4.2|cucharada:12.5|taza:200|sobre:2.8
+169656,Azúcar impalpable,azucares_y_dulces,azúcar molida|azúcar glas|azúcar en polvo,cucharadita:2.5|cucharada:8|taza:120
+168833,Azúcar negra,azucares_y_dulces,azúcar morena|azúcar mascabo|azúcar rubia,cucharadita:3|cucharada:9|taza:145
+172706,Bizcochuelo,azucares_y_dulces,bizcocho esponjoso|bizcochuelo de vainilla|pionono,porción:38
+172704,Budín de manteca,azucares_y_dulces,budín|budín inglés|budín de vainilla|pound cake,porción:61
+173182,Cacao azucarado en polvo,azucares_y_dulces,cacao para chocolatada|chocolate en polvo|cacao dulce,cucharada:5.5|porción:11
+167974,Caramelos blandos de leche,azucares_y_dulces,caramelos masticables|caramelos de dulce de leche|toffees,unidad:10.1|paquete:71
+167990,Caramelos duros,azucares_y_dulces,caramelos|caramelos de azúcar|chupetines,unidad:6
+170273,Chocolate amargo,azucares_y_dulces,chocolate amargo 70%|chocolate negro intenso|chocolate bitter,porción:28|barra:101
+167587,Chocolate con leche,azucares_y_dulces,chocolate|chocolate en barra|chocolate de leche,barra:44|onza:7
+170271,Chocolate semiamargo,azucares_y_dulces,chocolate semiamargo 50%|chocolate para taza|chocolate negro,porción:28|barra:162
+168000,Crema de avellanas y cacao,azucares_y_dulces,crema de chocolate|pasta de avellanas|untable de chocolate,cucharadita:6.2|cucharada:18.5
+173461,Dulce de leche,azucares_y_dulces,dulce de leche repostero|dulce de leche clásico,cucharadita:6.3|cucharada:19
+170645,Dulce de membrillo o batata,azucares_y_dulces,ate|dulce compacto|dulce de batata|dulce de membrillo,cucharada:20|porción:30
+167781,Frutas confitadas,azucares_y_dulces,fruta abrillantada|frutas abrillantadas,cucharada:15|taza:160
+169596,Gelatina de sabores preparada,azucares_y_dulces,gelatina|gelatina lista|jalea de sabores,pote:135
+167989,Gomitas,azucares_y_dulces,gomitas de azúcar|ositos de goma|golosinas de gelatina,unidad:3.6|puñado:36
+168809,Helado de chocolate,azucares_y_dulces,helado de cacao,bocha:66|porción:132
+167575,Helado de crema,azucares_y_dulces,helado de vainilla|helado cremoso|helado,bocha:66|porción:132
+168810,Helado de frutilla,azucares_y_dulces,helado de fresa|helado frutal,bocha:66|porción:132
+169642,Jalea de frutas,azucares_y_dulces,jalea|jalea de membrillo|gelatina de frutas,cucharada:21
+169641,Mermelada de frutas,azucares_y_dulces,mermelada|dulce de frutas|confitura,cucharadita:6.7|cucharada:20
+168819,Mermelada de naranja,azucares_y_dulces,mermelada cítrica|marmalade,cucharadita:6.7|cucharada:20
+169640,Miel,azucares_y_dulces,miel de abejas|miel pura,cucharadita:7|cucharada:21|taza:339
+174934,Torta de chocolate con cobertura,azucares_y_dulces,torta de chocolate con baño|torta de chocolate de confitería|torta bañada,porción:138
+172697,Torta de chocolate sin cobertura,azucares_y_dulces,torta de chocolate|cake de chocolate|bizcochuelo de chocolate,porción:95
+172710,Torta de vainilla sin cobertura,azucares_y_dulces,torta amarilla|torta casera|cake de vainilla|torta simple,porción:68
+174158,Agua,bebidas,agua mineral|agua de la canilla|agua potable|agua sin gas|agua natural,vaso:200|botella chica:500|botella:1500
+174842,Agua con gas,bebidas,soda|sifón|agua gasificada|agua mineral con gas,vaso:200|botella chica:500|sifón:1000
+171869,Agua tónica,bebidas,tónica|tonic|tonic water,vaso:206|botella chica:336
+168751,Bebida de almendras con vainilla,bebidas,leche de almendras|bebida de almendra|leche de almendra con vainilla,vaso:204|taza:240
+1750338,Bebida de almendras sin azúcar,bebidas,leche de almendras sin azúcar|bebida de almendra sin azúcar,vaso:200|taza:240
+2257046,Bebida de avena,bebidas,leche de avena|leche vegetal de avena|bebida de avena sin azúcar,vaso:200|taza:240
+172446,Bebida de soja,bebidas,leche de soja|leche de soya|bebida de soya,vaso:206|taza:243
+175108,Bebida isotónica,bebidas,isotónica|bebida deportiva|bebida hidratante|bebida para deportistas,vaso:206|botella chica:515
+171891,Café espresso,bebidas,café express|café chico|espresso|pocillo de café,pocillo:30|doble:60
+171890,Café filtrado,bebidas,café|café negro|café de filtro|café americano|café solo,taza:178|jarro:237
+168746,Cerveza,bebidas,cerveza rubia|birra|cerveza común|cerveza lager,vaso:300|lata:356
+174815,Destilado de 40 grados,bebidas,whisky|vodka|ron|gin|ginebra,trago:42|doble:84
+174852,Gaseosa cola común,bebidas,gaseosa cola|cola|refresco de cola|gaseosa|refresco,vaso:208|lata:370|botella chica:519
+175099,Gaseosa cola light,bebidas,cola light|cola sin azúcar|cola diet|gaseosa light|cola zero,vaso:200|lata:355|botella chica:500
+174854,Gaseosa de naranja,bebidas,gaseosa naranja|refresco de naranja,vaso:210|lata:372|botella chica:524
+173205,Gaseosa lima limón,bebidas,gaseosa de lima limón|refresco lima limón|gaseosa blanca,vaso:208|lata:368|botella chica:520
+173933,Jugo de manzana envasado,bebidas,néctar de manzana|jugo de manzana de caja,vaso:210|caja:262
+169044,Jugo de naranja envasado,bebidas,néctar de naranja|jugo de caja,vaso:210|caja:263
+170879,Leche chocolatada,bebidas,chocolatada|leche con chocolate|chocolatada lista,vaso:211|taza:250
+173665,Licor de café,bebidas,licor|licor dulce|licor cremoso,copita:35|medida:52
+173232,Mate cebado amargo,bebidas,mate|mate amargo|cimarrón|infusión de yerba mate|mate sin azúcar,mate:200|termo:1000
+173226,Milkshake de vainilla,bebidas,licuado de leche|batido de vainilla|milkshake|batido,vaso:166|vaso grande:208
+174156,Té de manzanilla,bebidas,manzanilla|infusión de manzanilla|té de hierbas|té de camomila,taza:178|jarro:237
+173227,Té negro,bebidas,té|té común|té en saquitos|infusión de té,taza:178|jarro:237
+171917,Té verde,bebidas,té verde infusionado|infusión de té verde,taza:245
+174837,Vino blanco,bebidas,vino blanco de mesa|blanco|torrontés,copa:147|vaso:198
+173190,Vino tinto,bebidas,vino|vino tinto de mesa|malbec|tinto,copa:147|vaso:198
+173630,Ala de pollo con piel al horno,carnes,alitas al horno|alitas asadas|alas asadas|alitas de pollo,ala:85|porción:150
+172390,Ala de pollo con piel cruda,carnes,alitas|alas de pollo|alitas crudas,ala:107|porción:200
+171222,Asado de tira cocido,carnes,asado de tira a la parrilla|asado de tira al horno|short ribs cocido,tira:289|porción:200
+170827,Asado de tira crudo,carnes,costilla de tira|short ribs|tira de asado,porción:250|tira:150
+170239,Bife de chorizo a la parrilla,carnes,entrecot a la parrilla|bife angosto a la parrilla,bife chico:119|bife:200|porción:150
+171750,Bife de chorizo crudo,carnes,entrecot|bife angosto|strip loin,bife:267|porción:150
+170222,Bola de lomo al horno,carnes,bola de lomo asada|bola de lomo cocida|bottom round al horno,feta:50|porción:150
+167851,Bondiola de cerdo a la parrilla,carnes,bondiola asada|bondiola a la plancha|sándwich de bondiola carne,rodaja:169|porción:150
+168259,Bondiola de cerdo al horno,carnes,bondiola asada al horno|bondiola braseada|bondiola cocida,feta:60|porción:150
+167849,Bondiola de cerdo cruda,carnes,bondiola|paleta de cerdo|bola de cerdo|boston butt,porción:150|rodaja:288
+168669,Carne para guiso cocida (paleta),carnes,paleta cocida|carne de locro cocida|estofado de carne|paleta estofada,porción:150|plato:200
+168668,Carne para guiso cruda (paleta),carnes,paleta cruda|carne para locro|carne para estofado|roast de paleta,porción:150|plato:200
+171798,Carne picada común cocida,carnes,picada común cocida|carne molida cocida|carne picada salteada,porción:100|hamburguesa:85
+174036,Carne picada común cruda,carnes,picada común|carne molida|carne picada 80/20,porción:150|hamburguesa:113
+171116,Carne picada de pollo cruda,carnes,pollo picado|pollo molido|hamburguesa de pollo cruda,porción:100|hamburguesa:113
+171793,Carne picada especial cocida,carnes,picada especial cocida|carne molida especial cocida,porción:100|hamburguesa:85
+174030,Carne picada especial cruda,carnes,picada especial|carne molida especial|carne picada 90/10,porción:150|hamburguesa:113
+171792,Carne picada magra cocida,carnes,picada magra cocida|carne molida magra cocida,porción:100|hamburguesa:85
+171790,Carne picada magra cruda,carnes,picada magra|carne molida magra|carne picada 95/5,porción:150|hamburguesa:113
+167821,Carré de cerdo al horno,carnes,lomo de cerdo al horno|lomo de cerdo asado|carré asado,feta:60|chuleta:89|porción:150
+167818,Carré de cerdo crudo,carnes,lomo de cerdo|lomo de cerdo crudo|carré de cerdo|loin de cerdo,chuleta:117|porción:150
+173859,Chorizo colorado crudo,carnes,chorizo español|chorizo seco|chorizo colorado,unidad:60|porción:60
+174586,Chorizo parrillero a la plancha,carnes,chorizo asado|chorizo a la parrilla|choripán carne|chori,unidad:87|porción:174
+171631,Chorizo parrillero crudo,carnes,chorizo|chorizo de cerdo|chorizo fresco|chori,unidad:101|porción:200
+167827,Chuleta de cerdo a la parrilla,carnes,chuleta de cerdo asada|chuleta de cerdo a la plancha|costeleta de cerdo a la parrilla,chuleta:157|porción:150
+168238,Chuleta de cerdo con hueso cruda,carnes,chuleta de cerdo|costeleta de cerdo|bife de cerdo crudo,chuleta:199|porción:150
+172522,Conejo al horno,carnes,conejo asado|conejo cocido,presa:150|porción:150
+172521,Conejo crudo,carnes,carne de conejo|conejo entero,presa:150|porción:150
+173625,Contramuslo de pollo con piel al horno,carnes,contramuslo asado|contramuslo al horno|muslo asado,contramuslo:137|porción:120
+172385,Contramuslo de pollo con piel crudo,carnes,contramuslo|muslo de pollo|thigh de pollo,contramuslo:193|porción:150
+172388,Contramuslo de pollo sin piel al horno,carnes,contramuslo asado sin piel|muslo asado sin piel,contramuslo:116|porción:100
+173627,Contramuslo de pollo sin piel crudo,carnes,contramuslo sin piel|muslo sin piel|contramuslo deshuesado,contramuslo:149|porción:120
+167854,Costillas de cerdo al horno,carnes,costillitas de cerdo al horno|ribs de cerdo cocidas|costillas de cerdo braseadas,porción:177|costilla:60
+167853,Costillas de cerdo crudas,carnes,costillitas de cerdo|ribs de cerdo|spareribs|costilla de cerdo,porción:250|costilla:50
+170626,Cuadrada cocida,carnes,cuadrada estofada|cuadrada braseada,bife:185|porción:150
+169519,Cuadrada cruda,carnes,cuadrada|bottom round|nalga cuadrada,bife:150|porción:150
+169457,Cuadril a la parrilla,carnes,cuadril asado|cuadril a la plancha,bife:200|porción:150
+168726,Cuadril crudo,carnes,top sirloin|cuadril sin hueso|rump,bife:250|porción:150
+171788,Entraña a la parrilla,carnes,skirt steak|entraña asada|entraña a la plancha,porción:150|entraña:250
+168665,Falda cocida,carnes,falda hervida|falda estofada|brisket cocido,porción:150|presa:329
+168664,Falda cruda,carnes,brisket|falda para hervir|falda de vaca,porción:200
+172941,Fiambre de pavita (pechuga de pavo feteada),carnes,pavita|pechuga de pavo|fiambre de pavo|pavita feteada,feta:16|porción:50
+2759003,Fiambre de roast beef feteado,carnes,roast beef|rosbif|fiambre de carne|roast beef en fetas,feta:20|porción:60
+171797,Hamburguesa casera de carne a la plancha,carnes,hamburguesa de carne|burger|hamburguesa casera|medallón de carne,hamburguesa:85|porción:100
+168627,Hígado vacuno a la plancha,carnes,hígado de vaca a la plancha|hígado frito|hígado salteado,bife:81|porción:100
+169451,Hígado vacuno crudo,carnes,hígado de vaca|hígado crudo|hígado de res,porción:100|bife:113
+173864,Jamón cocido,carnes,jamón|fiambre de jamón|jamón común|jamón natural,feta:28|porción:56
+173863,Jamón cocido magro (light),carnes,jamón light|jamón bajo en grasa|jamón desgrasado,feta:13|porción:50
+167875,Jamón crudo,carnes,jamón curado|jamón serrano|jamón de parma,feta:15|porción:40
+171621,Leberwurst (fiambre de hígado),carnes,leberwurst|fiambre de hígado|paté de hígado en fetas|braunschweiger,feta:18|porción:30
+170237,Lomo a la parrilla,carnes,filet a la parrilla|lomito a la plancha|solomillo a la parrilla,filet:117|porción:150
+171748,Lomo crudo,carnes,filet|solomillo de vaca|tenderloin|lomito,filet:170|porción:150
+169434,Matambre cocido,carnes,matambre hervido|matambre al horno|matambre a la pizza,feta:60|porción:150
+169433,Matambre crudo,carnes,matambre de vaca|matambre para arrollar|flank,porción:150|trozo:202
+170599,Mondongo crudo,carnes,tripa gorda|panza|callos|mondongo de vaca,porción:150|plato:200
+171618,Morcilla,carnes,morcilla vasca|morcilla de sangre|blood sausage|morcilla parrillera,unidad:150|rodaja:25
+172013,Mortadela,carnes,fiambre mortadela|bologna|mortadela de cerdo y vaca,feta:30|porción:60
+173612,Muslo de pollo con piel al horno,carnes,drumstick|pierna de pollo|muslito asado|palito de pollo,muslo:105|porción:100
+169560,Nalga a la plancha,carnes,nalga a la parrilla|bife de nalga|milanesa sin pan,bife:277|porción:150
+169529,Nalga cruda,carnes,carne para milanesa|milanesa cruda|top round|bola de nalga,milanesa:120|bife:150|porción:150
+169557,Ojo de bife a la parrilla,carnes,rib eye a la parrilla|bife de costilla a la parrilla,bife:233|porción:150
+169509,Ojo de bife crudo,carnes,rib eye|bife de costilla|ojo de costilla,bife:350|porción:150
+169442,Osobuco cocido,carnes,osobuco estofado|garrón cocido|osobuco braseado,rodaja:170|porción:150
+169441,Osobuco crudo,carnes,ossobuco|garrón|shank,rodaja:250|porción:200
+167879,Paleta cocida,carnes,paleta de cerdo cocida|paleta fiambre|fiambre de paleta,feta:25|porción:85
+172638,Paleta de cordero al horno,carnes,paleta de cordero asada|cordero a la cacerola|cordero cocido,porción:150
+168277,Panceta ahumada cruda,carnes,panceta|tocino|bacon|beicon,feta:28|porción:50
+168322,Panceta frita,carnes,panceta crocante|tocino frito|bacon frito|panceta cocida,feta:11.5|porción:30
+168287,Panceta salada cruda,carnes,tocino salado|panceta para locro,feta:15|porción:30
+173617,Pata muslo de pollo con piel al horno,carnes,pata muslo asada|pata muslo al horno|pata y muslo asado,pata muslo:258|porción:200
+172378,Pata muslo de pollo con piel cruda,carnes,pata muslo|pata y muslo|pata muslo crudo|cuarto trasero de pollo,pata muslo:344|porción:250
+167859,Patitas de cerdo crudas,carnes,manitos de cerdo|patas de cerdo,unidad:200|porción:113
+171481,Pavo al horno sin piel,carnes,pavo asado|pavo cocido|pavita al horno,porción:150|feta:30
+171480,Pavo sin piel crudo,carnes,pavo|carne de pavo|pavita cruda,porción:150
+170228,Peceto al horno,carnes,peceto asado|peceto cocido|vitel toné carne,feta:50|porción:150
+169523,Peceto crudo,carnes,eye of round|peceto para vitel toné,bife:150|porción:150
+167812,Pechito de cerdo crudo,carnes,panceta fresca|barriga de cerdo|tocino fresco|bondiola de pecho,porción:150|trozo:300
+171075,Pechuga de pollo con piel al horno,carnes,pechuga asada|pechuga al horno|pechuga de pollo asada,porción:120|taza picada:140
+171476,Pechuga de pollo frita con piel,carnes,pechuga frita|pollo frito|pechuga enharinada frita,porción:120|presa:98
+171534,Pechuga de pollo sin piel a la plancha,carnes,pechuga a la plancha|pechuga a la parrilla|suprema a la plancha|pechuga grillada,pechuga:196|porción:130
+171077,Pechuga de pollo sin piel cruda,carnes,pechuga|suprema cruda|pechuga de pollo|filet de pollo,pechuga:272|filet:150|porción:150
+171140,Pechuga de pollo sin piel hervida,carnes,pechuga hervida|pollo hervido|pechuga cocida|pollo desmenuzado,pechuga:181|porción:130
+172561,Pierna de cordero al horno,carnes,cordero asado|pierna de cordero asada|cordero al horno,porción:150|feta:60
+172560,Pierna de cordero cruda,carnes,cordero|pierna de cordero|leg de cordero,porción:150
+171450,Pollo al horno con piel (sin hueso),carnes,pollo asado|pollo al horno|pollo entero asado|pollo a la parrilla,porción:150|taza picada:140
+171447,Pollo con piel crudo (sin hueso),carnes,pollo entero crudo|pollo crudo|pollo con piel,porción:150|medio pollo sin hueso:460
+174582,Salame seco,carnes,salame picado grueso|salamín|salame de cerdo y vaca,feta:10|porción:27
+174603,Salame tipo Milán,carnes,salame|salame de milán|salame picado fino|salame italiano,feta:5|porción:28
+171620,Salchicha parrillera de cerdo cocida,carnes,salchicha alemana|bratwurst|salchicha de parrilla,unidad:85|porción:85
+172968,Salchicha tipo Viena (pancho),carnes,salchicha|pancho|panchos|hot dog|frankfurter|vienesa,unidad:52|porción:104
+168733,Vacío a la parrilla,carnes,vacío asado|vacío al horno|flank steak,porción:200|tira:250
+169563,Vacío crudo,carnes,flank|vacío de vaca,porción:200|bife:188
+169698,Almidón de maíz,cereales_y_derivados,maicena|fécula de maíz|cornstarch,taza:128|cucharada:8|cucharadita:2.7
+168878,Arroz blanco cocido,cereales_y_derivados,arroz|arroz hervido|arroz largo fino cocido,taza:158|plato:250
+168877,Arroz blanco crudo,cereales_y_derivados,arroz largo fino|arroz seco,taza:185|cucharada:12
+173912,Arroz inflado,cereales_y_derivados,cereal de arroz inflado|arroz crocante|puffed rice,taza:14
+169704,Arroz integral cocido,cereales_y_derivados,arroz yamaní cocido|arroz integral hervido,taza:202|plato:250
+169703,Arroz integral crudo,cereales_y_derivados,arroz yamaní|arroz integral seco,taza:185|cucharada:12
+169708,Arroz parboil cocido,cereales_y_derivados,arroz parbolizado cocido|arroz parboiled cocido,taza:158|plato:250
+169707,Arroz parboil crudo,cereales_y_derivados,arroz parbolizado|arroz parboiled,taza:185|cucharada:12
+173904,Avena arrollada cruda,cereales_y_derivados,avena|copos de avena|rolled oats|avena en hojuelas,taza:81|cucharada:5
+169063,Barra de cereal con avena y pasas,cereales_y_derivados,barrita de avena,barra:43
+172669,Bizcochos salados,cereales_y_derivados,scones|biscuits,unidad:27|unidad grande:51
+170285,Cebada perlada cocida,cereales_y_derivados,cebada hervida|cebada cocida,taza:157|plato:200
+170284,Cebada perlada cruda,cereales_y_derivados,cebada|cebada perlada seca,taza:200|cucharada:12.5
+173884,Cereal de avena en aros,cereales_y_derivados,aros de avena|cereal de avena|cereal en aros,taza:28
+172990,Copos de maíz azucarados,cereales_y_derivados,frosted flakes|cereal azucarado|cereal de maíz azucarado,taza:41|porción:31
+174648,Copos de maíz sin azúcar,cereales_y_derivados,corn flakes|cereal de maíz|copos de maíz|cornflakes,taza:28
+169700,Cuscús cocido,cereales_y_derivados,cous cous cocido|couscous cocido,taza:157|plato:200
+169699,Cuscús crudo,cereales_y_derivados,cous cous|couscous|cuscús seco,taza:173|cucharada:10.8
+172755,Factura tipo danesa con fruta,cereales_y_derivados,facturas|danesa|danish,unidad:70
+169732,Fideos al huevo cocidos,cereales_y_derivados,tallarines al huevo cocidos|fideos de huevo cocidos|noodles cocidos,taza:160|plato:220
+169731,Fideos al huevo secos,cereales_y_derivados,tallarines al huevo|fideos de huevo|noodles de huevo,porción:57
+168910,Fideos integrales cocidos,cereales_y_derivados,pasta integral cocida|fideos integrales hervidos,taza:117|plato:220
+169738,Fideos integrales crudos,cereales_y_derivados,pasta integral cruda|fideos integrales secos,porción:57|taza:122
+169737,Fideos secos cocidos,cereales_y_derivados,pasta cocida|fideos hervidos|tallarines cocidos|espagueti cocido|spaghetti cocidos,taza:124|plato:220
+169736,Fideos secos crudos,cereales_y_derivados,pasta cruda|fideos crudos|pasta seca|espagueti crudo,porción:57|taza:122
+171856,Galletitas de agua,cereales_y_derivados,galletas de agua|galletitas saladas|crackers de agua|water biscuits,unidad:3.5|porción:14
+172714,Galletitas de chocolate,cereales_y_derivados,galletitas para chocotorta|galletas de chocolate,unidad:6|paquete:170
+174950,Galletitas de manteca,cereales_y_derivados,cookies de manteca|galletitas dulces simples|galletas de mantequilla,unidad:5|porción:28
+172749,Galletitas integrales saladas,cereales_y_derivados,crackers integrales|galletitas de salvado|galletas integrales,unidad:4.6|porción:28
+172737,Galletitas rellenas de vainilla,cereales_y_derivados,galletitas sandwich de crema|galletitas rellenas|galletitas con crema,unidad:15
+174982,Galletitas saladas tipo snack,cereales_y_derivados,crackers|galletitas snack|crackers redondos,unidad:3.2|porción:16
+171867,Galletitas tipo María,cereales_y_derivados,galletitas maría|galletas marías|galletitas dulces,unidad:5.6|porción:28
+168892,Germen de trigo,cereales_y_derivados,germen|germen de trigo crudo,taza:115|cucharada:7.2
+171646,Granola,cereales_y_derivados,granola casera|cereal con avena y miel|muesli horneado,taza:122|cucharada:7.6
+169714,Harina de arroz,cereales_y_derivados,harina de arroz blanco|harina sin tacc,taza:158|cucharada:10
+169697,Harina de maíz integral,cereales_y_derivados,maíz molido|harina de maíz entera|cornmeal,taza:122|cucharada:7.6
+168894,Harina de trigo 000,cereales_y_derivados,harina 000|harina común|harina de trigo|harina blanca|harina de todo uso,taza:125|cucharada:8
+2003586,Harina de trigo 0000,cereales_y_derivados,harina 0000|harina de repostería|harina pastelera|harina 00,taza:125|cucharada:8
+168893,Harina integral de trigo,cereales_y_derivados,harina integral|harina de trigo integral|harina de trigo entero,taza:120|cucharada:7.5
+168895,Harina leudante,cereales_y_derivados,harina autoleudante|harina con leudante,taza:125|cucharada:8
+168920,Maíz blanco partido seco,cereales_y_derivados,maíz pisado|maíz para locro|maíz blanco,taza:166|puñado:40
+172790,Masa de hojaldre cruda,cereales_y_derivados,hojaldre|pasta de hojaldre|masa hojaldrada,unidad:47|plancha:250
+172814,Masa de tarta cruda,cereales_y_derivados,masa quebrada|masa para tartas|tapa de tarta|tapas de empanada|tapa de empanada|discos de empanada,tapa:194|tapa de empanada:38|porción:24
+174987,Medialunas de manteca,cereales_y_derivados,croissant|cruasán|medialuna de panadería,unidad:42|unidad grande:67
+174915,Pan árabe,cereales_y_derivados,pan pita|pan de pita|pan sirio|pan árabe blanco,unidad:60|unidad chica:28
+172684,Pan de centeno,cereales_y_derivados,pan negro|pan de centeno en rodajas,rodaja:32
+172796,Pan de hamburguesa,cereales_y_derivados,pan para hamburguesas|pan de pancho|pan para panchos|pan de hot dog,unidad:44
+172675,Pan francés,cereales_y_derivados,felipe|pan felipe|miñón|flauta,unidad:60|rodaja:30
+174924,Pan lactal blanco,cereales_y_derivados,pan de molde|pan de molde blanco|pan lactal,rodaja:29
+174925,Pan lactal blanco tostado,cereales_y_derivados,tostada de pan lactal|pan de molde tostado|tostadas de pan,rodaja:27
+172688,Pan lactal integral,cereales_y_derivados,pan de molde integral|pan integral de molde|pan integral lactal,rodaja:32
+174928,Pan rallado,cereales_y_derivados,rebozador|pan molido|pan rallado blanco|pan de rallar,taza:108|cucharada:6.8
+169728,Pasta fresca cocida,cereales_y_derivados,fideos frescos cocidos|tallarines frescos cocidos,porción:128|plato:200
+169727,Pasta fresca cruda,cereales_y_derivados,fideos frescos|pasta fresca sin cocer|tallarines frescos crudos,porción:128
+171655,Polenta cocida,cereales_y_derivados,polenta hervida|harina de maíz cocida,taza:257|plato:250
+168867,Polenta cruda,cereales_y_derivados,harina de maíz|polenta seca|sémola de maíz,taza:157|cucharada:10
+168917,Quinoa cocida,cereales_y_derivados,quinua cocida|quinoa hervida,taza:185|plato:200
+168874,Quinoa cruda,cereales_y_derivados,quinua cruda|quinoa seca|quinua,taza:170|cucharada:10.6
+169722,Salvado de trigo,cereales_y_derivados,afrechillo|afrecho de trigo|salvado,taza:58|cucharada:3.6
+168933,Sémola de trigo,cereales_y_derivados,sémola|semolina|semolín,taza:167|cucharada:10.4
+173242,Tortillas de harina de trigo,cereales_y_derivados,tortilla de harina|wrap|wraps|tortillas mexicanas,unidad:32|unidad grande:49
+174977,Tostadas tipo melba,cereales_y_derivados,tostaditas|tostadas secas|pan tostado seco|melba,unidad:5|porción:15
+170287,Trigo burgol cocido,cereales_y_derivados,burgol cocido|bulgur cocido,taza:182|cucharada:8.4
+170688,Trigo burgol crudo,cereales_y_derivados,burgol|bulgur|bulgur crudo|trigo partido,taza:140|cucharada:8.8
+170690,Hamburguesa con queso,comidas_preparadas,cheeseburger|hamburguesa de queso,unidad:91
+170693,Hamburguesa simple con pan,comidas_preparadas,hamburguesa|hamburguesa común|sándwich de hamburguesa,unidad:78
+172114,Lasaña con carne,comidas_preparadas,lasagna|lasagne|lasaña de carne,porción chica:123|porción:255
+172112,Nuggets de pollo,comidas_preparadas,nuggets|bocaditos de pollo|medallones de pollo|patitas de pollo,unidad:20|porción:82
+173345,Pancho rebozado,comidas_preparadas,corn dog|pancho en masa,unidad:78
+170698,Papas fritas de local,comidas_preparadas,papas fritas|papas fritas caseras|papas fritas de bar|french fries,porción chica:71|porción mediana:117|porción grande:154
+170317,Pizza de muzzarella,comidas_preparadas,pizza de queso|pizza común|pizza|pizza cocida,porción:81|porción grande:140
+170373,Pizza de muzzarella masa fina,comidas_preparadas,pizza a la piedra|pizza de queso fina|pizza fina,porción:69|pizza entera:556
+172113,Ravioles de queso con salsa de tomate,comidas_preparadas,ravioles|ravioles con salsa|ravioles de ricota,taza:159|plato:300
+170707,Sándwich de jamón con lechuga y tomate,comidas_preparadas,sándwich de jamón|sándwich de pan blanco,sándwich:184|sándwich grande:368
+169124,Ananá,frutas,piña,rodaja:166|taza:165
+169944,Ananá en almíbar,frutas,piña en almíbar|ananá en lata,rodaja:49|taza:254
+169126,Ananá en su jugo,frutas,piña en su jugo|ananá al natural,rodaja:47|taza:249
+171711,Arándanos,frutas,arándano azul|blueberries,taza:148|puñado:68
+173944,Banana,frutas,plátano|banano|guineo,unidad:118|unidad chica:101|unidad grande:136|taza:150
+169941,Caqui,frutas,kaki|palosanto,unidad:168
+171719,Cereza,frutas,cerezas,unidad:8.2|taza:154
+173960,Cerezas en almíbar,frutas,cereza en almíbar|cerezas en lata,taza:253|puñado:60
+173953,Chirimoya,frutas,chirimoyo,unidad:235|taza:160
+169949,Ciruela,frutas,,unidad:66|taza:165
+168162,Ciruelas secas,frutas,ciruelas pasas|ciruela pasa|ciruelas desecadas,unidad:9.5|taza:174
+170169,Coco fresco,frutas,coco,taza:80|porción:45|unidad:397
+171697,Damasco,frutas,albaricoque|chabacano,unidad:35|taza:155
+171699,Damascos en almíbar,frutas,albaricoques en almíbar|damasco en lata,mitad:40|taza:258
+171726,Dátiles deglet noor,frutas,dátil seco|dátiles secos,unidad:7.1|taza:147
+168191,Dátiles medjool,frutas,dátil|dátiles,unidad:24
+169928,Durazno,frutas,melocotón|durazno amarillo,unidad:150|unidad chica:130|unidad grande:175|taza:154
+169112,Durazno en almíbar,frutas,melocotón en almíbar|duraznos en almíbar,mitad:98|taza:262
+169930,Duraznos en su jugo,frutas,melocotón en su jugo|durazno al natural,mitad:98|taza:248
+167755,Frambuesa,frutas,frambuesas,taza:123|puñado:60
+167762,Frutilla,frutas,fresa,unidad:18|unidad grande:27|taza:152
+169134,Granada,frutas,,unidad:282|taza:174
+173044,Guayaba,frutas,guaya,unidad:55|taza:165
+173021,Higo,frutas,higo fresco|brevas,unidad:50|unidad chica:40|unidad grande:64
+174665,Higos secos,frutas,higo seco|brevas secas,unidad:8.4|taza:149
+168187,Jugo de ananá,frutas,zumo de piña|jugo de piña,vaso:250
+167747,Jugo de limón,frutas,zumo de limón|limón exprimido,cucharada:15|vaso:244
+167771,Jugo de manzana,frutas,zumo de manzana,vaso:248
+169098,Jugo de naranja exprimido,frutas,zumo de naranja|jugo de naranja natural,vaso:248
+173039,Jugo de pomelo,frutas,zumo de pomelo|jugo de toronja,vaso:247
+168207,Jugo de uva,frutas,zumo de uva|mosto,vaso:253
+168153,Kiwi,frutas,kiwi verde,unidad:69|taza:180
+169086,Lichi,frutas,lychee|litchi,unidad:10|taza:190
+167746,Limón,frutas,,unidad:58|rodaja:7
+174668,Macedonia de frutas en su jugo,frutas,cóctel de frutas|ensalada de frutas en lata|fruta mixta en lata,taza:237|porción:120
+169105,Mandarina,frutas,tangerina,unidad:88|unidad chica:76|unidad grande:120|taza:195
+169910,Mango,frutas,,unidad:336|taza:165
+171688,Manzana,frutas,,unidad:182|unidad grande:223|taza:125
+171691,Manzana deshidratada,frutas,manzana seca|manzana desecada,rodaja:6.4|taza:86
+168201,Manzana roja,frutas,manzana red delicious,unidad:212|unidad chica:158|unidad grande:260|taza:109
+168203,Manzana verde,frutas,manzana granny smith,unidad:167|unidad chica:144|unidad grande:206|taza:109
+169108,Maracuyá,frutas,fruta de la pasión|parchita|granadilla,unidad:18|taza:236
+169092,Melón,frutas,melón cantalupo|cantaloupe,rodaja:102|taza:160
+169911,Melón verde,frutas,melón honeydew|melón rocío de miel,rodaja:125|taza:170
+168163,Membrillo,frutas,,unidad:92
+173946,Mora,frutas,zarzamora|moras,taza:144|puñado:70
+169097,Naranja,frutas,,unidad:131|unidad chica:96|unidad grande:184|taza:180
+327357,Nectarina,frutas,pelón|durazno pelón,unidad:142|unidad chica:129|unidad grande:156|taza:143
+173941,Orejones de damasco,frutas,damascos secos|albaricoques secos|damasco seco,unidad:7|puñado:30|taza:130
+169934,Orejones de durazno,frutas,duraznos secos|durazno seco|melocotón seco,unidad:13|taza:160
+171705,Palta,frutas,aguacate,unidad:201|taza:150|porción:50
+169926,Papaya,frutas,lechosa|fruta bomba,taza:145|unidad chica:157|unidad grande:781
+168165,Pasas de uva,frutas,uvas pasas|pasas|uva pasa,puñado:30|taza:145
+169118,Pera,frutas,,unidad:178|unidad chica:148|unidad grande:230|taza:140
+169939,Peras en almíbar,frutas,pera en almíbar|pera en lata,mitad:76|taza:266
+169130,Plátano macho,frutas,plátano maduro|banana macho,unidad:270|taza:148
+174676,Pomelo blanco,frutas,toronja|toronja blanca,unidad:236|taza:230
+174673,Pomelo rosado,frutas,toronja rosada|pomelo rojo,unidad:246|taza:230
+167765,Sandía,frutas,patilla|melón de agua,rodaja:286|taza:152
+174683,Uva,frutas,uvas|uva roja|uva verde,puñado:49|taza:151
+170567,Almendras,frutos_secos_y_semillas,almendra,puñado:28|unidad:1.2|taza:143
+170158,Almendras tostadas sin sal,frutos_secos_y_semillas,almendras tostadas,puñado:28|taza:138
+170581,Avellanas,frutos_secos_y_semillas,avellana,puñado:28|taza:135
+170190,Castañas asadas,frutos_secos_y_semillas,castañas|castaña asada,unidad:8.4|puñado:28|taza:143
+170162,Castañas de cajú crudas,frutos_secos_y_semillas,anacardos|marañón|castañas de caju,puñado:28|cucharada:8.6
+170571,Castañas de cajú tostadas,frutos_secos_y_semillas,anacardos tostados|cajú tostado,puñado:28|taza:137|cucharada:8.6
+170577,Coco rallado azucarado,frutos_secos_y_semillas,coco rallado dulce|coco azucarado,cucharada:5|puñado:28|taza:85
+170170,Coco rallado sin azúcar,frutos_secos_y_semillas,coco deshidratado|coco rallado|coco desecado,cucharada:6|puñado:28
+172430,Maní crudo,frutos_secos_y_semillas,cacahuate|cacahuete|maní sin tostar,puñado:28|taza:146
+174261,Maní frito salado,frutos_secos_y_semillas,cacahuate frito|maní frito en aceite,puñado:28|taza:144
+174262,Maní tostado salado,frutos_secos_y_semillas,cacahuate salado|cacahuete salado|maní salado,puñado:28|taza:146
+173806,Maní tostado sin sal,frutos_secos_y_semillas,cacahuate tostado|cacahuete tostado|maní tostado,puñado:28|taza:146
+174266,Mantequilla de maní,frutos_secos_y_semillas,pasta de maní|crema de maní|manteca de maní|mantequilla de cacahuate,cucharada:16|porción:32|taza:258
+170585,Mix de frutos secos tostados con maní,frutos_secos_y_semillas,mix de frutos secos|frutos secos surtidos|mix de nueces,puñado:28|taza:131
+170187,Nueces,frutos_secos_y_semillas,nuez|nueces de castilla,puñado:28|taza:117
+170569,Nueces de Brasil,frutos_secos_y_semillas,castañas de Pará|castañas de brasil|nuez de Brasil,unidad:5|puñado:28|taza:133
+170178,Nueces de macadamia,frutos_secos_y_semillas,macadamia|macadamias,puñado:28|taza:134
+170182,Nueces pecán,frutos_secos_y_semillas,pecanas|nuez pecán|pacanas,puñado:28|taza:99
+170591,Piñones,frutos_secos_y_semillas,piñón|pinos piñoneros|semillas de pino,puñado:28|taza:135
+170184,Pistachos crudos,frutos_secos_y_semillas,pistacho|pistachos,puñado:28|taza:123
+170185,Pistachos tostados sin sal,frutos_secos_y_semillas,pistachos tostados,puñado:28|taza:123
+170554,Semillas de chía,frutos_secos_y_semillas,chía|chia,cucharada:12|puñado:28
+170562,Semillas de girasol,frutos_secos_y_semillas,pipas de girasol|pepitas de girasol|girasol,puñado:28|cucharada:9|taza:140
+169414,Semillas de lino,frutos_secos_y_semillas,linaza|lino|semillas de linaza,cucharada:10.3|taza:168
+170150,Semillas de sésamo,frutos_secos_y_semillas,ajonjolí|sésamo|sesamo,cucharada:9|taza:144
+170556,Semillas de zapallo,frutos_secos_y_semillas,pepitas de zapallo|semillas de calabaza|pepitas|semillas de auyama,puñado:28|taza:129
+168604,Tahini,frutos_secos_y_semillas,pasta de sésamo|tahina|crema de sésamo,cucharada:15
+172336,Aceite de canola,grasas_y_aceites,canola|aceite de colza|colza,cucharada:14|cucharadita:4.5|taza:218
+171412,Aceite de coco,grasas_y_aceites,coco aceite|aceite de coco virgen|manteca de coco,cucharada:13.6|cucharadita:4.5|taza:218
+171025,Aceite de girasol,grasas_y_aceites,girasol|aceite comestible|aceite común|aceite mezcla|aceite vegetal,cucharada:13.6|cucharadita:4.5|chorrito:10|taza:218
+172338,Aceite de girasol alto oleico,grasas_y_aceites,girasol alto oleico|aceite alto oleico,cucharada:14|cucharadita:4.5|taza:218
+171029,Aceite de maíz,grasas_y_aceites,aceite de choclo|maíz aceite|aceite de maiz,cucharada:13.6|cucharadita:4.5|taza:218
+171410,Aceite de maní,grasas_y_aceites,aceite de cacahuate|aceite de cacahuete|aceite de maní refinado,cucharada:13.5|cucharadita:4.5|taza:216
+171413,Aceite de oliva,grasas_y_aceites,oliva|aceite de oliva virgen|aceite de oliva extra virgen|aceite de oliva común,cucharada:13.5|cucharadita:4.5|chorrito:10|taza:216
+171016,Aceite de sésamo,grasas_y_aceites,aceite de ajonjolí|sésamo aceite|aceite de sesamo,cucharada:13.6|cucharadita:4.5|taza:218
+171411,Aceite de soja,grasas_y_aceites,aceite de soya|soja aceite|aceite de soya refinado,cucharada:13.6|cucharadita:4.5|taza:218
+171314,Ghee,grasas_y_aceites,manteca clarificada|mantequilla clarificada|manteca ghee,cucharada:12.8|cucharadita:4.3
+171401,Grasa de cerdo,grasas_y_aceites,manteca de cerdo|grasa de pella|lard|grasa de chancho,cucharada:12.8|taza:205
+171400,Grasa vacuna,grasas_y_aceites,sebo|sebo vacuno|grasa de vaca|grasa de pella vacuna|grasa bovina,cucharada:12.8|taza:205
+173410,Manteca,grasas_y_aceites,mantequilla|manteca con sal|mantequilla con sal|manteca salada,cucharada:14.2|cucharadita:4.7|porción:5|taza:227
+173430,Manteca sin sal,grasas_y_aceites,mantequilla sin sal|manteca sin sal agregada|manteca dulce,cucharada:14.2|cucharadita:4.7|porción:5|taza:227
+172346,Margarina,grasas_y_aceites,margarina común|margarina en barra|margarina vegetal,cucharada:14|cucharadita:4.7|porción:5|taza:227
+172348,Margarina light,grasas_y_aceites,margarina reducida|margarina 60%|margarina liviana|margarina baja en grasa,cucharada:14.3|cucharadita:4.8|taza:229
+171009,Mayonesa,grasas_y_aceites,mayo|mayonesa común|mayonesa comercial|aderezo de mayonesa,cucharada:13.8|sobre:10|taza:220
+168094,Mayonesa light,grasas_y_aceites,mayo light|mayonesa diet|mayonesa reducida en calorías|mayonesa dietética,cucharada:14.6|taza:231
+172183,Clara de huevo cruda,huevos,clara|claras|albúmina|clara de huevo,unidad:33|taza:243
+172191,Huevo de codorniz,huevos,huevos de codorniz|codorniz huevo,unidad:9
+173424,Huevo duro,huevos,huevo hervido|huevo cocido|huevo sancochado,unidad:50|taza:136
+171287,Huevo entero crudo,huevos,huevo|huevo fresco|huevo de gallina|huevo crudo,unidad:50|unidad chica:44|unidad grande:56
+172188,Huevo entero en polvo,huevos,huevo deshidratado|huevo en polvo,cucharada:5|taza:85
+173423,Huevo frito,huevos,huevo a la plancha|huevo frito en sartén|huevo estrellado,unidad:46
+172186,Huevo poché,huevos,huevo escalfado|huevo pochado|huevo poche,unidad:50
+172187,Huevo revuelto,huevos,revuelto de huevo|huevos revueltos|huevo batido cocido,porción:61|taza:220|cucharada:13.7
+172185,Tortilla de huevo,huevos,omelette|omelet|tortilla francesa|tortilla simple,porción:61|cucharada:15
+172184,Yema de huevo cruda,huevos,yema|yemas|yema cruda,unidad:17|taza:243
+171257,Crema agria,lacteos,sour cream|crema ácida|crema fermentada,cucharada:12|taza:230
+170860,Crema chantilly en aerosol,lacteos,chantilly|crema batida|crema batida en aerosol|crema en spray,cucharada:3|taza:60
+170859,Crema de leche,lacteos,nata|crema para batir|crema doble|crema de leche entera,cucharada:15|taza:238
+171275,Leche condensada,lacteos,leche condensada azucarada|leche concentrada azucarada,taza:306|cucharada:19
+171278,Leche de cabra,lacteos,leche caprina,taza:244|vaso:200
+173432,Leche descremada,lacteos,leche desnatada|leche light|leche magra|leche sin grasa,taza:245|vaso:200
+170877,Leche en polvo descremada,lacteos,leche descremada en polvo|leche desnatada en polvo,taza:120|cucharada:4.6
+170876,Leche en polvo entera,lacteos,leche entera en polvo|leche en polvo,taza:128|cucharada:8
+171265,Leche entera,lacteos,leche de vaca|leche común|leche fluida,taza:244|vaso:200|cucharada:15
+171276,Leche evaporada,lacteos,leche evaporada entera|leche concentrada,taza:252|cucharada:15.8
+171267,Leche parcialmente descremada,lacteos,leche semidescremada|leche 2%|leche con menos grasa,taza:244|vaso:200
+170846,Muzzarella,lacteos,mozzarella|mozarela|muzarela|mussarela|queso para pizza,feta:28|trozo:18
+173414,Queso cheddar,lacteos,cheddar|queso amarillo|queso cheddar en trozo,feta:28|taza:113|trozo:17
+172179,Queso cottage,lacteos,cottage|requesón cremoso|queso cotage,taza:225|porción:113
+173418,Queso crema,lacteos,queso untable|queso blanco untable|cream cheese|queso philadelphia,cucharada:14.5|porción:28.4|pote:85
+169079,Queso crema light,lacteos,queso untable light|queso crema descremado|queso blanco untable light,cucharada:15|taza:240
+170845,Queso cremoso,lacteos,cremoso|queso de barra|queso blando,feta:28|taza:112
+170847,Queso cremoso light,lacteos,cremoso descremado|muzzarella light|mozzarella light|queso cremoso descremado,feta:28|porción:28.4
+173435,Queso de cabra blando,lacteos,queso de cabra|chèvre|queso caprino|queso de cabra untable,porción:28.4
+325198,Queso en fetas procesado,lacteos,queso de sándwich|queso fundido en fetas|queso tipo americano|queso en rebanadas|queso para tostados,feta:20.6
+173420,Queso feta,lacteos,feta|queso griego|queso de oveja salmuera,porción:28.4|taza:150
+170843,Queso fontina,lacteos,fontina|queso fundente|queso para fundir,feta:28|trozo:15|taza:108
+2647442,Queso fresco,lacteos,queso blanco|queso de campo fresco|queso fresco de vaca,porción:30
+171251,Queso gruyer,lacteos,gruyere|suizo|queso suizo|emmental|queso tipo suizo,feta:28|trozo:15|taza:108
+173419,Queso holanda,lacteos,edam|queso edam|holanda|queso tipo holanda,porción:28.4|paquete:198
+170848,Queso parmesano,lacteos,parmesano|reggianito|queso duro|queso de rallar en trozo|grana,porción:28.4|trozo:10.3
+170849,Queso port salut,lacteos,port salut|portsalut|queso de máquina|queso semiduro,feta:28|trozo:17
+170850,Queso provolone,lacteos,provolone|provoleta|queso para provoleta,feta:28|trozo:17|taza:132
+171247,Queso rallado,lacteos,parmesano rallado|queso de rallar|queso rallado parmesano|reggianito rallado,cucharada:5|taza:100
+171249,Queso sardo,lacteos,sardo|romano|queso romano|pecorino,porción:28.4|cucharada:5
+170851,Ricota entera,lacteos,ricotta|requesón|ricota de leche entera,taza:246|porción:62
+171248,Ricota parcialmente descremada,lacteos,ricotta light|ricota light|requesón light|ricota descremada,taza:246|porción:62
+169898,Yogur de frutas descremado,lacteos,yogurt frutal|yogur de frutilla|yogur con frutas|yogur saborizado descremado,pote:170|taza:245
+170888,Yogur de vainilla parcialmente descremado,lacteos,yogurt vainilla|yogur saborizado|yogur de vainilla,pote:170|taza:245
+170894,Yogur griego natural descremado,lacteos,yogurt griego|yogur griego sin grasa|yogur griego light,pote:170
+171304,Yogur griego natural entero,lacteos,yogurt griego entero|yogur griego natural,pote:170
+170887,Yogur natural descremado,lacteos,yogurt descremado|yogur desnatado|yogur sin grasa,pote:170|taza:245
+171284,Yogur natural entero,lacteos,yogurt natural|yogur entero|yoghurt|yogur sin azúcar,pote:170|taza:245
+170886,Yogur natural parcialmente descremado,lacteos,yogurt semidescremado|yogur light natural|yogur natural light,pote:170|taza:245
+172429,Arvejas partidas cocidas,legumbres,guisantes partidos cocidos|arvejas secas cocidas,taza:196|cucharada:12.2
+172428,Arvejas partidas secas,legumbres,guisantes partidos|chícharos partidos|arvejas secas partidas,taza:196|cucharada:12.2
+173757,Garbanzos cocidos,legumbres,garbanzos hervidos,taza:164|cucharada:10.3|plato:250
+173801,Garbanzos en lata escurridos,legumbres,garbanzos en conserva|garbanzos de lata,taza:152|lata:240
+173756,Garbanzos secos,legumbres,garbanzos crudos|garbanzo,taza:200|cucharada:12.5
+174289,Hummus,legumbres,humus|pasta de garbanzos|hummus comercial,cucharada:15|taza:246
+172421,Lentejas cocidas,legumbres,lentejas hervidas,taza:198|cucharada:12.3|plato:250
+174284,Lentejas rojas secas,legumbres,lentejas coral|lentejas rojas|lentejas partidas,taza:192|cucharada:12
+172420,Lentejas secas,legumbres,lentejas crudas|lentejas,taza:192|cucharada:12
+174253,Pallares cocidos,legumbres,lima beans cocidos|habas lima cocidas|porotos pallares hervidos|porotos manteca cocidos,taza:188|cucharada:11.7
+174252,Pallares secos,legumbres,lima beans|habas lima|porotos pallares|porotos manteca|frijoles lima,taza:178|cucharada:11.1
+175203,Porotos blancos cocidos,legumbres,alubias cocidas|judías blancas cocidas|porotos alubia hervidos,taza:179|cucharada:11.2|plato:250
+175204,Porotos blancos en lata,legumbres,alubias en lata|porotos alubia en lata|judías blancas en lata,taza:262|lata:240
+175202,Porotos blancos secos,legumbres,alubias|judías blancas|frijoles blancos|porotos alubia,taza:202|cucharada:12.6
+175194,Porotos colorados cocidos,legumbres,porotos rojos cocidos|frijoles rojos cocidos|porotos colorados hervidos,taza:177|cucharada:11|plato:250
+174285,Porotos colorados en lata escurridos,legumbres,porotos rojos en lata|frijoles rojos en lata,lata:240|taza:177
+173744,Porotos colorados secos,legumbres,porotos rojos|frijoles rojos|alubias rojas|judías rojas,taza:184|cucharada:12.2
+173735,Porotos negros cocidos,legumbres,frijoles negros cocidos|alubias negras cocidas|porotos negros hervidos,taza:172|plato:250
+173734,Porotos negros secos,legumbres,frijoles negros|alubias negras|judías negras|frijoles negros crudos,taza:194|cucharada:12.1
+175200,Porotos pintos cocidos,legumbres,frijoles pintos cocidos|judías pintas cocidas,taza:171|cucharada:10.6
+175199,Porotos pintos secos,legumbres,frijoles pintos|judías pintas|porotos pinto,taza:193|cucharada:12
+174271,Soja cocida,legumbres,porotos de soja cocidos|soja hervida|frijol de soja cocido,taza:172|cucharada:10.7
+174270,Soja seca,legumbres,porotos de soja secos|soja cruda|frijol de soja|poroto de soja,taza:186|cucharada:11.6
+172449,Tofu blando,legumbres,tofu suave|queso de soja blando|tofu tierno,porción:116|taza:248
+172448,Tofu firme,legumbres,queso de soja|tofu duro|tofu extra firme,porción:81|taza:252
+170932,Ají molido,otros,pimienta de cayena|cayena|chile molido|ají picante molido|ají en polvo,cucharadita:1.8|cucharada:5.3
+171325,Ajo en polvo,otros,ajo deshidratado|ajo granulado|ajo seco molido,cucharadita:3.1|cucharada:9.7
+172238,Alcaparras,otros,alcaparra|alcaparrones,cucharada:8.6
+175040,Bicarbonato de sodio,otros,bicarbonato|bicarbonato de soda|bicarbonato sódico,cucharadita:4.6|cucharada:13.8
+169593,Cacao amargo en polvo,otros,cacao en polvo sin azúcar|cacao amargo|cacao puro|cocoa amarga|cocoa sin azúcar,cucharada:5.4|cucharadita:1.8|taza:86
+171561,Caldo de carne en cubo,otros,cubo de caldo de carne|caldo de carne|caldo concentrado de carne|cubito de carne|pastilla de caldo,unidad:3.6
+171538,Caldo de carne preparado,otros,caldo|caldo casero|caldo de res,taza:240|plato:300
+171563,Caldo de gallina en cubo,otros,cubo de caldo de gallina|caldo de gallina|caldo de pollo en cubo|cubito de gallina|caldo de ave,unidad:4.8
+171320,Canela molida,otros,canela|canela en polvo,cucharadita:2.6|cucharada:7.8
+171327,Cebolla en polvo,otros,cebolla deshidratada|cebolla granulada|cebolla seca molida,cucharadita:2.4|cucharada:6.9
+170923,Comino,otros,comino en grano|comino molido|cumin,cucharadita:2.1|cucharada:6
+173471,Esencia de vainilla,otros,vainilla|extracto de vainilla,cucharadita:4.2|cucharada:13
+169599,Gelatina sin sabor,otros,grenetina|gelatina sin sabor en polvo|gelatina neutra|gelatina en polvo,sobre:7|cucharada:7
+168556,Ketchup,otros,kétchup|catsup|salsa de tomate dulce|salsa kétchup,cucharada:17|sobre:9|taza:240
+170917,Laurel,otros,hojas de laurel|laurel seco|hoja de laurel,hoja:0.2|cucharadita:0.6|cucharada:1.8
+175042,Levadura fresca,otros,levadura de panadería fresca|levadura comprimida|levadura prensada|levadura en pan,unidad:17
+175043,Levadura seca,otros,levadura en polvo seca|levadura seca activa|levadura de panadería seca|levadura instantánea,cucharadita:4|cucharada:12|sobre:7.2
+172234,Mostaza,otros,mostaza amarilla|mostaza americana|mostaza preparada,cucharadita:5|cucharada:15|sobre:5|taza:249
+171326,Nuez moscada,otros,nuez moscada molida|moscada|nuez moscada rallada,cucharadita:2.2|cucharada:7|pizca:0.3
+171328,Orégano seco,otros,orégano|oregano|orégano deshidratado,cucharadita:1|cucharada:3
+170459,Pasta de tomate,otros,extracto de tomate|concentrado de tomate|tomate concentrado|puré de tomate concentrado,cucharada:16|taza:262|lata:170
+170930,Perejil deshidratado,otros,perejil seco|perejil en copos|perejil molido,cucharadita:0.5|cucharada:1.6
+171329,Pimentón,otros,pimentón dulce|paprika|pimentón rojo|pimentón molido,cucharadita:2.3|cucharada:6.8
+170931,Pimienta negra molida,otros,pimienta|pimienta negra|pimienta molida,cucharadita:2.3|cucharada:6.9|pizca:0.1
+172804,Polvo de hornear,otros,levadura química|polvo para hornear|royal|impulsor,cucharadita:4.6|cucharada:13.8
+170460,Puré de tomate,otros,puré de tomates|passata|tomate triturado|tomate molido|tomate pisado,taza:250|cucharada:15|caja:520
+173468,Sal fina,otros,sal|sal de mesa|sal común|sal refinada|sal de cocina,cucharadita:6|cucharada:18|pizca:0.4|taza:292
+174542,Salsa blanca,otros,bechamel|besamel|salsa bechamel|salsa blanca liviana,taza:250|cucharada:15
+174277,Salsa de soja,otros,salsa de soya|shoyu|soja salsa|salsa de soya shoyu,cucharada:16|cucharadita:5.3|sobre:8.9|taza:255
+170463,Salsa de tomate envasada,otros,salsa de tomate|salsa de tomate en lata|salsa de tomate con trozos|salsa fileto,taza:244|lata:425
+171192,Salsa para pastas,otros,salsa marinara|salsa fileto lista|salsa de tomate para fideos|salsa pomodoro|salsa boloñesa sin carne,porción:132|taza:264
+172237,Vinagre de alcohol,otros,vinagre blanco|vinagre destilado|vinagre común,cucharada:14.9|cucharadita:5|taza:238
+172240,Vinagre de vino tinto,otros,vinagre de vino|vinagre tinto|vinagre de vino rojo,cucharada:14.9|cucharadita:5|taza:239
+173726,Abadejo cocido,pescados_y_mariscos,abadejo al horno|abadejo a la plancha|pollock cocido,filet:150|porción:150
+173725,Abadejo crudo,pescados_y_mariscos,abadejo fresco|pollock|filet de abadejo,filet:150|porción:150
+174183,Anchoas en lata al aceite,pescados_y_mariscos,anchoas|anchoas en aceite|filetes de anchoa|anchoas enlatadas,unidad:4|lata:45|porción:20
+171986,Atún al natural en lata escurrido,pescados_y_mariscos,atún en agua|atún natural|lata de atún|atún light,lata:120|porción:80
+173708,Atún en aceite en lata escurrido,pescados_y_mariscos,atún al aceite|atún en lata en aceite|lata de atún en aceite,lata:120|porción:80
+172006,Atún fresco a la plancha,pescados_y_mariscos,atún fresco|lomo de atún|atún cocido|tuna steak,porción:150|trozo:85
+171956,Bacalao fresco cocido,pescados_y_mariscos,cod cocido|bacalao al horno|bacalao a la plancha,filet:180|porción:150
+171955,Bacalao fresco crudo,pescados_y_mariscos,cod|bacalao del atlántico|bacalao fresco,filet:231|porción:150
+174190,Bacalao salado seco,pescados_y_mariscos,bacalao|bacalao seco|bacalao salado|bacalao desalado sin remojar,trozo:80|porción:85
+175120,Caballa cocida,pescados_y_mariscos,caballa al horno|caballa a la plancha|caballa asada,filet:88|porción:150
+175119,Caballa cruda,pescados_y_mariscos,caballa fresca|macarela|estornino|filet de caballa,filet:112|porción:150
+175121,Caballa en lata escurrida,pescados_y_mariscos,caballa en conserva|caballa enlatada|lata de caballa|jurel en lata,lata:170|porción:100
+174223,Calamar crudo,pescados_y_mariscos,calamares|calamar fresco|anillas de calamar,porción:150|plato:200
+171971,Langostinos cocidos,pescados_y_mariscos,camarones cocidos|gambas cocidas|langostinos hervidos|langostinos a la plancha,unidad:5.5|porción:100
+174210,Langostinos crudos,pescados_y_mariscos,camarones|gambas|langostinos frescos|camarones crudos,unidad:7|porción:150
+171970,Langostinos rebozados fritos,pescados_y_mariscos,camarones rebozados|gambas rebozadas|langostinos fritos|langostinos empanados,unidad:7.5|porción:100
+174217,Mejillones cocidos,pescados_y_mariscos,mejillones al vapor|mejillones hervidos|mejillones a la provenzal,porción:85|unidad:10
+174216,Mejillones crudos,pescados_y_mariscos,mejillón|mejillones frescos|choros,unidad:16|porción:150
+175161,Merluza cocida,pescados_y_mariscos,merluza al horno|merluza a la plancha|merluza hervida|filet de merluza cocido,filet:72|porción:150
+173713,Merluza cruda,pescados_y_mariscos,hake|filet de merluza|merluza fresca|pescado blanco,filet:92|porción:150
+175146,Pejerrey crudo,pescados_y_mariscos,pejerrey fresco|pejerreyes|smelt,unidad:30|porción:100
+174249,Pulpo cocido,pescados_y_mariscos,pulpo hervido|pulpo a la gallega|pulpo a la plancha,porción:85|plato:150
+171982,Rabas (calamares fritos),pescados_y_mariscos,rabas|calamares fritos|calamares rebozados|anillas fritas,porción:85|plato:250
+175168,Salmón cocido,pescados_y_mariscos,salmón al horno|salmón a la plancha|salmón grillado|salmón rosado cocido,filet:178|porción:150
+175167,Salmón crudo,pescados_y_mariscos,salmón rosado|salmón fresco|salmón del atlántico|filet de salmón,filet:198|porción:150
+173724,Salmón en lata escurrido,pescados_y_mariscos,salmón enlatado|lata de salmón|salmón rosado en lata,lata:150|porción:85
+175139,Sardinas en lata al aceite escurridas,pescados_y_mariscos,sardinas en aceite|sardinas enlatadas|lata de sardinas,lata:92|porción:90
+175140,Sardinas en lata en salsa de tomate,pescados_y_mariscos,sardinas con tomate|sardinas en salsa|sardinas al tomate,lata:170|sardina:38|porción:90
+173718,Trucha cocida,pescados_y_mariscos,trucha al horno|trucha a la plancha|trucha a la parrilla|trucha arcoíris cocida,filet:71|porción:150
+173717,Trucha cruda,pescados_y_mariscos,trucha arcoíris|trucha fresca|filet de trucha,filet:79|porción:150
+167951,Barra de arroz inflado,snacks,barrita de arroz inflado|barra de cereal crocante,barra:28
+167954,Barrita de granola blanda,snacks,barra de cereal blanda|barrita de cereal blanda|barrita masticable,barra:28
+167542,Barrita de granola dura,snacks,barrita de cereal|barra de granola|barrita crocante,barra:25
+167961,Chicharrones de cerdo,snacks,chicharrón|chicharrones|cueritos,porción:28|puñado:14
+167966,Galletas de arroz inflado,snacks,galletitas de arroz|tortitas de arroz|rice cakes,unidad:9|porción:18
+168857,Galletas de maíz inflado,snacks,tortitas de maíz|galletitas de maíz|corn cakes,unidad:9|porción:18
+167561,Mix de frutos secos y pasas,snacks,trail mix|mix energético|mix de snacks,puñado:30|taza:150
+167558,Nachos de maíz,snacks,tortilla chips|totopos|chips de maíz|tortillas fritas,puñado:28|paquete:213
+167559,Nachos sabor queso,snacks,nachos con queso|tortilla chips de queso|totopos de queso,puñado:28
+169677,Papas fritas de paquete,snacks,papitas|chips de papa|papas fritas snack,puñado:28|paquete chico:50|paquete:227
+168854,Papas pay,snacks,papitas pay|palitos de papa|papas paja|papas pay fritas,puñado:18|taza:36
+167552,Pochoclo acaramelado,snacks,palomitas acarameladas|pururú dulce|pochoclo dulce|pop corn dulce,porción:28
+170247,Pochoclo salado con aceite,snacks,palomitas saladas|pururú salado|pop corn salado,taza:11|porción:28
+167959,Pochoclo sin aceite,snacks,palomitas|pururú|pop corn|palomitas de maíz|pochoclo inflado en aire,taza:8|porción:28
+167555,Pretzels salados,snacks,palitos salados|palitos|pretzel,unidad:6|porción:28
+167949,Snacks de maíz inflado sabor queso,snacks,chizitos|palitos de maíz|ganchitos|cheese puffs,puñado:28|paquete:100
+169096,Aceitunas verdes,verduras,aceitunas|olivas,unidad:2.7|puñado:30
+169991,Acelga cruda,verduras,acelgas|acelga fresca,taza:36|hoja:48
+170401,Acelga hervida,verduras,acelgas cocidas|acelga cocida,taza:175|porción:100
+169230,Ajo crudo,verduras,ajo fresco|dientes de ajo,diente:3|unidad:40|taza:136
+172232,Albahaca fresca,verduras,albahaca,hoja:0.5|cucharada:2.7
+168386,Alcaucil hervido,verduras,alcachofa|alcachofa hervida|alcauciles,unidad:120|taza:168
+2346405,Apio crudo,verduras,apio fresco|celery|apio blanco,unidad:40|unidad chica:17|unidad grande:64|taza:101
+170104,Arvejas en lata escurridas,verduras,guisantes en lata|arvejas en conserva|chícharos en lata,taza:170|lata:200
+170419,Arvejas frescas crudas,verduras,guisantes|chícharos|arvejas verdes|alverjas,taza:145
+170420,Arvejas frescas hervidas,verduras,guisantes hervidos|chícharos cocidos|arvejas cocidas,taza:160
+168483,Batata al horno,verduras,boniato al horno|camote al horno|batata asada,unidad:114|unidad chica:60|unidad grande:180|taza:200
+168482,Batata cruda,verduras,boniato|camote|batata dulce,unidad:130|taza:133
+168484,Batata hervida,verduras,boniato hervido|camote hervido|batata cocida,unidad:151|taza:328
+169228,Berenjena cruda,verduras,aubergine|berenjena fresca,unidad:548|taza:82
+169229,Berenjena hervida,verduras,berenjena cocida|aubergine hervida,taza:99|porción:100
+170379,Brócoli crudo,verduras,brécol|brócoli fresco|bróccoli,taza:91|unidad:151
+169967,Brócoli hervido,verduras,brécol hervido|brócoli cocido|bróccoli hervido,taza:156|porción:100
+170000,Cebolla cruda,verduras,cebolla blanca|cebolla común|cebolla amarilla,unidad:110|unidad grande:150|taza:160|cucharada:10
+170005,Cebolla de verdeo cruda,verduras,cebolla verde|cebollita de verdeo|cebollín,unidad:15|unidad chica:5|unidad grande:25|taza:100|cucharada:6
+790577,Cebolla morada cruda,verduras,cebolla colorada|cebolla roja,unidad:110|unidad grande:150|taza:160|cucharada:10
+170004,Cebolla salteada,verduras,cebolla rehogada|cebolla frita|cebolla pochada,taza:87|cucharada:10
+170499,Chalote crudo,verduras,echalote|chalota|escalonia,cucharada:10|unidad:25
+1750347,Champiñones crudos,verduras,hongos|champiñón|setas,unidad:18|unidad chica:10|unidad grande:23|taza:70
+169254,Champiñones en lata escurridos,verduras,hongos en lata|champiñones en conserva,taza:156|lata:132
+2346400,Chauchas crudas,verduras,judías verdes|vainitas|ejotes|habichuelas,taza:100|unidad:5.5
+321611,Chauchas en lata escurridas,verduras,judías verdes en lata|vainitas en lata|ejotes en lata,taza:135|lata:200
+169141,Chauchas hervidas,verduras,judías verdes hervidas|vainitas cocidas|ejotes cocidos,taza:125
+169215,Choclo cremoso en lata,verduras,maíz cremoso|choclo cremoso|crema de choclo,taza:256|lata:300
+169998,Choclo crudo,verduras,maíz|elote|maíz tierno|choclo fresco,unidad:102|unidad chica:73|unidad grande:143|taza:145
+169214,Choclo en lata escurrido,verduras,granos de choclo|maíz en lata|elote en lata,taza:164|lata:200
+168539,Choclo hervido,verduras,maíz hervido|elote hervido|choclo cocido,unidad:103|unidad chica:89|unidad grande:116|taza:157
+2685573,Coliflor cruda,verduras,coliflor fresca,unidad:588|taza:107
+170397,Coliflor hervida,verduras,coliflor cocida,taza:124|porción:100
+168412,Escarola cruda,verduras,endivia|escarola fresca|endibia rizada,unidad:513|taza:50|puñado:25
+2710823,Espárragos crudos,verduras,espárrago|espárragos verdes,taza:134|unidad:16
+1750353,Espinaca cruda,verduras,espinacas|espinaca fresca,taza:30|puñado:30|hoja:10
+168463,Espinaca hervida,verduras,espinacas cocidas|espinaca cocida,taza:180|porción:100
+1750345,Gírgolas crudas,verduras,hongos ostra|hongo gírgola,taza:86|unidad:15
+2747655,Hinojo crudo,verduras,hinojo fresco|bulbo de hinojo,unidad:234|taza:87
+169231,Jengibre crudo,verduras,kion|jengibre fresco|ginger,cucharada:6|taza:96|unidad:11
+168421,Kale crudo,verduras,col rizada|berza|kale fresco,taza:21|puñado:20
+2346388,Lechuga arrepollada cruda,verduras,lechuga americana|lechuga iceberg|lechuga repollada,taza:72|hoja:15|unidad:539
+2346391,Lechuga criolla cruda,verduras,lechuga verde|lechuga de hoja|lechuga crespa|lechuga mantecosa,taza:36|hoja:24|unidad:360
+2346390,Lechuga morada cruda,verduras,lechuga roja|lechuga hoja roja|lechuga crespa morada,taza:28|hoja:17|unidad:309
+2346389,Lechuga romana cruda,verduras,lechuga cos|lechuga larga,taza:47|hoja:28|unidad:626
+169985,Mandioca cruda,verduras,yuca|casava|aipim,unidad:408|taza:206
+169383,Morrón amarillo crudo,verduras,pimiento amarillo|pimiento morrón amarillo|ají morrón amarillo,unidad:186|taza:149
+2258590,Morrón rojo crudo,verduras,pimiento rojo|pimiento morrón rojo|ají morrón rojo|pimentón rojo,unidad:119|unidad chica:74|unidad grande:164|taza:149
+170110,Morrón rojo hervido,verduras,pimiento rojo hervido|morrón rojo cocido,unidad:73|taza:135|cucharada:11.6
+168550,Morrón rojo salteado,verduras,pimiento rojo salteado|morrón rojo rehogado,taza:106
+2258588,Morrón verde crudo,verduras,pimiento verde|pimiento morrón verde|ají morrón verde|pimentón verde,unidad:119|unidad grande:164|taza:149
+168569,Palmitos en lata,verduras,palmito|palmitos en conserva|corazones de palmera,taza:146|unidad:33
+170093,Papa al horno con cáscara,verduras,papa asada|patata al horno|papa horneada,unidad:173|unidad chica:138|unidad grande:299
+170026,Papa cruda,verduras,patata,unidad:213|unidad chica:170|unidad grande:369|taza:150
+170440,Papa hervida,verduras,patata hervida|papa cocida,unidad:167|unidad chica:125|unidad grande:300|taza:156
+170438,Papa hervida con cáscara,verduras,papa cocida con piel|patata hervida con piel,unidad:136|taza:156
+170437,Papas bastón congeladas al horno,verduras,papas fritas al horno|papas fritas congeladas|papas noisette,porción:69|taza:80
+324653,Pepinillos al eneldo,verduras,pepinillos en vinagre|pepinillos encurtidos|pickles,unidad:135|rodaja:7|taza:155
+2346406,Pepino crudo,verduras,pepino fresco|cohombro,unidad:301|taza:104|rodaja:7
+170416,Perejil fresco,verduras,perejil|perejil picado,cucharada:3.8|taza:60|puñado:20
+169246,Puerro crudo,verduras,puerros|poro,unidad:89|taza:89
+168555,Puré de papa casero,verduras,puré|puré de patatas|puré de papas,taza:210|porción:150
+2747665,Rabanito crudo,verduras,rabanito rojo|rábano|rábano rojo,unidad:4.5|taza:116
+169992,Radicheta cruda,verduras,achicoria|radicheta fresca|diente de león,taza:29|puñado:30
+169145,Remolacha cruda,verduras,betabel|betarraga|remolacha fresca,unidad:82|taza:136
+169146,Remolacha hervida,verduras,betabel cocido|betarraga hervida|remolacha cocida,unidad:50|taza:170
+2685575,Repollitos de Bruselas crudos,verduras,coles de bruselas|col de bruselas,taza:88|unidad:19
+2346407,Repollo blanco crudo,verduras,col|repollo|col blanca,taza:70|hoja:23|unidad:908
+2346408,Repollo colorado crudo,verduras,col morada|repollo morado|lombarda,taza:70|hoja:23|unidad:839
+169976,Repollo hervido,verduras,col hervida|repollo cocido|col cocida,taza:150|porción:100
+2710822,Rúcula cruda,verduras,rúgula|arúgula|rucula,taza:20|puñado:20|hoja:2
+321360,Tomate cherry crudo,verduras,tomate cereza|tomatito cherry|tomate grape,unidad:17|taza:149|puñado:50
+170457,Tomate crudo,verduras,jitomate|tomate redondo,unidad:123|unidad chica:82|unidad grande:182|taza:180
+1750354,Tomate perita crudo,verduras,tomate roma|tomate italiano|jitomate roma,unidad:62|taza:180
+2685581,Tomate triturado en lata,verduras,tomate triturado|tomates triturados,taza:242|lata:400
+2685578,Tomates enteros en lata,verduras,tomate perita en lata|tomates al natural|tomate pelado en lata,taza:240|lata:400
+2258586,Zanahoria cruda,verduras,carota|zanahoria fresca,unidad:61|unidad chica:50|unidad grande:72|taza:128
+170394,Zanahoria hervida,verduras,zanahoria cocida|carota hervida,unidad:46|taza:156
+169291,Zapallito zucchini crudo,verduras,zucchini|calabacín|calabacita|zapallito verde,unidad:196|unidad chica:118|unidad grande:323|taza:124|rodaja:9.9
+169296,Zapallo anco al horno,verduras,calabaza anco al horno|zapallo butternut al horno,taza:205|porción:150
+169295,Zapallo anco crudo,verduras,calabaza anco|zapallo butternut|calabaza butternut,taza:140|porción:150
+2727578,Zapallo calabaza crudo,verduras,calabaza|zapallo|abóbora,taza:116|porción:150
+168449,Zapallo calabaza hervido,verduras,calabaza hervida|zapallo hervido,taza:245|porción:150

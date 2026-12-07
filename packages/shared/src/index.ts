@@ -238,3 +238,30 @@ export {
   type ResultadoEnvio,
 } from "./mails/enviador";
 export { escaparHtml, mailBienvenidaJefe, mailInvitacionSocio, type ContenidoMail, type MarcaDeMail } from "./mails/plantillas";
+
+// Importación de alimentos (C-21)
+export {
+  alimentoImportadoSchema,
+  fueraDeMargen,
+  normalizarTexto,
+  porcionImportadaSchema,
+  type AlimentoImportado,
+  type FueraDeMargen,
+} from "./alimentos/importacion";
+export {
+  alimentosDeUsda,
+  camposDeNutrientes,
+  KCAL_MAXIMAS_100G,
+  leerListaUsda,
+  leerPorciones,
+  valoresDeUsda,
+  type CampoNutriente,
+  type EntradaListaUsda,
+  type ErrorListaUsda,
+  type MotivoListaUsda,
+  type PorcionCasera,
+  type ResultadoListaUsda,
+  type ValoresUsda,
+} from "./alimentos/usda";
+export { alimentoDePlato, valoresDePlato, type Macros100g, type Plato } from "./alimentos/platos";
+export { indicesDeColumnas, partirLineaCsv } from "./util/csv";

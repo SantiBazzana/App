@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"alimento": {
                   Row: {
-                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_alimento"],"azucares_100g": number | null,"borrado_en": string | null,"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras": string | null,"creado_en": string,"fibra_100g": number | null,"fuente": Database["public"]['Enums']["fuente_alimento"],"fuente_ref": string | null,"gimnasio_id": string | null,"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string | null,"nombre": string,"proteinas_100g": number,"sodio_mg_100g": number | null,"usuario_id": string | null,"verificado": boolean
+                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_alimento"],"azucares_100g": number | null,"borrado_en": string | null,"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras": string | null,"creado_en": string,"fibra_100g": number | null,"fuente": Database["public"]['Enums']["fuente_alimento"],"fuente_ref": string | null,"gimnasio_id": string | null,"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string | null,"nombre": string,"proteinas_100g": number,"sinonimos": (string)[],"sodio_mg_100g": number | null,"usuario_id": string | null,"verificado": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g": number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g": number,"id"?: string,"kcal_100g": number,"marca"?: string | null,"nombre": string,"proteinas_100g": number,"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g": number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g": number,"id"?: string,"kcal_100g": number,"marca"?: string | null,"nombre": string,"proteinas_100g": number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
                   }
                   Update: {
-                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g"?: number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g"?: number,"id"?: string,"kcal_100g"?: number,"marca"?: string | null,"nombre"?: string,"proteinas_100g"?: number,"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g"?: number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g"?: number,"id"?: string,"kcal_100g"?: number,"marca"?: string | null,"nombre"?: string,"proteinas_100g"?: number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
                   }
                   Relationships: [
                     {
@@ -1089,6 +1089,9 @@ isOneToOne: false
                            },
 "guardar_rutina":
 { Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string }; Returns: string
+                           },
+"importar_alimentos":
+{ Args: { "p_alimentos": Json }; Returns: Json
                            },
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
