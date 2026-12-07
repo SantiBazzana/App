@@ -21,7 +21,7 @@ const CLAVE_PUBLICA_LOCAL = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 export interface Resumen {
   cadenaId: string;
   sedes: { nombre: string; id: string }[];
-  jefe: { email: string; cuentaNueva: boolean; mailEnviado: boolean } | null;
+  jefe: { email: string; cuentaNueva: boolean; mailEnviado: boolean; errorMail?: string } | null;
   invitacion: { codigo: string; url: string } | null;
 }
 
@@ -91,7 +91,7 @@ export async function crearGimnasio(argumentos: string[], entorno: Entorno): Pro
   if (a["jefe-email"]) {
     const datos = { email: a["jefe-email"], nombre: a["jefe-nombre"] ?? "", apellido: a["jefe-apellido"] ?? "" };
     const r = valor(await plataforma.sumarJefe(ctx, cadenaId, datos), "Jefe");
-    jefe = { email: datos.email, cuentaNueva: r.cuentaNueva, mailEnviado: r.mailEnviado };
+    jefe = { email: datos.email, cuentaNueva: r.cuentaNueva, mailEnviado: r.mailEnviado, errorMail: r.errorMail };
   }
 
   let invitacion: Resumen["invitacion"] = null;
@@ -116,7 +116,8 @@ if (import.meta.main) {
     for (const s of r.sedes) console.log(`  Sede ${s.nombre}: ${s.id}`);
     if (r.jefe) {
       const cuenta = r.jefe.cuentaNueva ? "cuenta nueva" : "cuenta existente";
-      console.log(`  Jefe ${r.jefe.email} (${cuenta}, mail ${r.jefe.mailEnviado ? "enviado" : "SIN ENVIAR"})`);
+      const mail = r.jefe.mailEnviado ? "enviado" : `SIN ENVIAR: ${r.jefe.errorMail ?? "sin detalle"}`;
+      console.log(`  Jefe ${r.jefe.email} (${cuenta}, mail ${mail})`);
     }
     if (r.invitacion) console.log(`  Invitación de socios: ${r.invitacion.codigo} — ${r.invitacion.url}`);
   } catch (error) {

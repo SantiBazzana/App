@@ -59,6 +59,6 @@ describe("sumarJefeInicial (spec plataforma-superadmin: Jefe de Administradores 
   it("si el mail falla, el Jefe queda dado de alta y se informa", async () => {
     const { deps } = dependencias(null);
     deps.enviador = { enviar: async () => [{ ok: false, error: "caído" }] };
-    expect(await sumarJefeInicial(datos, deps)).toEqual({ ok: true, valor: { usuarioId: "nuevo-id", cuentaNueva: true, mailEnviado: false } });
+    expect(await sumarJefeInicial(datos, deps)).toEqual({ ok: true, valor: { usuarioId: "nuevo-id", cuentaNueva: true, mailEnviado: false, errorMail: "caído" } });
   });
 });

@@ -25,7 +25,8 @@ import { codigoDe, estadoDeCodigo, type EstadoHttp } from "./errores";
  * la base lo vuelve a exigir en cada RPC (capa 2) y la RLS cuida las tablas (capa 3).
  */
 
-export type Respuesta<T> = { ok: true; valor: T } | { ok: false; estado: EstadoHttp; error: string };
+/** `detalle`: texto crudo de un tercero (p. ej. el motivo con que el proveedor rechazó un mail). */
+export type Respuesta<T> = { ok: true; valor: T } | { ok: false; estado: EstadoHttp; error: string; detalle?: string };
 
 type Supabase = SupabaseClient<Database>;
 type Tabla<N extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][N]["Row"];
@@ -43,13 +44,20 @@ export interface Contexto {
 
 const prohibido = (): Respuesta<never> => ({ ok: false, estado: 403, error: "SIN_PERMISO" });
 
+class ErrorDeAccion extends Error {
+  readonly detalle: string | undefined;
+  constructor(codigo: string, detalle?: string) {
+    super(codigo);
+    this.detalle = detalle;
+  }
+}
+const error = (codigo: string, detalle?: string) => new ErrorDeAccion(codigo, detalle);
+
 function falloDe(error: unknown): Respuesta<never> {
   const codigo = codigoDe(error);
-  return { ok: false, estado: estadoDeCodigo(codigo), error: codigo };
+  const fallo: Respuesta<never> = { ok: false, estado: estadoDeCodigo(codigo), error: codigo };
+  return error instanceof ErrorDeAccion && error.detalle !== undefined ? { ...fallo, detalle: error.detalle } : fallo;
 }
-
-class ErrorDeAccion extends Error {}
-const error = (codigo: string) => new ErrorDeAccion(codigo);
 
 /** Capa 1: ¿la sesión es de un superadmin? Lee `perfil.es_superadmin` con la sesión del usuario. */
 export async function exigirSuperadmin(supabase: Supabase): Promise<Respuesta<string>> {
@@ -282,7 +290,7 @@ export function reenviarMailJefe(ctx: Contexto, gimnasioId: string, usuarioId: s
     const marca = await marcaDeMail(ctx.supabase, gimnasioId);
     const contenido = mailBienvenidaJefe({ marca, nombre: jefe.nombre ?? "", url: urlCrearContrasena(ctx.sitioUrl, jefe.email) });
     const [resultado] = await enviadorOFallo(ctx).enviar([{ para: jefe.email, ...contenido }]);
-    if (!resultado?.ok) throw error("DESCONOCIDO");
+    if (!resultado?.ok) throw error("MAIL_RECHAZADO", resultado?.error ?? "sin respuesta del proveedor");
   });
 }
 

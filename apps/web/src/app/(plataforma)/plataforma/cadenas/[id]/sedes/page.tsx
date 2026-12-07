@@ -98,43 +98,44 @@ async function PaginaSedes({ params }: PageProps<"/plataforma/cadenas/[id]/sedes
           {jefes.length === 0 ? (
             <p className="sm muted">{t.jefes.vacio}</p>
           ) : (
-            <table className="tabla">
-              <tbody>
-                {jefes.map((j) => (
-                  <tr key={j.usuario_id}>
-                    <td className="principal">
-                      <b>{[j.nombre, j.apellido].filter(Boolean).join(" ") || j.email}</b>
-                      <div className="xs muted">{j.email}</div>
-                      <span className={`insignia bajo-nombre ${j.con_contrasena ? "i-ok" : "i-info"}`}>
-                        {j.con_contrasena ? t.jefes.activo : t.jefes.faltaContrasena}
-                      </span>
-                    </td>
-                    <td className="der acciones">
-                      <div className="grupo-botones">
-                        {!j.con_contrasena ? (
-                          <FormularioAccion accion={reenviarMailJefeAccion} ocultos={{ gimnasioId: id, usuarioId: j.usuario_id }}>
-                            <BotonEnviar className="btn btn-secundario btn-chico">{t.jefes.reenviarMail}</BotonEnviar>
-                          </FormularioAccion>
-                        ) : null}
-                        <FormularioAccion
-                          accion={bajaJefeAccion}
-                          ocultos={{ gimnasioId: id, usuarioId: j.usuario_id }}
-                          confirmar={t.jefes.confirmarBaja}
-                        >
-                          <BotonEnviar
-                            className="btn btn-secundario btn-chico"
-                            disabled={unSoloJefe}
-                            title={unSoloJefe ? t.jefes.ultimoJefe : undefined}
-                          >
-                            {t.jefes.darDeBaja}
-                          </BotonEnviar>
-                        </FormularioAccion>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            // Filas flex y no tabla: el resultado de cada acción baja a una línea propia a todo el ancho
+            // en vez de apretarse en la columna de los botones.
+            <ul className="filas">
+              {jefes.map((j) => (
+                <li key={j.usuario_id} className="fila">
+                  <div className="principal">
+                    <b>{[j.nombre, j.apellido].filter(Boolean).join(" ") || j.email}</b>
+                    <div className="xs muted">{j.email}</div>
+                    <span className={`insignia bajo-nombre ${j.con_contrasena ? "i-ok" : "i-info"}`}>
+                      {j.con_contrasena ? t.jefes.activo : t.jefes.faltaContrasena}
+                    </span>
+                  </div>
+                  {!j.con_contrasena ? (
+                    <FormularioAccion
+                      accion={reenviarMailJefeAccion}
+                      ocultos={{ gimnasioId: id, usuarioId: j.usuario_id }}
+                      className="fila-accion"
+                    >
+                      <BotonEnviar className="btn btn-secundario btn-chico">{t.jefes.reenviarMail}</BotonEnviar>
+                    </FormularioAccion>
+                  ) : null}
+                  <FormularioAccion
+                    accion={bajaJefeAccion}
+                    ocultos={{ gimnasioId: id, usuarioId: j.usuario_id }}
+                    confirmar={t.jefes.confirmarBaja}
+                    className="fila-accion"
+                  >
+                    <BotonEnviar
+                      className="btn btn-secundario btn-chico"
+                      disabled={unSoloJefe}
+                      title={unSoloJefe ? t.jefes.ultimoJefe : undefined}
+                    >
+                      {t.jefes.darDeBaja}
+                    </BotonEnviar>
+                  </FormularioAccion>
+                </li>
+              ))}
+            </ul>
           )}
           <FormularioAccion accion={sumarJefeAccion} ocultos={{ gimnasioId: id }} className="form form-separado">
             <h3>{t.jefes.sumar}</h3>

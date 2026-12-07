@@ -26,7 +26,11 @@ const texto = (fd: FormData, campo: string) => {
 };
 
 function responder<T>(r: Respuesta<T>, mensajeOk: string | null = null): EstadoAccion {
-  if (!r.ok) return { ok: false, estado: r.estado, mensaje: mensajeDeError(r.error) };
+  if (!r.ok) {
+    // El motivo de un tercero (p. ej. el proveedor de mails) queda en el log del servidor.
+    if (r.detalle !== undefined) console.error(`[plataforma] ${r.error}: ${r.detalle}`);
+    return { ok: false, estado: r.estado, mensaje: mensajeDeError(r.error, r.detalle) };
+  }
   refresh();
   return { ok: true, mensaje: mensajeOk };
 }
@@ -97,7 +101,9 @@ export async function sumarJefeAccion(_: EstadoAccion, fd: FormData): Promise<Es
   if (!r.ok) return responder(r);
   const email = texto(fd, "email").trim().toLowerCase();
   const t = textos.plataforma.jefes;
-  return responder(r, conVariables(r.valor.mailEnviado ? t.sumado : t.sumadoSinMail, { email }));
+  if (r.valor.errorMail !== undefined) console.error(`[plataforma] MAIL_RECHAZADO: ${r.valor.errorMail}`);
+  const motivo = r.valor.errorMail ?? textos.plataforma.sinDetalle;
+  return responder(r, conVariables(r.valor.mailEnviado ? t.sumado : t.sumadoSinMail, { email, motivo }));
 }
 
 export async function reenviarMailJefeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {

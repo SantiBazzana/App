@@ -206,6 +206,25 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
     expect(await plataforma.bajaJefe(c, cadenaId, r.usuarioId)).toEqual({ ok: false, estado: 409, error: "ULTIMO_JEFE_ADMIN" });
   });
 
+  it("si el proveedor rechaza el mail, sumar y reenviar devuelven su motivo", async () => {
+    const MOTIVO = "The domain gmail.com is not verified";
+    const rechaza: Contexto = {
+      ...c,
+      enviador: () => ({ ok: true, valor: { enviar: async (mails) => mails.map(() => ({ ok: false, error: MOTIVO })) } }),
+    };
+    const email = `jefa.rechazada.${corrida}@ejemplo.test`;
+    const r = valor(await plataforma.sumarJefe(rechaza, cadenaId, { nombre: "Rita", apellido: "Prueba", email }));
+    expect(r).toMatchObject({ mailEnviado: false, errorMail: MOTIVO });
+
+    expect(await plataforma.reenviarMailJefe(rechaza, cadenaId, r.usuarioId)).toEqual({
+      ok: false,
+      estado: 500,
+      error: "MAIL_RECHAZADO",
+      detalle: MOTIVO,
+    });
+    valor(await plataforma.bajaJefe(c, cadenaId, r.usuarioId));
+  });
+
   it("crea una invitación para el QR y la revoca", async () => {
     const inv = valor(await plataforma.crearInvitacion(c, cadenaId, { rol: "socio", sedeId, usos: "100", dias: "30" }));
     expect(inv.codigo).toMatch(/^[A-Z0-9]{8}$/);
@@ -226,6 +245,8 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
       "cerrar_sede",
       "reabrir_sede",
       "alta_jefe_admin",
+      "alta_jefe_admin",
+      "baja_jefe_admin",
       "crear_invitacion",
       "revocar_invitacion",
       "cambiar_estado_cadena",

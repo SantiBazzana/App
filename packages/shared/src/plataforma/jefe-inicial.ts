@@ -27,6 +27,8 @@ export interface JefeSumado {
   usuarioId: string;
   cuentaNueva: boolean;
   mailEnviado: boolean;
+  /** Motivo con el que el proveedor rechazó el mail (solo si no salió). */
+  errorMail?: string;
 }
 
 /** Código estable de un error de la base o del servicio (`SIN_PERMISO`, `MEMBRESIA_EXISTENTE`…). */
@@ -56,5 +58,6 @@ export async function sumarJefeInicial(datos: DatosJefe, deps: DependenciasJefe)
 
   const contenido = mailBienvenidaJefe({ marca: deps.marca, nombre: datos.nombre, url: deps.urlCrearContrasena(datos.email) });
   const [resultado] = await deps.enviador.enviar([{ para: datos.email, ...contenido }]);
-  return exito({ usuarioId, cuentaNueva, mailEnviado: resultado?.ok === true });
+  if (resultado?.ok) return exito({ usuarioId, cuentaNueva, mailEnviado: true });
+  return exito({ usuarioId, cuentaNueva, mailEnviado: false, errorMail: resultado?.error ?? "sin respuesta del proveedor" });
 }

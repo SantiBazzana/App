@@ -66,6 +66,8 @@ export const textos = {
   plataforma: {
     sello: "Plataforma",
     irAlPanel: "Ir al panel",
+    /** Motivo de un rechazo cuando el proveedor no dio ninguno. */
+    sinDetalle: "sin detalle",
     navegacion: "Plataforma",
     nav: { cadenas: "Cadenas", registro: "Registro de acciones" },
     aviso: "Solo superadministradores. Todo lo que hacés acá queda registrado.",
@@ -161,7 +163,8 @@ export const textos = {
       avisoCuenta:
         "Si no tiene cuenta, la creamos y le mandamos un mail con la marca de la cadena para que cree su contraseña.",
       sumado: "Listo: {email} ya es Jefe de Administradores.",
-      sumadoSinMail: "{email} ya es Jefe, pero no pudimos mandarle el mail. Probá con “Reenviar mail”.",
+      sumadoSinMail:
+        "{email} ya es Jefe, pero no pudimos mandarle el mail. El proveedor respondió: «{motivo}». Probá con “Reenviar mail”.",
     },
     invitaciones: {
       rol: "Rol",
@@ -340,6 +343,7 @@ export const textos = {
       MAILS_SIN_CONFIGURAR: "El envío de mails no está configurado en este entorno.",
       SERVICIO_SIN_CONFIGURAR: "Falta la configuración del servidor para crear cuentas.",
       DESCONOCIDO: "Algo salió mal. Probá de nuevo en un rato.",
+      MAIL_RECHAZADO: "No pudimos mandar el mail. El proveedor respondió: «{motivo}».",
     },
   },
   legal: {
