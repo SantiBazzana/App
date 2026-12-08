@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, View, type PressableProps } from "react-n
 import { useApariencia } from "@/tema/apariencia";
 import { Texto } from "./Texto";
 
-export type VarianteBoton = "primario" | "secundario" | "fantasma" | "peligro";
+export type VarianteBoton = "primario" | "secundario" | "fantasma" | "peligro" | "peligroFuerte";
 
 export interface BotonProps extends Omit<PressableProps, "children"> {
   etiqueta: string;
@@ -21,9 +21,10 @@ export function Boton({ etiqueta, variante = "primario", grande, disabled, carga
     secundario: tokens.colorSurface2,
     fantasma: "transparent",
     peligro: tokens.colorDangerSoft,
+    peligroFuerte: tokens.colorDanger,
   };
-  const tonos = { primario: "sobreAcento", secundario: "normal", fantasma: "acento", peligro: "peligro" } as const;
-  const colorTexto = { primario: tokens.brandOnAccent, secundario: tokens.colorText, fantasma: tokens.brandAccentText, peligro: tokens.colorDanger };
+  const tonos = { primario: "sobreAcento", secundario: "normal", fantasma: "acento", peligro: "peligro", peligroFuerte: "sobrePeligro" } as const;
+  const colorTexto = { primario: tokens.brandOnAccent, secundario: tokens.colorText, fantasma: tokens.brandAccentText, peligro: tokens.colorDanger, peligroFuerte: tokens.colorBg };
   const inactivo = !!disabled || !!cargando;
   const texto = cargando ? (etiquetaCargando ?? etiqueta) : etiqueta;
 

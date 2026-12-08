@@ -72,6 +72,15 @@ jobs:
           export SUPABASE_SERVICE_ROLE_KEY
           pnpm --filter web test:integracion
 
+      - name: Edge Functions servidas contra la base (C-25)
+        # `functions serve` levanta el runtime de Deno de la pila local; los tests las llaman por HTTP.
+        run: |
+          SUPABASE_SERVICE_ROLE_KEY="$(pnpm exec supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"
+          export SUPABASE_SERVICE_ROLE_KEY
+          pnpm exec supabase functions serve > funciones.log 2>&1 &
+          for i in $(seq 1 60); do grep -q "Serving functions" funciones.log && break; sleep 2; done
+          pnpm test:funciones || { cat funciones.log; exit 1; }
+
       - name: Tipos de la base sincronizados
         run: |
           pnpm db:types

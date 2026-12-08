@@ -290,3 +290,6 @@ export {
 } from "./alimentos/usda";
 export { alimentoDePlato, valoresDePlato, type Macros100g, type Plato } from "./alimentos/platos";
 export { indicesDeColumnas, partirLineaCsv } from "./util/csv";
+
+// Datos del titular: exportar y borrar (C-25)
+export * from "./datos-titular/esquemas";

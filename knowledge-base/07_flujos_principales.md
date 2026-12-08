@@ -98,7 +98,7 @@ Socio edita / confirma ──► se crean items con origen=ia
 
 1. El socio retira, por ejemplo, `compartir_entrenador` → se completa `retirado_en`.
 2. Las políticas RLS del entrenador consultan consentimientos vigentes → el acceso se corta en la siguiente consulta.
-3. Borrado de cuenta: la Edge Function `borrar-mi-cuenta` borra datos personales, fotos del Storage y el usuario de Auth. En métricas del gimnasio quedan solo agregados anónimos (PA-15).
+3. Borrado de cuenta (C-25): la Edge Function `borrar-mi-cuenta` verifica la sesión, el reingreso de los últimos 10 minutos y la palabra "BORRAR", rechaza al personal de la cadena, borra las fotos de `fotos-entreno`, llama a `borrar_datos_titular` (todo lo del titular en esa cadena, en una transacción) y, si no le quedan otras cadenas, borra el usuario de Auth. No quedan copias anonimizadas (PA-15 resuelta). Repetir el pedido completa lo que haya quedado a medias.
 
 ## Flujo 8: Resumen semanal [F3]
 

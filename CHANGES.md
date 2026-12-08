@@ -672,13 +672,13 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §alimento, §receta
 
 ### [C-25] `exportar-datos-borrar-cuenta`
-- **Estado**: `[ ]` pendiente
-- **Scope**:
-  - Edge Function de exportación completa de los datos del titular (JSON/CSV: perfil, entrenamientos, medidas, comidas, consentimientos) en un archivo con URL firmada de vida corta (US-100, RN-PV-04).
-  - Edge Function `borrar-mi-cuenta`: por cadena (DD-13): borra los datos personales y las fotos de esa cadena y da de baja la membresía; borra el usuario de Auth solo si no le quedan otras cadenas; deja solo agregados anónimos en métricas (PA-15, propuesta) (US-101, Flujo 7). La exportación también es por cadena.
-  - Baja de una cadena cliente (fin de contrato): exportación para el gimnasio y borrado de los datos de esa cadena en el plazo acordado.
-  - UI en Perfil > Privacidad con confirmación fuerte (reautenticación) y mensaje claro de que es irreversible.
-  - Tests: cuenta borrada sin rastros en tablas personales ni buckets, métricas agregadas conservadas, export incluye todas las tablas del titular.
+- **Estado**: `[ ]` pendiente (en curso: plan aprobado el 2026-12-08, mockup aprobado el 2026-12-08)
+- **Scope** (decisiones del usuario del 2026-12-08):
+  - Edge Function `exportar-mis-datos`: archivo JSON con todos los datos del titular en la cadena (identidad, consentimientos, entrenamiento, rutinas, récords, comentarios recibidos y nutrición), en el bucket privado `exportaciones`, con enlace firmado de 15 minutos y fotos firmadas; una exportación cada 5 minutos; `limpiar-exportaciones` (pg_cron cada hora) borra los archivos de más de 24 h (US-100, RN-PV-04).
+  - Edge Function `borrar-mi-cuenta`, por cadena (DD-13): borra todo lo del titular en esa cadena, con sus fotos, **sin copias anonimizadas** (PA-15 resuelta); borra el usuario de Auth solo si no le quedan otras cadenas. Exige reingreso en los últimos 10 minutos y escribir "BORRAR", verificados en el servidor. El personal de la cadena (rol distinto de socio) y el superadmin no pueden borrar (US-101, Flujo 7).
+  - UI en Perfil > Privacidad ("Tus datos"), con aviso de entrenamientos sin sincronizar, flujo de 3 pasos y limpieza del teléfono al terminar.
+  - La baja de una cadena cliente por fin de contrato pasó a C-54.
+  - Tests: pgTAP de cobertura (toda tabla con datos de una persona está contemplada), tests de las funciones por HTTP contra la Supabase local (`pnpm test:funciones`) y de la app por escenario.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-06`, `C-14`, `C-20`
 - **Governance**: CRITICO
@@ -1068,6 +1068,20 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad
   - `knowledge-base/10_preguntas_abiertas.md` PA-04, PA-10, PA-16
 
+### [C-54] `baja-cadena-cliente`
+- **Estado**: `[ ]` pendiente. Separado de C-25 el 2026-12-08 (decisión del usuario).
+- **Scope**:
+  - Baja de una cadena cliente por fin de contrato: exportación de los datos de la cadena para el gimnasio y borrado de todo lo de esa cadena (socios, personal, catálogo propio, fotos y archivos) en el plazo acordado.
+  - Reusa `borrar_datos_titular` y las Edge Functions de C-25 para los datos de cada persona; las personas sin otras cadenas se borran de Auth.
+  - Pantalla de superadmin para iniciar y seguir la baja, con confirmación fuerte.
+  - Tests: cadena dada de baja sin rastros en tablas ni buckets; otras cadenas intactas; personas de varias cadenas conservan su usuario.
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-25`, `C-08`
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `openspec/specs/datos-del-titular/spec.md` (después de archivar C-25)
+  - `knowledge-base/03_actores_y_roles.md` §superadmin
+
 ### [C-50] `integracion-control-de-acceso`
 - **Estado**: `[ ]` pendiente. Bloqueado hasta resolver PA-19 con cada cadena.
 - **Scope**:
@@ -1095,9 +1109,9 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 | 3 — Nutrición, privacidad del titular y cierre del MVP | 8 | C-20 a C-26 y C-53 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
 | 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
-| 6 — Integraciones, cobro y producción | 6 | C-45 a C-50 |
-| **Total** | **53** | |
+| 6 — Integraciones, cobro y producción | 7 | C-45 a C-50 y C-54 |
+| **Total** | **54** | |
 
-Governance: CRITICO 14 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50), ALTO 18, MEDIO 17, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 37 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05. C-53 (favoritos, copias e historial de nutrición) se separó de C-23 el 2026-12-07.
+Governance: CRITICO 15 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50, C-54), ALTO 18, MEDIO 17, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 38 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05. C-53 (favoritos, copias e historial de nutrición) se separó de C-23 el 2026-12-07. C-54 (baja de una cadena cliente) se separó de C-25 el 2026-12-08.
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).

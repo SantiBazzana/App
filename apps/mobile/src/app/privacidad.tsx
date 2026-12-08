@@ -12,7 +12,7 @@ import { t } from "@/i18n/t";
 import { fechaCorta } from "@/lib/fecha";
 
 /**
- * Perfil → Privacidad (C-06, mockup 4 a 6): encender es inmediato; apagar pide confirmación.
+ * Perfil → Privacidad (C-06, mockup 4 a 6; C-25 suma "Tus datos"): encender es inmediato; apagar pide confirmación.
  * Para un menor sin autorización, el registro nutricional queda deshabilitado.
  */
 export default function Privacidad() {
@@ -111,6 +111,26 @@ export default function Privacidad() {
         />
       </Lista>
       <Texto tamanio="xs" tono="muted">{t("privacidad.soloEnCadena", { gimnasio: nombre })}</Texto>
+
+      {/* C-25: exportar y borrar, solo de esta cadena. */}
+      <EtiquetaSeccion>{t("datosTitular.seccion")}</EtiquetaSeccion>
+      <Lista>
+        <FilaLista
+          primera
+          titulo={t("datosTitular.exportar")}
+          subtitulo={t("datosTitular.exportarSubtitulo")}
+          onPress={() => router.push("/exportar-datos")}
+          testID="ir-exportar"
+        />
+        <FilaLista
+          titulo={t("datosTitular.borrar")}
+          subtitulo={t("datosTitular.borrarSubtitulo", { gimnasio: nombre })}
+          tono="peligro"
+          onPress={() => router.push("/borrar-cuenta")}
+          testID="ir-borrar"
+        />
+      </Lista>
+      <Texto tamanio="xs" tono="muted">{t("datosTitular.soloEstaCadena", { gimnasio: nombre })}</Texto>
 
       <HojaRetiro tipo={aRetirar} cargando={ocupado} onConfirmar={() => void confirmarRetiro()} onCancelar={() => setARetirar(null)} />
     </PantallaAcceso>

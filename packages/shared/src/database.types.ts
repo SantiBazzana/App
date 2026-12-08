@@ -1044,6 +1044,9 @@ isOneToOne: false
 "baja_jefe_admin":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
                            },
+"borrar_datos_titular":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
 "buscar_alimentos":
 { Args: { "p_gimnasio": string,"p_limite"?: number,"p_texto": string }; Returns: {
               "ambito": Database["public"]['Enums']["ambito_alimento"],"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"],"fuente": Database["public"]['Enums']["fuente_alimento"],"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string,"nombre": string,"porciones": Json,"proteinas_100g": number
@@ -1094,6 +1097,9 @@ isOneToOne: false
 "cerrar_sede":
 { Args: { "p_sede": string }; Returns: undefined
                            },
+"clave_limpieza_valida":
+{ Args: { "p_clave": string }; Returns: boolean
+                           },
 "copiar_rutina":
 { Args: { "p_gimnasio": string,"p_rutina": string }; Returns: string
                            },
@@ -1123,6 +1129,12 @@ isOneToOne: false
                            },
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
+                           },
+"exportaciones_vencidas":
+{ Args: { "p_limite"?: number }; Returns: string[]
+                           },
+"exportar_datos_titular":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: Json
                            },
 "guardar_alimento_personal":
 { Args: { "p_alimento": Json,"p_gimnasio": string }; Returns: string
@@ -1174,6 +1186,9 @@ isOneToOne: false
                            },
 "renovar_codigo_mostrador":
 { Args: { "p_id": string }; Returns: string
+                           },
+"resumen_borrado_titular":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: Json
                            },
 "retirar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"] }; Returns: undefined
