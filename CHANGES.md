@@ -672,7 +672,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §alimento, §receta
 
 ### [C-25] `exportar-datos-borrar-cuenta`
-- **Estado**: `[ ]` pendiente (en curso: plan aprobado el 2026-12-08, mockup aprobado el 2026-12-08)
+- **Estado**: `[x]` hecho (2026-12-08, PR #47, archivado en `openspec/changes/archive/2026-12-08-c-25-exportar-datos-borrar-cuenta/`).
 - **Scope** (decisiones del usuario del 2026-12-08):
   - Edge Function `exportar-mis-datos`: archivo JSON con todos los datos del titular en la cadena (identidad, consentimientos, entrenamiento, rutinas, récords, comentarios recibidos y nutrición), en el bucket privado `exportaciones`, con enlace firmado de 15 minutos y fotos firmadas; una exportación cada 5 minutos; `limpiar-exportaciones` (pg_cron cada hora) borra los archivos de más de 24 h (US-100, RN-PV-04).
   - Edge Function `borrar-mi-cuenta`, por cadena (DD-13): borra todo lo del titular en esa cadena, con sus fotos, **sin copias anonimizadas** (PA-15 resuelta); borra el usuario de Auth solo si no le quedan otras cadenas. Exige reingreso en los últimos 10 minutos y escribir "BORRAR", verificados en el servidor. El personal de la cadena (rol distinto de socio) y el superadmin no pueden borrar (US-101, Flujo 7).
