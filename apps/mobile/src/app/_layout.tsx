@@ -62,6 +62,8 @@ function Navegacion() {
           />
           <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="privacidad" />
+          <Stack.Screen name="exportar-datos" />
+          <Stack.Screen name="borrar-cuenta" />
           <Stack.Screen name="ejercicios" />
           <Stack.Screen name="progreso" />
           <Stack.Screen name="nutricion" />

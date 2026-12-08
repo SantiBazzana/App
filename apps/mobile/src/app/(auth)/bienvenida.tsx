@@ -1,8 +1,11 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Texto } from "@/componentes/Texto";
+import { tomarAvisoCuentaBorrada } from "@/estado/aviso-bienvenida";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { t } from "@/i18n/t";
 import { useApariencia } from "@/tema/apariencia";
@@ -11,9 +14,19 @@ import { useApariencia } from "@/tema/apariencia";
 export default function Bienvenida() {
   const { tokens } = useApariencia();
   const { nombre } = useCadenaDeLaApp();
+  // C-25: después de borrar la cuenta, la confirmación se muestra una vez.
+  const [cuentaBorrada] = useState(tomarAvisoCuentaBorrada);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: tokens.colorBg }}>
       <View style={{ flex: 1, justifyContent: "space-between", padding: tokens.space6 }}>
+        {cuentaBorrada ? (
+          <Aviso
+            tono="info"
+            titulo={t("datosTitular.borradaTitulo")}
+            texto={t("datosTitular.borradaTexto", { gimnasio: cuentaBorrada.gimnasio })}
+            testID="aviso-cuenta-borrada"
+          />
+        ) : null}
         <View
           accessibilityRole="image"
           accessibilityLabel={t("bienvenida.logoProvisorio")}

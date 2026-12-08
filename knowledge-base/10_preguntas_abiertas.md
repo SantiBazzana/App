@@ -54,7 +54,7 @@
 | PA-12 | Baja | Pasarela de cobro a gimnasios: ¿Mercado Pago, Stripe o factura manual? ¿Facturación electrónica AFIP/ARCA? | F4 | Negocio |
 | PA-13 | Media | ¿Qué pasa con los socios si el gimnasio da de baja la suscripción? (supuesto SU-05: solo lectura + exportación) | Términos | Negocio |
 | PA-14 | Baja | ¿El entrenador puede generar invitaciones y mandar avisos o solo el admin? *Invitaciones resuelto (2026-11-30): no puede invitar (PA-20). Sigue abierto si puede mandar avisos.* | F3 | Producto |
-| PA-15 | Media | Al borrar la cuenta, ¿se conservan entrenamientos anonimizados para las métricas del gimnasio? | F1 privacidad | Legal |
+| PA-15 | ~~Media~~ Resuelta | Al borrar la cuenta, ¿se conservan entrenamientos anonimizados para las métricas del gimnasio? **Resuelta el 2026-12-08 (C-25): no. Se borra todo lo del titular en esa cadena, sin copias anonimizadas; las métricas del gimnasio pierden esos datos.** | — | Legal |
 | PA-16 | Media | ¿Licencia de uso de ARGENFOODS para un producto comercial? **2026-12-07: el usuario no puede conseguir la tabla y el sitio de la UNLu no responde; C-21 se hizo sin ARGENFOODS (USDA elegido + comidas típicas calculadas desde recetas publicadas). Queda abierta por si aparece la tabla.** También falta confirmar la licencia de USDA FoodData Central para uso comercial (no figura explícita en sus páginas) antes del lanzamiento (C-49). | Datos F1 / C-49 | Legal |
 | PA-17 | Baja | Nombre de la plataforma (marca propia) y dominio. Desde DD-13 las apps llevan la marca de cada gimnasio, así que el nombre de la plataforma solo se ve en el panel, la web comercial y los contratos. | Design system | Usuario |
 | PA-18 | Baja | Planes y precios: límites por plan (socios, análisis IA por día). | F2/F4 | Negocio |

@@ -188,7 +188,11 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 ## Épica 11: Privacidad del titular [F1]
 
 ### US-100 — Exportar todos mis datos
+Desde Perfil > Privacidad > Tus datos, el socio pide un archivo JSON con todo lo suyo en la cadena de la app (identidad, consentimientos, entrenamientos, rutinas, récords, comentarios recibidos y nutrición, también lo dado de baja). Lo recibe con un enlace de 15 minutos; las fotos van con su propio enlace firmado. Una exportación cada 5 minutos. Antes avisa si hay entrenamientos sin sincronizar (C-25).
+
 ### US-101 — Borrar mi cuenta
+Borra la cuenta del socio en la cadena de la app, en tres pasos: qué se borra (con la opción de exportar primero), reingreso con su método y escribir "BORRAR". El servidor verifica el reingreso de los últimos 10 minutos y la palabra. El personal de la cadena y el superadmin no pueden borrar hasta que les quiten el rol. Si era su última cadena, también se borra su usuario. Al terminar se limpia el teléfono y vuelve a la bienvenida (C-25).
+
 **Reglas**: RN-PV-04
 
 ## Épica 12: Integraciones [F4]
