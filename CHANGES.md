@@ -655,11 +655,14 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-NU-04 a RN-NU-07
 
 ### [C-24] `alimentos-recetas-personalizados`
-- **Estado**: `[ ]` pendiente
-- **Scope**:
-  - Crear alimento personalizado: obligatorios nombre, porción de referencia, kcal, P, C, G; opcionales marca, fibra, azúcares, sodio; advertencia (no bloqueante) si kcal difiere más del 15 % de las macros (US-053, RN-AL-03, RN-AL-04).
-  - Recetas: ingredientes con gramos, cantidad de porciones y totales por porción (RN-AL-05).
-  - Tests: advertencia del 15 %, receta dividida por porciones, privacidad del alimento personal.
+- **Estado**: `[ ]` implementado en la rama `change/c-24-alimentos-recetas-personalizados` (2026-12-07); falta el PR y archivar.
+- **Scope** (decisiones del usuario del 2026-12-07):
+  - Crear alimento personalizado: obligatorios nombre, porción de referencia, kcal, P, C, G; opcionales marca, fibra, azúcares, sodio; advertencia (no bloqueante) si kcal difiere más del 15 % de las macros (US-053, RN-AL-03, RN-AL-04). Se carga por porción (100 g por defecto) y la base lo guarda cada 100 g; valores fuera de límite no se guardan.
+  - Recetas: ingredientes con gramos, cantidad de porciones y totales por porción (RN-AL-05). Se usan en el diario por porciones, de a ½.
+  - Editar un alimento recalcula las recetas que lo usan; lo ya registrado en el diario no cambia. Dar de baja saca el alimento o la receta de la lista y la búsqueda.
+  - Pantalla "Mis alimentos y recetas" desde Nutrición; crear también desde Agregar, donde las recetas propias salen primero.
+  - RPC `guardar_alimento_personal`, `guardar_receta`, `buscar_recetas` y `agregar_a_comida` con receta; cálculos en `@app/shared` (`valoresPor100g`, `totalesDeReceta`, `vistaPreviaReceta`).
+  - Tests: advertencia del 15 %, receta dividida por porciones, privacidad del alimento personal, recálculo de recetas, un test de pantalla por escenario.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-23`
 - **Governance**: MEDIO

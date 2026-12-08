@@ -6,7 +6,7 @@ import { ActivityIndicator, View } from "react-native";
 import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
-import { AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
+import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useConsentimientos } from "@/estado/consentimientos";
@@ -102,7 +102,9 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
               subtotal={resumen.totales.porMomento[m]}
               agregarDeshabilitado={!conectado}
               onAgregar={() => router.push({ pathname: "/nutricion/agregar", params: { fecha, momento: m } })}
-              onItem={(i) => router.push({ pathname: "/nutricion/alimento", params: { fecha, momento: i.momento, itemId: i.id } })}
+              onItem={(i) =>
+                router.push({ pathname: i.recetaId ? "/nutricion/detalle-receta" : "/nutricion/alimento", params: { fecha, momento: i.momento, itemId: i.id } })
+              }
             />
           ))}
           <AguaTarjeta
@@ -112,6 +114,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
             onSumar={() => sumar.mutate()}
             onQuitar={() => quitar.mutate()}
           />
+          <AccesoMisAlimentos />
           <Aviso texto={t("diario.avisoEstimado")} />
         </>
       )}

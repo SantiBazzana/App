@@ -34,6 +34,7 @@ export interface ItemDiario extends ValoresItem {
   momento: MomentoComida;
   nombre: string;
   alimentoId: string | null;
+  recetaId: string | null;
   porcionId: string | null;
   porcionNombre: string | null;
   cantidadPorciones: number | null;
@@ -50,6 +51,7 @@ export interface FilaItem {
   carbohidratos_g: number;
   grasas_g: number;
   alimento_id: string | null;
+  receta_id: string | null;
   porcion_id: string | null;
   cantidad_porciones: number | null;
   gramos: number | null;
@@ -78,6 +80,7 @@ export function itemsDesdeServidor(comidas: readonly FilaComida[]): ItemDiario[]
         carbohidratosG: i.carbohidratos_g,
         grasasG: i.grasas_g,
         alimentoId: i.alimento_id,
+        recetaId: i.receta_id,
         porcionId: i.porcion_id,
         porcionNombre: i.porcion_alimento?.nombre ?? null,
         cantidadPorciones: i.cantidad_porciones,
@@ -122,14 +125,32 @@ export function textoPorciones(cantidad: number): string {
   return decimal.format(cantidad);
 }
 
-export function textoCantidad(item: Pick<ItemDiario, "porcionNombre" | "cantidadPorciones" | "gramos" | "origen">): string {
-  if (item.origen === "rapida" || item.gramos === null) return t("diario.cargaRapida");
-  const gramos = `${decimal.format(item.gramos)} g`;
-  if (item.porcionNombre === null || item.cantidadPorciones === null) return gramos;
-  return `${textoPorciones(item.cantidadPorciones)} ${item.porcionNombre} · ${gramos}`;
+/** "½ porción", "1 porción", "1½ porciones" (recetas, C-24). */
+export function textoPorcionesReceta(cantidad: number): string {
+  return t(cantidad <= 1 ? "diario.porcionReceta" : "diario.porcionesReceta", { n: textoPorciones(cantidad) });
 }
 
-const ERRORES = ["SIN_CONEXION", "DATOS_INVALIDOS", "SIN_ACCESO_NUTRICION", "ALIMENTO_NO_PERMITIDO", "PORCION_NO_PERMITIDA"] as const;
+/**
+ * "1 taza · 244 g". Si el nombre ya empieza con un número (porciones de alimentos propios,
+ * C-24: "100 g", "1 unidad"), no antepone otro: "100 g", "2 × 100 g · 200 g"; y no repite
+ * los gramos cuando coinciden con el nombre.
+ */
+export function textoPorcionNombrada(cantidad: number, nombre: string, gramos: number): string {
+  const textoGramos = `${decimal.format(gramos)} g`;
+  const conNumero = /^\d/.test(nombre.trim());
+  const porcion = !conNumero ? `${textoPorciones(cantidad)} ${nombre}` : cantidad === 1 ? nombre : `${textoPorciones(cantidad)} × ${nombre}`;
+  return porcion === textoGramos ? textoGramos : `${porcion} · ${textoGramos}`;
+}
+
+export function textoCantidad(item: Pick<ItemDiario, "porcionNombre" | "cantidadPorciones" | "gramos" | "origen"> & { recetaId?: string | null }): string {
+  if (item.origen === "rapida" || item.gramos === null) return t("diario.cargaRapida");
+  const gramos = `${decimal.format(item.gramos)} g`;
+  if (item.recetaId && item.cantidadPorciones !== null) return `${textoPorcionesReceta(item.cantidadPorciones)} · ${gramos}`;
+  if (item.porcionNombre === null || item.cantidadPorciones === null) return gramos;
+  return textoPorcionNombrada(item.cantidadPorciones, item.porcionNombre, item.gramos);
+}
+
+const ERRORES = ["SIN_CONEXION", "DATOS_INVALIDOS", "SIN_ACCESO_NUTRICION", "ALIMENTO_NO_PERMITIDO", "PORCION_NO_PERMITIDA", "RECETA_NO_PERMITIDA"] as const;
 type ErrorConocido = (typeof ERRORES)[number];
 const esConocido = (v: string): v is ErrorConocido => (ERRORES as readonly string[]).includes(v);
 
@@ -148,10 +169,16 @@ export type Resultado<T = undefined> = ({ ok: true } & (T extends undefined ? un
 const fallo = (codigo: string) => ({ ok: false as const, codigo, mensaje: mensajeDeDiario(codigo) });
 
 /** Corre una escritura: sin red avisa antes; si falla, distingue el corte de un error de la base. */
-async function escribir(accion: () => PromiseLike<{ error: { code?: string; message: string } | null }>): Promise<Resultado> {
+export async function escribir(accion: () => PromiseLike<{ error: { code?: string; message: string } | null }>): Promise<Resultado> {
+  const r = await escribirConDato(accion);
+  return r.ok ? { ok: true } : r;
+}
+
+/** Como escribir, pero devuelve lo que contesta la base (C-24: el id guardado). */
+export async function escribirConDato<T>(accion: () => PromiseLike<{ data?: T | null; error: { code?: string; message: string } | null }>): Promise<Resultado<T>> {
   if (!(await hayRed())) return fallo("SIN_CONEXION");
-  const { error } = await accion();
-  if (!error) return { ok: true };
+  const { data, error } = await accion();
+  if (!error) return { ok: true, dato: data as T } as Resultado<T>;
   if (!(await hayRed())) return fallo("SIN_CONEXION");
   return fallo(codigoDeError(error));
 }
@@ -162,7 +189,7 @@ export async function traerDia(gimnasioId: string, usuarioId: string, fecha: Fec
   const { data, error } = await supabase
     .from("registro_comida")
     .select(
-      "id, momento, item_registro_comida(id, nombre, kcal, proteinas_g, carbohidratos_g, grasas_g, alimento_id, porcion_id, cantidad_porciones, gramos, origen, creado_en, porcion_alimento(nombre))",
+      "id, momento, item_registro_comida(id, nombre, kcal, proteinas_g, carbohidratos_g, grasas_g, alimento_id, receta_id, porcion_id, cantidad_porciones, gramos, origen, creado_en, porcion_alimento(nombre))",
     )
     .eq("gimnasio_id", gimnasioId)
     .eq("usuario_id", usuarioId)
@@ -278,20 +305,24 @@ export async function traerAlimento(alimentoId: string): Promise<(ValoresPor100g
 export type ItemNuevo =
   | { alimentoId: string; porcionId: string; cantidadPorciones: number }
   | { alimentoId: string; gramos: number }
+  | { recetaId: string; cantidadPorciones: number }
   | { nombre: string; kcal: number; proteinas?: number; carbohidratos?: number; grasas?: number };
 
 export function agregarAComida(gimnasioId: string, fecha: FechaISO, momento: MomentoComida, item: ItemNuevo): Promise<Resultado> {
   return escribir(() => supabase.rpc("agregar_a_comida", { p_gimnasio: gimnasioId, p_fecha: fecha, p_momento: momento, p_item: item }));
 }
 
-export type CambioItem = { porcionId: string; cantidadPorciones: number } | { gramos: number };
+/** Alimento: porción o gramos. Receta (C-24): solo la cantidad de porciones. */
+export type CambioItem = { porcionId: string; cantidadPorciones: number } | { gramos: number } | { cantidadPorciones: number };
 
 /** El trigger de C-20 recalcula el snapshot al actualizar. */
 export function editarItem(itemId: string, cambio: CambioItem): Promise<Resultado> {
   const fila =
     "gramos" in cambio
       ? { porcion_id: null, cantidad_porciones: null, gramos: cambio.gramos }
-      : { porcion_id: cambio.porcionId, cantidad_porciones: cambio.cantidadPorciones, gramos: null };
+      : "porcionId" in cambio
+        ? { porcion_id: cambio.porcionId, cantidad_porciones: cambio.cantidadPorciones, gramos: null }
+        : { cantidad_porciones: cambio.cantidadPorciones };
   return escribir(() => supabase.from("item_registro_comida").update(fila).eq("id", itemId));
 }
 

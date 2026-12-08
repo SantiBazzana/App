@@ -7,6 +7,7 @@ import { Boton } from "@/componentes/Boton";
 import { BotonIcono } from "@/componentes/Ejercicios";
 import { Texto } from "@/componentes/Texto";
 import type { ResumenDelDia } from "@/estado/diario";
+import { useMisAlimentos, useMisRecetas } from "@/estado/propios";
 import { t } from "@/i18n/t";
 import { formatoKcal, textoCantidad, VASO_ML, type AguaDelDia, type ItemDiario } from "@/lib/diario";
 import { fechaDeIso, fechaLarga, sumarDias } from "@/lib/fecha";
@@ -291,5 +292,50 @@ export function AvisoDeshacer({ nombre, onDeshacer }: { nombre: string; onDeshac
         <Texto tamanio="sm" peso="bold" style={{ color: tokens.brandAccent }}>{t("diario.deshacer")}</Texto>
       </Pressable>
     </View>
+  );
+}
+
+/** Entrada a "Mis alimentos y recetas", al final del diario (C-24, D5, mockup 1). */
+export function AccesoMisAlimentos() {
+  const { tokens } = useApariencia();
+  const alimentos = useMisAlimentos();
+  const recetas = useMisRecetas();
+  const nRecetas = recetas.data?.length ?? 0;
+  const nAlimentos = alimentos.data?.length ?? 0;
+  const detalle =
+    nRecetas + nAlimentos === 0
+      ? t("propios.accesoVacio")
+      : t("propios.accesoDetalle", {
+          recetas: nRecetas === 1 ? t("propios.unaReceta") : t("propios.nRecetas", { n: nRecetas }),
+          alimentos: nAlimentos === 1 ? t("propios.unAlimento") : t("propios.nAlimentos", { n: nAlimentos }),
+        });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t("propios.acceso")}, ${detalle}`}
+      onPress={() => router.push("/nutricion/mis-alimentos")}
+      testID="mis-alimentos"
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: tokens.space3,
+        minHeight: tokens.touchPrimary,
+        padding: tokens.space3,
+        paddingHorizontal: tokens.space4,
+        borderWidth: 1,
+        borderColor: tokens.colorBorder,
+        borderRadius: tokens.radiusLg,
+        backgroundColor: tokens.colorSurface,
+      }}
+    >
+      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: tokens.brandAccentSoft }}>
+        <MaterialCommunityIcons name="book-open-variant" size={20} color={tokens.brandAccentText} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Texto peso="semibold">{t("propios.acceso")}</Texto>
+        <Texto tamanio="xs" tono="muted" testID="mis-alimentos-detalle">{detalle}</Texto>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={20} color={tokens.colorTextSubtle} />
+    </Pressable>
   );
 }

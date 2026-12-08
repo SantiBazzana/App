@@ -112,6 +112,19 @@ export {
   type ValoresItem,
   type ValoresPor100g,
 } from "./nutricion/diario";
+export {
+  camposFueraDeLimite,
+  LIMITES_POR_100G,
+  totalesDeReceta,
+  valoresDePorcion,
+  valoresPor100g,
+  vistaPreviaReceta,
+  type CampoDePorcion,
+  type IngredienteDeReceta,
+  type TotalesDeReceta,
+  type ValoresDePorcion,
+  type ValoresPor100gCompletos,
+} from "./nutricion/alimentos-propios";
 
 // Validación
 export { camposConError } from "./validacion/errores";
