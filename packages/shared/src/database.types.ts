@@ -1075,6 +1075,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"buscar_recetas":
+{ Args: { "p_gimnasio": string,"p_limite"?: number,"p_texto": string }; Returns: {
+              "carbohidratos_porcion_g": number,"gramos_porcion": number,"grasas_porcion_g": number,"id": string,"ingredientes": number,"kcal_porcion": number,"nombre": string,"porciones": number,"proteinas_porcion_g": number
+            }[]
+                           },
 "canjear_invitacion":
 { Args: { "p_codigo": string,"p_slug": string }; Returns: {
               "gimnasio_id": string,"resultado": string,"rol": Database["public"]['Enums']["rol_membresia"]
@@ -1119,9 +1124,34 @@ isOneToOne: false
 "estado_servicio":
 { Args: { "p_slug": string }; Returns: Database["public"]['Enums']["estado_gimnasio"]
                            },
+"guardar_alimento_personal":
+{ Args: { "p_alimento": Json,"p_gimnasio": string }; Returns: string
+                           },
 "guardar_metas_nutricionales":
 { Args: { "p_config": Json,"p_fecha_local": string,"p_gimnasio": string,"p_perfil"?: Json }; Returns: undefined
                            },
+"guardar_receta":
+{ Args: { "p_gimnasio": string,"p_receta": Json }; Returns: {
+              "actualizado_en": string,
+"borrado_en": string | null,
+"carbohidratos_porcion_g": number,
+"creado_en": string,
+"gimnasio_id": string,
+"gramos_porcion": number,
+"grasas_porcion_g": number,
+"id": string,
+"kcal_porcion": number,
+"nombre": string,
+"porciones": number,
+"proteinas_porcion_g": number,
+"usuario_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receta"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "guardar_rutina":
 { Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string }; Returns: string
                            },

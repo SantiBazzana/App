@@ -1,7 +1,7 @@
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
 
 // eslint-disable-next-line import/first
-import { aguaDesdeServidor, itemsDesdeServidor, mensajeDeDiario, textoCantidad, type ItemDiario } from "./diario";
+import { aguaDesdeServidor, itemsDesdeServidor, mensajeDeDiario, textoCantidad, textoPorcionNombrada, type ItemDiario } from "./diario";
 
 describe("lib/diario — ítems del día desde la base", () => {
   it("aplana las comidas del día en ítems con su momento, en orden de carga", () => {
@@ -10,15 +10,15 @@ describe("lib/diario — ítems del día desde la base", () => {
         id: "c2",
         momento: "almuerzo",
         item_registro_comida: [
-          { id: "i3", nombre: "Ensalada mixta", kcal: 102.6, proteinas_g: 1.9, carbohidratos_g: 8.9, grasas_g: 7, alimento_id: "a3", porcion_id: "p3", cantidad_porciones: 1, gramos: 200, origen: "manual", creado_en: "2026-12-07T15:01:00Z", porcion_alimento: { nombre: "plato" } },
-          { id: "i2", nombre: "Milanesa de carne frita", kcal: 461.3, proteinas_g: 30.6, carbohidratos_g: 20.7, grasas_g: 27.7, alimento_id: "a2", porcion_id: "p2", cantidad_porciones: 1, gramos: 150, origen: "manual", creado_en: "2026-12-07T15:00:00Z", porcion_alimento: { nombre: "unidad" } },
+          { id: "i3", nombre: "Ensalada mixta", kcal: 102.6, proteinas_g: 1.9, carbohidratos_g: 8.9, grasas_g: 7, alimento_id: "a3", receta_id: null, porcion_id: "p3", cantidad_porciones: 1, gramos: 200, origen: "manual", creado_en: "2026-12-07T15:01:00Z", porcion_alimento: { nombre: "plato" } },
+          { id: "i2", nombre: "Milanesa de carne frita", kcal: 461.3, proteinas_g: 30.6, carbohidratos_g: 20.7, grasas_g: 27.7, alimento_id: "a2", receta_id: null, porcion_id: "p2", cantidad_porciones: 1, gramos: 150, origen: "manual", creado_en: "2026-12-07T15:00:00Z", porcion_alimento: { nombre: "unidad" } },
         ],
       },
       {
         id: "c1",
         momento: "merienda",
         item_registro_comida: [
-          { id: "i1", nombre: "Alfajor del kiosco", kcal: 250, proteinas_g: 0, carbohidratos_g: 0, grasas_g: 0, alimento_id: null, porcion_id: null, cantidad_porciones: null, gramos: null, origen: "rapida", creado_en: "2026-12-07T18:00:00Z", porcion_alimento: null },
+          { id: "i1", nombre: "Alfajor del kiosco", kcal: 250, proteinas_g: 0, carbohidratos_g: 0, grasas_g: 0, alimento_id: null, receta_id: null, porcion_id: null, cantidad_porciones: null, gramos: null, origen: "rapida", creado_en: "2026-12-07T18:00:00Z", porcion_alimento: null },
         ],
       },
     ]);
@@ -49,6 +49,13 @@ describe("lib/diario — texto de la cantidad", () => {
   it("solo gramos, y carga rápida", () => {
     expect(textoCantidad({ ...base, porcionNombre: null, cantidadPorciones: null, gramos: 180 })).toBe("180 g");
     expect(textoCantidad({ porcionNombre: null, cantidadPorciones: null, gramos: null, origen: "rapida" })).toBe("Carga rápida");
+  });
+  it("porción cuyo nombre ya trae un número (alimentos propios, C-24): sin número doble ni gramos repetidos", () => {
+    expect(textoCantidad({ ...base, porcionNombre: "100 g", cantidadPorciones: 1, gramos: 100 })).toBe("100 g");
+    expect(textoCantidad({ ...base, porcionNombre: "100 g", cantidadPorciones: 2, gramos: 200 })).toBe("2 × 100 g · 200 g");
+    expect(textoCantidad({ ...base, porcionNombre: "1 unidad", cantidadPorciones: 1, gramos: 40 })).toBe("1 unidad · 40 g");
+    expect(textoPorcionNombrada(1.5, "1 unidad", 60)).toBe("1½ × 1 unidad · 60 g");
+    expect(textoPorcionNombrada(1, "taza", 244)).toBe("1 taza · 244 g");
   });
 });
 

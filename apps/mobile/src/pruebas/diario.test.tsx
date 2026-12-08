@@ -139,6 +139,7 @@ const item = (momento: ItemDiario["momento"], nombre: string, kcal: number, extr
   carbohidratosG: 20,
   grasasG: 5,
   alimentoId: `a-${nombre}`,
+  recetaId: null,
   porcionId: null,
   porcionNombre: null,
   cantidadPorciones: null,

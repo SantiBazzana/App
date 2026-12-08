@@ -123,7 +123,11 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 ### US-053 — Alimentos y recetas personalizados
 - [ ] Crear alimento con validación del 15 %.
 - [ ] Crear recetas con ingredientes y porciones.
-**Reglas**: RN-AL-03, RN-AL-04, RN-AL-05
+- [ ] Cargar el alimento por su porción (como en la etiqueta; 100 g por defecto) y ver cuánto da cada 100 g.
+- [ ] Ver, editar y dar de baja mis alimentos y recetas desde "Mis alimentos y recetas" (Nutrición), y crearlos también desde Agregar.
+- [ ] Registrar una receta en el diario por porciones, de a ½.
+- [ ] Si edito un alimento, mis recetas se recalculan; lo ya registrado en el diario no cambia.
+**Reglas**: RN-AL-03, RN-AL-04, RN-AL-05 · **Change**: C-24
 
 ## Épica 7: Nutrición — IA y compartir [F2]
 

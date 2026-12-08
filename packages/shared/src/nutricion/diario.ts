@@ -80,7 +80,7 @@ export type CantidadItem = { gramos: number } | { porcionGramos: number; cantida
  * a × b con los decimales que guarda la base, calculado con enteros: en coma flotante 1,5 × 33,3
  * da 49,9499… y no los 49,95 exactos de Postgres.
  */
-function productoExacto(a: number, decimalesA: number, b: number, decimalesB: number): number {
+export function productoExacto(a: number, decimalesA: number, b: number, decimalesB: number): number {
   const enteroA = Math.round(a * 10 ** decimalesA);
   const enteroB = Math.round(b * 10 ** decimalesB);
   return (enteroA * enteroB) / 10 ** (decimalesA + decimalesB);
