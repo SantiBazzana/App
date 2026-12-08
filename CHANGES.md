@@ -655,7 +655,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-NU-04 a RN-NU-07
 
 ### [C-24] `alimentos-recetas-personalizados`
-- **Estado**: `[ ]` implementado en la rama `change/c-24-alimentos-recetas-personalizados` (2026-12-07); falta el PR y archivar.
+- **Estado**: `[x]` hecho (2026-12-07, PR #45, archivado en `openspec/changes/archive/2026-12-07-c-24-alimentos-recetas-personalizados/`).
 - **Scope** (decisiones del usuario del 2026-12-07):
   - Crear alimento personalizado: obligatorios nombre, porción de referencia, kcal, P, C, G; opcionales marca, fibra, azúcares, sodio; advertencia (no bloqueante) si kcal difiere más del 15 % de las macros (US-053, RN-AL-03, RN-AL-04). Se carga por porción (100 g por defecto) y la base lo guarda cada 100 g; valores fuera de límite no se guardan.
   - Recetas: ingredientes con gramos, cantidad de porciones y totales por porción (RN-AL-05). Se usan en el diario por porciones, de a ½.
