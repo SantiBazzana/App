@@ -1,0 +1,112 @@
+# datos-del-titular Specification
+
+## Purpose
+
+Derechos del titular sobre sus datos en una cadena: exportarlos en un JSON descargable por un enlace de 15 minutos (el archivo se borra a las 24 h) y borrar su cuenta, con reingreso reciente y la palabra BORRAR verificados en el servidor. Se borra todo, sin anonimizar; la cuenta de acceso solo se elimina si no queda en otra cadena, y el personal de la cadena no puede usar este borrado (C-25).
+
+## Requirements
+
+### Requirement: Exportar mis datos de la cadena
+La app SHALL permitir, desde Perfil > Privacidad, pedir un archivo JSON con todos los datos del socio en la cadena de esa app: identidad y consentimientos, entrenamiento (con rutinas, récords y comentarios recibidos) y nutrición (con alimentos y recetas propios, también los dados de baja). MUST incluirlos aunque haya retirado un consentimiento, y MUST NO incluir datos de otras cadenas ni de otras personas.
+
+#### Scenario: Exportación completa
+- **GIVEN** una socia de "Cadena Norte" con entrenamientos, comidas, una receta propia y metas
+- **WHEN** pide exportar sus datos
+- **THEN** recibe un archivo con cada una de esas tablas y sus filas
+
+#### Scenario: Consentimiento de nutrición retirado
+- **GIVEN** una socia que retiró el consentimiento de nutrición
+- **WHEN** exporta sus datos
+- **THEN** el archivo incluye igual sus comidas registradas antes
+
+#### Scenario: Socia de dos cadenas
+- **GIVEN** una socia de "Cadena Norte" y "Cadena Sur"
+- **WHEN** exporta desde la app de "Cadena Norte"
+- **THEN** el archivo no contiene nada de "Cadena Sur"
+
+### Requirement: Entrega del archivo exportado
+El servidor SHALL guardar el archivo en un bucket privado y SHALL entregarlo con un enlace firmado que vence a los 15 minutos. Las fotos de entrenamiento SHALL figurar en el archivo con un enlace firmado con el mismo vencimiento. El archivo MUST borrarse del bucket a las 24 horas, como máximo una hora más tarde. Solo el titular MUST poder pedir la exportación de sus datos.
+
+#### Scenario: Enlace vencido
+- **WHEN** el socio abre el enlace 20 minutos después de pedirlo
+- **THEN** el enlace no funciona y puede pedir una exportación nueva
+
+#### Scenario: Limpieza
+- **GIVEN** un archivo exportado hace 25 horas
+- **WHEN** corre la limpieza programada
+- **THEN** el archivo ya no está en el bucket
+
+#### Scenario: Pedido sin sesión
+- **WHEN** alguien llama a la exportación sin una sesión válida
+- **THEN** el servidor la rechaza y no genera ningún archivo
+
+### Requirement: Datos sin sincronizar al exportar
+La app SHALL avisar antes de exportar o borrar cuando el teléfono tiene entrenamientos sin sincronizar, porque el servidor solo conoce lo sincronizado.
+
+#### Scenario: Entrenamiento pendiente
+- **GIVEN** un entrenamiento guardado en el teléfono que todavía no se subió
+- **WHEN** el socio abre "Exportar mis datos"
+- **THEN** ve el aviso de que ese entrenamiento no va a estar en el archivo hasta que se sincronice
+
+### Requirement: Borrar mi cuenta en la cadena
+La app SHALL permitir, desde Perfil > Privacidad, borrar la cuenta del socio en la cadena de esa app. Antes MUST explicar qué se borra y que no se puede deshacer, y MUST ofrecer exportar primero.
+
+#### Scenario: Antes de borrar
+- **WHEN** el socio toca "Borrar mi cuenta"
+- **THEN** ve qué se va a borrar, que no se puede deshacer y el botón para exportar primero
+
+### Requirement: Alcance del borrado
+El borrado MUST eliminar, en una sola operación, todos los datos del titular en esa cadena (con la membresía, el perfil de la cadena y los consentimientos) y sus fotos de entrenamiento de esa cadena. MUST NO conservar copias anonimizadas para métricas (PA-15). Los datos de otras cadenas y de otras personas MUST quedar intactos.
+
+#### Scenario: Borrado completo
+- **GIVEN** un socio de "Cadena Norte" con entrenamientos con foto, comidas y recetas propias
+- **WHEN** confirma el borrado
+- **THEN** no queda ninguna fila suya de "Cadena Norte" en la base ni ninguna foto suya de esos entrenamientos en el bucket
+
+#### Scenario: Otra cadena intacta
+- **GIVEN** un socio de "Cadena Norte" y "Cadena Sur"
+- **WHEN** borra su cuenta desde la app de "Cadena Norte"
+- **THEN** sigue pudiendo ingresar a la app de "Cadena Sur" con todos sus datos de ahí
+
+#### Scenario: Última cadena
+- **GIVEN** un socio que solo es miembro de "Cadena Norte"
+- **WHEN** borra su cuenta
+- **THEN** su usuario de Auth también se borra y el mismo email puede registrarse de nuevo como una persona nueva
+
+#### Scenario: Otros socios
+- **WHEN** un socio borra su cuenta
+- **THEN** los entrenamientos, comidas y rutinas de los demás socios de la cadena no cambian
+
+### Requirement: Confirmación fuerte para borrar
+El borrado MUST exigir que el socio haya ingresado de nuevo, con su método (email y contraseña, Google o Apple), dentro de los últimos 10 minutos, y que escriba "BORRAR". El servidor MUST verificar las dos cosas; no alcanza con que lo haga la app.
+
+#### Scenario: Ingreso viejo
+- **GIVEN** un socio que ingresó hace dos días
+- **WHEN** intenta borrar la cuenta
+- **THEN** la app le pide que vuelva a ingresar antes de continuar
+
+#### Scenario: Llamada directa sin confirmación
+- **WHEN** alguien llama al borrado con una sesión válida pero sin "BORRAR" o con un ingreso de hace más de 10 minutos
+- **THEN** el servidor lo rechaza y no borra nada
+
+### Requirement: Personal de la cadena
+El borrado MUST rechazarse si el titular tiene en esa cadena un rol distinto de socio (admin, Jefe de Administradores o entrenador) o es superadmin. La app SHALL explicarle que primero tienen que quitarle ese rol.
+
+#### Scenario: Entrenadora
+- **GIVEN** una socia que también es entrenadora en "Cadena Norte"
+- **WHEN** intenta borrar su cuenta
+- **THEN** ve que primero un administrador tiene que quitarle el rol, y no se borra nada
+
+### Requirement: Después del borrado
+Después de un borrado exitoso, la app SHALL cerrar la sesión, MUST borrar del teléfono los datos guardados de ese socio (incluidos los entrenamientos sin sincronizar) y SHALL volver a la bienvenida con un mensaje de confirmación.
+
+#### Scenario: Teléfono limpio
+- **WHEN** termina el borrado
+- **THEN** la app queda en la bienvenida y no quedan entrenamientos ni sesiones de ese socio en el teléfono
+
+### Requirement: Sin conexión
+Exportar y borrar SHALL necesitar conexión. Sin conexión, la app MUST avisarlo y no hacer nada.
+
+#### Scenario: Sin internet
+- **WHEN** el socio toca "Borrar mi cuenta" sin conexión
+- **THEN** ve que hace falta internet y no se borra nada
