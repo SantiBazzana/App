@@ -52,6 +52,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-secure-store",
       // C-15: base local de entrenamientos (SQLite).
       "expo-sqlite",
+      // C-19: compartir el CSV del historial con la hoja del sistema.
+      "expo-sharing",
       // C-05 (D4): Sign in with Apple nativo (iOS) y Google Sign-In nativo, solo si el cliente
       // tiene sus IDs. Requieren un development build (no funcionan en Expo Go).
       "expo-apple-authentication",

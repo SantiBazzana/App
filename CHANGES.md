@@ -572,10 +572,11 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 
 ### [C-19] `exportar-historial-csv`
 - **Estado**: `[ ]` pendiente
-- **Scope**:
-  - Exportación en CSV con una fila por serie (fecha, ejercicio, tipo de serie, kg, reps, duración, distancia, RPE/RIR) desde Perfil (US-044, RN-PR-05).
-  - Generación local en el dispositivo y compartir con la hoja nativa; unidades en kg/metros con respeto de la preferencia de presentación.
-  - Tests: cantidad de filas igual a series, codificación UTF-8 con acentos.
+- **Scope** (decisiones del usuario del 2026-12-08):
+  - Exportación en CSV con una fila por serie completada (calentamiento incluido; sin series borradas ni sin marcar), desde Perfil → "Exportar mi historial" (US-044, RN-PR-05). Columnas: fecha y hora local, entrenamiento, ejercicio, tipo de ejercicio, serie, tipo de serie, peso, repeticiones, duración (s), distancia (m), RPE y RIR.
+  - Peso en la unidad que eligió el socio ("Peso (lb)" convertido con dos decimales); distancia en metros y duración en segundos. Formato para planillas en español: UTF-8 con BOM, `;` y coma decimal.
+  - Necesita conexión: RPC `series_para_exportar` (security invoker) más lo del teléfono sin sincronizar, sin duplicar. El archivo `historial-AAAA-MM-DD.csv` se arma en el teléfono (`historialACsv` en `packages/shared`) y se comparte con `expo-sharing`.
+  - Tests: pgTAP `420_series_para_exportar`, Vitest del CSV y Jest de la mezcla y de la pantalla por escenario.
   - **Visual: SI** — requiere mockup aprobado antes de `apply` (flujo mínimo dentro de Perfil).
 - **Dependencias**: `C-14`, `C-04`
 - **Governance**: BAJO
