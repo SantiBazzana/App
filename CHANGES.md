@@ -571,7 +571,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/09_decisiones_y_supuestos.md` SU-08, SU-09
 
 ### [C-19] `exportar-historial-csv`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-08, PR #51, archivado en `openspec/changes/archive/2026-12-08-c-19-exportar-historial-csv/`).
 - **Scope** (decisiones del usuario del 2026-12-08):
   - Exportación en CSV con una fila por serie completada (calentamiento incluido; sin series borradas ni sin marcar), desde Perfil → "Exportar mi historial" (US-044, RN-PR-05). Columnas: fecha y hora local, entrenamiento, ejercicio, tipo de ejercicio, serie, tipo de serie, peso, repeticiones, duración (s), distancia (m), RPE y RIR.
   - Peso en la unidad que eligió el socio ("Peso (lb)" convertido con dos decimales); distancia en metros y duración en segundos. Formato para planillas en español: UTF-8 con BOM, `;` y coma decimal.
