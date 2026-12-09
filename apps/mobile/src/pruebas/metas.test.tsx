@@ -204,6 +204,17 @@ describe("Requirement: Cuestionario inicial", () => {
   });
 });
 
+describe("Requirement: Aviso de salud visible (C-26)", () => {
+  it("el paso 1 de los objetivos muestra el aviso, y los pasos siguientes no", async () => {
+    await abrir("/nutricion/objetivos");
+    expect(await screen.findByText(/no reemplaza la consulta con un médico/)).toBeTruthy();
+    await tipear("campo-peso", "60");
+    await fireEvent.press(screen.getByTestId("siguiente"));
+    expect(screen.getByText("¿Cuánto te movés?")).toBeTruthy();
+    expect(screen.queryByText(/no reemplaza la consulta con un médico/)).toBeNull();
+  });
+});
+
 describe("Requirement: Resultado editable", () => {
   it("al editar avisa si los macros no suman la meta, deja guardar y queda como manual", async () => {
     mockDatos.metas = [meta("todos", 2000, { proteinasG: 120, carbohidratosG: 250, grasasG: 56 })];

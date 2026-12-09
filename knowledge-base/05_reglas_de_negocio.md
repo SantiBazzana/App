@@ -141,7 +141,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-PV-03**: Las fotos están en buckets privados y se sirven solo con URLs firmadas de vida corta.
 - **RN-PV-04**: El socio puede exportar todos sus datos y borrar su cuenta desde la app.
 - **RN-PV-05**: Los permisos se controlan en el backend (RLS y Edge Functions), no solo en la interfaz.
-- **RN-PV-06**: Hay un aviso visible de que la app no reemplaza la consulta con un profesional de la salud.
+- **RN-PV-06**: Hay un aviso visible de que la app no reemplaza la consulta con un profesional de la salud. Se muestra en "Antes de empezar", en el paso 1 de los objetivos de Nutrición y en Perfil → Privacidad (C-26).
 
 ## Dominio: Excepciones globales
 - **RN-GL-01**: Toda la interfaz está en español rioplatense, con unidades métricas por defecto.

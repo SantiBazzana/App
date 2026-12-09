@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react-native";
 import { Text } from "react-native";
 import type { BaseLocal } from "@/offline/base/base-local";
@@ -103,6 +103,22 @@ describe("Proveedor de la capa offline", () => {
       screen.getByTestId("empezar").props.onPress();
     });
     await waitFor(() => expect(screen.getByTestId("en-curso")).toHaveTextContent("Piernas"));
+  });
+
+  // C-26: las consultas leen la base del teléfono, no la red. Si TanStack Query cree que no hay
+  // conexión (el navegador sin red, o NetInfo conectado a onlineManager), igual tienen que refrescarse.
+  it("con TanStack Query sin conexión la sesión en curso igual se actualiza", async () => {
+    onlineManager.setOnline(false);
+    try {
+      await montar(false);
+      await waitFor(() => expect(screen.getByTestId("activa")).toHaveTextContent("sí"));
+      await act(async () => {
+        screen.getByTestId("empezar").props.onPress();
+      });
+      await waitFor(() => expect(screen.getByTestId("en-curso")).toHaveTextContent("Piernas"));
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it("al cerrar sesión se detiene", async () => {

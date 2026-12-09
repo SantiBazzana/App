@@ -1,0 +1,113 @@
+-- C-26 (D1): datos de la matriz de acceso. Lo incluyen 440_matriz_acceso y la exploración.
+-- {g} = Cadena Norte, {u} = socio.centro (entrenamientos), {v} = socio.norte (nutrición, creada acá).
+
+\set norte '''b0000000-0000-4000-8000-000000000001'''
+\set sur   '''b0000000-0000-4000-8000-000000000002'''
+\set unica '''c0000000-0000-4000-8000-000000000003'''
+
+-- -----------------------------------------------------------------------------
+-- Personal de Sur (el seed solo tiene socio y jefe en Sur) y datos que el seed no trae en Norte
+-- -----------------------------------------------------------------------------
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                        raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', 'f4400000-0000-4000-8000-000000000001', 'authenticated',
+        'authenticated', 'admin.sur@ejemplo.test', '', now(), '{}', '{"nombre":"Admin","apellido":"Sur"}', now(), now()),
+       ('00000000-0000-0000-0000-000000000000', 'f4400000-0000-4000-8000-000000000002', 'authenticated',
+        'authenticated', 'entrenador.sur@ejemplo.test', '', now(), '{}', '{"nombre":"Entrenador","apellido":"Sur"}', now(), now());
+insert into public.membresia (id, usuario_id, gimnasio_id, rol)
+values ('f4400000-0000-4000-8000-000000000011', 'f4400000-0000-4000-8000-000000000001', :sur, 'admin_sede'),
+       ('f4400000-0000-4000-8000-000000000012', 'f4400000-0000-4000-8000-000000000002', :sur, 'entrenador');
+insert into public.membresia_sede (membresia_id, sede_id, origen)
+values ('f4400000-0000-4000-8000-000000000011', :unica, 'asignada'),
+       ('f4400000-0000-4000-8000-000000000012', :unica, 'asignada');
+
+select tests.id('socio.centro@ejemplo.test') as centro \gset
+select tests.id('socio.norte@ejemplo.test') as snorte \gset
+
+-- socio.centro comparte con su entrenador (para que "el entrenador ve" sea una prueba real).
+insert into public.consentimiento (usuario_id, gimnasio_id, tipo, version_texto)
+values (:'centro', :norte, 'terminos', 'v-test'), (:'centro', :norte, 'privacidad', 'v-test'),
+       (:'centro', :norte, 'compartir_entrenador', 'v-test')
+on conflict do nothing;
+-- socio.norte usa el registro nutricional (sin ese consentimiento ni el titular ve sus comidas).
+insert into public.consentimiento (usuario_id, gimnasio_id, tipo, version_texto)
+values (:'snorte', :norte, 'terminos', 'v-test'), (:'snorte', :norte, 'privacidad', 'v-test'),
+       (:'snorte', :norte, 'registro_nutricional', 'v-test')
+on conflict do nothing;
+
+insert into public.receta (id, usuario_id, gimnasio_id, nombre, porciones)
+values ('f4400000-0000-4000-8000-000000000101', :'snorte', :norte, 'Licuado de prueba', 2);
+insert into public.ingrediente_receta (receta_id, alimento_id, gramos)
+select 'f4400000-0000-4000-8000-000000000101', id, 100 from public.alimento where ambito = 'global' limit 1;
+insert into public.registro_agua (usuario_id, gimnasio_id, fecha_local, ml) values (:'snorte', :norte, current_date, 500);
+insert into public.comentario (entrenamiento_id, autor_id, texto)
+values ('f6000000-0000-4000-8000-000000000001', tests.id('entrenador.centro@ejemplo.test'), 'Buen trabajo');
+insert into public.lote_alta (gimnasio_id, nombre_archivo, invitadas, salteadas, creado_por)
+values (:norte, 'socios.csv', 1, 0, tests.id('superadmin@ejemplo.test'));
+insert into public.accion_plataforma (actor_id, accion, gimnasio_id)
+values (tests.id('superadmin@ejemplo.test'), 'crear_sede', :norte);
+insert into public.intento_canje (usuario_id, exitoso) values (:'centro', false);
+insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_100g, proteinas_100g, carbohidratos_100g, grasas_100g, fuente)
+values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
+insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
+
+-- Nutrición de socio.norte: el seed no la trae (una base recién reseteada no tiene diario).
+insert into public.meta_nutricional (usuario_id, gimnasio_id, vigente_desde, kcal, proteinas_g, carbohidratos_g, grasas_g, objetivo)
+values (:'snorte', :norte, current_date, 2000, 130, 220, 65, 'mantener');
+insert into public.registro_comida (id, usuario_id, gimnasio_id, fecha_local, momento)
+values ('f4400000-0000-4000-8000-000000000301', :'snorte', :norte, current_date, 'merienda');
+insert into public.item_registro_comida (registro_id, alimento_id, gramos, nombre, kcal)
+values ('f4400000-0000-4000-8000-000000000301', 'f4400000-0000-4000-8000-000000000201', 60, 'Budín de prueba', 228);
+insert into public.comida_guardada (usuario_id, gimnasio_id, nombre, items)
+values (:'snorte', :norte, 'Merienda de prueba', '[{"alimentoId": "f4400000-0000-4000-8000-000000000201", "gramos": 60}]');
+insert into public.favorito_nutricion (usuario_id, gimnasio_id, alimento_id)
+values (:'snorte', :norte, 'f4400000-0000-4000-8000-000000000201');
+
+-- -----------------------------------------------------------------------------
+-- La matriz
+-- -----------------------------------------------------------------------------
+insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
+  ('accion_plataforma', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('alimento', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('asignacion_rutina', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{entrenador,admin_sede,jefe_admin}', '{entrenador}'),
+  ('carpeta_rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('comentario', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
+     'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{entrenador}'),
+  ('comida_guardada', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('consentimiento', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
+  ('ejercicio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador}', '{}'),
+  ('ejercicio_de_entrenamiento', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
+     'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{}'),
+  ('ejercicio_de_rutina', 'rutina_id in (select id from public.rutina where gimnasio_id = {g})',
+     'rutina_id in (select id from public.rutina where usuario_id = {u})', false, '{}', '{}'),
+  ('entrenamiento', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador}', '{}'),
+  ('favorito_nutricion', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('gimnasio', 'id = {g}', null, false, '{}', '{}'),
+  ('ingrediente_receta', 'receta_id in (select id from public.receta where gimnasio_id = {g})',
+     'receta_id in (select id from public.receta where usuario_id = {v})', false, '{}', '{}'),
+  ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',
+     'registro_id in (select id from public.registro_comida where usuario_id = {v})', false, '{}', '{}'),
+  ('lote_alta', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('maquina', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('maquina_ejercicio', 'maquina_id in (select id from public.maquina where gimnasio_id = {g})', null, false, '{}', '{}'),
+  ('membresia', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador,admin_sede,jefe_admin,superadmin}', '{}'),
+  ('membresia_sede', 'membresia_id in (select id from public.membresia where gimnasio_id = {g})',
+     'membresia_id in (select id from public.membresia where usuario_id = {u})', false, '{entrenador,admin_sede,jefe_admin,superadmin}', '{}'),
+  ('meta_nutricional', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('perfil', 'id = {u}', 'id = {u}', false, '{superadmin}', '{}'),
+  ('perfil_cadena', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
+  ('plan', 'id in (select plan_id from public.gimnasio where id = {g})', null, true, '{}', '{}'),
+  ('porcion_alimento', 'alimento_id in (select id from public.alimento where gimnasio_id = {g})',
+     'alimento_id in (select id from public.alimento where usuario_id = {v})', false, '{}', '{}'),
+  ('receta', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('record_personal', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('registro_agua', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('registro_comida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('sede', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('serie_registrada', 'ejercicio_entrenamiento_id in (select d.id from public.ejercicio_de_entrenamiento d join public.entrenamiento e on e.id = d.entrenamiento_id where e.gimnasio_id = {g})',
+     'ejercicio_entrenamiento_id in (select d.id from public.ejercicio_de_entrenamiento d join public.entrenamiento e on e.id = d.entrenamiento_id where e.usuario_id = {u})', false, '{entrenador}', '{}');
+
+select tests.calcular_objetivos(:norte, :'centro', :'snorte');

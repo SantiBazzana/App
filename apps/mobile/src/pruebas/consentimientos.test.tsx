@@ -212,6 +212,16 @@ describe("Requirement: Retiro en cualquier momento", () => {
   });
 });
 
+describe("Requirement: Aviso de salud visible (C-26)", () => {
+  it("Privacidad muestra el aviso de salud, debajo de los documentos", async () => {
+    mockEstado.vigentes = legalAlDia();
+    await abrir();
+    await irA("Perfil");
+    await fireEvent.press(await screen.findByTestId("ir-privacidad"));
+    expect(await screen.findByText(/no reemplaza la consulta con un médico/)).toBeTruthy();
+  });
+});
+
 describe("Requirement: Nutrición con consentimiento", () => {
   it("Sin consentimiento: ve que tiene que activarlo y lo activa ahí mismo", async () => {
     mockEstado.vigentes = legalAlDia();

@@ -35,6 +35,8 @@ export function useHistorialParaExportar(): HistorialParaExportar {
   const locales = useQuery({
     queryKey: [CLAVE_OFFLINE, o?.ctx.usuarioId ?? null, o?.ctx.gimnasioId ?? null, "exportar-historial", catalogo.dataUpdatedAt],
     queryFn: () => o!.ctx.base.transaccion((tx) => seriesLocalesParaExportar(tx, o!.ctx, nombres)),
+    // C-26: lee la base del teléfono; no depende de la red.
+    networkMode: "always",
     enabled: !!o && !catalogo.isPending,
   });
   const servidor = useQuery({

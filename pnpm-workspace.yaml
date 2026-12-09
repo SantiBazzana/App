@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # C-26: pruebas de humo de punta a punta (Playwright).
+  - "e2e"
 
 # Default de Expo con pnpm (design.md D2). Desde SDK 54 se puede quitar para usar instalaciones aisladas.
 nodeLinker: hoisted
@@ -10,3 +12,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   "@parcel/watcher": false
+  # C-26: el binario de Sentry solo hace falta para subir sourcemaps en EAS/Vercel (ver docs/lanzamiento).
+  "@sentry/cli": false

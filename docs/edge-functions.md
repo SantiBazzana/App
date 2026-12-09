@@ -9,13 +9,14 @@ Guía corta de las Edge Functions de Supabase y de la tarea `pg_cron` que las us
 | `exportar-mis-datos` | La app, con la sesión del socio | Arma el JSON con todo lo del socio en una cadena, lo guarda en el bucket privado `exportaciones` y devuelve un enlace firmado de 15 minutos. Una cada 5 minutos. |
 | `borrar-mi-cuenta` | La app, con la sesión del socio | Verifica el reingreso (10 minutos) y "BORRAR", borra fotos, datos de la cadena y, si era la última cadena, el usuario de Auth. |
 | `limpiar-exportaciones` | `pg_cron` cada hora, vía `pg_net` | Borra del bucket los archivos de más de 24 horas. Sin la clave de Vault, rechaza la llamada. |
+| `limpiar-media-huerfana` | `pg_cron` todos los días a las 4 (UTC), vía `pg_net` (C-26) | Borra de `ejercicios-media` las fotos de más de 24 horas que ningún ejercicio usa (subidas y nunca guardadas, o de ejercicios borrados). La lista la arma `public.media_ejercicio_huerfana`. Misma clave de Vault que la anterior. |
 
 Estructura:
 
 - `supabase/functions/<nombre>/index.ts`: cada función, en Deno, con su `deno.json` (mapa de `zod` y `@supabase/supabase-js`).
 - `supabase/functions/_compartido/`: cliente de servicio, usuario del pedido, respuestas con CORS y enlaces públicos.
 - Los contratos de entrada y salida viven en `@app/shared` (`packages/shared/src/datos-titular/esquemas.ts`). Ese archivo lo importan la app y las funciones, así que solo puede depender de `zod`.
-- `supabase/config.toml` desactiva `verify_jwt` en las tres funciones. Las de la app validan el JWT ellas mismas con `auth.getUser`, para responder siempre con el contrato de errores. La limpieza no usa JWT.
+- `supabase/config.toml` desactiva `verify_jwt` en las cuatro funciones. Las de la app validan el JWT ellas mismas con `auth.getUser`, para responder siempre con el contrato de errores. La limpieza no usa JWT.
 
 La service role key solo existe en las funciones (Supabase la inyecta como `SUPABASE_SERVICE_ROLE_KEY`). Nunca va en la app ni en el panel (regla dura 2).
 
@@ -39,7 +40,9 @@ Los tests (`supabase/functions/_tests/`) llaman a las funciones por HTTP contra 
 
 No hace falta instalar Deno: el runtime corre en Docker. Los enlaces firmados salen con el origen del pedido cuando `SUPABASE_URL` es la interna de Docker (`http://kong:8000`), así el teléfono puede abrirlos.
 
-## Tarea programada de limpieza
+## Tareas programadas de limpieza
+
+C-26 sumó `limpiar-media-huerfana` con el mismo patrón: migración `20261223120000_limpieza_media_huerfana.sql`, función `privado.pedir_limpieza_media()` y los mismos dos secretos de Vault. Lo que sigue vale para las dos.
 
 La migración `20261219120000_datos_del_titular.sql` instala `pg_cron` y `pg_net` y agenda `limpiar-exportaciones` cada hora (`0 * * * *`). La tarea llama a `privado.pedir_limpieza_exportaciones()`, que lee dos secretos de Vault:
 
@@ -58,7 +61,7 @@ Sin esos secretos la tarea no hace nada; así queda en local y en los tests. La 
    select vault.create_secret('<clave larga y aleatoria>', 'clave_limpieza');
    ```
 
-3. Comprobá en `cron.job_run_details` que la tarea corre cada hora, y en los logs de la función que responde `200`.
+3. Comprobá en `cron.job_run_details` que las tareas corren (`limpiar-exportaciones` cada hora, `limpiar-media-huerfana` una vez por día), y en los logs de cada función que responde `200`.
 
 Para cambiar la clave, actualizá el secreto con `vault.update_secret`. No hay que tocar la función.
 

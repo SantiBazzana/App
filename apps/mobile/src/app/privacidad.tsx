@@ -111,6 +111,8 @@ export default function Privacidad() {
         />
       </Lista>
       <Texto tamanio="xs" tono="muted">{t("privacidad.soloEnCadena", { gimnasio: nombre })}</Texto>
+      {/* RN-PV-06 (C-26): el aviso de salud, siempre a mano después de aceptar. */}
+      <Aviso texto={t("legal.avisoSalud")} testID="aviso-salud" />
 
       {/* C-25: exportar y borrar, solo de esta cadena. */}
       <EtiquetaSeccion>{t("datosTitular.seccion")}</EtiquetaSeccion>

@@ -13,7 +13,12 @@ export default tseslint.config(
       "**/.expo/**",
       "**/.turbo/**",
       "**/web-build/**",
+      // C-26: web exportada y reportes de las pruebas de punta a punta.
+      "e2e/.app-web/**",
+      "e2e/test-results/**",
+      "e2e/playwright-report/**",
       "**/*.d.ts",
+      "**/*.d.mts",
       "**/database.types.ts",
       "design-system/**",
       "supabase/functions/**",

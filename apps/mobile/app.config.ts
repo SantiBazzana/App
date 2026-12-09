@@ -40,7 +40,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       favicon: "./assets/images/favicon.png",
     },
     plugins: [
-      "expo-router",
+      // C-26: en la web las pantallas se bajarían por partes a medida que se abren; sin conexión la
+      // siguiente pantalla no carga. Un solo paquete, como en el teléfono, para la demo y el E2E offline.
+      ["expo-router", { asyncRoutes: { web: false } }],
       [
         "expo-splash-screen",
         {
@@ -77,6 +79,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               { iosUrlScheme: `com.googleusercontent.apps.${cliente.google.iosClientId.replace(".apps.googleusercontent.com", "")}` },
             ] as [string, Record<string, string>],
           ]
+        : []),
+      // C-26 (D5): sourcemaps de Sentry, solo en los builds de EAS que tienen la organización cargada.
+      ...(process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+        ? [["@sentry/react-native/expo", { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }] as [
+            string,
+            Record<string, string>,
+          ]]
         : []),
     ],
     experiments: {

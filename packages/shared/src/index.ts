@@ -313,3 +313,12 @@ export * from "./ejercicios/biblioteca";
 
 // Exportar el historial en CSV (C-19)
 export * from "./historial/csv";
+
+// Observabilidad (C-26): lista blanca de lo que se manda a Sentry.
+export {
+  filtrarEvento,
+  filtrarMigaja,
+  type EventoObservable,
+  type MigajaObservable,
+} from "./observabilidad/privacidad";
+export { opcionesObservabilidad } from "./observabilidad/opciones";

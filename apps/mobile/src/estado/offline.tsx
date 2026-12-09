@@ -102,12 +102,15 @@ export function OfflineProvider({
 /** La capa offline del socio y la cadena activos, o null (sin sesión, sin cadena o sin proveedor). */
 export const useOffline = () => useContext(ContextoOffline);
 
+// C-26: las consultas de esta capa leen la base del teléfono, nunca la red: `networkMode: "always"`
+// para que TanStack Query no las pause cuando cree que no hay conexión (navegador sin red).
 const clave = (ctx: Contexto | undefined, ...resto: readonly unknown[]) =>
   [CLAVE_OFFLINE, ctx?.usuarioId ?? null, ctx?.gimnasioId ?? null, ...resto] as const;
 
 export function useSesionEnCurso() {
   const o = useOffline();
   return useQuery({
+    networkMode: "always",
     queryKey: clave(o?.ctx, "en-curso"),
     queryFn: () => sesionLocal.sesionEnCurso(o!.ctx),
     enabled: !!o,
@@ -117,6 +120,7 @@ export function useSesionEnCurso() {
 export function useEntrenamientoLocal(id: string | null) {
   const o = useOffline();
   return useQuery({
+    networkMode: "always",
     queryKey: clave(o?.ctx, "entrenamiento", id),
     queryFn: () => sesionLocal.leerEntrenamiento(o!.ctx, id!),
     enabled: !!o && !!id,
@@ -126,6 +130,7 @@ export function useEntrenamientoLocal(id: string | null) {
 export function useEstadoSincronizacion() {
   const o = useOffline();
   return useQuery({
+    networkMode: "always",
     queryKey: clave(o?.ctx, "estado"),
     queryFn: () => estadoSincronizacion(o!.ctx),
     enabled: !!o,
@@ -135,6 +140,7 @@ export function useEstadoSincronizacion() {
 export function useAnterior(ejercicioId: string) {
   const o = useOffline();
   return useQuery({
+    networkMode: "always",
     queryKey: clave(o?.ctx, "anterior", ejercicioId),
     queryFn: () => o!.ctx.base.transaccion((tx) => anteriorDe(tx, o!.ctx, ejercicioId)),
     enabled: !!o,
@@ -144,6 +150,7 @@ export function useAnterior(ejercicioId: string) {
 export function useCatalogoSinConexion() {
   const o = useOffline();
   return useQuery({
+    networkMode: "always",
     queryKey: clave(o?.ctx, "catalogo"),
     queryFn: async () => ({ rutinas: await rutinasSinConexion(o!.ctx), ejercicios: await ejerciciosSinConexion(o!.ctx) }),
     enabled: !!o,

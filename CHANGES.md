@@ -690,7 +690,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-04, PA-15
 
 ### [C-26] `hardening-release-mvp`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-09, archivado en `openspec/changes/archive/2026-12-09-c-26-hardening-release-mvp/`). Matriz pgTAP de acceso y de Storage, limpieza de fotos huérfanas, Sentry apagado sin DSN, e2e con Playwright en CI, `eas.json`, `deploy.yml` y runbooks en `docs/lanzamiento/`. Lo que necesita cuentas (Supabase Cloud, Vercel, Sentry, tiendas) y la firma del checklist pasa a C-49.
 - **Scope**:
   - Matriz completa de pruebas pgTAP de RLS (cada tabla por cada rol y entre gimnasios), pruebas de humo e2e (alta por invitación, sesión offline, comida manual, export, borrado).
   - Builds EAS (iOS y Android), configuración de tiendas, Sentry/observabilidad y pipelines de despliegue de Supabase y web; entornos staging y producción con secretos solo en Supabase/Vercel.
@@ -1062,6 +1062,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Regresión completa (pgTAP de RLS de todas las tablas nuevas de F2 a F4, e2e de las rutas críticas) y verificación visual contra todos los mockups aprobados.
   - Carga de contenido de producción: biblioteca de ejercicios y plantillas generales con `pnpm tools:importar-ejercicios cargar` (C-10; sin imágenes, PA-04), con las instrucciones revisadas antes por un entrenador; base de alimentos con licencia confirmada (PA-16), monitoreo, alertas, backups y plan de restauración de Supabase.
   - Publicación en tiendas **por cliente** (DD-13): cuenta de empresa de cada gimnasio en Apple y Google (D-U-N-S), perfiles de EAS Build/Submit por cliente y canales de EAS Update por cliente; dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
+  - Recibe de C-26 (2026-12-09): crear Supabase Cloud staging y producción, Vercel, environments de GitHub y Sentry siguiendo `docs/lanzamiento/entornos.md`; primer despliegue con `deploy.yml` y build `preview`; firmar `docs/lanzamiento/checklist.md`. Decisiones abiertas en `docs/lanzamiento/revision-seguridad.md`: PA-10, lectura de perfiles del superadmin, override de `cross-spawn` y `Content-Security-Policy` del panel. Agregar a `.env.example` las variables de Sentry y de entorno.
 - **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-47`, `C-48`
 - **Governance**: ALTO
 - **Leer antes**:
