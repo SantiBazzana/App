@@ -164,6 +164,7 @@ export function MomentoDelDia({
   subtotal,
   onAgregar,
   onItem,
+  onMas,
   agregarDeshabilitado,
 }: {
   momento: MomentoComida;
@@ -171,6 +172,8 @@ export function MomentoDelDia({
   subtotal: ValoresItem;
   onAgregar: () => void;
   onItem: (item: ItemDiario) => void;
+  /** "⋯" con copiar y guardar como comida (C-53); solo en momentos con ítems. */
+  onMas?: () => void;
   agregarDeshabilitado: boolean;
 }) {
   const { tokens } = useApariencia();
@@ -182,9 +185,16 @@ export function MomentoDelDia({
     >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space2, paddingHorizontal: tokens.space4, paddingTop: tokens.space3, paddingBottom: items.length ? tokens.space3 : 0 }}>
         <Texto peso="bold" accessibilityRole="header">{nombre}</Texto>
-        <Texto tamanio="sm" tono="muted" testID={`subtotal-${momento}`}>
-          {items.length ? t("diario.kcalMomento", { kcal: formatoKcal(subtotal.kcal) }) : t("diario.vacio")}
-        </Texto>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space1 }}>
+          <Texto tamanio="sm" tono="muted" testID={`subtotal-${momento}`}>
+            {items.length ? t("diario.kcalMomento", { kcal: formatoKcal(subtotal.kcal) }) : t("diario.vacio")}
+          </Texto>
+          {items.length && onMas ? (
+            <View style={{ marginVertical: -tokens.space2, marginRight: -tokens.space2 }}>
+              <BotonIcono icono="dots-horizontal" etiqueta={t("copiar.masAcciones", { momento: nombre })} onPress={onMas} testID={`mas-${momento}`} />
+            </View>
+          ) : null}
+        </View>
       </View>
       {items.map((i) => (
         <FilaItem key={i.id} item={i} onPress={() => onItem(i)} />

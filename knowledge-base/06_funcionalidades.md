@@ -114,12 +114,12 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 - [ ] Kcal consumidas y restantes, barras de P/C/G.
 - [ ] Comidas del día editables.
 - [ ] Carga manual por búsqueda y carga rápida de calorías.
-- [ ] Recientes, favoritos, comidas guardadas, copiar comida o día.
+- [x] Recientes, favoritos, comidas guardadas, copiar comida o día (C-23 y C-53).
 - [ ] Registro de agua opcional.
 **Reglas**: RN-NU-04 a RN-NU-07
 
 ### US-052 — Historial nutricional
-- [ ] Vista diaria, semanal y mensual; promedio semanal de calorías y macros.
+- [x] Vista diaria, semanal y mensual; promedio semanal de calorías y macros (C-53: el promedio cuenta solo los días con registro y cada día se compara con su meta de entreno o descanso).
 
 ### US-053 — Alimentos y recetas personalizados
 - [ ] Crear alimento con validación del 15 %.

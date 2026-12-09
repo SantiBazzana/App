@@ -43,7 +43,8 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.registro_agua where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.alimento where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.receta where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.comida_guardada where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.comida_guardada where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.favorito_nutricion where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -70,6 +71,7 @@ insert into public.registro_agua (usuario_id, gimnasio_id, fecha_local, ml) valu
 insert into public.meta_nutricional (usuario_id, gimnasio_id, vigente_desde, kcal, proteinas_g, carbohidratos_g, grasas_g, objetivo)
 values (:'centro', :norte, current_date, 2200, 150, 250, 70, 'mantener');
 insert into public.comida_guardada (usuario_id, gimnasio_id, nombre, items) values (:'centro', :norte, 'Desayuno de siempre', jsonb_build_array(jsonb_build_object('alimentoId', :arroz, 'gramos', 100)));
+insert into public.favorito_nutricion (usuario_id, gimnasio_id, alimento_id) values (:'centro', :norte, :arroz);
 insert into public.carpeta_rutina (usuario_id, gimnasio_id, nombre) values (:'centro', :norte, 'Mis rutinas');
 insert into public.ejercicio (ambito, usuario_id, gimnasio_id, nombre, equipamiento, musculo_primario, tipo)
 values ('personal', :'centro', :norte, 'Curl en casa', 'mancuerna', 'biceps', 'peso_reps');
@@ -127,7 +129,7 @@ select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
   array['alimentos', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
-        'consentimientos', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos',
+        'consentimientos', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion',
         'ingredientes_receta', 'items_comida', 'membresias', 'metas_nutricionales', 'perfil_cadena',
         'porciones_alimento', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
   'una clave por tabla del titular');
@@ -206,7 +208,7 @@ select is(
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
   array['alimento', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento',
-        'ejercicio', 'entrenamiento', 'intento_canje', 'membresia', 'meta_nutricional', 'perfil_cadena', 'receta',
+        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'membresia', 'meta_nutricional', 'perfil_cadena', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 

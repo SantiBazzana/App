@@ -125,6 +125,19 @@ export {
   type ValoresDePorcion,
   type ValoresPor100gCompletos,
 } from "./nutricion/alimentos-propios";
+export {
+  mesDe,
+  periodoAnterior,
+  periodoSiguiente,
+  resumenHistorialNutricion,
+  semanaDe,
+  sumarDias,
+  type DiaNutricion,
+  type FilaHistorialNutricion,
+  type PeriodoHistorial,
+  type PromedioHistorialNutricion,
+  type ResumenHistorialNutricion,
+} from "./nutricion/historial";
 
 // Validación
 export { camposConError } from "./validacion/errores";

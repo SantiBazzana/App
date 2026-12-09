@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { Aviso, CampoTexto, SelectorSegmentado } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, PantallaEjercicios } from "@/componentes/Ejercicios";
+import { EstrellaFavorito } from "@/componentes/nutricion/Favorito";
 import { ConPie } from "@/componentes/nutricion/Piezas";
 import { Texto } from "@/componentes/Texto";
 import { useAgregar, useAlimento, useBorrarItem, useDia, useEditarItem } from "@/estado/diario";
@@ -282,7 +283,7 @@ export default function DetalleAlimento() {
   const alimentoId = item ? item.alimentoId : (params.alimentoId ?? null);
   const alimento = useAlimento(alimentoId);
 
-  const barra = <BarraNavegacion respaldo="/nutricion" />;
+  const barra = <BarraNavegacion respaldo="/nutricion" derecha={<EstrellaFavorito referencia={alimentoId ? { alimentoId } : null} />} />;
   const cargando = (params.itemId && dia.isPending) || (alimentoId !== null && alimento.isPending);
 
   let contenido;

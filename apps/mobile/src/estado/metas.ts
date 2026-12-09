@@ -40,14 +40,27 @@ export function usePerfilParaMetas() {
 }
 
 /** Día de entreno (D7): con lo que hay en el teléfono, que incluye lo pendiente de sincronizar. */
-export function useHuboEntrenoHoy(hoy: FechaISO): boolean {
+function useEntrenamientosLocales() {
   const o = useOffline();
-  const locales = useQuery({
+  return useQuery({
     queryKey: [CLAVE_OFFLINE, o?.ctx.usuarioId ?? null, o?.ctx.gimnasioId ?? null, "progreso"],
     queryFn: () => o!.ctx.base.transaccion((tx) => entrenamientosLocales(tx, o!.ctx)),
     enabled: !!o,
   });
+}
+
+export function useHuboEntrenoHoy(hoy: FechaISO): boolean {
+  const locales = useEntrenamientosLocales();
   return huboEntrenoEl(locales.data?.entrenamientos ?? [], hoy);
+}
+
+/** Días de entreno de una lista de fechas (historial nutricional, C-53 D5), con el mismo criterio. */
+export function useDiasConEntreno(fechas: readonly FechaISO[]): FechaISO[] {
+  const locales = useEntrenamientosLocales();
+  return useMemo(() => {
+    const entrenamientos = locales.data?.entrenamientos ?? [];
+    return fechas.filter((f) => huboEntrenoEl(entrenamientos, f));
+  }, [locales.data, fechas]);
 }
 
 export interface MetasDeHoy {
