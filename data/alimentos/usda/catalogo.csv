@@ -327,7 +327,7 @@ fdc_id,nombre,categoria,sinonimos,porciones
 172183,Clara de huevo cruda,huevos,clara|claras|albúmina|clara de huevo,unidad:33|taza:243
 172191,Huevo de codorniz,huevos,huevos de codorniz|codorniz huevo,unidad:9
 173424,Huevo duro,huevos,huevo hervido|huevo cocido|huevo sancochado,unidad:50|taza:136
-171287,Huevo entero crudo,huevos,huevo|huevo fresco|huevo de gallina|huevo crudo,unidad:50|unidad chica:44|unidad grande:56
+171287,Huevo,huevos,huevo entero|huevo crudo|huevo fresco|huevo de gallina|huevo en sartén sin aceite|huevo a la plancha sin aceite|huevo sin aceite,unidad:50|unidad chica:44|unidad grande:56
 172188,Huevo entero en polvo,huevos,huevo deshidratado|huevo en polvo,cucharada:5|taza:85
 173423,Huevo frito,huevos,huevo a la plancha|huevo frito en sartén|huevo estrellado,unidad:46
 172186,Huevo poché,huevos,huevo escalfado|huevo pochado|huevo poche,unidad:50
