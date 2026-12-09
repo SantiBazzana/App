@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-26 · Aviso de salud</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+  .nuevo { outline: 2px dashed var(--brand-accent); outline-offset: 4px; border-radius: var(--radius-md); }
+
+  .phone { width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .back { width: var(--touch-min); height: var(--touch-min); display: grid; place-items: center; border: 0; background: none; color: var(--brand-accent-text); }
+  .navbar .sp { width: var(--touch-min); }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .foot { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); flex: none; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: var(--touch-primary); width: 100%; border-radius: var(--radius-md);
+         border: 0; font-weight: 600; font-size: var(--text-lg); background: var(--brand-accent); color: var(--brand-on-accent); }
+
+  .steps { display: flex; gap: var(--space-1); }
+  .steps i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .steps i.on { background: var(--brand-accent); }
+  .stepl { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+  .h { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+
+  /* Igual que el componente Aviso (tono info) de la app */
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+           background: var(--color-info-soft); border-left: 3px solid var(--color-info); font-size: var(--text-sm); }
+  .aviso svg { color: var(--color-info); margin-top: 1px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field .lab { font-size: var(--text-sm); font-weight: 600; }
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .seg button { flex: 1; min-height: 40px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+  .input { display: flex; align-items: center; min-height: var(--touch-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+           background: var(--color-surface); padding: 0 var(--space-4); gap: var(--space-2); font-size: var(--text-lg); font-weight: 600; }
+  .input .u { margin-left: auto; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+  .sec { font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: var(--space-2) 0 calc(var(--space-2) * -1); }
+  .lista { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+  .fila { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); }
+  .fila + .fila { border-top: 1px solid var(--color-border); }
+  .fila .grow { flex: 1; min-width: 0; font-weight: 600; font-size: var(--text-sm); }
+  .fila .grow small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .fila .chev { color: var(--color-text-subtle); }
+  .toggle { width: 48px; height: 28px; border-radius: var(--radius-full); background: var(--brand-accent); position: relative; flex: none; border: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 23px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-on-accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <h1>C-26 · Aviso de salud (RN-PV-06)</h1>
+    <p class="meta">Hoy el aviso se ve solo en "Antes de empezar". Se suma en dos lugares más, con el mismo texto (<code>legal.avisoSalud</code>) y el mismo componente <code>Aviso</code> en tono informativo. Lo nuevo está marcado con borde punteado (solo en el mockup). App de <span data-brand-name>la cadena</span>, tema oscuro, 390 × 844.</p>
+  </div>
+
+  <div class="grid">
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="back" aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t">Tus objetivos</div><div class="sp"></div></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div><div class="stepl">PASO 1 DE 3</div><h2 class="h">Tus datos</h2></div>
+          <div class="aviso nuevo" role="note">
+            <svg class="i sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Esta app no reemplaza la consulta con un médico, nutricionista u otro profesional de la salud.</span>
+          </div>
+          <div class="field"><span class="lab">Sexo</span>
+            <div class="seg"><button aria-pressed="false">Mujer</button><button aria-pressed="true">Hombre</button><button aria-pressed="false">Otro</button></div>
+          </div>
+          <div class="field"><span class="lab">Fecha de nacimiento</span><div class="input">14/03/1994</div></div>
+          <div class="row2">
+            <div class="field"><span class="lab">Altura</span><div class="input">178<span class="u">cm</span></div></div>
+            <div class="field"><span class="lab">Peso</span><div class="input">80<span class="u">kg</span></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn">Siguiente</button></div>
+      </div>
+      <figcaption><b>1 · Objetivos de Nutrición, paso 1.</b> El aviso va arriba, antes de cargar los datos con los que se calculan las metas.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="back" aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t">Privacidad</div><div class="sp"></div></div>
+        <div class="scroll">
+          <div class="sec">Tus entrenamientos</div>
+          <div class="lista">
+            <div class="fila"><div class="grow">Visibles para tu entrenador por defecto<small>Podés cambiarlo en cada entrenamiento.</small></div><button class="toggle" role="switch" aria-checked="true" aria-label="Visibles por defecto"></button></div>
+          </div>
+          <div class="sec">Documentos</div>
+          <div class="lista">
+            <div class="fila"><div class="grow">Términos y condiciones</div><svg class="i sm chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="fila"><div class="grow">Política de privacidad</div><svg class="i sm chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>
+          <div class="aviso nuevo" role="note">
+            <svg class="i sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Esta app no reemplaza la consulta con un médico, nutricionista u otro profesional de la salud.</span>
+          </div>
+          <div class="sec">Tus datos</div>
+          <div class="lista">
+            <div class="fila"><div class="grow">Exportar mis datos</div><svg class="i sm chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+            <div class="fila"><div class="grow" style="color: var(--color-danger)">Borrar mi cuenta en esta cadena</div><svg class="i sm chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>2 · Perfil → Privacidad, sección Documentos.</b> El aviso queda fijo debajo de los textos legales, para consultarlo después del alta.</figcaption>
+    </figure>
+  </div>
+</div>
+</body>
+</html>
