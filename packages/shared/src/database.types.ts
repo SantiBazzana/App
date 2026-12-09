@@ -1254,6 +1254,9 @@ isOneToOne: false
 "importar_plantillas":
 { Args: { "p_plantillas": Json }; Returns: Json
                            },
+"media_ejercicio_huerfana":
+{ Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: string[]
+                           },
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
                            },

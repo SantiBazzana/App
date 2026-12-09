@@ -1,0 +1,75 @@
+name: Despliegue
+
+# C-26 (D6): despliegue manual de la base, las Edge Functions y el panel a staging o producción.
+# La app móvil se compila aparte con EAS (ver docs/lanzamiento/entornos.md).
+# Cada entorno es un "environment" de GitHub con sus propios secretos; producción conviene que
+# pida aprobación (reviewers requeridos en Settings → Environments).
+
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Entorno a desplegar
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ inputs.entorno }}
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar a ${{ inputs.entorno }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.entorno }}
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Validar secretos del entorno
+        run: |
+          faltan=""
+          for nombre in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_ID SUPABASE_DB_PASSWORD VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!nombre}" ] || faltan="$faltan $nombre"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan secretos en el environment '${{ inputs.entorno }}':$faltan (ver docs/lanzamiento/entornos.md)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Vincular el proyecto de Supabase
+        run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Migraciones
+        # Nunca `db reset` ni el seed: el seed es solo para desarrollo (regla dura 11).
+        run: pnpm exec supabase db push --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Edge Functions
+        run: pnpm exec supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Panel en Vercel
+        # Las variables del panel (NEXT_PUBLIC_*, SUPABASE_SERVICE_ROLE_KEY, Sentry) viven en el
+        # proyecto de Vercel, por entorno: `vercel pull` las baja para el build.
+        run: |
+          destino=preview; bandera=""
+          if [ "${{ inputs.entorno }}" = "production" ]; then destino=production; bandera="--prod"; fi
+          npx --yes vercel@68.6.0 pull --yes --environment="$destino" --token="$VERCEL_TOKEN"
+          npx --yes vercel@68.6.0 build $bandera --token="$VERCEL_TOKEN"
+          npx --yes vercel@68.6.0 deploy --prebuilt $bandera --token="$VERCEL_TOKEN"

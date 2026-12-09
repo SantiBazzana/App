@@ -13,7 +13,7 @@ import {
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { CampoTexto, SelectorSegmentado } from "@/componentes/Basicos";
+import { Aviso, CampoTexto, SelectorSegmentado } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, PantallaEjercicios, volver } from "@/componentes/Ejercicios";
 import { EditorMetas } from "@/componentes/nutricion/EditorMetas";
@@ -126,6 +126,8 @@ function Cuestionario({ perfil, configuracion }: { perfil: PerfilParaMetas; conf
       {paso === 1 ? (
         <ConPie pie={<Boton etiqueta={t("objetivosNutricion.siguiente")} grande onPress={siguienteDatos} testID="siguiente" />}>
           <Encabezado paso={1} titulo={t("objetivosNutricion.datosTitulo")} />
+          {/* RN-PV-06 (C-26): el aviso de salud, antes de pedir los datos. */}
+          <Aviso texto={t("legal.avisoSalud")} testID="aviso-salud" />
           <View style={{ gap: tokens.space2 }}>
             <Texto tamanio="sm" peso="medium">{t("objetivosNutricion.sexo")}</Texto>
             <SelectorSegmentado<Sexo | "">

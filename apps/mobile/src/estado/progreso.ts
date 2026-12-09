@@ -55,6 +55,8 @@ function useLocales() {
   return useQuery({
     queryKey: [CLAVE_OFFLINE, o?.ctx.usuarioId ?? null, o?.ctx.gimnasioId ?? null, "progreso"],
     queryFn: () => o!.ctx.base.transaccion((tx) => entrenamientosLocales(tx, o!.ctx)),
+    // C-26: lee la base del teléfono; no depende de la red.
+    networkMode: "always",
     enabled: !!o,
   });
 }
@@ -115,6 +117,7 @@ export function useProgresoDeEjercicio(ejercicioId: string | undefined): Progres
   const sesionesLocales = useQuery({
     queryKey: [CLAVE_OFFLINE, o?.ctx.usuarioId ?? null, o?.ctx.gimnasioId ?? null, "progreso-ejercicio", ejercicioId],
     queryFn: () => o!.ctx.base.transaccion((tx) => seriesLocalesDeEjercicio(tx, o!.ctx, ejercicioId!)),
+    networkMode: "always",
     enabled: !!o && !!ejercicioId,
   });
   const habilitado = !!gimnasioId && !!usuarioId && !!ejercicioId;

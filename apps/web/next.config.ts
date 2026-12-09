@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -11,6 +12,29 @@ const nextConfig: NextConfig = {
     // C-08: el logo (hasta 1 MB) y el CSV del alta masiva (hasta 1 MB) viajan en una Server Action.
     serverActions: { bodySizeLimit: "3mb" },
   },
+  // C-26 (D8): encabezados de seguridad del panel.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+    ];
+  },
 };
 
-export default nextConfig;
+// C-26 (D5): los sourcemaps se suben a Sentry solo en los builds de Vercel que tienen el token.
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT_WEB,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: true,
+    })
+  : nextConfig;

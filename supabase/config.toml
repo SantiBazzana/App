@@ -433,6 +433,10 @@ verify_jwt = false
 [functions.limpiar-exportaciones]
 verify_jwt = false
 
+# C-26 (D3): limpieza diaria de fotos huérfanas, la llama pg_cron con la clave de Vault.
+[functions.limpiar-media-huerfana]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

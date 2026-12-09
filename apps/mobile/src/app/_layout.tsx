@@ -13,7 +13,11 @@ import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
 import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
 import { SesionProvider, useSesion } from "@/estado/sesion";
 import { t } from "@/i18n/t";
+import { iniciarObservabilidad } from "@/lib/observabilidad";
 import { AparienciaProvider, useApariencia } from "@/tema/apariencia";
+
+// C-26 (D5): Sentry, apagado si el build no trae DSN.
+iniciarObservabilidad();
 
 /** Une preferencias (tema, escala) y la marca de la app (color) en el proveedor de apariencia. */
 function Apariencia({ children }: { children: ReactNode }) {

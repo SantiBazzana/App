@@ -128,7 +128,7 @@
 
 ### SU-05 — Gimnasio suspendido = solo lectura
 **Supuesto**: si el gimnasio deja de pagar, sus socios pueden ver y exportar sus datos pero no registrar nada nuevo.
-**Cómo validar**: PA-13.
+**Cómo validar**: PA-13. **Confirmado por el usuario el 2026-12-09 (C-26).**
 
 ### SU-06 — Las series de calentamiento no cuentan
 **Supuesto**: se excluyen de volumen, récords y 1RM (comportamiento estándar de apps de referencia).
