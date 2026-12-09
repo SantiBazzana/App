@@ -7,3 +7,5 @@ export const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:5432
 export const PUERTO_APP = Number(process.env.E2E_PUERTO_APP ?? 8090);
 /** Carpeta donde queda la web exportada de la app (ignorada por git). */
 export const CARPETA_APP = new URL("./.app-web/", import.meta.url);
+/** Puerto del panel web en las pruebas del panel (C-35). */
+export const PUERTO_PANEL = Number(process.env.E2E_PUERTO_PANEL ?? 3100);

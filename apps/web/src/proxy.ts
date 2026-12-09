@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@app/shared";
-import { esRutaDePlataforma, esRutaPublica, urlDeLogin } from "@/lib/rutas";
+import { tieneAccesoAlPanel } from "@/lib/panel/contexto";
+import { esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "@/lib/rutas";
 import { supabaseClave, supabaseUrl } from "@/lib/supabase/config";
 
 /**
@@ -44,13 +45,21 @@ export async function proxy(pedido: NextRequest) {
   // igual muestra la pantalla 403 con `forbidden()`, pero dentro de Suspense el estado ya salió como 200.
   if (user && esRutaDePlataforma(pathname)) {
     const { data } = await supabase.from("perfil").select("es_superadmin").eq("id", user.id).maybeSingle();
-    if (!data?.es_superadmin) {
-      const prohibido = NextResponse.rewrite(pedido.nextUrl, { request: pedido, status: 403 });
-      respuesta.cookies.getAll().forEach((c) => prohibido.cookies.set(c));
-      return prohibido;
-    }
+    if (!data?.es_superadmin) return prohibir();
   }
+
+  // C-35 (design D3, capa 1): el panel de una cadena, solo para su staff activo. Una cadena ajena y una
+  // inexistente responden igual. El layout de la cadena lo vuelve a verificar y muestra la pantalla 403.
+  const slug = slugDePanel(pathname);
+  if (user && slug && !(await tieneAccesoAlPanel(supabase, user.id, slug))) return prohibir();
+
   return respuesta;
+
+  function prohibir() {
+    const prohibido = NextResponse.rewrite(pedido.nextUrl, { request: pedido, status: 403 });
+    respuesta.cookies.getAll().forEach((c) => prohibido.cookies.set(c));
+    return prohibido;
+  }
 }
 
 export const config = {

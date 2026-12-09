@@ -13,6 +13,12 @@ export function esRutaDePlataforma(ruta: string): boolean {
   return ruta === "/plataforma" || ruta.startsWith("/plataforma/");
 }
 
+/** Panel de una cadena (C-35): `/panel/<slug>/…` → el slug; `/panel` (la entrada) → null. */
+export function slugDePanel(ruta: string): string | null {
+  const [, raiz, slug] = ruta.split("/");
+  return raiz === "panel" && slug ? slug : null;
+}
+
 /** `/login`, recordando a dónde volver después de ingresar. */
 export function urlDeLogin(ruta: string, busqueda: string): string {
   if (ruta === "/") return "/login";

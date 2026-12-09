@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { destinoSeguro, esRutaDePlataforma, esRutaPublica, urlDeLogin } from "./rutas";
+import { destinoSeguro, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "./rutas";
+
+describe("Requirement: Acceso al panel de una cadena (C-35)", () => {
+  it.each([
+    ["/panel/norte", "norte"],
+    ["/panel/norte/", "norte"],
+    ["/panel/cadena-norte/socios/12", "cadena-norte"],
+  ])("%s es del panel de %s", (ruta, slug) => expect(slugDePanel(ruta)).toBe(slug));
+
+  it.each(["/panel", "/panel/", "/plataforma/norte", "/panelx/norte", "/"])("%s no es el panel de una cadena", (ruta) => {
+    expect(slugDePanel(ruta)).toBeNull();
+  });
+});
 
 describe("Requirement: Rutas protegidas del panel web", () => {
   it.each(["/login", "/recuperar-clave", "/invitacion/ABCD2345", "/compartido/token123", "/privacidad", "/terminos"])(

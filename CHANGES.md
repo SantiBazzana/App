@@ -841,7 +841,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 > C-35 abre el panel; después se abre un FORK con seis changes paralelos.
 
 ### [C-35] `web-panel-shell-roles`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-09, archivado en `openspec/changes/archive/2026-12-09-c-35-web-panel-shell-roles/`)
 - **Scope**:
   - Layout de `apps/web/(panel)` para admin y entrenador y `(plataforma)` para superadmin; navegación por rol, guardas en middleware y en cada Server Action según la matriz RBAC.
   - Selector de gimnasio activo (SU-01), theming con la marca del gimnasio, componentes base de tablas, formularios y estados vacíos del design system.

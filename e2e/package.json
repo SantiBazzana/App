@@ -5,6 +5,7 @@
   "scripts": {
     "preparar": "node preparar-app.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:panel": "playwright test --config playwright.panel.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
