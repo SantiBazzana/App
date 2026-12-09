@@ -131,6 +131,7 @@ export { camposConError } from "./validacion/errores";
 export {
   ejercicioPersonalizadoSchema,
   MAX_TEXTO_EJERCICIO,
+  revisarSecundarios,
   type EjercicioPersonalizado,
 } from "./validacion/ejercicio";
 export { serieSchema, type SerieValidada } from "./validacion/serie";
@@ -293,3 +294,6 @@ export { indicesDeColumnas, partirLineaCsv } from "./util/csv";
 
 // Datos del titular: exportar y borrar (C-25)
 export * from "./datos-titular/esquemas";
+
+// Biblioteca global de ejercicios (C-10)
+export * from "./ejercicios/biblioteca";

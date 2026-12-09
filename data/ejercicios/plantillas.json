@@ -1,0 +1,91 @@
+[
+  {
+    "clave": "torso-pierna-torso",
+    "nombre": "Torso/Pierna · Torso",
+    "notas": "Día de torso de una división en dos días. Alternalo con el día de pierna.",
+    "orden": 1,
+    "ejercicios": [
+      { "clave": "press-de-banca", "orden": 1, "seriesObjetivo": 4, "repsMin": 6, "repsMax": 10, "descansoS": 120 },
+      { "clave": "remo-con-barra", "orden": 2, "seriesObjetivo": 4, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "press-militar-con-mancuernas", "orden": 3, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "jalon-al-pecho-en-polea", "orden": 4, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "vuelos-laterales", "orden": 5, "seriesObjetivo": 3, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "extension-de-triceps-en-polea-con-soga", "orden": 6, "grupoSuperserie": 1, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 },
+      { "clave": "curl-de-biceps-con-mancuernas", "orden": 7, "grupoSuperserie": 1, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 }
+    ]
+  },
+  {
+    "clave": "torso-pierna-pierna",
+    "nombre": "Torso/Pierna · Pierna",
+    "notas": "Día de pierna de una división en dos días.",
+    "orden": 2,
+    "ejercicios": [
+      { "clave": "sentadilla-con-barra", "orden": 1, "seriesObjetivo": 4, "repsMin": 6, "repsMax": 10, "descansoS": 150 },
+      { "clave": "peso-muerto-rumano-con-barra", "orden": 2, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 10, "descansoS": 120 },
+      { "clave": "prensa-45", "orden": 3, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "camilla-de-isquiotibiales", "orden": 4, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 },
+      { "clave": "gemelos-parado-en-maquina", "orden": 5, "seriesObjetivo": 4, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "plancha", "orden": 6, "seriesObjetivo": 3, "duracionObjetivoS": 45, "descansoS": 60 }
+    ]
+  },
+  {
+    "clave": "empuje-traccion-pierna-empuje",
+    "nombre": "Empuje/Tracción/Pierna · Empuje",
+    "notas": "Pecho, hombros y tríceps.",
+    "orden": 3,
+    "ejercicios": [
+      { "clave": "press-de-banca", "orden": 1, "seriesObjetivo": 4, "repsMin": 6, "repsMax": 10, "descansoS": 120 },
+      { "clave": "press-inclinado-con-mancuernas", "orden": 2, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "press-militar", "orden": 3, "seriesObjetivo": 3, "repsMin": 6, "repsMax": 10, "descansoS": 120 },
+      { "clave": "vuelos-laterales", "orden": 4, "seriesObjetivo": 3, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "fondos-con-lastre", "orden": 5, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "extension-de-triceps-en-polea-con-soga", "orden": 6, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 }
+    ]
+  },
+  {
+    "clave": "empuje-traccion-pierna-traccion",
+    "nombre": "Empuje/Tracción/Pierna · Tracción",
+    "notas": "Espalda y bíceps.",
+    "orden": 4,
+    "ejercicios": [
+      { "clave": "dominadas", "orden": 1, "seriesObjetivo": 4, "repsMin": 6, "repsMax": 10, "descansoS": 120 },
+      { "clave": "remo-con-barra", "orden": 2, "seriesObjetivo": 4, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "jalon-al-pecho-en-polea", "orden": 3, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "tiron-a-la-cara-en-polea", "orden": 4, "seriesObjetivo": 3, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "curl-de-biceps-con-mancuernas", "orden": 5, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 },
+      { "clave": "curl-martillo", "orden": 6, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 60 },
+      { "clave": "paseo-del-granjero", "orden": 7, "seriesObjetivo": 3, "distanciaObjetivoM": 40, "descansoS": 90 }
+    ]
+  },
+  {
+    "clave": "empuje-traccion-pierna-pierna",
+    "nombre": "Empuje/Tracción/Pierna · Pierna",
+    "notas": "Piernas y zona media.",
+    "orden": 5,
+    "ejercicios": [
+      { "clave": "sentadilla-con-barra", "orden": 1, "seriesObjetivo": 5, "repsObjetivo": 5, "descansoS": 180 },
+      { "clave": "peso-muerto", "orden": 2, "seriesObjetivo": 3, "repsMin": 5, "repsMax": 8, "descansoS": 180 },
+      { "clave": "prensa-45", "orden": 3, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "sillon-de-cuadriceps", "orden": 4, "seriesObjetivo": 3, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "camilla-de-isquiotibiales", "orden": 5, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 },
+      { "clave": "gemelos-sentado-en-maquina", "orden": 6, "seriesObjetivo": 4, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "elevacion-de-piernas-colgado", "orden": 7, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 15, "descansoS": 60 }
+    ]
+  },
+  {
+    "clave": "cuerpo-completo-principiantes",
+    "nombre": "Cuerpo completo para principiantes",
+    "notas": "Tres veces por semana, con un día de descanso entre sesiones.",
+    "orden": 6,
+    "ejercicios": [
+      { "clave": "sentadilla-goblet-con-mancuerna", "orden": 1, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 12, "descansoS": 90, "notas": "Empezá con poco peso y cuidá la técnica." },
+      { "clave": "press-de-banca", "orden": 2, "seriesObjetivo": 3, "repsMin": 8, "repsMax": 12, "descansoS": 90 },
+      { "clave": "jalon-al-pecho-en-polea", "orden": 3, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "hip-thrust-con-barra", "orden": 4, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "press-militar-con-mancuernas", "orden": 5, "seriesObjetivo": 3, "repsMin": 10, "repsMax": 12, "descansoS": 90 },
+      { "clave": "curl-de-biceps-con-mancuernas", "orden": 6, "grupoSuperserie": 1, "seriesObjetivo": 2, "repsMin": 12, "repsMax": 15, "descansoS": 60 },
+      { "clave": "plancha", "orden": 7, "grupoSuperserie": 1, "seriesObjetivo": 2, "duracionObjetivoS": 30, "descansoS": 60 },
+      { "clave": "bicicleta-fija", "orden": 8, "seriesObjetivo": 1, "duracionObjetivoS": 600, "descansoS": 0, "notas": "A ritmo suave, para terminar." }
+    ]
+  }
+]

@@ -426,13 +426,13 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/03_actores_y_roles.md` §RBAC (Ejercicios, Máquinas)
 
 ### [C-10] `seed-biblioteca-ejercicios`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` en curso (plan aprobado el 2026-12-08; sin UI, no lleva mockup)
 - **Scope**:
-  - Script en `data/importadores/` que carga la biblioteca global de >= 300 ejercicios: todos los grupos musculares, todos los equipamientos y cardio, con tipo y músculos secundarios (RN-EJ-01, RN-EJ-02).
-  - Instrucciones y errores comunes en español rioplatense; `media_path` vacío hasta resolver PA-04 (imágenes propias o con licencia, RN-EJ-07: nunca copiar de otras apps).
-  - Carga idempotente (upsert por clave natural) y validación con los esquemas Zod de `packages/shared`.
-  - Plantillas generales de rutinas (Torso/Pierna, Empuje/Tracción/Pierna, Cuerpo completo para principiantes) con sus ejercicios, cargadas por `rutina.clave` sin duplicarlas (C-12, design D9). Hoy solo existen en el seed de desarrollo.
-  - Tests: conteo >= 300, cobertura de todos los músculos y equipamientos, sin duplicados de nombre, plantillas recargadas sin duplicar.
+  - Biblioteca global versionada en `data/ejercicios/ejercicios.json` (322 ejercicios propios, en español rioplatense): todos los músculos, equipamientos y tipos, con músculos secundarios, instrucciones y errores comunes (RN-EJ-01, RN-EJ-02). Conserva la clave y el nombre de los 12 ejercicios del seed.
+  - Sin imágenes: `media_path` vacío (PA-04, resuelta para el lanzamiento el 2026-12-08); las imágenes propias o con licencia (RN-EJ-07) van en un change aparte. Un entrenador revisa las instrucciones antes del lanzamiento (C-49).
+  - Plantillas generales (Torso/Pierna, Empuje/Tracción/Pierna, Cuerpo completo para principiantes) en `data/ejercicios/plantillas.json`, cargadas por `rutina.clave` sin duplicarlas (C-12, design D9).
+  - Validación con Zod en `packages/shared` (`revisarBiblioteca`) y carga idempotente por clave con `pnpm tools:importar-ejercicios` (funciones `importar_ejercicios` e `importar_plantillas`, solo service role): no revive bajas del superadmin, no toca la foto ni cambia el tipo de un ejercicio existente.
+  - Tests: pgTAP de la carga, revisión de la biblioteca versionada (≥ 300, cobertura, sin duplicados, seed conservado) y carga doble contra la base local.
 - **Dependencias**: `C-09`, `C-12` (para las plantillas)
 - **Governance**: BAJO
 - **Leer antes**:
@@ -1059,7 +1059,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Regresión completa (pgTAP de RLS de todas las tablas nuevas de F2 a F4, e2e de las rutas críticas) y verificación visual contra todos los mockups aprobados.
-  - Carga de contenido de producción (biblioteca de ejercicios con imágenes licenciadas según PA-04, base de alimentos con licencia confirmada), monitoreo, alertas, backups y plan de restauración de Supabase.
+  - Carga de contenido de producción: biblioteca de ejercicios y plantillas generales con `pnpm tools:importar-ejercicios cargar` (C-10; sin imágenes, PA-04), con las instrucciones revisadas antes por un entrenador; base de alimentos con licencia confirmada (PA-16), monitoreo, alertas, backups y plan de restauración de Supabase.
   - Publicación en tiendas **por cliente** (DD-13): cuenta de empresa de cada gimnasio en Apple y Google (D-U-N-S), perfiles de EAS Build/Submit por cliente y canales de EAS Update por cliente; dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
 - **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-47`, `C-48`
 - **Governance**: ALTO
