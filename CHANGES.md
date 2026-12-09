@@ -426,7 +426,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/03_actores_y_roles.md` §RBAC (Ejercicios, Máquinas)
 
 ### [C-10] `seed-biblioteca-ejercicios`
-- **Estado**: `[ ]` en curso (plan aprobado el 2026-12-08; sin UI, no lleva mockup)
+- **Estado**: `[x]` hecho (2026-12-08, PR #49, archivado en `openspec/changes/archive/2026-12-08-c-10-seed-biblioteca-ejercicios/`).
 - **Scope**:
   - Biblioteca global versionada en `data/ejercicios/ejercicios.json` (322 ejercicios propios, en español rioplatense): todos los músculos, equipamientos y tipos, con músculos secundarios, instrucciones y errores comunes (RN-EJ-01, RN-EJ-02). Conserva la clave y el nombre de los 12 ejercicios del seed.
   - Sin imágenes: `media_path` vacío (PA-04, resuelta para el lanzamiento el 2026-12-08); las imágenes propias o con licencia (RN-EJ-07) van en un change aparte. Un entrenador revisa las instrucciones antes del lanzamiento (C-49).
