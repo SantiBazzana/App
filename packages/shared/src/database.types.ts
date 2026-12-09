@@ -1209,6 +1209,11 @@ isOneToOne: false
               "entrenamiento_id": string,"inicio": string,"peso_corporal_kg": number,"series": Json,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"]
             }[]
                            },
+"series_para_exportar":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "distancia_m": number,"duracion_s": number,"ejercicio_nombre": string,"ejercicio_orden": number,"entrenamiento_id": string,"inicio": string,"numero": number,"peso_kg": number,"reps": number,"rir": number,"rpe": number,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"],"tipo_serie": Database["public"]['Enums']["tipo_serie"],"titulo": string
+            }[]
+                           },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string

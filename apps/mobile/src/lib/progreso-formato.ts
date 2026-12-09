@@ -6,7 +6,7 @@ import { formatearPeso } from "./formato";
 
 export type MetricaSemanal = "duracion" | "volumen" | "reps";
 
-const entero = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+export const entero = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
 
 export function duracionLegible(segundos: number): string {

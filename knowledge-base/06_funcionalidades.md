@@ -100,6 +100,7 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 **Reglas**: RN-PR-06
 
 ### US-044 — Exportar historial CSV [F1]
+- [x] Desde Perfil, un CSV con una fila por serie completada (calentamiento incluido), con el peso en la unidad del socio, para abrir en Excel o Google Sheets en español; se comparte con la hoja del sistema (C-19).
 **Reglas**: RN-PR-05
 
 ## Épica 6: Nutrición — registro [F1]

@@ -297,3 +297,6 @@ export * from "./datos-titular/esquemas";
 
 // Biblioteca global de ejercicios (C-10)
 export * from "./ejercicios/biblioteca";
+
+// Exportar el historial en CSV (C-19)
+export * from "./historial/csv";
