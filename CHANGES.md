@@ -386,7 +386,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-09
 
 ### [C-53] `nutricion-favoritos-copias-historial`
-- **Estado**: `[ ]` en curso (rama `change/c-53-nutricion-favoritos-copias-historial`). Separado de C-23 el 2026-12-07 (decisión del usuario). Se marca `[x]` al archivar.
+- **Estado**: `[x]` hecho (2026-12-09, PR #53, archivado en `openspec/changes/archive/2026-12-09-c-53-nutricion-favoritos-copias-historial/`). Separado de C-23 el 2026-12-07 (decisión del usuario).
 - **Scope**:
   - Favoritos y comidas guardadas (`comida_guardada` de C-20) para cargar varios ítems de una vez (RN-NU-07).
   - Copiar una comida o un día entero a otra fecha (origen `copia`).
@@ -639,7 +639,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-07, PA-08, PA-09
 
 ### [C-23] `mobile-nutricion-diario-registro`
-- **Estado**: `[x]` hecho (2026-12-07, PR #43, archivado en `openspec/changes/archive/2026-12-07-c-23-mobile-nutricion-diario-registro/`). Pendiente en C-53: favoritos, comidas guardadas, copias e historial.
+- **Estado**: `[x]` hecho (2026-12-07, PR #43, archivado en `openspec/changes/archive/2026-12-07-c-23-mobile-nutricion-diario-registro/`). Favoritos, comidas guardadas, copias e historial se hicieron en C-53.
 - **Scope** (acotado el 2026-12-07 por decisión del usuario; favoritos, comidas guardadas, copias e historial pasaron a C-53):
   - Diario del día: kcal consumidas y restantes, barras de P/C/G contra la meta del tipo de día, los 5 momentos fijos con sus ítems, otros días hacia atrás (US-051).
   - Carga manual por búsqueda sin acentos y por sinónimo, porciones caseras de a ½ o gramos, vista previa de macros, carga rápida de calorías y recientes (RN-NU-05, RN-NU-07).
