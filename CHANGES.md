@@ -386,7 +386,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-09
 
 ### [C-53] `nutricion-favoritos-copias-historial`
-- **Estado**: `[ ]` pendiente. Separado de C-23 el 2026-12-07 (decisión del usuario).
+- **Estado**: `[ ]` en curso (rama `change/c-53-nutricion-favoritos-copias-historial`). Separado de C-23 el 2026-12-07 (decisión del usuario). Se marca `[x]` al archivar.
 - **Scope**:
   - Favoritos y comidas guardadas (`comida_guardada` de C-20) para cargar varios ítems de una vez (RN-NU-07).
   - Copiar una comida o un día entero a otra fecha (origen `copia`).

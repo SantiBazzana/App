@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-53 · Favoritos, comidas guardadas, copias e historial</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .alt { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-info-soft); color: var(--color-info); white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; }
+  .navbar .sp { width: 84px; }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .h2 { margin: 0; font-size: var(--text-xl); font-weight: 700; line-height: var(--leading-tight); }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .foot { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: none; color: var(--brand-accent-text); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); background: none; border: 0; padding: 0; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.info { background: var(--color-info-soft); border-left-color: var(--color-info); }
+  .banner.err { background: var(--color-danger-soft); border-left-color: var(--color-danger); }
+  .banner b { display: block; }
+
+  /* Avance del asistente */
+  .steps { display: flex; gap: var(--space-1); flex: none; }
+  .steps i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .steps i.on { background: var(--brand-accent); }
+  .stepl { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+
+  /* Campos */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > label, .field > .lab { font-size: var(--text-sm); font-weight: 600; }
+  .input { display: flex; align-items: center; min-height: var(--touch-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); padding: 0 var(--space-4); gap: var(--space-2); }
+  .input input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .input .u { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+  .input.ro { background: var(--color-surface-2); }
+  .input.ro input { color: var(--color-text-muted); }
+  .input.err { border-color: var(--color-danger); }
+  .help { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .help.err { color: var(--color-danger); font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .seg button { flex: 1; min-height: 40px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); padding: 0 var(--space-2); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+
+  /* Opciones */
+  .opts { display: flex; flex-direction: column; gap: var(--space-2); }
+  .opt { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border);
+         border-radius: var(--radius-lg); background: var(--color-surface); text-align: left; width: 100%; }
+  .opt .grow { flex: 1; min-width: 0; }
+  .opt b { display: block; font-weight: 600; }
+  .opt small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .opt .rd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--color-border-strong); flex: none; display: grid; place-items: center; }
+  .opt[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .opt[aria-checked="true"] .rd { border-color: var(--brand-accent); }
+  .opt[aria-checked="true"] .rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); }
+  .opt[aria-disabled="true"] { opacity: .55; background: var(--color-surface-2); cursor: not-allowed; }
+  .opt .lock { color: var(--color-text-subtle); }
+
+  /* Metas */
+  .kcal { display: flex; align-items: baseline; gap: var(--space-2); }
+  .kcal b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kcal span { color: var(--color-text-muted); font-weight: 600; }
+  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .mac { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-2); min-width: 0; }
+  .mac small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mac b { font-size: var(--text-lg); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mac b span { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: 1px; }
+  .mac .bar { height: 4px; border-radius: var(--radius-full); margin-top: 6px; }
+  .p { background: var(--color-info); } .c { background: var(--color-warning); } .g { background: var(--color-success); }
+  .edit { display: grid; grid-template-columns: 1fr 108px; gap: var(--space-2) var(--space-3); align-items: center; }
+  .edit .lbl { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--text-sm); }
+  .edit .lbl i { width: 10px; height: 10px; border-radius: 50%; }
+  .edit .lbl small { color: var(--color-text-muted); font-weight: 400; }
+  .edit .input { min-height: var(--touch-min); padding: 0 var(--space-3); }
+  .edit .input input { font-size: var(--text-md); text-align: right; }
+  .sum { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+  .sum b { color: var(--color-text); }
+  .sw { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+  .sw .grow { flex: 1; font-size: var(--text-sm); font-weight: 600; }
+  .sw .grow small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .toggle { width: 48px; height: 28px; border-radius: var(--radius-full); background: var(--color-surface-3); position: relative; flex: none; border: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-text); transition: transform var(--duration-fast) var(--ease-out); }
+  .toggle[aria-checked="true"] { background: var(--brand-accent); }
+  .toggle[aria-checked="true"]::after { transform: translateX(20px); background: var(--brand-on-accent); }
+  .pill { font-size: var(--text-xs); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: var(--brand-accent-soft); color: var(--brand-accent-text); white-space: nowrap; }
+  .pill.n { background: var(--color-surface-2); color: var(--color-text-muted); }
+
+  /* Vacío */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-2); }
+  .empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .card .empty h3 { margin: 0; font-size: var(--text-lg); color: var(--color-text); text-transform: none; letter-spacing: 0; font-weight: 700; display: block; }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Pestañas */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-width: 0; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+  /* C-23: diario de comidas */
+  .dia { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: none; }
+  .dia .flecha { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); display: grid; place-items: center; color: var(--color-text); }
+  .dia .flecha[disabled] { opacity: .3; cursor: not-allowed; }
+  .dia .centro { text-align: center; }
+  .dia .centro b { display: block; font-size: var(--text-lg); }
+  .dia .centro small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .resto { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .resto b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .resto span { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .resto.pasado b { color: var(--color-warning); }
+  .barra { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-3); overflow: hidden; }
+  .barra i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--brand-accent); }
+  .barra.pasada i { background: var(--color-warning); }
+  .mac .barra { height: 4px; margin-top: 6px; }
+  .mac .barra i.p { background: var(--color-info); } .mac .barra i.c { background: var(--color-warning); } .mac .barra i.g { background: var(--color-success); }
+  .mac b small { display: inline; font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+  .momento { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); flex: none; }
+  .momento header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .momento header b { font-size: var(--text-md); }
+  .momento header span { color: var(--color-text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .it { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .it .grow { flex: 1; min-width: 0; }
+  .it .grow b { display: block; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it .grow small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .it .k { font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .agregar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); border-top: 1px solid var(--color-border); color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; }
+  .momento.vacio header { padding-bottom: 0; }
+  .momento.vacio .agregar { border-top: 0; }
+  .agua { display: flex; align-items: center; gap: var(--space-3); }
+  .agua .grow { flex: 1; }
+  .agua .grow b { display: block; font-variant-numeric: tabular-nums; }
+  .agua .grow small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .redondo { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface-2); display: grid; place-items: center; flex: none; }
+  .redondo.acc { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-on-accent); }
+  .vasos { display: flex; gap: 4px; }
+  .vasos i { width: 14px; height: 20px; border-radius: 3px 3px 5px 5px; border: 1.5px solid var(--color-info); }
+  .vasos i.on { background: var(--color-info); }
+  .buscar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-primary); padding: 0 var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); flex: none; }
+  .buscar.foco { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
+  .buscar span { flex: 1; font-size: var(--text-md); }
+  .buscar span.ph { color: var(--color-text-subtle); }
+  .lista { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); flex: none; overflow: hidden; }
+  .lista .it:first-child { border-top: 0; }
+  .lista .it mark { background: var(--brand-accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .etq { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0 0 calc(-1 * var(--space-2)); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { min-height: 40px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-sm); font-weight: 600; }
+  .chip[aria-pressed="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .stepper { display: flex; align-items: center; gap: var(--space-3); }
+  .stepper b { flex: 1; text-align: center; font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+  .vista { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); text-align: center; }
+  .vista div { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-2) 0; }
+  .vista b { display: block; font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+  .vista small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-height) + var(--space-3)); display: flex; align-items: center; gap: var(--space-3);
+           padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-text); color: var(--color-bg); font-size: var(--text-sm); box-shadow: var(--shadow-lg); }
+  .toast .grow { flex: 1; }
+  .toast button { background: none; border: 0; color: var(--brand-accent); font-weight: 700; min-height: var(--touch-min); }
+  [data-theme="light"] .toast button { color: var(--brand-accent); }
+  .fuente { font-size: var(--text-xs); color: var(--color-text-subtle); }
+  /* C-53: favoritos, comidas guardadas, copias e historial */
+  .momento header .acc { display: flex; align-items: center; gap: var(--space-1); }
+  .mas { width: var(--touch-min); height: var(--touch-min); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; color: var(--color-text-muted); }
+  .estrella { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); display: grid; place-items: center; flex: none; color: var(--color-text-muted); }
+  .estrella[aria-pressed="true"] { color: var(--brand-accent-text); border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .estrella[aria-pressed="true"] svg { fill: currentColor; }
+  .it .ico { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; flex: none; }
+  .it .ico.n { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .fila-acc { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); font-weight: 600; font-size: var(--text-sm); background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; }
+  .lista .fila-acc:first-child { border-top: 0; }
+  .fila-acc .grow { flex: 1; }
+  .fila-acc small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .fila-acc.peligro { color: var(--color-danger); }
+  .copiar-dia { align-self: center; }
+  .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .45); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-surface); border-radius: var(--radius-xl, 20px) var(--radius-xl, 20px) 0 0; padding: var(--space-2) var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); box-shadow: var(--shadow-lg); }
+  .hoja .asa { width: 40px; height: 4px; border-radius: var(--radius-full); background: var(--color-border-strong); align-self: center; }
+  .hoja h3 { margin: 0; font-size: var(--text-lg); }
+  .hoja .lista { background: var(--color-surface-2); }
+  .toast.alto { align-items: flex-start; }
+  .toast small { display: block; opacity: .8; margin-top: 2px; }
+  /* Historial */
+  .periodo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: none; }
+  .periodo .centro { text-align: center; }
+  .periodo .centro b { display: block; }
+  .periodo .centro small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .grafico { display: flex; align-items: flex-end; gap: 6px; height: 140px; position: relative; padding-top: var(--space-2); }
+  .grafico.mes { gap: 2px; }
+  .grafico .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+  .grafico .b { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--brand-accent); }
+  .grafico .b.pasado { background: var(--color-warning); }
+  .grafico .b.vacio { background: var(--color-surface-3); }
+  .grafico .col small { font-size: 10px; color: var(--color-text-muted); min-height: 14px; }
+  .grafico .meta-l { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--color-text-subtle); pointer-events: none; }
+  .leyenda { display: flex; gap: var(--space-4); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .leyenda i { width: 10px; height: 10px; border-radius: 2px; background: var(--brand-accent); }
+  .leyenda i.m { height: 0; border-top: 2px dashed var(--color-text-subtle); border-radius: 0; width: 14px; background: none; }
+  .prom { display: flex; align-items: baseline; gap: var(--space-2); }
+  .prom b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .prom span { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .dia-h .k small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); text-align: right; }
+  .dia-h.sin .grow b { color: var(--color-text-muted); font-weight: 400; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10M10 5.5A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2 8.3M3 3l18 18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-53 · Favoritos, comidas guardadas, copias e historial</h1>
+      <p class="meta">Mockup para aprobar · design system rev. 1 · Favoritos y comidas guardadas en Agregar, guardar y copiar desde el diario, e historial por semana y mes contra la meta de cada día. Metas como en C-23: 1.850 kcal en días de entreno y 1.650 en descanso. Hoy: martes 8/12/2026.</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <h2 class="section-title">Favoritos y comidas guardadas</h2>
+
+    <!-- 1 Agregar con favoritos y comidas guardadas -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Desayuno</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscá un alimento o comida</span></div>
+          <button class="btn btn-secondary"><svg class="i sm"><use href="#i-bolt"/></svg>Carga rápida de calorías</button>
+          <p class="etq">Favoritos</p>
+          <div class="lista">
+            <div class="it"><span class="ico" aria-hidden="true"><svg class="i sm" style="fill:currentColor"><use href="#i-star"/></svg></span><div class="grow"><b>Yogur natural entero</b><small>1 pote · 190 g · 116 kcal</small></div><svg class="i sm" style="color:var(--color-text-subtle)"><use href="#i-chev"/></svg></div>
+            <div class="it"><span class="ico" aria-hidden="true"><svg class="i sm" style="fill:currentColor"><use href="#i-star"/></svg></span><div class="grow"><b>Avena con banana</b><small>Receta · 1 porción · 312 kcal</small></div><svg class="i sm" style="color:var(--color-text-subtle)"><use href="#i-chev"/></svg></div>
+          </div>
+          <p class="etq">Comidas guardadas</p>
+          <div class="lista">
+            <div class="it"><span class="ico n" aria-hidden="true"><svg class="i sm"><use href="#i-bookmark"/></svg></span><div class="grow"><b>Desayuno de siempre</b><small>3 ítems · 372 kcal</small></div><button class="redondo acc" aria-label="Cargar Desayuno de siempre"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+            <div class="it"><span class="ico n" aria-hidden="true"><svg class="i sm"><use href="#i-bookmark"/></svg></span><div class="grow"><b>Merienda post entreno</b><small>2 ítems · 410 kcal</small></div><button class="redondo acc" aria-label="Cargar Merienda post entreno"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+          </div>
+          <p class="etq">Recientes</p>
+          <div class="lista">
+            <div class="it"><div class="grow"><b>Banana</b><small>1 unidad · 118 g · 105 kcal</small></div><button class="redondo acc" aria-label="Agregar Banana"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>1. Agregar</b> · primero los favoritos (abren el detalle para elegir la cantidad), después las comidas guardadas ("+" carga la comida entera) y los recientes</figcaption>
+    </figure>
+
+    <!-- 2 Estrella en el detalle -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t"></span><button class="estrella" aria-pressed="true" aria-label="Quitar de favoritos" style="margin-right:var(--space-2)"><svg class="i sm"><use href="#i-star"/></svg></button></div>
+        <div class="scroll">
+          <div><h2 class="h2">Yogur natural entero</h2><p class="fuente">61 kcal cada 100 g · USDA</p></div>
+          <div class="seg"><button aria-pressed="true">Porción</button><button aria-pressed="false">Gramos</button></div>
+          <div class="chips"><button class="chip" aria-pressed="true">Pote · 190 g</button><button class="chip" aria-pressed="false">Taza · 245 g</button></div>
+          <div class="stepper">
+            <button class="redondo" aria-label="Menos"><svg class="i"><use href="#i-minus"/></svg></button>
+            <b>1</b>
+            <button class="redondo" aria-label="Más"><svg class="i"><use href="#i-plus"/></svg></button>
+          </div>
+          <p class="sub" style="text-align:center">190 g</p>
+          <div class="vista"><div><b>116</b><small>kcal</small></div><div><b>6,6</b><small>prot. g</small></div><div><b>8,9</b><small>carb. g</small></div><div><b>6,2</b><small>grasas g</small></div></div>
+        </div>
+        <div class="toast" role="status" style="bottom:calc(var(--touch-primary) + var(--space-8))"><span class="grow">Agregaste "Yogur natural entero" a favoritos</span></div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Agregar a Desayuno</button></div>
+      </div>
+      <figcaption><b>2. Marcar un favorito</b> · la estrella del detalle (alimento o receta) lo marca o lo desmarca. Lo mismo en el detalle de una receta</figcaption>
+    </figure>
+
+    <!-- 3 Cargó una comida guardada con un omitido -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Nutrición</h2>
+          <div class="dia">
+            <button class="flecha" aria-label="Día anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Hoy</b><small>Martes 8 de diciembre</small></div>
+            <button class="flecha" aria-label="Día siguiente" disabled><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="card">
+            <h3>Te quedan <span class="pill n">Día de descanso</span></h3>
+            <div class="resto"><b class="num">1.338</b><span>de 1.650 kcal · comiste 312</span></div>
+            <div class="barra"><i style="width:19%"></i></div>
+          </div>
+          <section class="momento">
+            <header><b>Desayuno</b><span class="acc"><span>312 kcal</span><button class="mas" aria-label="Más acciones de Desayuno"><svg class="i"><use href="#i-dots"/></svg></button></span></header>
+            <div class="it"><div class="grow"><b>Leche entera</b><small>1 taza · 244 g</small></div><span class="k">149</span></div>
+            <div class="it"><div class="grow"><b>Pan francés</b><small>1 unidad · 60 g</small></div><span class="k">163</span></div>
+            <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button>
+          </section>
+        </div>
+        <div class="toast alto" role="status"><span class="grow">Cargaste "Desayuno de siempre" (2 ítems)<small>No cargamos "Granola casera" porque ya no está disponible.</small></span><button>Listo</button></div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>3. Cargó una comida guardada</b> · vuelve al diario con lo cargado. Si un alimento se dio de baja, se carga el resto y se avisa cuál quedó afuera (el aviso queda hasta tocar "Listo")</figcaption>
+    </figure>
+
+    <!-- 4 Renombrar o borrar -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Desayuno</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscá un alimento o comida</span></div>
+          <p class="etq">Comidas guardadas</p>
+          <div class="lista">
+            <div class="it"><span class="ico n"><svg class="i sm"><use href="#i-bookmark"/></svg></span><div class="grow"><b>Desayuno de siempre</b><small>3 ítems · 372 kcal</small></div></div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="hoja" role="dialog" aria-label="Desayuno de siempre">
+          <span class="asa"></span>
+          <div><h3>Desayuno de siempre</h3><p class="sub">Leche entera, Pan francés y Granola casera</p></div>
+          <div class="lista">
+            <button class="fila-acc"><svg class="i sm"><use href="#i-pencil"/></svg><span class="grow">Cambiar el nombre</span></button>
+            <button class="fila-acc peligro"><svg class="i sm"><use href="#i-trash"/></svg><span class="grow">Borrar<small>Lo que ya cargaste en el diario no cambia</small></span></button>
+          </div>
+          <button class="btn btn-secondary">Cancelar</button>
+        </div>
+      </div>
+      <figcaption><b>4. Renombrar o borrar</b> · manteniendo apretada una comida guardada</figcaption>
+    </figure>
+
+    <h2 class="section-title">Guardar y copiar desde el diario</h2>
+
+    <!-- 5 Diario con acciones -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Nutrición</h2>
+          <div class="dia">
+            <button class="flecha" aria-label="Día anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Ayer</b><small>Lunes 7 de diciembre</small></div>
+            <button class="flecha" aria-label="Día siguiente"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <button class="link copiar-dia"><svg class="i sm"><use href="#i-copy"/></svg>Copiar este día</button>
+          <section class="momento">
+            <header><b>Desayuno</b><span class="acc"><span>372 kcal</span><button class="mas" aria-label="Más acciones de Desayuno"><svg class="i"><use href="#i-dots"/></svg></button></span></header>
+            <div class="it"><div class="grow"><b>Leche entera</b><small>1 taza · 244 g</small></div><span class="k">149</span></div>
+            <div class="it"><div class="grow"><b>Pan francés</b><small>1 unidad · 60 g</small></div><span class="k">163</span></div>
+            <div class="it"><div class="grow"><b>Dulce de leche</b><small>1 cucharada · 19 g</small></div><span class="k">60</span></div>
+            <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button>
+          </section>
+          <section class="momento">
+            <header><b>Cena</b><span class="acc"><span>450 kcal</span><button class="mas" aria-label="Más acciones de Cena"><svg class="i"><use href="#i-dots"/></svg></button></span></header>
+            <div class="it"><div class="grow"><b>Pollo grillado</b><small>200 g</small></div><span class="k">330</span></div>
+            <div class="it"><div class="grow"><b>Ensalada mixta</b><small>Carga rápida</small></div><span class="k">120</span></div>
+            <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button>
+          </section>
+          <section class="momento vacio"><header><b>Merienda</b><span>—</span></header><button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button></section>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>5. Diario de ayer</b> · "Copiar este día" debajo del día (no aparece si el día está vacío) y "⋯" en cada momento con ítems. Resumen del día como en C-23, recortado acá</figcaption>
+    </figure>
+
+    <!-- 6 Menú del momento -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Nutrición</h2>
+          <section class="momento">
+            <header><b>Cena</b><span>450 kcal</span></header>
+            <div class="it"><div class="grow"><b>Pollo grillado</b><small>200 g</small></div><span class="k">330</span></div>
+            <div class="it"><div class="grow"><b>Ensalada mixta</b><small>Carga rápida</small></div><span class="k">120</span></div>
+          </section>
+        </div>
+        <div class="scrim"></div>
+        <div class="hoja" role="dialog" aria-label="Cena">
+          <span class="asa"></span>
+          <h3>Cena · lunes 7</h3>
+          <div class="lista">
+            <button class="fila-acc"><svg class="i sm"><use href="#i-copy"/></svg><span class="grow">Copiar a otro día o momento</span><svg class="i sm"><use href="#i-chev"/></svg></button>
+            <button class="fila-acc"><svg class="i sm"><use href="#i-bookmark"/></svg><span class="grow">Guardar como comida<small>Para cargarla entera desde Agregar</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          </div>
+          <button class="btn btn-secondary">Cancelar</button>
+        </div>
+      </div>
+      <figcaption><b>6. "⋯" de un momento</b> · copiar o guardar como comida</figcaption>
+    </figure>
+
+    <!-- 7 Copiar comida -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll"><h2 class="bigtitle">Nutrición</h2></div>
+        <div class="scrim"></div>
+        <div class="hoja" role="dialog" aria-label="Copiar Cena">
+          <span class="asa"></span>
+          <div><h3>Copiar la cena del lunes 7</h3><p class="sub">2 ítems · 450 kcal. Se suman a lo que ya haya.</p></div>
+          <div class="field"><span class="lab">¿A qué día?</span>
+            <div class="chips"><button class="chip" aria-pressed="true">Hoy</button><button class="chip" aria-pressed="false">Ayer</button><button class="chip" aria-pressed="false">Otro día…</button></div>
+          </div>
+          <div class="field"><span class="lab">¿A qué momento?</span>
+            <div class="chips"><button class="chip" aria-pressed="false">Desayuno</button><button class="chip" aria-pressed="true">Almuerzo</button><button class="chip" aria-pressed="false">Merienda</button><button class="chip" aria-pressed="false">Cena</button><button class="chip" aria-pressed="false">Colaciones</button></div>
+          </div>
+          <p class="help">Las calorías se calculan con los valores actuales de cada alimento.</p>
+          <button class="btn btn-primary btn-lg">Copiar al almuerzo de hoy</button>
+        </div>
+      </div>
+      <figcaption><b>7. Copiar una comida</b> · por defecto a hoy y al mismo momento; acá eligió el almuerzo. "Otro día…" abre el selector de día, hasta hoy</figcaption>
+    </figure>
+
+    <!-- 8 Copiar día -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll"><h2 class="bigtitle">Nutrición</h2></div>
+        <div class="scrim"></div>
+        <div class="hoja" role="dialog" aria-label="Copiar el día">
+          <span class="asa"></span>
+          <div><h3>Copiar el lunes 7</h3><p class="sub">Desayuno y cena · 5 ítems · 822 kcal. Cada ítem va al mismo momento y se suma a lo que ya haya.</p></div>
+          <div class="field"><span class="lab">¿A qué día?</span>
+            <div class="chips"><button class="chip" aria-pressed="true">Hoy</button><button class="chip" aria-pressed="false">Otro día…</button></div>
+          </div>
+          <button class="btn btn-primary btn-lg">Copiar a hoy</button>
+          <button class="btn btn-ghost">Cancelar</button>
+        </div>
+      </div>
+      <figcaption><b>8. Copiar el día</b> · todo el día a otra fecha, hoy por defecto</figcaption>
+    </figure>
+
+    <!-- 9 Guardar como comida -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Guardar comida</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="field"><label for="nc">Nombre</label><div class="input" style="border-color:var(--brand-accent);box-shadow:var(--focus-ring)"><input id="nc" value="Desayuno de siempre" style="font-size:var(--text-md)"></div><span class="help">Hasta 80 caracteres</span></div>
+          <p class="etq">Lo que se guarda</p>
+          <div class="lista">
+            <div class="it"><div class="grow"><b>Leche entera</b><small>1 taza · 244 g</small></div><span class="k">149</span></div>
+            <div class="it"><div class="grow"><b>Pan francés</b><small>1 unidad · 60 g</small></div><span class="k">163</span></div>
+            <div class="it"><div class="grow"><b>Dulce de leche</b><small>1 cucharada · 19 g</small></div><span class="k">60</span></div>
+          </div>
+          <p class="sub">Después la cargás entera desde Agregar, en cualquier día y momento.</p>
+        </div>
+        <div class="foot"><button class="btn btn-primary btn-lg">Guardar</button></div>
+      </div>
+      <figcaption><b>9. Guardar como comida</b> · guarda los ítems del momento con sus cantidades</figcaption>
+    </figure>
+
+    <!-- 10 Copia con omitido -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <h2 class="bigtitle">Nutrición</h2>
+          <div class="dia">
+            <button class="flecha" aria-label="Día anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Hoy</b><small>Martes 8 de diciembre</small></div>
+            <button class="flecha" aria-label="Día siguiente" disabled><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <button class="link copiar-dia"><svg class="i sm"><use href="#i-copy"/></svg>Copiar este día</button>
+          <section class="momento">
+            <header><b>Almuerzo</b><span class="acc"><span>460 kcal</span><button class="mas" aria-label="Más acciones de Almuerzo"><svg class="i"><use href="#i-dots"/></svg></button></span></header>
+            <div class="it"><div class="grow"><b>Pollo grillado</b><small>200 g</small></div><span class="k">340</span></div>
+            <div class="it"><div class="grow"><b>Ensalada mixta</b><small>Carga rápida</small></div><span class="k">120</span></div>
+            <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button>
+          </section>
+        </div>
+        <div class="toast" role="status"><span class="grow">Copiaste 2 ítems al almuerzo de hoy</span><button>Listo</button></div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>10. Copiado</b> · va al día de destino. El pollo da 340 kcal porque su valor cambió después del lunes (la cena del lunes sigue con 330). Si algo no se pudo copiar, el aviso lo nombra como en la 3</figcaption>
+    </figure>
+
+    <h2 class="section-title">Historial</h2>
+
+    <!-- 11 Acceso desde Nutrición -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="scroll">
+          <section class="momento vacio"><header><b>Colaciones</b><span>—</span></header><button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button></section>
+          <div class="card">
+            <h3>Agua</h3>
+            <div class="agua">
+              <button class="redondo" aria-label="Quitar un vaso"><svg class="i"><use href="#i-minus"/></svg></button>
+              <div class="grow"><b>750 ml</b><small>de 2.000 ml · 3 vasos de 250 ml</small></div>
+              <button class="redondo acc" aria-label="Sumar un vaso"><svg class="i"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div class="lista">
+            <button class="fila-acc"><svg class="i sm"><use href="#i-chart"/></svg><span class="grow">Historial<small>Tu semana y tu mes contra la meta</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+            <button class="fila-acc"><svg class="i sm"><use href="#i-book"/></svg><span class="grow">Mis alimentos y recetas</span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span>Los valores son estimados. Esta app no reemplaza a un nutricionista.</span></div>
+        </div>
+        <nav class="tabbar">
+          <button class="tab"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
+          <button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button>
+          <button class="tab" aria-current="page"><svg class="i"><use href="#i-food"/></svg>Nutrición</button>
+          <button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button>
+        </nav>
+      </div>
+      <figcaption><b>11. Entrada al historial</b> · al final del diario, junto a "Mis alimentos y recetas"</figcaption>
+    </figure>
+
+    <!-- 12 Semana pasada -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Historial</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="seg"><button aria-pressed="true">Semana</button><button aria-pressed="false">Mes</button></div>
+          <div class="periodo">
+            <button class="flecha redondo" aria-label="Semana anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Semana pasada</b><small>30 de noviembre al 6 de diciembre</small></div>
+            <button class="flecha redondo" aria-label="Semana siguiente"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="card">
+            <h3>Promedio por día <span class="pill n">5 de 7 días con registro</span></h3>
+            <div class="prom"><b class="num">1.934</b><span>kcal · meta promedio 1.730</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>96<small> g</small></b></div>
+              <div class="mac"><small>Carbohidratos</small><b>221<small> g</small></b></div>
+              <div class="mac"><small>Grasas</small><b>68<small> g</small></b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="grafico" data-max="2400" data-dias="Lu:1920:1850,Ma:1610:1650,Mi:2140:1850,Ju::1650,Vi:1700:1650,Sá:2300:1650,Do::1650" aria-label="Calorías por día contra la meta"></div>
+            <div class="leyenda"><span><i></i>Consumido</span><span><i class="m"></i>Meta del día</span></div>
+          </div>
+          <div class="lista">
+            <button class="fila-acc dia-h"><span class="grow">Lunes 30<small>Día de entreno</small></span><span class="k num">1.920<small>de 1.850</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+            <button class="fila-acc dia-h"><span class="grow">Martes 1<small>Día de descanso</small></span><span class="k num">1.610<small>de 1.650</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>12. Semana</b> · barras de kcal por día con la meta de cada día (entreno o descanso). Los días sin registro no cuentan en el promedio. Tocar un día abre su diario</figcaption>
+    </figure>
+
+    <!-- 13 Semana actual, lista -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Historial</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="seg"><button aria-pressed="true">Semana</button><button aria-pressed="false">Mes</button></div>
+          <div class="periodo">
+            <button class="flecha redondo" aria-label="Semana anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Esta semana</b><small>7 al 13 de diciembre</small></div>
+            <button class="flecha redondo" aria-label="Semana siguiente" disabled style="opacity:.3"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="card">
+            <h3>Promedio por día <span class="pill n">2 de 2 días con registro</span></h3>
+            <div class="prom"><b class="num">1.483</b><span>kcal · meta promedio 1.750</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>78<small> g</small></b></div>
+              <div class="mac"><small>Carbohidratos</small><b>170<small> g</small></b></div>
+              <div class="mac"><small>Grasas</small><b>52<small> g</small></b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="grafico" data-max="2400" data-dias="Lu:1925:1850,Ma:1041:1650,Mi:,Ju:,Vi:,Sá:,Do:" aria-label="Calorías por día contra la meta"></div>
+          </div>
+          <div class="lista">
+            <button class="fila-acc dia-h"><span class="grow">Hoy, martes 8<small>Día de descanso</small></span><span class="k num">1.041<small>de 1.650</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+            <button class="fila-acc dia-h"><span class="grow">Lunes 7<small>Día de entreno</small></span><span class="k num">1.925<small>de 1.850</small></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>13. Semana en curso</b> · cuenta solo los días hasta hoy ("2 de 2"). El "›" no se puede usar en la semana actual</figcaption>
+    </figure>
+
+    <!-- 14 Mes -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Historial</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="seg"><button aria-pressed="false">Semana</button><button aria-pressed="true">Mes</button></div>
+          <div class="periodo">
+            <button class="flecha redondo" aria-label="Mes anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>Noviembre</b><small>2026</small></div>
+            <button class="flecha redondo" aria-label="Mes siguiente"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="card">
+            <h3>Promedio por día <span class="pill n">22 de 30 días con registro</span></h3>
+            <div class="prom"><b class="num">1.826</b><span>kcal · meta promedio 1.732</span></div>
+            <div class="macros">
+              <div class="mac"><small>Proteínas</small><b>91<small> g</small></b></div>
+              <div class="mac"><small>Carbohidratos</small><b>208<small> g</small></b></div>
+              <div class="mac"><small>Grasas</small><b>63<small> g</small></b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="grafico mes" data-max="2400" data-etq="1,,,,,,,8,,,,,,,15,,,,,,,22,,,,,,,29," data-dias=":1800:1650,:1950:1850,:,:1700:1650,:1880:1850,:2100:1650,:,:1650:1650,:1900:1850,:1720:1650,:,:2000:1850,:1590:1650,:1750:1650,:,:1820:1850,:1690:1650,:2240:1650,:1870:1850,:,:1610:1650,:,:1930:1850,:1700:1650,:,:1800:1850,:1660:1650,:2050:1650,:,:1760:1850"></div>
+            <div class="leyenda"><span><i></i>Consumido</span><span><i class="m"></i>Meta del día</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>14. Mes</b> · el mismo resumen para el mes calendario; abajo sigue la lista de días como en la semana</figcaption>
+    </figure>
+
+    <!-- 15 Sin registros -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Historial</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="seg"><button aria-pressed="true">Semana</button><button aria-pressed="false">Mes</button></div>
+          <div class="periodo">
+            <button class="flecha redondo" aria-label="Semana anterior"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="centro"><b>16 al 22 de noviembre</b><small>Hace 3 semanas</small></div>
+            <button class="flecha redondo" aria-label="Semana siguiente"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="card">
+            <div class="empty">
+              <div class="ic"><svg class="i"><use href="#i-chart"/></svg></div>
+              <h3>Sin registros esta semana</h3>
+              <p>Cuando cargues comidas, acá vas a ver tu promedio contra la meta.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>15. Período sin registros</b> · sin promedios ni barras</figcaption>
+    </figure>
+
+    <!-- 16 Sin conexión -->
+    <figure>
+      <div class="phone">
+        <div class="status"></div>
+        <div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Volver</button><span class="t">Historial</span><span class="sp"></span></div>
+        <div class="scroll">
+          <div class="banner"><svg class="i sm"><use href="#i-cloudoff"/></svg><span><b>Sin conexión</b>Para ver tu historial hace falta internet.</span></div>
+          <button class="btn btn-secondary"><svg class="i sm"><use href="#i-refresh"/></svg>Reintentar</button>
+        </div>
+      </div>
+      <figcaption><b>16. Sin conexión</b> · igual que el diario: se avisa y se puede reintentar. En el diario y en Agregar, copiar, guardar, cargar y la estrella quedan deshabilitados con el mismo aviso</figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll(".grafico").forEach(function (g) {
+      var max = Number(g.dataset.max);
+      var etq = g.dataset.etq ? g.dataset.etq.split(",") : null;
+      var alto = 110;
+      g.dataset.dias.split(",").forEach(function (d, i) {
+        var p = d.split(":"), kcal = Number(p[1] || 0), meta = Number(p[2] || 0);
+        var col = document.createElement("div"); col.className = "col";
+        var b = document.createElement("div");
+        b.className = "b" + (kcal ? (kcal > meta * 1.1 ? " pasado" : "") : " vacio");
+        b.style.height = (kcal / max * alto) + "px"; if (!kcal) b.style.height = "2px";
+        if (meta) { b.style.position = "relative"; var m = document.createElement("div"); m.className = "meta-l"; m.style.bottom = (meta / max * alto) + "px"; m.style.left = "-3px"; m.style.right = "-3px"; b.appendChild(m); }
+        var s = document.createElement("small"); s.textContent = etq ? etq[i] : p[0];
+        col.appendChild(b); col.appendChild(s); g.appendChild(col);
+      });
+    });
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

@@ -1,14 +1,28 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { MOMENTOS_COMIDA, type FechaISO } from "@app/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { etiquetas, MOMENTOS_COMIDA, type FechaISO, type MomentoComida } from "@app/shared";
 import { useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
+import {
+  AccesoHistorial,
+  avisoDeCopia,
+  AvisoResultado,
+  diaConPreposicion,
+  EnlaceCopiarDia,
+  HojaCopiar,
+  HojaGuardarComida,
+  HojaMomento,
+  textoDiaEnFrase,
+  type OrigenCopia,
+} from "@/componentes/nutricion/Copiar";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { mostrarAvisoNutricion, useAvisoNutricion, useCopiarComida, useCopiarDia, useGuardarComida } from "@/estado/comidas-guardadas";
+import { textoItems } from "@/lib/comidas-guardadas";
 import { useConsentimientos } from "@/estado/consentimientos";
 import { deshacerBorrado, useAguaDelDia, useBorradoPendiente, useResumenDelDia } from "@/estado/diario";
 import { useMetasDeHoy } from "@/estado/metas";
@@ -71,9 +85,59 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
   const { configuracion } = useMetasDeHoy();
   const descanso = configuracion.find((m) => m.tipoDia === "descanso");
 
+  // C-53: "⋯" de un momento, copiar (una comida o el día) y guardar como comida.
+  const [menu, setMenu] = useState<MomentoComida | null>(null);
+  const [copia, setCopia] = useState<OrigenCopia | null>(null);
+  const [guardar, setGuardar] = useState<MomentoComida | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const copiarComida = useCopiarComida();
+  const copiarDia = useCopiarDia();
+  const guardarComida = useGuardarComida();
+  const itemsDe = (m: MomentoComida | null) => (m ? resumen.items.filter((i) => i.momento === m) : []);
+  const itemsCopia = copia?.tipo === "comida" ? itemsDe(copia.momento) : resumen.items;
+  const cerrar = () => {
+    setCopia(null);
+    setGuardar(null);
+    setError(null);
+  };
+
+  const confirmarCopia = async (destino: { fecha: FechaISO; momento: MomentoComida | null }) => {
+    if (!copia) return;
+    setError(null);
+    const r =
+      copia.tipo === "comida" && destino.momento
+        ? await copiarComida.mutateAsync({ desde: { fecha, momento: copia.momento }, hasta: { fecha: destino.fecha, momento: destino.momento } })
+        : await copiarDia.mutateAsync({ desde: fecha, hasta: destino.fecha });
+    if (!r.ok) {
+      setError(r.mensaje);
+      return;
+    }
+    const lugar = destino.momento
+      ? t("copiar.destinoComida", { momento: etiquetas.momentoComida[destino.momento], dia: diaConPreposicion(destino.fecha, hoy, "de") })
+      : diaConPreposicion(destino.fecha, hoy, "a");
+    mostrarAvisoNutricion(avisoDeCopia(r.dato, t("copiar.copiaste", { items: textoItems(r.dato.agregados), destino: lugar }), false));
+    cerrar();
+    onFecha(destino.fecha);
+  };
+
+  const confirmarGuardar = async (nombre: string) => {
+    if (!guardar) return;
+    setError(null);
+    const r = await guardarComida.mutateAsync({ fecha, momento: guardar, nombre });
+    if (!r.ok) {
+      setError(r.mensaje);
+      return;
+    }
+    mostrarAvisoNutricion({ texto: t("comidasGuardadas.guardaste", { nombre }), detalle: null });
+    cerrar();
+  };
+
   return (
     <>
       <SelectorDia fecha={fecha} hoy={hoy} onCambio={onFecha} />
+      {!resumen.cargando && resumen.items.length > 0 ? (
+        <EnlaceCopiarDia deshabilitado={!conectado} onPress={() => setCopia({ tipo: "dia" })} />
+      ) : null}
       {!conectado ? (
         <Aviso tono="advertencia" titulo={t("diario.sinConexionTitulo")} texto={t("diario.sinConexionTexto")} testID="sin-conexion" />
       ) : null}
@@ -101,6 +165,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
               items={resumen.items.filter((i) => i.momento === m)}
               subtotal={resumen.totales.porMomento[m]}
               agregarDeshabilitado={!conectado}
+              onMas={() => setMenu(m)}
               onAgregar={() => router.push({ pathname: "/nutricion/agregar", params: { fecha, momento: m } })}
               onItem={(i) =>
                 router.push({ pathname: i.recetaId ? "/nutricion/detalle-receta" : "/nutricion/alimento", params: { fecha, momento: i.momento, itemId: i.id } })
@@ -114,21 +179,67 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
             onSumar={() => sumar.mutate()}
             onQuitar={() => quitar.mutate()}
           />
+          <AccesoHistorial />
           <AccesoMisAlimentos />
           <Aviso texto={t("diario.avisoEstimado")} />
         </>
       )}
+      <HojaMomento
+        momento={menu}
+        dia={textoDiaEnFrase(fecha, hoy)}
+        onCerrar={() => setMenu(null)}
+        onCopiar={() => {
+          if (menu) setCopia({ tipo: "comida", momento: menu });
+          setMenu(null);
+        }}
+        onGuardar={() => {
+          setGuardar(menu);
+          setMenu(null);
+        }}
+      />
+      <HojaCopiar
+        origen={copia}
+        fecha={fecha}
+        hoy={hoy}
+        items={itemsCopia}
+        conectado={conectado}
+        cargando={copiarComida.isPending || copiarDia.isPending}
+        error={error}
+        onCopiar={(d) => void confirmarCopia(d)}
+        onCerrar={cerrar}
+      />
+      <HojaGuardarComida
+        momento={guardar}
+        items={itemsDe(guardar)}
+        conectado={conectado}
+        cargando={guardarComida.isPending}
+        error={error}
+        onGuardar={(n) => void confirmarGuardar(n)}
+        onCerrar={cerrar}
+      />
     </>
   );
 }
+
+/** Fecha que llega por parámetro (abrir un día desde el historial, C-53). */
+const fechaDeParametro = (valor: string | string[] | undefined): FechaISO | null =>
+  typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : null;
 
 export default function Nutricion() {
   const { servicio } = useCadenaDeLaApp();
   const { vigente, otorgar, nutricionBloqueada } = useConsentimientos();
   const [activando, setActivando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fecha, setFecha] = useState<FechaISO>(hoyIso());
+  const parametro = fechaDeParametro(useLocalSearchParams<{ fecha?: string }>().fecha);
+  const [fecha, setFecha] = useState<FechaISO>(parametro ?? hoyIso());
+  // Un día abierto desde el historial cambia el día elegido (ajuste durante el render, sin efecto).
+  const [ultimoParametro, setUltimoParametro] = useState(parametro);
+  if (parametro !== ultimoParametro) {
+    setUltimoParametro(parametro);
+    if (parametro) setFecha(parametro);
+  }
   const borrado = useBorradoPendiente();
+  const aviso = useAvisoNutricion();
   const conConsentimiento = !!vigente("registro_nutricional");
 
   const activar = async () => {
@@ -140,7 +251,15 @@ export default function Nutricion() {
   };
 
   return (
-    <Pantalla flotante={conConsentimiento && borrado ? <AvisoDeshacer nombre={borrado.item.nombre} onDeshacer={deshacerBorrado} /> : null}>
+    <Pantalla
+      flotante={
+        !conConsentimiento ? null : borrado ? (
+          <AvisoDeshacer nombre={borrado.item.nombre} onDeshacer={deshacerBorrado} />
+        ) : aviso ? (
+          <AvisoResultado aviso={aviso} onListo={() => mostrarAvisoNutricion(null)} />
+        ) : null
+      }
+    >
       <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("nutricion.titulo")}</Texto>
       {conConsentimiento ? (
         <ConConsentimiento fecha={fecha} onFecha={setFecha} />

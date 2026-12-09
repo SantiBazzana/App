@@ -339,6 +339,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"favorito_nutricion": {
+                  Row: {
+                    "alimento_id": string | null,"creado_en": string,"gimnasio_id": string,"id": string,"receta_id": string | null,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alimento_id"?: string | null,"creado_en"?: string,"gimnasio_id": string,"id"?: string,"receta_id"?: string | null,"usuario_id"?: string
+                  }
+                  Update: {
+                    "alimento_id"?: string | null,"creado_en"?: string,"gimnasio_id"?: string,"id"?: string,"receta_id"?: string | null,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "favorito_nutricion_alimento_id_fkey"
+      columns: ["alimento_id"]
+isOneToOne: false
+      referencedRelation: "alimento"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorito_nutricion_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorito_nutricion_receta_id_fkey"
+      columns: ["receta_id"]
+isOneToOne: false
+      referencedRelation: "receta"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorito_nutricion_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"gimnasio": {
                   Row: {
                     "actualizado_en": string,"color_acento": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"suspendida_en": string | null,"zona_horaria": string
@@ -1091,6 +1129,9 @@ isOneToOne: false
 "canjear_invitaciones_por_email":
 { Args: { "p_slug": string }; Returns: number
                            },
+"cargar_comida_guardada":
+{ Args: { "p_comida": string,"p_fecha": string,"p_gimnasio": string,"p_momento": Database["public"]['Enums']["momento_comida"] }; Returns: Json
+                           },
 "cerrar_codigo_mostrador":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -1099,6 +1140,17 @@ isOneToOne: false
                            },
 "clave_limpieza_valida":
 { Args: { "p_clave": string }; Returns: boolean
+                           },
+"comidas_guardadas":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "id": string,"items": number,"kcal": number,"nombre": string,"nombres": (string)[]
+            }[]
+                           },
+"copiar_comida":
+{ Args: { "p_desde_fecha": string,"p_desde_momento": Database["public"]['Enums']["momento_comida"],"p_gimnasio": string,"p_hasta_fecha": string,"p_hasta_momento": Database["public"]['Enums']["momento_comida"] }; Returns: Json
+                           },
+"copiar_dia":
+{ Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string }; Returns: Json
                            },
 "copiar_rutina":
 { Args: { "p_gimnasio": string,"p_rutina": string }; Returns: string
@@ -1113,6 +1165,11 @@ isOneToOne: false
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"dias_nutricion":
+{ Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string }; Returns: {
+              "carbohidratos_g": number,"fecha_local": string,"grasas_g": number,"kcal": number,"proteinas_g": number
+            }[]
                            },
 "duplicar_ejercicio":
 { Args: { "p_ejercicio": string,"p_gimnasio": string }; Returns: string
@@ -1136,9 +1193,30 @@ isOneToOne: false
 "exportar_datos_titular":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: Json
                            },
+"favoritos_nutricion":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "carbohidratos_100g": number,"carbohidratos_porcion_g": number,"gramos_porcion": number,"grasas_100g": number,"grasas_porcion_g": number,"id": string,"kcal_100g": number,"kcal_porcion": number,"nombre": string,"porciones": Json,"proteinas_100g": number,"proteinas_porcion_g": number,"tipo": string
+            }[]
+                           },
 "guardar_alimento_personal":
 { Args: { "p_alimento": Json,"p_gimnasio": string }; Returns: string
                            },
+"guardar_comida":
+{ Args: { "p_fecha": string,"p_gimnasio": string,"p_momento": Database["public"]['Enums']["momento_comida"],"p_nombre": string }; Returns: {
+              "actualizado_en": string,
+"creado_en": string,
+"gimnasio_id": string,
+"id": string,
+"items": NonNullable<Json>,
+"nombre": string,
+"usuario_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "comida_guardada"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "guardar_metas_nutricionales":
 { Args: { "p_config": Json,"p_fecha_local": string,"p_gimnasio": string,"p_perfil"?: Json }; Returns: undefined
                            },

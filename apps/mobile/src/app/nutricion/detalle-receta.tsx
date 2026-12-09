@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from "react-native";
 import { Aviso, EtiquetaSeccion } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, PantallaEjercicios } from "@/componentes/Ejercicios";
+import { EstrellaFavorito } from "@/componentes/nutricion/Favorito";
 import { Valores } from "@/componentes/nutricion/Lista";
 import { ConPie, Enlace } from "@/componentes/nutricion/Piezas";
 import { Texto } from "@/componentes/Texto";
@@ -129,7 +130,7 @@ export default function DetalleReceta() {
 
   return (
     <PantallaEjercicios testID="pantalla-detalle-receta">
-      <BarraNavegacion respaldo="/nutricion" />
+      <BarraNavegacion respaldo="/nutricion" derecha={<EstrellaFavorito referencia={recetaId ? { recetaId } : null} />} />
       {contenido}
     </PantallaEjercicios>
   );

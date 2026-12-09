@@ -17,7 +17,7 @@ Convenciones (DD-06):
 | Rutinas | carpeta_rutina, rutina, ejercicio_de_rutina, asignacion_rutina |
 | Entrenamiento | entrenamiento, ejercicio_de_entrenamiento, serie_registrada, record_personal, comentario |
 | Cuerpo | medida_corporal, foto_progreso |
-| Nutrición | meta_nutricional, alimento, porcion_alimento, receta, ingrediente_receta, comida_guardada, registro_comida, item_registro_comida, foto_comida, analisis_ia, registro_agua |
+| Nutrición | meta_nutricional, alimento, porcion_alimento, receta, ingrediente_receta, comida_guardada, favorito_nutricion, registro_comida, item_registro_comida, foto_comida, analisis_ia, registro_agua |
 | Privacidad y compartir | consentimiento, enlace_compartido, acceso_profesional |
 | Gimnasio y motivación | desafio, participacion_desafio, logro, logro_usuario, aviso, notificacion, dispositivo_push |
 
@@ -183,7 +183,10 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `ingrediente_receta`: `id`, `receta_id`, `alimento_id`, `gramos` (hasta 50 por receta).
 
 ### comida_guardada
-- `id`, `usuario_id`, `gimnasio_id`, `nombre`, `items` (jsonb, 1 a 50: `{alimentoId, gramos}`, `{alimentoId, porcionId, cantidadPorciones}` o `{recetaId, cantidadPorciones}`; lo valida la base).
+- `id`, `usuario_id`, `gimnasio_id`, `nombre`, `items` (jsonb, 1 a 50: `{alimentoId, gramos}`, `{alimentoId, porcionId, cantidadPorciones}` o `{recetaId, cantidadPorciones}` o, desde C-53, un ítem de carga rápida `{nombre, kcal, proteinas, carbohidratos, grasas}`; lo valida la base). Se arma con `guardar_comida` desde una comida del diario y se carga con `cargar_comida_guardada` (C-53).
+
+### favorito_nutricion
+- `id`, `usuario_id`, `gimnasio_id`, `alimento_id` o `receta_id` (exactamente uno, con borrado en cascada), `creado_en`. Única por persona, cadena y alimento o receta. Solo la ve y la cambia su titular (C-53); entra en la exportación y el borrado de datos del titular.
 
 ### registro_comida
 - `id`, `usuario_id`, `gimnasio_id`, `fecha_local` (date, entre 2000-01-01 y mañana), `momento` (`desayuno | almuerzo | merienda | cena | colacion`), `momento_nombre` (nombre propio opcional), `hora_local`, `nota`, `borrado_en`.
@@ -191,6 +194,7 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 ### item_registro_comida
 - `id`, `registro_id`, `alimento_id` o `receta_id` (o ninguno), `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `nombre`, `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `origen` (`manual | ia | rapida | copia`), `confianza_ia` (nullable).
 - Con alimento o receta, la base calcula y congela el snapshot al guardar e ignora lo que mande el teléfono; corregir el alimento después no cambia el historial (RN-NU-06).
+- Una comida que se queda sin ítems se marca como borrada sola (trigger de C-53). `copiar_comida` y `copiar_dia` copian con `origen = copia` y recalculan el snapshot con los valores actuales; lo dado de baja se omite y se avisa.
 - La **carga rápida** es un ítem sin alimento ni receta, con `origen = 'rapida'`, nombre y kcal. Los ítems `ia` los crea el servicio de análisis (C-27), no el teléfono.
 
 ### foto_comida / analisis_ia
