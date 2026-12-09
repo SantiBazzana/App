@@ -1170,6 +1170,12 @@ isOneToOne: false
 "importar_alimentos":
 { Args: { "p_alimentos": Json }; Returns: Json
                            },
+"importar_ejercicios":
+{ Args: { "p_ejercicios": Json }; Returns: Json
+                           },
+"importar_plantillas":
+{ Args: { "p_plantillas": Json }; Returns: Json
+                           },
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
                            },

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { equipamientoSchema, musculoSchema, tipoEjercicioSchema } from "../dominio/enums";
+import { equipamientoSchema, musculoSchema, tipoEjercicioSchema, type Musculo } from "../dominio/enums";
 
 /** Largo máximo de las instrucciones y de los errores comunes de un ejercicio. */
 export const MAX_TEXTO_EJERCICIO = 2000;
@@ -23,22 +23,28 @@ export const ejercicioPersonalizadoSchema = z
     instrucciones: textoOpcional,
     erroresComunes: textoOpcional,
   })
-  .superRefine((ejercicio, ctx) => {
-    const secundarios = ejercicio.musculosSecundarios;
-    if (secundarios.includes(ejercicio.musculoPrimario)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["musculosSecundarios"],
-        message: "Los músculos secundarios no pueden incluir el músculo primario.",
-      });
-    }
-    if (new Set(secundarios).size !== secundarios.length) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["musculosSecundarios"],
-        message: "Los músculos secundarios no pueden repetirse.",
-      });
-    }
-  });
+  .superRefine(revisarSecundarios);
+
+/** Los secundarios no repiten músculos ni incluyen el primario (también lo usa la biblioteca global, C-10). */
+export function revisarSecundarios(
+  ejercicio: { musculoPrimario: Musculo; musculosSecundarios: readonly Musculo[] },
+  ctx: z.RefinementCtx,
+): void {
+  const secundarios = ejercicio.musculosSecundarios;
+  if (secundarios.includes(ejercicio.musculoPrimario)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["musculosSecundarios"],
+      message: "Los músculos secundarios no pueden incluir el músculo primario.",
+    });
+  }
+  if (new Set(secundarios).size !== secundarios.length) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["musculosSecundarios"],
+      message: "Los músculos secundarios no pueden repetirse.",
+    });
+  }
+}
 
 export type EjercicioPersonalizado = z.infer<typeof ejercicioPersonalizadoSchema>;

@@ -45,7 +45,7 @@ La fuente de verdad del dominio vive en `knowledge-base/`. **Leé el archivo rel
 | [09_decisiones_y_supuestos.md](knowledge-base/09_decisiones_y_supuestos.md) | DD-XX y SU-XX |
 | [10_preguntas_abiertas.md](knowledge-base/10_preguntas_abiertas.md) | ⚠️ Inconsistencias y preguntas a resolver ANTES de codear |
 
-> ⚠️ Preguntas de prioridad **Alta** todavía abiertas: PA-02 (B2C) y PA-04 (imágenes de ejercicios). PA-03 y PA-09 se resolvieron el 2026-12-01 (ver `10_preguntas_abiertas.md`). `CHANGES.md` trabaja con supuestos explícitos para ellas; confirmalas con el usuario antes del change que las toque.
+> ⚠️ Preguntas de prioridad **Alta** todavía abierta: PA-02 (B2C). PA-03 y PA-09 se resolvieron el 2026-12-01 y PA-04 el 2026-12-08 para el lanzamiento: sin imágenes de ejercicios (ver `10_preguntas_abiertas.md`). `CHANGES.md` trabaja con supuestos explícitos para ellas; confirmalas con el usuario antes del change que las toque.
 
 Design system aprobado (rev. 1, política `system-and-mockups`): [design-system/README.md](design-system/README.md).
 

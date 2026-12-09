@@ -20,6 +20,7 @@
     "test:funciones": "vitest run --config supabase/functions/vitest.config.mts",
     "tools:crear-gimnasio": "node --import ./tools/cargador.ts tools/crear-gimnasio.ts",
     "tools:importar-alimentos": "node --import ./tools/cargador.ts tools/importar-alimentos.ts",
+    "tools:importar-ejercicios": "node --import ./tools/cargador.ts tools/importar-ejercicios.ts",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts"
   },
   "devDependencies": {
