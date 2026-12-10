@@ -13,6 +13,18 @@ export function esRutaDePlataforma(ruta: string): boolean {
   return ruta === "/plataforma" || ruta.startsWith("/plataforma/");
 }
 
+/**
+ * Si el pedido abre la página (para recordar la cadena, design D5). No la abren:
+ * - un prefetch (del router de Next o del navegador): el selector de cadenas precarga todos sus enlaces;
+ * - una server action (POST): Next 16 cuenta las cookies que pone el proxy como cambiadas por la
+ *   action y refresca la página entera, lo que cierra los diálogos que muestran el resultado.
+ */
+export function abreLaPagina(metodo: string, encabezados: Headers): boolean {
+  if (metodo !== "GET" || encabezados.has("next-router-prefetch")) return false;
+  const proposito = encabezados.get("sec-purpose") ?? encabezados.get("purpose") ?? "";
+  return !proposito.includes("prefetch");
+}
+
 /** Panel de una cadena (C-35): `/panel/<slug>/…` → el slug; `/panel` (la entrada) → null. */
 export function slugDePanel(ruta: string): string | null {
   const [, raiz, slug] = ruta.split("/");

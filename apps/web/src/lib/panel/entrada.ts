@@ -1,7 +1,16 @@
 import type { RolDeStaff } from "./secciones";
 
-/** Cookie con la última cadena abierta (design D5). */
+/** Cookie con la última cadena abierta (design D5). La escribe el proxy en la respuesta de la página. */
 export const COOKIE_CADENA = "panel_cadena";
+
+/** Opciones de `COOKIE_CADENA`: solo la lee el servidor y dura un año. */
+export const OPCIONES_COOKIE_CADENA = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 365,
+} as const;
 
 /** Una cadena donde la persona es staff activo (para la entrada y el selector). */
 export interface CadenaDelStaff {

@@ -1,6 +1,6 @@
 import { forbidden } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { RecordarCadena, TemaDelPanel } from "@/componentes/panel/Efectos";
+import { TemaDelPanel } from "@/componentes/panel/Efectos";
 import { BarraSuperior, MarcaCadena } from "@/componentes/panel/Marco";
 import { MenuMovil, NavegacionPanel } from "@/componentes/panel/Navegacion";
 import { textos } from "@/i18n/es-AR";
@@ -38,7 +38,6 @@ async function Marco({ params, children }: { params: Promise<{ cadena: string }>
   return (
     <div style={estilo}>
       <TemaDelPanel tema={ctx.persona.tema} />
-      <RecordarCadena slug={ctx.cadena.slug} />
       <BarraSuperior
         cadena={ctx.cadena}
         persona={ctx.persona}

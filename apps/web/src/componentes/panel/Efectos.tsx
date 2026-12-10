@@ -1,8 +1,7 @@
 "use client";
 
 import type { Tema } from "@app/ui-tokens";
-import { useEffect, useLayoutEffect } from "react";
-import { recordarCadena } from "@/app/(panel)/panel/acciones";
+import { useLayoutEffect } from "react";
 
 /**
  * Tema de la persona en el panel (design D6). Los tokens claros cuelgan de `:root[data-theme="light"]`
@@ -15,13 +14,5 @@ export function TemaDelPanel({ tema }: { tema: Tema }) {
     else html.removeAttribute("data-theme");
     return () => html.removeAttribute("data-theme");
   }, [tema]);
-  return null;
-}
-
-/** Guarda la cadena abierta para la próxima entrada a /panel (design D5). Nunca da acceso. */
-export function RecordarCadena({ slug }: { slug: string }) {
-  useEffect(() => {
-    void recordarCadena(slug);
-  }, [slug]);
   return null;
 }
