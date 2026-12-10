@@ -3,11 +3,12 @@ import { Cargando } from "@/componentes/plataforma/Cargando";
 import { tokensOscuro } from "@app/ui-tokens";
 import { CabeceraCadena, opcionesDePlan } from "@/componentes/plataforma/Cadena";
 import { FormMarca } from "@/componentes/plataforma/FormMarca";
+import { ModuloMaquinas } from "@/componentes/plataforma/ModuloMaquinas";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
 import { obtener } from "@/lib/plataforma/paginas";
 import { leerCadena, listarPlanes } from "@/lib/plataforma/servicio";
 
-/** Detalle de una cadena: datos y marca (mockup 3). */
+/** Detalle de una cadena: datos, marca (mockup 3 de C-08) y módulos (mockup 7 de C-38). */
 async function PaginaMarca({ params }: PageProps<"/plataforma/cadenas/[id]">) {
   const { id } = await params;
   const ctx = await contextoDelPedido();
@@ -29,6 +30,7 @@ async function PaginaMarca({ params }: PageProps<"/plataforma/cadenas/[id]">) {
         }}
         planes={opcionesDePlan(planes)}
       />
+      <ModuloMaquinas gimnasioId={g.id} cadena={g.nombre} activo={g.modulo_qr_maquinas} />
     </>
   );
 }

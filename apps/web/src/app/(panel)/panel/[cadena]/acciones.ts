@@ -6,6 +6,7 @@ import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
 import * as nucleo from "@/lib/invitaciones/nucleo";
 import { intentar, urlDeInvitacion } from "@/lib/invitaciones/nucleo";
 import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
+import * as biblioteca from "@/lib/panel/biblioteca";
 import * as equipo from "@/lib/panel/equipo";
 import * as marca from "@/lib/panel/marca-servicio";
 import * as sedes from "@/lib/panel/sedes";
@@ -15,7 +16,7 @@ import { mensajeDeError } from "@/lib/plataforma/errores";
 import { qrSvg } from "@/lib/plataforma/qr";
 
 /**
- * Server Actions del panel del gimnasio (C-36 y C-37). Cada una exige la sección con `prepararAccion` y
+ * Server Actions del panel del gimnasio (C-36, C-37 y C-38). Cada una exige la sección con `prepararAccion` y
  * delega en `lib/panel/*`; la base vuelve a validar el alcance en cada RPC (design D3).
  */
 
@@ -231,4 +232,66 @@ export async function guardarMarcaPanelAccion(_: EstadoAccion, fd: FormData): Pr
     quitar: texto(fd, "quitarLogo") === "1",
   });
   return responder(r, textos.panel.marca.guardada);
+}
+
+// Biblioteca (C-38) -------------------------------------------------------------
+
+const tb = textos.panel.biblioteca;
+const todos = (fd: FormData, campo: string) => fd.getAll(campo).filter((v): v is string => typeof v === "string" && v !== "");
+
+export async function guardarEjercicioAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "biblioteca");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() =>
+    biblioteca.guardarEjercicio(p.base.supabase, p.ctx.cadena.id, texto(fd, "ejercicioId") || null, {
+      nombre: texto(fd, "nombre"),
+      equipamiento: texto(fd, "equipamiento"),
+      musculoPrimario: texto(fd, "musculoPrimario"),
+      musculosSecundarios: todos(fd, "secundario"),
+      tipo: texto(fd, "tipo"),
+      instrucciones: texto(fd, "instrucciones"),
+      erroresComunes: texto(fd, "erroresComunes"),
+    }),
+  );
+  return responder(r, tb.ejercicio.guardado, EN_DIALOGO);
+}
+
+export async function borrarEjercicioAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "biblioteca");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => biblioteca.borrarEjercicio(p.base.supabase, p.ctx.cadena.id, texto(fd, "ejercicioId")));
+  return responder(r, tb.ejercicio.borrado, EN_DIALOGO);
+}
+
+export async function guardarMaquinaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "biblioteca");
+  if (!p.ok) return p.estado;
+  const foto = fd.get("foto");
+  const r = await intentar(() =>
+    biblioteca.guardarMaquina(
+      p.base.supabase,
+      p.ctx.cadena.id,
+      texto(fd, "maquinaId") || null,
+      { nombre: texto(fd, "nombre"), sedeId: texto(fd, "sedeId"), ubicacion: texto(fd, "ubicacion"), ejercicios: todos(fd, "ejercicio") },
+      { archivo: foto instanceof Blob && foto.size > 0 ? foto : null, quitar: texto(fd, "quitarFoto") === "1" },
+    ),
+  );
+  return responder(r, tb.maquina.guardado, EN_DIALOGO);
+}
+
+export async function borrarMaquinaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "biblioteca");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => biblioteca.borrarMaquina(p.base.supabase, p.ctx.cadena.id, texto(fd, "maquinaId")));
+  return responder(r, tb.maquina.borrada, EN_DIALOGO);
+}
+
+/** Sugerencias del buscador de ejercicios del diálogo de una máquina. */
+export async function sugerirEjerciciosAccion(cadena: string, busqueda: string): Promise<biblioteca.EjercicioChico[]> {
+  const fd = new FormData();
+  fd.set("cadena", cadena);
+  const p = await prepararAccion(fd, "biblioteca");
+  if (!p.ok) return [];
+  const r = await intentar(() => biblioteca.sugerirEjercicios(p.base.supabase, p.ctx.cadena.id, busqueda));
+  return r.ok ? r.valor : [];
 }

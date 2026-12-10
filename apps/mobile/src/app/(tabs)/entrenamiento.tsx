@@ -9,6 +9,7 @@ import { Dialogo, EstadoCentrado, Hoja } from "@/componentes/Ejercicios";
 import { Pantalla } from "@/componentes/Pantalla";
 import { DialogoTexto, EncabezadoCarpeta, Etiqueta, FilaRutina, OpcionMenu } from "@/componentes/Rutinas";
 import { Texto } from "@/componentes/Texto";
+import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useCarpetas, useContextoRutinas, useMutacionesRutina, useRutinas } from "@/estado/rutinas";
 import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
@@ -26,6 +27,7 @@ const abrirRutina = (id: string) => router.push({ pathname: "/rutinas/[id]", par
 export default function Entrenamiento() {
   const { tokens } = useApariencia();
   const sesionNueva = useEmpezarSesion();
+  const moduloMaquinas = useCadenaDeLaApp().cadena?.moduloMaquinas ?? false;
   const { usuarioId, soloLectura } = useContextoRutinas();
   const rutinas = useRutinas();
   const carpetas = useCarpetas();
@@ -180,6 +182,12 @@ export default function Entrenamiento() {
         onPress={() => sesionNueva.empezar({ titulo: tituloSesionVacia() })}
         testID="empezar-vacio"
       />
+      {moduloMaquinas ? (
+        <View style={{ gap: tokens.space1 }}>
+          <Boton etiqueta={t("entrenamiento.escanearMaquina")} variante="secundario" onPress={() => router.push("/maquina/escanear")} testID="escanear-maquina" />
+          <Texto tamanio="xs" tono="muted">{t("entrenamiento.escanearMaquinaTexto")}</Texto>
+        </View>
+      ) : null}
       {sesionNueva.dialogo}
       <Lista>
         <Pressable

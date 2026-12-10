@@ -56,7 +56,7 @@ jest.mock("@/estado/cadena-de-la-app", () => ({
     colorAcento: "#ff7a3d",
     servicio: mockContexto.servicio,
     membresia: "activa",
-    cadena: { id: "b0000000-0000-4000-8000-000000000001", nombre: "Cadena Norte", colorAcento: null, roles: ["socio"], sedes: [] },
+    cadena: { id: "b0000000-0000-4000-8000-000000000001", nombre: "Cadena Norte", colorAcento: null, roles: ["socio"], sedes: [], moduloMaquinas: false },
     recargar: () => {},
     avisoCanje: null,
   }),

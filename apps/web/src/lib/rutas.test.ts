@@ -40,12 +40,12 @@ describe("Requirement: Cadena activa (C-35)", () => {
 });
 
 describe("Requirement: Rutas protegidas del panel web", () => {
-  it.each(["/login", "/recuperar-clave", "/invitacion/ABCD2345", "/compartido/token123", "/privacidad", "/terminos"])(
+  it.each(["/login", "/recuperar-clave", "/invitacion/ABCD2345", "/compartido/token123", "/m/K7P2QX9MHT4W", "/privacidad", "/terminos"])(
     "%s es pública",
     (ruta) => expect(esRutaPublica(ruta)).toBe(true),
   );
 
-  it.each(["/", "/panel", "/panel/socios", "/loginx", "/invitacion"])("%s exige sesión", (ruta) => {
+  it.each(["/", "/panel", "/panel/socios", "/loginx", "/invitacion", "/m/", "/maquinas"])("%s exige sesión", (ruta) => {
     expect(esRutaPublica(ruta)).toBe(false);
   });
 

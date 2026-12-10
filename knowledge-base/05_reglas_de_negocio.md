@@ -13,7 +13,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
   - Jefe de Administradores: uno o más por cadena; crea sedes, da de alta y de baja a los admins de sede y gestiona la marca.
   - Administrador de sede: uno o más por sede; da de alta y de baja a los entrenadores de su sede.
   - Entrenador: trabaja en una o más sedes.
-- **RN-TE-08**: Sedes habituales del socio: las elige él o se suman automáticamente al registrar un entrenamiento o escanear una máquina en una sede (si la cadena tiene el módulo de QR, RN-EJ-09), o al entrar por el control de acceso de la sede (integración futura, PA-19). Se guarda el origen de cada una. El entrenador ve a los socios de sus sedes que dieron `compartir_entrenador`.
+- **RN-TE-08**: Sedes habituales del socio: las elige él o se suman automáticamente al registrar un entrenamiento o escanear una máquina en una sede (si la cadena tiene el módulo de QR, RN-EJ-09), o al entrar por el control de acceso de la sede (integración futura, PA-19). Se guarda el origen de cada una (`elegida`, `entrenamiento`, `maquina`, `control_acceso`). Escanear una máquina suma su sede solo a los socios; al staff no le cambia sus sedes de trabajo (C-38). El entrenador ve a los socios de sus sedes que dieron `compartir_entrenador`.
 - **RN-TE-09**: De los sistemas de control de acceso de las cadenas (por ejemplo, reconocimiento facial) solo se reciben eventos de ingreso: quién, qué sede y a qué hora. **Nunca se reciben ni guardan datos biométricos.** Vincular los ingresos con la app requiere el consentimiento del socio.
 
 ## Dominio: Autenticación (RN-AU)

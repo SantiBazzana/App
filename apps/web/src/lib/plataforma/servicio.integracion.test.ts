@@ -87,6 +87,7 @@ describe("Requirement: Acceso exclusivo del superadministrador — cada acción 
     ["crear cadena", (c) => plataforma.crearCadena(c, { nombre: "X", slug: `x-${corrida}`, planId: PLAN_DEMO })],
     ["suspender", (c) => plataforma.cambiarEstadoCadena(c, NORTE, "suspendido")],
     ["cambiar plan", (c) => plataforma.cambiarPlan(c, NORTE, PLAN_DEMO)],
+    ["módulo de máquinas", (c) => plataforma.cambiarModuloMaquinas(c, NORTE, false)],
     ["actualizar marca", (c) => plataforma.actualizarMarca(c, NORTE, { nombre: "N", nombreApp: "", colorAcento: "#112233" }, { archivo: null, quitar: false })],
     ["listar sedes", (c) => plataforma.listarSedes(c, NORTE)],
     ["crear sede", (c) => plataforma.crearSede(c, NORTE, { nombre: "Otra", direccion: "" })],
@@ -253,6 +254,15 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
       "cambiar_estado_cadena",
     ]);
     expect(registro.every((a) => a.actor === "superadmin@ejemplo.test")).toBe(true);
+  });
+
+  it("C-38: enciende y apaga el módulo de máquinas; queda en el registro", async () => {
+    valor(await plataforma.cambiarModuloMaquinas(c, cadenaId, true));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.modulo_qr_maquinas).toBe(true);
+    valor(await plataforma.cambiarModuloMaquinas(c, cadenaId, false));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.modulo_qr_maquinas).toBe(false);
+    const registro = valor(await plataforma.leerRegistro(c, cadenaId));
+    expect(registro.slice(0, 2).map((a) => a.accion)).toEqual(["modulo_maquinas", "modulo_maquinas"]);
   });
 
   describe("Alta masiva por CSV", () => {

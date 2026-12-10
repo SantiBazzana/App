@@ -1,9 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
-import { Linking, Pressable, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { t } from "@/i18n/t";
 import { codigoDesdeQr, mensajeDeCanje, normalizarCodigo } from "@/lib/codigo-invitacion";
@@ -12,7 +10,7 @@ import { useApariencia } from "@/tema/apariencia";
 import { PantallaAcceso } from "./Acceso";
 import { Aviso, CampoTexto } from "./Basicos";
 import { Boton } from "./Boton";
-import { PantallaDeEstado } from "./PantallaDeEstado";
+import { EscanerQr } from "./EscanerQr";
 import { Texto } from "./Texto";
 
 /**
@@ -48,7 +46,8 @@ export function PantallaCanje({ conSesion }: { conSesion: boolean }) {
 
   if (modo === "escanear") {
     return (
-      <Escaner
+      <EscanerQr
+        apunta={t("unirse.apunta")}
         alLeer={(texto) => {
           setModo("escribir");
           const leido = codigoDesdeQr(texto);
@@ -112,64 +111,5 @@ export function PantallaCanje({ conSesion }: { conSesion: boolean }) {
       />
       <Texto tamanio="sm" tono="muted" centrado style={{ marginTop: "auto" }}>{t("unirse.sinCodigo")}</Texto>
     </PantallaAcceso>
-  );
-}
-
-/** Escáner de QR con la cámara (mockup 3) y caso sin permiso (mockup 4). */
-function Escaner({ alLeer, alCancelar }: { alLeer: (texto: string) => void; alCancelar: () => void }) {
-  const { tokens } = useApariencia();
-  const [permiso, pedirPermiso] = useCameraPermissions();
-  const [linterna, setLinterna] = useState(false);
-  const leido = useRef(false);
-
-  if (!permiso) return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
-
-  if (!permiso.granted) {
-    if (permiso.canAskAgain) {
-      void pedirPermiso();
-      return <View style={{ flex: 1, backgroundColor: tokens.colorBg }} />;
-    }
-    return (
-      <PantallaDeEstado
-        acento={false}
-        icono={<MaterialCommunityIcons name="camera-off-outline" size={36} color={tokens.colorTextMuted} />}
-        titulo={t("unirse.sinCamaraTitulo")}
-        texto={t("unirse.sinCamaraTexto")}
-        testID="sin-permiso-camara"
-      >
-        <Boton etiqueta={t("unirse.escribirCodigo")} grande onPress={alCancelar} />
-        <Boton etiqueta={t("unirse.abrirConfiguracion")} variante="fantasma" onPress={() => void Linking.openSettings()} />
-      </PantallaDeEstado>
-    );
-  }
-
-  const leer = ({ data }: BarcodeScanningResult) => {
-    if (leido.current) return; // la cámara emite varias lecturas seguidas del mismo QR
-    leido.current = true;
-    alLeer(data);
-  };
-
-  return (
-    <View style={{ flex: 1, backgroundColor: tokens.colorBg }} testID="escaner">
-      <CameraView
-        style={{ flex: 1 }}
-        facing="back"
-        enableTorch={linterna}
-        barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-        onBarcodeScanned={leer}
-      />
-      <SafeAreaView style={{ position: "absolute", inset: 0, justifyContent: "space-between", padding: tokens.space4 }} pointerEvents="box-none">
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Boton etiqueta={`‹ ${t("acceso.volver")}`} variante="fantasma" onPress={alCancelar} style={{ alignSelf: "flex-start" }} />
-          <Boton etiqueta={t("unirse.linterna")} variante="fantasma" onPress={() => setLinterna((l) => !l)} style={{ alignSelf: "flex-start" }} />
-        </View>
-        <View style={{ alignItems: "center", gap: tokens.space4 }} pointerEvents="box-none">
-          <View style={{ width: 230, height: 230, borderRadius: tokens.radiusLg, borderWidth: 4, borderColor: tokens.brandAccent }} />
-          <Texto peso="semibold" centrado>{t("unirse.apunta")}</Texto>
-          <Boton etiqueta={t("unirse.escribirCodigo")} variante="secundario" onPress={alCancelar} style={{ alignSelf: "center" }} />
-        </View>
-        <View />
-      </SafeAreaView>
-    </View>
   );
 }

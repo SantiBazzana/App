@@ -884,7 +884,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §gimnasio
 
 ### [C-38] `panel-biblioteca-maquinas-qr`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-10, archivado en `openspec/changes/archive/2026-12-10-c-38-panel-biblioteca-maquinas-qr/`)
 - **Scope**:
   - Panel: CRUD de ejercicios del gimnasio.
   - **Módulo opcional de QR** (RN-EJ-09), visible solo si `gimnasio.modulo_qr_maquinas`:

@@ -383,3 +383,8 @@ input {
     flex-wrap: wrap;
   }
 }
+
+/* C-38: página pública del QR de una máquina (mockup 6). */
+.maquina-publica { text-align: center; align-items: center; }
+.maquina-publica .qr-grande { width: 56px; height: 56px; color: var(--brand-accent-text); }
+.maquina-publica .chico { font-size: var(--text-xs); }

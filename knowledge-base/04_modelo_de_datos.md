@@ -88,11 +88,11 @@ Lugar físico de una cadena (DD-10).
 ### membresia_sede
 A qué sedes alcanza una membresía (DD-12):
 - `admin_sede` y `entrenador`: las sedes donde trabajan (origen `asignada`).
-- `socio`: sus sedes habituales (origen `elegida | entrenamiento | control_acceso`).
+- `socio`: sus sedes habituales (origen `elegida | entrenamiento | maquina | control_acceso`).
 - `jefe_admin` no necesita filas: alcanza a toda la cadena.
 
 Campos:
-- `membresia_id → membresia`, `sede_id → sede`, `origen` (`asignada | elegida | entrenamiento | control_acceso`), `alta_en`, `baja_en`.
+- `membresia_id → membresia`, `sede_id → sede`, `origen` (`asignada | elegida | entrenamiento | maquina | control_acceso`; `maquina` desde C-38), `alta_en`, `baja_en`.
 - PK `(membresia_id, sede_id)`. Check: la sede pertenece a la misma cadena que la membresía.
 
 ### invitacion
@@ -124,7 +124,9 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 
 ### maquina / maquina_ejercicio
 - `maquina`: `id`, `gimnasio_id`, `sede_id → sede`, `nombre`, `foto_path`, `ubicacion` (dentro de la sede, por ejemplo "planta alta"), `codigo_qr` (único, lo genera la base: 12 caracteres sin ambiguos, no editable), `borrado_en`.
-- Módulo **opcional** (RN-EJ-09): las tablas existen siempre, pero solo se usan si `gimnasio.modulo_qr_maquinas = true`.
+- Módulo **opcional** (RN-EJ-09): las tablas existen siempre, pero solo se usan si `gimnasio.modulo_qr_maquinas = true`. Con el módulo apagado, la RLS esconde las máquinas a los miembros de la cadena (el superadmin las sigue viendo) y no se borra nada (C-38).
+- Escaneo (C-38): RPC `escanear_maquina(p_codigo)` → máquina, sede y ejercicios con el último registro del socio en esa cadena; suma la sede a las habituales del socio con origen `maquina`. Errores `MAQUINA_INEXISTENTE` y `MODULO_NO_HABILITADO`. El QR guarda la URL pública `/m/<código>` del panel. Encender o apagar: `admin_plataforma_modulo_maquinas` (superadmin, queda en el registro de acciones).
+- Fotos: bucket público `maquinas` (PNG, JPEG o WebP, hasta 2 MB), ruta `<gimnasio_id>/<maquina_id>/<marca de tiempo>.<ext>`; escribe quien puede gestionar la máquina.
 - `maquina_ejercicio`: `(maquina_id, ejercicio_id)`.
 
 ### carpeta_rutina
