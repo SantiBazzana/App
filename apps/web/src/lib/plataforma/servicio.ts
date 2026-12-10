@@ -142,6 +142,13 @@ export function cambiarPlan(ctx: Contexto, id: string, planId: string): Promise<
   });
 }
 
+/** Enciende o apaga el módulo de máquinas con QR (C-38, design D7). Apagado no borra nada. */
+export function cambiarModuloMaquinas(ctx: Contexto, id: string, activo: boolean): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_modulo_maquinas", { p_gimnasio: id, p_activo: activo }));
+  });
+}
+
 export { MAX_BYTES_LOGO, TIPOS_DE_LOGO, type LogoNuevo } from "@/lib/marca/logo";
 
 export function actualizarMarca(ctx: Contexto, id: string, datos: unknown, logo: LogoNuevo): Promise<Respuesta<void>> {

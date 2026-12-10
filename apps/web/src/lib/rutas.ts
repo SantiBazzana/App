@@ -1,6 +1,7 @@
 // Rutas públicas del panel web (knowledge-base/03 §Rutas públicas, spec acceso-a-la-cuenta).
 const PUBLICAS_EXACTAS = new Set(["/login", "/recuperar-clave", "/privacidad", "/terminos"]);
-const PUBLICAS_CON_PARAMETRO = ["/invitacion/", "/compartido/"];
+// `/m/<código>`: el QR de una máquina (C-38, design D4).
+const PUBLICAS_CON_PARAMETRO = ["/invitacion/", "/compartido/", "/m/"];
 
 export const DESTINO_POR_DEFECTO = "/panel";
 

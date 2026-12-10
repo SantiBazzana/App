@@ -9,7 +9,8 @@ import { Icono } from "./Icono";
  */
 export function Filtros(props: {
   accion: string;
-  busqueda: { nombre: string; valor: string; placeholder: string; etiqueta: string };
+  /** Sin búsqueda, solo selectores (p. ej. la sede en Máquinas, C-38). */
+  busqueda?: { nombre: string; valor: string; placeholder: string; etiqueta: string };
   selectores?: { nombre: string; etiqueta: string; valor: string; opciones: { valor: string; texto: string }[] }[];
   ocultos?: Readonly<Record<string, string>>;
 }) {
@@ -19,11 +20,13 @@ export function Filtros(props: {
       {Object.entries(props.ocultos ?? {}).map(([nombre, valor]) => (
         <input key={nombre} type="hidden" name={nombre} value={valor} />
       ))}
-      <label className="busca">
-        <span className="solo-lector">{props.busqueda.etiqueta}</span>
-        <Icono nombre="lupa" />
-        <input key={props.busqueda.valor} className="control" type="search" name={props.busqueda.nombre} defaultValue={props.busqueda.valor} placeholder={props.busqueda.placeholder} />
-      </label>
+      {props.busqueda ? (
+        <label className="busca">
+          <span className="solo-lector">{props.busqueda.etiqueta}</span>
+          <Icono nombre="lupa" />
+          <input key={props.busqueda.valor} className="control" type="search" name={props.busqueda.nombre} defaultValue={props.busqueda.valor} placeholder={props.busqueda.placeholder} />
+        </label>
+      ) : null}
       {(props.selectores ?? []).map((s) => (
         <select
           key={`${s.nombre}-${s.valor}`}

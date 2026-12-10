@@ -16,6 +16,8 @@ export interface Cadena {
   roles: Rol[];
   /** Sedes habituales del socio (o, sin rol socio, sus sedes de trabajo). */
   sedes: { id: string; nombre: string }[];
+  /** Módulo de máquinas con QR (C-38, design D8): sin él no hay "Escanear máquina". */
+  moduloMaquinas: boolean;
 }
 
 interface EstadoCadenaDeLaApp {
@@ -44,7 +46,7 @@ const CadenaContexto = createContext<EstadoCadenaDeLaApp>({
 
 type FilaMembresia = {
   rol: Rol;
-  gimnasio: { id: string; nombre: string; nombre_app: string | null; color_acento: string | null } | null;
+  gimnasio: { id: string; nombre: string; nombre_app: string | null; color_acento: string | null; modulo_qr_maquinas?: boolean } | null;
   membresia_sede: { baja_en: string | null; sede: { id: string; nombre: string } | null }[];
 };
 
@@ -70,6 +72,7 @@ export function unirMembresias(filas: readonly FilaMembresia[]): Cadena | null {
     colorAcento: primera.gimnasio.color_acento,
     roles,
     sedes: [...fuente].map(([id, nombre]) => ({ id, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es-AR")),
+    moduloMaquinas: primera.gimnasio.modulo_qr_maquinas ?? false,
   };
 }
 
@@ -92,7 +95,7 @@ async function cargarCadena(usuarioId: string): Promise<Cadena | null> {
   const { data } = await supabase
     .from("membresia")
     .select(
-      "rol, gimnasio:gimnasio_id!inner(id, slug, nombre, nombre_app, color_acento), membresia_sede(baja_en, sede:sede_id(id, nombre))",
+      "rol, gimnasio:gimnasio_id!inner(id, slug, nombre, nombre_app, color_acento, modulo_qr_maquinas), membresia_sede(baja_en, sede:sede_id(id, nombre))",
     )
     .eq("usuario_id", usuarioId)
     .eq("estado", "activa")

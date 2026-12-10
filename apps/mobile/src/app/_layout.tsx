@@ -69,6 +69,7 @@ function Navegacion() {
           <Stack.Screen name="exportar-datos" />
           <Stack.Screen name="borrar-cuenta" />
           <Stack.Screen name="ejercicios" />
+          <Stack.Screen name="maquina" />
           <Stack.Screen name="progreso" />
           <Stack.Screen name="nutricion" />
           {/* C-16 (D2): la sesión en curso, a pantalla completa fuera de las pestañas. */}

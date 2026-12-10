@@ -49,6 +49,12 @@ export async function cambiarEstadoCadenaAccion(_: EstadoAccion, fd: FormData): 
   return responder(await plataforma.cambiarEstadoCadena(await contextoDelPedido(), texto(fd, "gimnasioId"), estado));
 }
 
+export async function cambiarModuloMaquinasAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const activo = texto(fd, "activo") === "1";
+  const r = await plataforma.cambiarModuloMaquinas(await contextoDelPedido(), texto(fd, "gimnasioId"), activo);
+  return responder(r, activo ? textos.plataforma.modulos.encendido : textos.plataforma.modulos.apagado);
+}
+
 export async function guardarMarcaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
   const ctx = await contextoDelPedido();
   const gimnasioId = texto(fd, "gimnasioId");

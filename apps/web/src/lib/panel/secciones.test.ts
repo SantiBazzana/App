@@ -27,7 +27,7 @@ describe("Requirement: Navegación por rol", () => {
 
   it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36) y Marca (C-37)", () => {
     const disponibles = SECCIONES.filter((s) => s.disponible).map((s) => s.id);
-    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "marca"]);
+    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "biblioteca", "marca"]);
   });
 });
 

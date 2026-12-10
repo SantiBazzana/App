@@ -165,8 +165,10 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 - [x] La app del socio toma el color nuevo al volver a primer plano (como mucho una recarga por minuto), sin cerrar sesión.
 - [x] El admin de sede y el entrenador no ven Marca y reciben 403 si entran por URL.
 ### US-073 — Biblioteca del gimnasio e inventario de máquinas con QR (módulo opcional)
-- [ ] El socio escanea el QR de la máquina y ve sus ejercicios y su último registro.
-- [ ] Solo disponible si la cadena tiene activado el módulo de QR; con el módulo apagado no aparece ni en el panel ni en la app.
+- [x] El Jefe y el admin de sede cargan los ejercicios propios de la cadena desde Biblioteca (nombre, equipamiento, tipo, músculos, instrucciones); los generales y los de cada socio no se editan ahí (C-38).
+- [x] Cargan las máquinas de las sedes que gestionan, con foto, ubicación y hasta 20 ejercicios, e imprimen hojas A4 de QR por sede o por máquina (C-38).
+- [x] El socio escanea el QR de la máquina (o escribe el código) y ve sus ejercicios y su último registro; puede empezar una sesión con ellos o sumarlos a la que tiene abierta. La sede se suma a sus habituales (C-38).
+- [x] Solo disponible si la cadena tiene activado el módulo de QR; con el módulo apagado no aparece ni en el panel ni en la app. Lo enciende y apaga el superadmin desde la plataforma (C-38).
 **Reglas**: RN-EJ-08, RN-EJ-09
 ### US-074 — Plantillas de rutina del gimnasio y asignación a socios
 ### US-075 — Desafíos y ranking

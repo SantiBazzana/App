@@ -1,15 +1,17 @@
 -- C-26 (D1): matriz de acceso de Storage (spec plataforma-de-desarrollo).
 -- Cada bucket tiene un archivo de socio.centro (o de Cadena Norte, en `marcas`) y nadie más que su
 -- dueño lo lee, lo cambia, lo borra o escribe en su carpeta. `marcas` lo gestiona solo el
--- superadmin (es público solo por su URL pública, que no pasa por la RLS).
+-- superadmin (es público solo por su URL pública, que no pasa por la RLS). `maquinas` (C-38) lo
+-- gestiona quien gestiona la máquina de la carpeta; también es público por su URL.
 -- Un bucket nuevo que no esté acá hace fallar el primer test.
 begin;
 \ir _helpers.psql
 
-select plan(14);
+select plan(16);
 
 \set norte '''b0000000-0000-4000-8000-000000000001'''
 \set entreno '''f6000000-0000-4000-8000-000000000001'''
+\set banco '''f2000000-0000-4000-8000-000000000001'''
 select tests.id('socio.centro@ejemplo.test') as centro \gset
 
 create table tests.archivo (bucket text primary key, nombre text not null, copia text not null);
@@ -18,7 +20,8 @@ insert into tests.archivo values
   ('ejercicios-media', :norte || '/' || :'centro' || '/foto.jpg', :norte || '/' || :'centro' || '/intruso.jpg'),
   ('fotos-entreno', :'centro' || '/' || :entreno || '/foto.jpg', :'centro' || '/' || :entreno || '/intruso.jpg'),
   ('exportaciones', :'centro' || '/mis-datos.json', :'centro' || '/intruso.json'),
-  ('marcas', :norte || '/logo.png', :norte || '/intruso.png');
+  ('marcas', :norte || '/logo.png', :norte || '/intruso.png'),
+  ('maquinas', :norte || '/' || :banco || '/foto.png', :norte || '/' || :banco || '/intruso.png');
 insert into storage.objects (bucket_id, name, owner_id)
 select bucket, nombre, :'centro' from tests.archivo;
 
@@ -66,8 +69,8 @@ select set_eq(
   'cada bucket figura en la matriz de Storage'
 );
 select is_empty(
-  $$ select id from storage.buckets where public and id <> 'marcas' $$,
-  'el único bucket público es el de las marcas de las cadenas'
+  $$ select id from storage.buckets where public and id not in ('marcas', 'maquinas') $$,
+  'los únicos buckets públicos son los de las marcas y las fotos de máquinas (C-38)'
 );
 
 select tests.anonimo();
@@ -81,12 +84,17 @@ select is_empty($$ select * from tests.violaciones_storage(array(select bucket f
 select tests.como('entrenador.centro@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array(select bucket from tests.archivo)) $$, 'entrenador de su sede: nada');
 select tests.como('admin.centro1@ejemplo.test');
-select is_empty($$ select * from tests.violaciones_storage(array(select bucket from tests.archivo)) $$, 'admin de su sede: nada');
+select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'exportaciones', 'marcas']) $$,
+  'admin de su sede: nada de los socios ni de la marca');
+select isnt_empty($$ select * from tests.violaciones_storage(array['maquinas']) $$,
+  'admin de su sede: gestiona la foto de una máquina de su sede (C-38)');
 select tests.como('jefe.norte@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'exportaciones']) $$,
   'Jefe de Norte: nada de los archivos de los socios');
 select isnt_empty($$ select * from tests.violaciones_storage(array['marcas']) $$,
   'Jefe de Norte: gestiona la marca de su cadena (C-37)');
+select isnt_empty($$ select * from tests.violaciones_storage(array['maquinas']) $$,
+  'Jefe de Norte: gestiona las fotos de las máquinas de su cadena (C-38)');
 select tests.como('superadmin@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'exportaciones']) $$,
   'superadmin: nada de los archivos de los socios');

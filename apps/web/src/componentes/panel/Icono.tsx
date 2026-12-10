@@ -4,7 +4,7 @@ import type { IdSeccion } from "@/lib/panel/secciones";
 type Extra =
   | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion"
   | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der"
-  | "alerta" | "papelera" | "listo";
+  | "alerta" | "papelera" | "listo" | "imprimir" | "maquina" | "camara";
 
 const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],
@@ -44,6 +44,9 @@ const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   izq: ["m15 6-6 6 6 6"],
   der: ["m9 6 6 6-6 6"],
   pausa: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M10 9v6M14 9v6"],
+  imprimir: ["M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"],
+  maquina: ["M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"],
+  camara: ["M4 8h3l2-3h6l2 3h3v11H4z", "M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"],
 };
 
 export type NombreIcono = keyof typeof TRAZOS;
