@@ -158,6 +158,12 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 **Reglas**: RN-AU-05, RN-AU-06, RN-AU-07, RN-AU-08
 ### US-071 — Entrenadores y asignaciones
 ### US-072 — Marca blanca (logo, colores, nombre)
+- [x] El Jefe de Administradores cambia el color de acento y el logo de su cadena desde la sección Marca del panel (C-37).
+- [x] La vista previa muestra el panel y la app en tema oscuro y claro, con el contraste del texto sobre el acento y del acento como texto; si no llega a 4,5:1, avisa que los textos usan una variante ajustada.
+- [x] El logo es PNG, JPEG o WebP de hasta 1 MB; el SVG se rechaza.
+- [x] El nombre de la cadena y el de la app son de solo lectura en el panel: los cambia la plataforma (requiere publicar una versión nueva de la app).
+- [x] La app del socio toma el color nuevo al volver a primer plano (como mucho una recarga por minuto), sin cerrar sesión.
+- [x] El admin de sede y el entrenador no ven Marca y reciben 403 si entran por URL.
 ### US-073 — Biblioteca del gimnasio e inventario de máquinas con QR (módulo opcional)
 - [ ] El socio escanea el QR de la máquina y ve sus ejercicios y su último registro.
 - [ ] Solo disponible si la cadena tiene activado el módulo de QR; con el módulo apagado no aparece ni en el panel ni en la app.

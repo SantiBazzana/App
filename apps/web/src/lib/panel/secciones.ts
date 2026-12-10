@@ -43,7 +43,7 @@ export const SECCIONES: readonly Seccion[] = [
   { id: "desafios", ruta: "desafios", roles: ADMINS, disponible: false }, // C-41
   { id: "metricas", ruta: "metricas", roles: ADMINS, disponible: false }, // C-42
   { id: "avisos", ruta: "avisos", roles: TODOS, disponible: false }, // C-43
-  { id: "marca", ruta: "marca", roles: ["jefe_admin"], disponible: false }, // C-37
+  { id: "marca", ruta: "marca", roles: ["jefe_admin"], disponible: true }, // C-37
 ];
 
 /** Secciones que ve una persona con esos roles en la cadena: la unión, en el orden del mapa. */

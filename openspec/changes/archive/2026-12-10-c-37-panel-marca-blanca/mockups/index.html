@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-37 · Panel: marca de la cadena</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+
+  /* Marco del panel (C-35) */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none; overflow: hidden;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .logo-cadena img { width: 100%; height: 100%; object-fit: contain; background: var(--color-surface-2); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+  .cab { margin-bottom: var(--space-6); }
+  .cab p { margin-top: var(--space-1); }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--color-text); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario:hover { background: var(--brand-accent-hover); }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; color: var(--color-text-muted); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .tarjeta h2 { margin-bottom: var(--space-1); }
+  .tarjeta > .muted { margin-bottom: var(--space-5); }
+  .dos-col { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6); align-items: start; }
+  .pila { display: flex; flex-direction: column; gap: var(--space-5); }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label, .campo .etq { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .campo .ayuda { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .campo .error { font-size: var(--text-xs); color: var(--color-danger); display: flex; gap: 6px; align-items: flex-start; }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .solo-lectura { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+                  border-radius: var(--radius-md); border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); }
+  .solo-lectura b { color: var(--color-text); font-weight: var(--weight-medium); }
+  .fila-color { display: flex; gap: var(--space-3); align-items: center; }
+  .fila-color input[type="color"] { width: 56px; height: var(--touch-min); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); cursor: pointer; flex: none; }
+  .fila-color .entrada { font-family: var(--font-mono); text-transform: lowercase; max-width: 160px; }
+  .logo-zona { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); border-radius: var(--radius-md); border: 1px dashed var(--color-border-strong); }
+  .logo-zona[data-error] { border-color: var(--color-danger); }
+  .logo-mini { width: 64px; height: 64px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none; overflow: hidden;
+               background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); font-size: var(--text-xl); }
+  .logo-mini.con-logo { background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .logo-zona .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .logo-zona .txt b { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acciones-logo { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+  .pie-form { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso .ico { margin-top: 1px; }
+  .aviso-info { background: var(--color-info-soft); }
+  .aviso-info .ico { color: var(--color-info); }
+  .aviso-ok { background: var(--color-success-soft); }
+  .aviso-ok .ico { color: var(--color-success); }
+  .aviso-alerta { background: var(--color-warning-soft); }
+  .aviso-alerta .ico { color: var(--color-warning); }
+  .aviso b { display: block; }
+
+  /* Vista previa */
+  .temas { display: inline-flex; padding: 3px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .temas button { min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-muted); cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .temas button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+  .previa-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); flex-wrap: wrap; }
+  .escenario { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg);
+               background: var(--p-bg); color: var(--p-text); border: 1px solid var(--p-border); }
+  .rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin-bottom: var(--space-2); }
+  /* mini panel */
+  .mini-panel { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--p-border); background: var(--p-surface); font-size: var(--text-sm); }
+  .mini-top { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--p-border); font-weight: var(--weight-semibold); }
+  .mini-logo { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: var(--weight-bold); background: var(--p-accent); color: var(--p-on); flex: none; overflow: hidden; }
+  .mini-logo img { width: 100%; height: 100%; object-fit: contain; background: var(--p-surface2); }
+  .mini-cuerpo { display: grid; grid-template-columns: 96px 1fr; min-height: 168px; }
+  .mini-nav { border-right: 1px solid var(--p-border); padding: var(--space-2); display: flex; flex-direction: column; gap: 2px; color: var(--p-muted); font-size: 12px; }
+  .mini-nav span { padding: 5px 8px; border-radius: 6px; }
+  .mini-nav .act { background: var(--p-soft); color: var(--p-text); box-shadow: inset 2px 0 0 var(--p-accent); }
+  .mini-main { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+  .mini-main b { font-size: var(--text-sm); }
+  .mini-link { color: var(--p-acctext); font-weight: var(--weight-semibold); font-size: 12px; }
+  .mini-boton { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 8px; background: var(--p-accent); color: var(--p-on); font-weight: var(--weight-semibold); font-size: 12px; }
+  .mini-chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--p-soft); color: var(--p-acctext); font-weight: var(--weight-semibold); }
+  /* mini teléfono */
+  .telefono { border-radius: 26px; border: 6px solid var(--p-border); background: var(--p-bg); overflow: hidden; display: flex; flex-direction: column; min-height: 360px; font-size: 12px; }
+  .tel-barra { display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px; font-weight: var(--weight-semibold); font-size: 13px; }
+  .tel-cuerpo { padding: 0 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .tel-tarjeta { background: var(--p-surface); border: 1px solid var(--p-border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .tel-tarjeta small { color: var(--p-muted); }
+  .tel-boton { display: flex; justify-content: center; align-items: center; min-height: 34px; border-radius: 10px; background: var(--p-accent); color: var(--p-on); font-weight: var(--weight-bold); }
+  .tel-record { display: flex; justify-content: space-between; align-items: baseline; }
+  .tel-record b { font-size: 18px; color: var(--p-acctext); font-variant-numeric: tabular-nums; }
+  .tel-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--p-border); background: var(--p-surface); margin-top: 8px; }
+  .tel-tabs span { text-align: center; padding: 8px 0 10px; color: var(--p-muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tel-tabs span i { width: 18px; height: 3px; border-radius: 2px; background: transparent; }
+  .tel-tabs .act { color: var(--p-acctext); font-weight: var(--weight-semibold); }
+  .tel-tabs .act i { background: var(--p-accent); }
+  .contrastes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-4); }
+  .contraste { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); display: flex; flex-direction: column; gap: 4px; }
+  .contraste .valor { font-size: var(--text-xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+  .contraste .muestra { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .contraste .muestra i { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: var(--weight-bold); border: 1px solid var(--color-border); }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; align-self: flex-start; }
+  .insignia::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .i-ok { background: var(--color-success-soft); color: var(--color-success); }
+  .i-aviso { background: var(--color-warning-soft); color: var(--color-warning); }
+
+  /* 403 */
+  .centro { min-height: calc(100dvh - 104px); display: grid; place-items: center; padding: var(--space-6); }
+  .caja { width: 100%; max-width: 520px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-8);
+          display: flex; flex-direction: column; gap: var(--space-4); text-align: center; align-items: center; }
+  .codigo-http { font-size: var(--text-4xl); font-weight: var(--weight-bold); color: var(--color-text-subtle); line-height: 1; }
+
+  @media (max-width: 1100px) { .escenario { grid-template-columns: minmax(0, 1fr); } .telefono { max-width: 240px; margin: 0 auto; } }
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lateral, .persona { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+    .dos-col { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 767px) {
+    html { scrollbar-width: none; }
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .tarjeta { padding: var(--space-4); }
+    .escenario { padding: var(--space-3); }
+    .mini-cuerpo { grid-template-columns: 76px 1fr; }
+    .contrastes { grid-template-columns: 1fr; }
+    .pie-form .boton { flex: 1; }
+    .logo-zona { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-socios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.6 3.1 2.3 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1 .8-1.7 1.8-1.7H16a5 5 0 005-5C21 6.3 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-quitar" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.7 2.7L16 9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="mock-bar" role="region" aria-label="Controles del mockup">
+  <b>Mockup C-37</b>
+  <label>Pantalla
+    <select id="pantalla">
+      <option value="1">1 · Marca (Jefe, Cadena Norte)</option>
+      <option value="2">2 · Acento oscuro: texto ajustado</option>
+      <option value="3">3 · Logo nuevo cargado (sin guardar)</option>
+      <option value="4">4 · Errores: SVG y color inválido</option>
+      <option value="5">5 · Guardado: el panel toma la marca</option>
+      <option value="6">6 · Admin de sede: sin acceso</option>
+    </select>
+  </label>
+  <label>Tema del panel
+    <select id="tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select>
+  </label>
+  <span>Datos ficticios. Los colores salen de <code>tokens.css</code>; el cálculo de contraste imita <code>aplicarMarca</code>.</span>
+</div>
+
+<header class="top">
+  <div class="marca-cadena">
+    <button class="boton boton-secundario boton-chico boton-menu" aria-label="Abrir menú"><svg class="ico"><use href="#i-menu"/></svg></button>
+    <span class="logo-cadena" id="top-logo">C</span>
+    <b>Cadena Norte (ficticia)</b>
+  </div>
+  <div style="display:flex;gap:var(--space-3);align-items:center">
+    <span class="persona"><b id="persona-nombre">Julián Jefe Norte</b><span id="persona-rol">Jefe de Administradores</span></span>
+    <button class="boton boton-fantasma boton-chico" aria-label="Salir"><svg class="ico"><use href="#i-salir"/></svg></button>
+  </div>
+</header>
+
+<div class="marco">
+  <nav class="lateral" aria-label="Secciones">
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-inicio"/></svg>Inicio</a>
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-socios"/></svg>Socios</a>
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-socios"/></svg>Equipo</a>
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-otra"/></svg>Sedes</a>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Biblioteca<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Rutinas<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Desafíos<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Métricas<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Avisos<span class="pill">Pronto</span></span>
+    <a class="nav-item" href="#" id="nav-marca" aria-current="page"><svg class="ico"><use href="#i-marca"/></svg>Marca</a>
+  </nav>
+
+  <!-- 403 para la admin de sede (pantalla 6) -->
+  <div class="centro" id="vista-403" hidden>
+    <div class="caja">
+      <span class="codigo-http">403</span>
+      <h1>No tenés acceso a esta sección</h1>
+      <p class="muted">La marca de la cadena la cambia el Jefe de Administradores. Si querés otro color o logo, pedíselo.</p>
+      <a class="boton boton-primario" href="#">Ir al inicio</a>
+    </div>
+  </div>
+
+  <main id="vista-marca">
+    <div class="cab">
+      <h1>Marca</h1>
+      <p class="muted">El color y el logo con los que tus socios ven la app y tu equipo ve el panel.</p>
+    </div>
+
+    <div class="aviso aviso-ok" id="aviso-guardado" hidden style="margin-bottom:var(--space-6)" role="status">
+      <svg class="ico"><use href="#i-ok"/></svg>
+      <div><b>Listo, guardamos la marca.</b>El panel ya la usa. Tus socios la ven la próxima vez que abran la app.</div>
+    </div>
+
+    <div class="dos-col">
+      <form class="tarjeta pila" onsubmit="return false" aria-labelledby="t-form">
+        <div>
+          <h2 id="t-form">Tu marca</h2>
+          <p class="muted sm">Los cambios se ven al instante en la vista previa. No se guardan hasta que toques Guardar.</p>
+        </div>
+
+        <div class="campo">
+          <label for="color-hex">Color de acento</label>
+          <div class="fila-color">
+            <input type="color" id="color-pick" aria-label="Elegir color" value="#ff7a3d">
+            <input class="entrada num" id="color-hex" value="#ff7a3d" maxlength="7" spellcheck="false" aria-describedby="color-ayuda">
+          </div>
+          <span class="ayuda" id="color-ayuda">Se usa en botones, la sección activa, los récords y la pestaña activa de la app.</span>
+          <span class="error" id="color-error" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-alerta"/></svg>El color tiene que ser un hex de 6 dígitos, como #ff7a3d.</span>
+        </div>
+
+        <div class="campo">
+          <span class="etq">Logo</span>
+          <div class="logo-zona" id="logo-zona">
+            <span class="logo-mini" id="logo-mini">C</span>
+            <div class="txt">
+              <b id="logo-nombre">Sin logo: mostramos la inicial</b>
+              <span class="ayuda">PNG, JPEG o WebP de hasta 1 MB. Mejor cuadrado y con fondo transparente.</span>
+              <div class="acciones-logo">
+                <label class="boton boton-secundario boton-chico"><svg class="ico" style="width:18px;height:18px"><use href="#i-subir"/></svg><span id="logo-subir">Subir logo</span><input type="file" hidden accept="image/png,image/jpeg,image/webp"></label>
+                <button type="button" class="boton boton-fantasma boton-chico" id="logo-quitar" hidden><svg class="ico" style="width:18px;height:18px"><use href="#i-quitar"/></svg>Quitar logo</button>
+              </div>
+            </div>
+          </div>
+          <span class="error" id="logo-error" hidden><svg class="ico" style="width:16px;height:16px"><use href="#i-alerta"/></svg>El logo tiene que ser PNG, JPEG o WebP de hasta 1 MB. «logo-norte.svg» es un SVG.</span>
+        </div>
+
+        <div class="campo">
+          <span class="etq">Nombres</span>
+          <div class="solo-lectura"><span>Cadena</span><b>Cadena Norte (ficticia)</b></div>
+          <div class="solo-lectura"><span>App</span><b>Norte Fit</b></div>
+          <div class="aviso aviso-info">
+            <svg class="ico"><use href="#i-candado"/></svg>
+            <div>Los nombres los cambia la plataforma, porque el nombre de la app va en la tienda y en el teléfono y cambiarlo requiere publicar una versión nueva.</div>
+          </div>
+        </div>
+
+        <div class="pie-form">
+          <button class="boton boton-primario" id="guardar">Guardar marca</button>
+          <button type="button" class="boton boton-fantasma" id="descartar">Descartar cambios</button>
+        </div>
+      </form>
+
+      <section class="tarjeta" aria-labelledby="t-previa">
+        <div class="previa-cab">
+          <div>
+            <h2 id="t-previa">Vista previa</h2>
+            <p class="muted sm">Así se ve con el color de este formulario.</p>
+          </div>
+          <div class="temas" role="group" aria-label="Tema de la vista previa">
+            <button type="button" aria-pressed="true" data-tema="dark">Oscuro</button>
+            <button type="button" aria-pressed="false" data-tema="light">Claro</button>
+          </div>
+        </div>
+
+        <div class="escenario" id="escenario">
+          <div>
+            <div class="rotulo">Panel</div>
+            <div class="mini-panel">
+              <div class="mini-top"><span class="mini-logo" data-logo>C</span>Cadena Norte</div>
+              <div class="mini-cuerpo">
+                <div class="mini-nav"><span>Inicio</span><span class="act">Socios</span><span>Equipo</span><span>Sedes</span></div>
+                <div class="mini-main">
+                  <b>Socios</b>
+                  <span class="mini-chip">Admin de sede</span>
+                  <span class="mini-link">Ver invitaciones</span>
+                  <span class="mini-boton">Invitar socio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="rotulo">App del socio</div>
+            <div class="telefono">
+              <div class="tel-barra"><span class="mini-logo" data-logo>C</span>Norte Fit</div>
+              <div class="tel-cuerpo">
+                <div class="tel-tarjeta">
+                  <small>Hoy · Rutina A</small>
+                  <b>Pecho y espalda</b>
+                  <span class="tel-boton">Empezar entrenamiento</span>
+                </div>
+                <div class="tel-tarjeta">
+                  <small>Nuevo récord</small>
+                  <div class="tel-record"><span>Press banca</span><b>82,5 kg</b></div>
+                </div>
+              </div>
+              <div class="tel-tabs"><span class="act"><i></i>Entrenar</span><span><i></i>Comidas</span><span><i></i>Progreso</span><span><i></i>Perfil</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contrastes">
+          <div class="contraste">
+            <span class="sm">Texto sobre el acento</span>
+            <span class="valor" id="c-sobre">—</span>
+            <span class="muestra"><i id="c-sobre-m">Aa</i><span id="c-sobre-txt">—</span></span>
+            <span class="insignia i-ok" id="c-sobre-ins">Se lee bien</span>
+          </div>
+          <div class="contraste">
+            <span class="sm">Acento como texto</span>
+            <span class="valor" id="c-texto">—</span>
+            <span class="muestra"><i id="c-texto-m">Aa</i><span id="c-texto-txt">—</span></span>
+            <span class="insignia i-ok" id="c-texto-ins">Se lee bien</span>
+          </div>
+        </div>
+        <div class="aviso aviso-alerta" id="aviso-ajuste" hidden style="margin-top:var(--space-3)">
+          <svg class="ico"><use href="#i-alerta"/></svg>
+          <div><b>En los textos usamos una variante más clara.</b><span id="ajuste-txt">Tu color sobre el fondo oscuro no llega a 4,5:1, así que los textos de acento (enlaces, récords) usan un tono ajustado para que se lean. Los botones mantienen tu color.</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ---------- Cálculo de contraste (imita aplicarMarca de @app/ui-tokens) ----------
+  var HEX = /^#[0-9a-f]{6}$/;
+  function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function hex(c) { return "#" + c.map(function (v) { return Math.round(v).toString(16).padStart(2, "0"); }).join(""); }
+  function lum(h) { return rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contraste(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mezclar(c, hacia, t) { return c.map(function (v) { return v + (hacia - v) * t; }); }
+
+  // Valores de cada tema leídos de tokens.css (nada hardcodeado).
+  var VARS = ["--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-muted", "--color-border"];
+  var TEMAS = {};
+  (function leerTemas() {
+    var raiz = document.documentElement, antes = raiz.getAttribute("data-theme");
+    ["dark", "light"].forEach(function (t) {
+      if (t === "light") raiz.setAttribute("data-theme", "light"); else raiz.removeAttribute("data-theme");
+      var cs = getComputedStyle(raiz), o = {};
+      VARS.forEach(function (v) { o[v] = cs.getPropertyValue(v).trim(); });
+      o.oscuro = cs.getPropertyValue("--brand-on-accent").trim();
+      TEMAS[t] = o;
+    });
+    if (antes) raiz.setAttribute("data-theme", antes); else raiz.removeAttribute("data-theme");
+    // Texto sobre acento: los extremos de la paleta (texto del tema claro y del oscuro).
+    TEMAS.textoOscuro = TEMAS.light["--color-text"];
+    TEMAS.textoClaro = TEMAS.dark["--color-text"];
+  })();
+
+  function marca(acento, tema) {
+    var T = TEMAS[tema], c = rgb(acento);
+    var cOsc = contraste(TEMAS.textoOscuro, acento), cCla = contraste(TEMAS.textoClaro, acento);
+    var sobre = cOsc >= cCla ? TEMAS.textoOscuro : TEMAS.textoClaro;
+    var hacia = tema === "dark" ? 255 : 0, texto = acento, ajustado = false;
+    for (var p = 0; p <= 10; p++) {
+      var cand = hex(mezclar(c, hacia, p / 10));
+      if (contraste(cand, T["--color-surface"]) >= 4.5) { texto = cand; ajustado = p > 0; break; }
+    }
+    return { accent: acento, on: sobre, text: texto, ajustado: ajustado, soft: "rgb(" + c.join(" ") + " / 0.14)",
+             hover: hex(mezclar(c, 255, 0.2)), cSobre: Math.max(cOsc, cCla), cTexto: contraste(texto, T["--color-surface"]) };
+  }
+  function fmt(n) { return n.toFixed(1).replace(".", ",") + ":1"; }
+
+  // ---------- Estado del mockup ----------
+  var est = { color: "#ff7a3d", guardado: "#ff7a3d", temaPrevia: "dark", logo: null, logoGuardado: null, error: null };
+  var LOGO_DEMO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 50 L32 12 L54 50 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" color="#888"/><circle cx="32" cy="38" r="6" fill="#888"/></svg>');
+
+  function aplicarPanel(acento) {
+    var tema = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var m = marca(acento, tema), s = document.documentElement.style;
+    s.setProperty("--brand-accent", m.accent); s.setProperty("--brand-accent-hover", m.hover);
+    s.setProperty("--brand-on-accent", m.on); s.setProperty("--brand-accent-text", m.text); s.setProperty("--brand-accent-soft", m.soft);
+  }
+
+  function pintarPrevia() {
+    var valido = HEX.test(est.color);
+    var acento = valido ? est.color : est.guardado;
+    var T = TEMAS[est.temaPrevia], m = marca(acento, est.temaPrevia), e = document.getElementById("escenario").style;
+    e.setProperty("--p-bg", T["--color-bg"]); e.setProperty("--p-surface", T["--color-surface"]); e.setProperty("--p-surface2", T["--color-surface-2"]);
+    e.setProperty("--p-text", T["--color-text"]); e.setProperty("--p-muted", T["--color-text-muted"]); e.setProperty("--p-border", T["--color-border"]);
+    e.setProperty("--p-accent", m.accent); e.setProperty("--p-on", m.on); e.setProperty("--p-acctext", m.text); e.setProperty("--p-soft", m.soft);
+
+    document.getElementById("c-sobre").textContent = fmt(m.cSobre);
+    var ms = document.getElementById("c-sobre-m"); ms.style.background = m.accent; ms.style.color = m.on;
+    document.getElementById("c-sobre-txt").textContent = (m.on === TEMAS.textoClaro ? "Texto blanco" : "Texto oscuro") + " sobre " + m.accent;
+    var mt = document.getElementById("c-texto-m"); mt.style.background = T["--color-surface"]; mt.style.color = m.text;
+    document.getElementById("c-texto").textContent = fmt(m.cTexto);
+    document.getElementById("c-texto-txt").textContent = (m.ajustado ? "Ajustado a " + m.text : m.text) + " sobre el fondo " + (est.temaPrevia === "dark" ? "oscuro" : "claro");
+    var ins = document.getElementById("c-texto-ins");
+    ins.className = "insignia " + (m.ajustado ? "i-aviso" : "i-ok"); ins.textContent = m.ajustado ? "Ajustado para que se lea" : "Se lee bien";
+    var aj = document.getElementById("aviso-ajuste");
+    aj.hidden = !m.ajustado;
+    document.getElementById("ajuste-txt").textContent = "Tu color sobre el fondo " + (est.temaPrevia === "dark" ? "oscuro" : "claro") +
+      " llega a " + fmt(contraste(m.accent, T["--color-surface"])) + ", menos de 4,5:1. Los textos de acento (enlaces, récords, la pestaña activa) usan " + m.text + " para que se lean. Los botones mantienen tu color.";
+
+    var logo = est.logo;
+    document.querySelectorAll("[data-logo]").forEach(function (el) { el.innerHTML = logo ? '<img alt="" src="' + logo + '">' : "C"; });
+    var mini = document.getElementById("logo-mini");
+    mini.style.background = logo ? "" : m.accent; mini.style.color = logo ? "" : m.on;
+    mini.innerHTML = logo ? '<img alt="" src="' + logo + '" style="width:80%;height:80%">' : "C";
+    mini.classList.toggle("con-logo", !!logo);
+    document.getElementById("logo-nombre").textContent = logo ? (est.logo === est.logoGuardado ? "logo-norte.png · 84 KB" : "logo-norte.png · 84 KB (sin guardar)") : "Sin logo: mostramos la inicial";
+    document.getElementById("logo-subir").textContent = logo ? "Cambiar logo" : "Subir logo";
+    document.getElementById("logo-quitar").hidden = !logo;
+    var top = document.getElementById("top-logo");
+    top.innerHTML = est.logoGuardado ? '<img alt="" src="' + est.logoGuardado + '">' : "C";
+
+    var invalido = est.error === "color";
+    document.getElementById("color-hex").setAttribute("aria-invalid", invalido ? "true" : "false");
+    document.getElementById("color-error").hidden = !invalido;
+    var lerr = est.error === "logo";
+    document.getElementById("logo-error").hidden = !lerr;
+    if (lerr) document.getElementById("logo-zona").setAttribute("data-error", ""); else document.getElementById("logo-zona").removeAttribute("data-error");
+    aplicarPanel(est.guardado);
+  }
+
+  function ponerColor(c) {
+    est.color = c; est.error = HEX.test(c) ? null : est.error;
+    document.getElementById("color-hex").value = c;
+    if (HEX.test(c)) document.getElementById("color-pick").value = c;
+    pintarPrevia();
+  }
+
+  document.getElementById("color-pick").addEventListener("input", function (e) { ponerColor(e.target.value); });
+  document.getElementById("color-hex").addEventListener("input", function (e) {
+    var v = e.target.value.trim().toLowerCase(); est.color = v; est.error = HEX.test(v) ? null : "color";
+    if (HEX.test(v)) document.getElementById("color-pick").value = v; pintarPrevia();
+  });
+  document.querySelectorAll(".temas button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      est.temaPrevia = b.dataset.tema;
+      document.querySelectorAll(".temas button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      pintarPrevia();
+    });
+  });
+  document.getElementById("logo-quitar").addEventListener("click", function () { est.logo = null; pintarPrevia(); });
+  document.getElementById("guardar").addEventListener("click", function () {
+    if (!HEX.test(est.color)) { est.error = "color"; pintarPrevia(); return; }
+    est.guardado = est.color; est.logoGuardado = est.logo; document.getElementById("aviso-guardado").hidden = false; pintarPrevia();
+  });
+  document.getElementById("descartar").addEventListener("click", function () { est.logo = est.logoGuardado; est.error = null; ponerColor(est.guardado); });
+
+  function pantalla(n) {
+    est = { color: "#ff7a3d", guardado: "#ff7a3d", temaPrevia: est.temaPrevia, logo: null, logoGuardado: null, error: null };
+    document.getElementById("aviso-guardado").hidden = true;
+    document.getElementById("vista-403").hidden = n !== "6";
+    document.getElementById("vista-marca").hidden = n === "6";
+    document.getElementById("nav-marca").hidden = n === "6";
+    document.getElementById("persona-nombre").textContent = n === "6" ? "Ana Admin Centro" : "Julián Jefe Norte";
+    document.getElementById("persona-rol").textContent = n === "6" ? "Admin de sede · Centro" : "Jefe de Administradores";
+    if (n === "2") est.color = "#1d3a8a";
+    if (n === "3") { est.color = "#2f80ed"; est.logo = LOGO_DEMO; }
+    if (n === "4") { est.color = "naranja"; est.error = "color"; }
+    if (n === "5") { est.color = est.guardado = "#2f80ed"; est.logo = est.logoGuardado = LOGO_DEMO; document.getElementById("aviso-guardado").hidden = false; }
+    document.getElementById("color-hex").value = est.color;
+    if (HEX.test(est.color)) document.getElementById("color-pick").value = est.color;
+    pintarPrevia();
+    if (n === "4") { document.getElementById("logo-error").hidden = false; document.getElementById("logo-zona").setAttribute("data-error", ""); }
+  }
+  document.getElementById("pantalla").addEventListener("change", function (e) { pantalla(e.target.value); });
+  document.getElementById("tema").addEventListener("change", function (e) {
+    if (e.target.value === "light") document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
+    pintarPrevia();
+  });
+  var q = new URLSearchParams(location.search);
+  if (q.get("tema") === "light") { document.documentElement.setAttribute("data-theme", "light"); document.getElementById("tema").value = "light"; }
+  var inicial = q.get("p") || "1";
+  document.getElementById("pantalla").value = inicial;
+  pantalla(inicial);
+</script>
+</body>
+</html>
