@@ -1076,6 +1076,9 @@ isOneToOne: false
 "alta_jefe_admin":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
                            },
+"alta_masiva":
+{ Args: { "p_filas": Json,"p_filas_con_error": number,"p_gimnasio": string,"p_nombre_archivo": string }; Returns: Json
+                           },
 "baja_admin_sede":
 { Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
                            },
@@ -1156,7 +1159,7 @@ isOneToOne: false
 { Args: { "p_gimnasio": string,"p_rutina": string }; Returns: string
                            },
 "crear_invitacion":
-{ Args: { "p_email": string,"p_gimnasio": string,"p_rol": Database["public"]['Enums']["rol_membresia"],"p_sede": string,"p_usos_max": number,"p_vence_en": string }; Returns: {
+{ Args: { "p_email": string,"p_gimnasio": string,"p_nombre"?: string,"p_rol": Database["public"]['Enums']["rol_membresia"],"p_sede": string,"p_usos_max": number,"p_vence_en": string }; Returns: {
               "codigo": string,"id": string
             }[]
                            },
@@ -1165,6 +1168,9 @@ isOneToOne: false
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"dar_de_baja_socio":
+{ Args: { "p_membresia": string }; Returns: undefined
                            },
 "dias_nutricion":
 { Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string }; Returns: {
@@ -1182,6 +1188,11 @@ isOneToOne: false
 "entrenamientos_para_progreso":
 { Args: { "p_gimnasio": string }; Returns: {
               "duracion_s": number,"ejercicios": Json,"fin": string,"id": string,"inicio": string,"reps": number,"series": number,"titulo": string,"volumen_kg": number
+            }[]
+                           },
+"equipo_de_mi_alcance":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "apellido": string,"con_contrasena": boolean,"email": string,"membresia_id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_membresia"],"sedes": Json,"usuario_id": string
             }[]
                            },
 "estado_servicio":
@@ -1254,6 +1265,16 @@ isOneToOne: false
 "importar_plantillas":
 { Args: { "p_plantillas": Json }; Returns: Json
                            },
+"invitaciones_del_lote":
+{ Args: { "p_lote": string }; Returns: {
+              "codigo": string,"email": string,"enviada_en": string,"envios": number,"error_envio": string,"estado": string,"id": string,"nombre": string,"sede": string,"sede_id": string,"vence_en": string
+            }[]
+                           },
+"lotes_de_alta":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "creado_en": string,"creado_por": string,"filas_con_error": number,"id": string,"invitadas": number,"nombre_archivo": string,"salteadas": number,"sumadas": number
+            }[]
+                           },
 "media_ejercicio_huerfana":
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: string[]
                            },
@@ -1265,11 +1286,19 @@ isOneToOne: false
               "apellido": string,"nombre": string,"roles": (Database["public"]['Enums']["rol_membresia"])[],"sedes": (string)[],"usuario_id": string
             }[]
                            },
+"preparar_reenvio":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "id": string
+            }[]
+                           },
 "quitar_entrenador_de_sede":
 { Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
                            },
 "quitar_sede_habitual":
 { Args: { "p_sede": string }; Returns: undefined
+                           },
+"registrar_envios":
+{ Args: { "p_error": string,"p_ids": (string)[] }; Returns: undefined
                            },
 "renovar_codigo_mostrador":
 { Args: { "p_id": string }; Returns: string
@@ -1280,9 +1309,22 @@ isOneToOne: false
 "retirar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"] }; Returns: undefined
                            },
+"revisar_alta_masiva":
+{ Args: { "p_emails": (string)[],"p_gimnasio": string }; Returns: {
+              "email": string,"motivo": string
+            }[]
+                           },
+"revocar_invitacion":
+{ Args: { "p_invitacion": string }; Returns: undefined
+                           },
 "rutinas_de_la_app":
 { Args: { "p_gimnasio": string }; Returns: {
               "actualizado_en": string,"asignada": boolean,"asignada_en": string,"autor_id": string,"autor_nombre": string,"cantidad_ejercicios": number,"carpeta_id": string,"es_plantilla": boolean,"gimnasio_id": string,"id": string,"nombre": string,"notas": string,"orden": number,"origen_rutina_id": string,"propietario": Database["public"]['Enums']["propietario_rutina"],"resumen": (string)[]
+            }[]
+                           },
+"sedes_de_mi_alcance":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "direccion": string,"editable": boolean,"equipo": number,"estado": Database["public"]['Enums']["estado_sede"],"id": string,"nombre": string,"socios_activos": number,"zona_horaria": string
             }[]
                            },
 "series_de_ejercicio":
@@ -1295,10 +1337,18 @@ isOneToOne: false
               "distancia_m": number,"duracion_s": number,"ejercicio_nombre": string,"ejercicio_orden": number,"entrenamiento_id": string,"inicio": string,"numero": number,"peso_kg": number,"reps": number,"rir": number,"rpe": number,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"],"tipo_serie": Database["public"]['Enums']["tipo_serie"],"titulo": string
             }[]
                            },
+"socios_de_mi_alcance":
+{ Args: { "p_busqueda"?: string,"p_desde"?: number,"p_estado"?: string,"p_gimnasio": string,"p_limite"?: number,"p_sede"?: string }; Returns: {
+              "alta_en": string,"apellido": string,"baja_en": string,"email": string,"estado": Database["public"]['Enums']["estado_membresia"],"membresia_id": string,"nombre": string,"sedes": Json,"total": number,"usuario_id": string
+            }[]
+                           },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string
             }[]
+                           },
+"sumar_al_equipo":
+{ Args: { "p_email": string,"p_gimnasio": string,"p_rol": Database["public"]['Enums']["rol_membresia"],"p_sede": string }; Returns: string
                            },
 "sync_entrenamiento":
 { Args: { "p_entrenamiento": Json }; Returns: Json

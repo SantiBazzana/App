@@ -35,9 +35,9 @@ const ADMINS: readonly RolDeStaff[] = ["jefe_admin", "admin_sede"];
 /** Mapa único de secciones del panel por rol (design D4, matriz RBAC de knowledge-base/03). */
 export const SECCIONES: readonly Seccion[] = [
   { id: "inicio", ruta: "", roles: TODOS, disponible: true },
-  { id: "socios", ruta: "socios", roles: TODOS, disponible: false }, // C-36 / C-40
-  { id: "equipo", ruta: "equipo", roles: ADMINS, disponible: false }, // C-36
-  { id: "sedes", ruta: "sedes", roles: ADMINS, disponible: false }, // C-36
+  { id: "socios", ruta: "socios", roles: TODOS, disponible: true }, // C-36 (C-40 suma el progreso)
+  { id: "equipo", ruta: "equipo", roles: ADMINS, disponible: true }, // C-36
+  { id: "sedes", ruta: "sedes", roles: ADMINS, disponible: true }, // C-36
   { id: "rutinas", ruta: "rutinas", roles: TODOS, disponible: false }, // C-39
   { id: "biblioteca", ruta: "biblioteca", roles: ADMINS, disponible: false }, // C-38
   { id: "desafios", ruta: "desafios", roles: ADMINS, disponible: false }, // C-41

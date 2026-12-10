@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Cargando } from "@/componentes/plataforma/Cargando";
 import Link from "next/link";
-import { AltaMasiva } from "@/componentes/plataforma/AltaMasiva";
+import { AltaMasiva } from "@/componentes/invitaciones/AltaMasiva";
+import { confirmarAltaAccion, revisarAltaAccion } from "@/app/(plataforma)/plataforma/acciones";
 import { CabeceraCadena } from "@/componentes/plataforma/Cadena";
 import { textos } from "@/i18n/es-AR";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
@@ -21,7 +22,12 @@ async function PaginaAltaMasiva({ params }: PageProps<"/plataforma/cadenas/[id]/
   return (
     <>
       <CabeceraCadena cadena={cadena} />
-      <AltaMasiva gimnasioId={g.id} nombreApp={g.nombre_app ?? g.nombre} />
+      <AltaMasiva
+        ocultos={{ gimnasioId: g.id }}
+        nombreApp={g.nombre_app ?? g.nombre}
+        revisarAccion={revisarAltaAccion}
+        confirmarAccion={confirmarAltaAccion}
+      />
       <div className="caja">
         <div className="caja-cab">
           <h2>{t.lotes}</h2>

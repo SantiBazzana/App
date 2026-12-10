@@ -23,4 +23,16 @@ export const textosMail = {
     yaTenes: "Si ya tenés contraseña, ingresá al panel con este email.",
     pie: "Si no esperabas este mail, podés ignorarlo.",
   },
+  // C-36: alta de staff desde el panel del gimnasio.
+  sumadoAlEquipo: {
+    asunto: (cadena: string) => `Te sumaron al equipo de ${cadena}`,
+    saludo: (nombre: string) => `Hola, ${nombre}`,
+    roles: { entrenador: "entrenador", admin_sede: "admin de sede" },
+    intro: (cadena: string, rol: string, sede: string) => `Te sumaron al equipo de ${cadena} como ${rol} en ${sede}.`,
+    pasoNueva: "Para entrar al panel, creá tu contraseña: te vamos a mandar un código a este email para confirmar que es tuyo.",
+    pasoExistente: "Entrá al panel con tu email y tu contraseña de siempre.",
+    botonNueva: "Crear mi contraseña",
+    botonExistente: "Ir al panel",
+    pie: "Si no esperabas este mail, avisale a quien administra tu gimnasio.",
+  },
 } as const;

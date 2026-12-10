@@ -276,7 +276,14 @@ export {
   type Mail,
   type ResultadoEnvio,
 } from "./mails/enviador";
-export { escaparHtml, mailBienvenidaJefe, mailInvitacionSocio, type ContenidoMail, type MarcaDeMail } from "./mails/plantillas";
+export {
+  escaparHtml,
+  mailBienvenidaJefe,
+  mailInvitacionSocio,
+  mailSumadoAlEquipo,
+  type ContenidoMail,
+  type MarcaDeMail,
+} from "./mails/plantillas";
 
 // Importación de alimentos (C-21)
 export {

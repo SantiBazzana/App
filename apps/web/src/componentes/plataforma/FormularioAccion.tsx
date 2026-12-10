@@ -2,13 +2,13 @@
 
 import { useActionState, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import type { EstadoAccion } from "@/app/(plataforma)/plataforma/acciones";
+import type { EstadoAccion } from "@/lib/invitaciones/estado";
 
 type Accion = (estado: EstadoAccion, datos: FormData) => Promise<EstadoAccion>;
 
 const INICIAL: EstadoAccion = { ok: null, mensaje: null };
 
-/** Formulario de una Server Action de plataforma, con confirmación opcional y el resultado a la vista. */
+/** Formulario de una Server Action (plataforma y panel), con confirmación opcional y el resultado a la vista. */
 export function FormularioAccion({
   accion,
   children,

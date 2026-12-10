@@ -173,7 +173,7 @@ select is_empty(format($$ select 1 from public.invitacion where lote_id = %L $$,
   'Otra cadena no ve ninguna invitación del lote');
 select is_empty($$ select 1 from public.lote_alta $$, 'Otra cadena no ve los lotes');
 select tests.como('jefe.norte@ejemplo.test');
-select is_empty($$ select 1 from public.lote_alta $$, 'Los lotes solo los ve el superadmin (por ahora)');
+select isnt_empty($$ select 1 from public.lote_alta $$, 'El Jefe de la cadena ve los lotes de su cadena (C-36)');
 select tests.como('socio.norte@ejemplo.test');
 select is_empty(format($$ select nombre_invitado from public.invitacion where lote_id = %L $$, :'lote'),
   'Socio de la cadena: ningún nombre de invitado');

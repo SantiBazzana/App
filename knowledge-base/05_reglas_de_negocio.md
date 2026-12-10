@@ -27,7 +27,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
   - si se registra con ese email, entra directo sin escribir el código;
   - una invitación atada a un email solo puede canjearla una cuenta con ese email verificado, así que reenviarla no sirve;
   - el panel muestra quién ya se sumó y quién no, y permite reenviar.
-- **RN-AU-07**: Para socios nuevos del día a día, cada sede puede tener un **QR compartido** (muchos usos, con vencimiento) que el admin puede regenerar o dar de baja si se filtra.
+- **RN-AU-07**: Para socios nuevos del día a día se usa el **código de mostrador** (RN-AU-03): lo abre en el momento la persona de turno (Jefe o admin de esa sede), desde la app o desde el panel, y vence a los 15 minutos. **No hay un QR fijo por sede**: un cartel impreso con un código de usos ilimitados lo podría usar cualquiera (decisión del usuario, 2026-12-01, confirmada el 2026-12-09).
 - **RN-AU-08**: El listado de socios que entrega una cadena es dato personal de la cadena; la plataforma lo procesa solo para invitarlos, según los términos con cada cadena (Ley 25.326).
 - **RN-AU-04**: Si la fecha de nacimiento indica menos de 18 años, hace falta la autorización de madre, padre o tutor antes de habilitar el registro nutricional (ver PA-09).
 

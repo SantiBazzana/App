@@ -130,3 +130,31 @@ export function mailBienvenidaJefe(datos: { marca: MarcaDeMail; nombre: string; 
     ),
   };
 }
+
+/** Aviso a quien se suma al equipo desde el panel (C-36, design D7): rol, sede y cómo entrar. */
+export function mailSumadoAlEquipo(datos: {
+  marca: MarcaDeMail;
+  nombre: string;
+  rol: "entrenador" | "admin_sede";
+  sede: string;
+  url: string;
+  cuentaNueva: boolean;
+}): ContenidoMail {
+  const x = textosMail.sumadoAlEquipo;
+  const { marca } = datos;
+  const e = escaparHtml;
+  const intro = x.intro(marca.nombreCadena, x.roles[datos.rol], datos.sede);
+  const paso = datos.cuentaNueva ? x.pasoNueva : x.pasoExistente;
+  const textoBoton = datos.cuentaNueva ? x.botonNueva : x.botonExistente;
+  const cuerpo = [
+    `<p style="margin:0 0 16px;font-size:18px;font-weight:700">${e(x.saludo(datos.nombre))}</p>`,
+    `<p style="margin:0 0 16px">${e(intro)}</p>`,
+    `<p style="margin:0">${e(paso)}</p>`,
+    boton(marca, datos.url, textoBoton),
+  ].join("\n");
+  return {
+    asunto: x.asunto(marca.nombreCadena),
+    html: armar(marca, cuerpo, x.pie),
+    texto: [x.saludo(datos.nombre), "", intro, "", paso, "", `${textoBoton}: ${datos.url}`, "", x.pie].join("\n"),
+  };
+}

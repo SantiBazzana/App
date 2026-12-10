@@ -1,0 +1,220 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { textos } from "@/i18n/es-AR";
+import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
+import * as nucleo from "@/lib/invitaciones/nucleo";
+import { intentar, urlDeInvitacion } from "@/lib/invitaciones/nucleo";
+import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
+import * as equipo from "@/lib/panel/equipo";
+import * as sedes from "@/lib/panel/sedes";
+import * as socios from "@/lib/panel/socios";
+import { conVariables, fechaCorta } from "@/lib/plataforma/formato";
+import { mensajeDeError } from "@/lib/plataforma/errores";
+import { qrSvg } from "@/lib/plataforma/qr";
+
+/**
+ * Server Actions del panel del gimnasio (C-36). Cada una exige la sección con `prepararAccion` y
+ * delega en `lib/panel/*`; la base vuelve a validar el alcance en cada RPC (design D3).
+ */
+
+const ts = textos.panel.socios;
+const te = textos.panel.equipo;
+const tsd = textos.panel.sedes;
+/** Las acciones de un diálogo no refrescan: lo hace el diálogo al cerrarse. */
+const EN_DIALOGO = { refrescar: false } as const;
+
+/** Sedes activas donde quien actúa puede invitar (jefe: todas; admin: las suyas). */
+async function alcanceDeInvitar(supabase: nucleo.Supabase, gimnasioId: string): Promise<string[]> {
+  return (await sedes.listarSedes(supabase, gimnasioId)).filter((s) => s.editable && s.estado === "activa").map((s) => s.id);
+}
+
+// Socios ---------------------------------------------------------------------
+
+export async function invitarPorEmailAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  const email = texto(fd, "email").trim();
+  const r = await intentar(() =>
+    socios.invitarPorEmail(p.base, p.ctx.cadena.id, { nombre: texto(fd, "nombre"), email, sedeId: texto(fd, "sedeId") }),
+  );
+  return responder(r, (v) => (v.enviados > 0 ? ts.invitarDialogo.mandada(email.toLowerCase()) : ts.invitarDialogo.sinMandar), EN_DIALOGO);
+}
+
+export interface EstadoEnlace extends EstadoAccion {
+  enlace: { url: string; codigo: string; vence: string; sede: string; qr: string } | null;
+}
+
+export async function crearEnlaceAccion(_: EstadoEnlace, fd: FormData): Promise<EstadoEnlace> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ...p.estado, enlace: null };
+  const sedeId = texto(fd, "sedeId");
+  const r = await intentar(() => socios.crearEnlace(p.base, p.ctx.cadena.id, sedeId));
+  if (!r.ok) return { ...fallo(r), enlace: null };
+  const sede = (await sedes.listarSedes(p.base.supabase, p.ctx.cadena.id)).find((s) => s.id === sedeId)?.nombre ?? "";
+  return {
+    ok: true,
+    mensaje: null,
+    enlace: { url: r.valor.url, codigo: r.valor.codigo, vence: fechaCorta(r.valor.venceEn), sede, qr: await qrSvg(r.valor.url) },
+  };
+}
+
+export async function darDeBajaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  return responder(await intentar(() => socios.darDeBaja(p.base.supabase, texto(fd, "membresiaId"))), ts.baja.hecho, EN_DIALOGO);
+}
+
+export async function volverAInvitarAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  return invitarPorEmailAccion(_, fd);
+}
+
+export async function reenviarInvitacionAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  const ids = fd.getAll("id").filter((v): v is string => typeof v === "string");
+  const r = await intentar(() => nucleo.reenviar(p.base, p.ctx.cadena.id, ids));
+  if (!r.ok) return fallo(r);
+  if (r.valor.enviados === 0) return { ok: false, estado: 409, mensaje: mensajeDeError("INVITACION_NO_ENVIABLE") };
+  return responder(r, conVariables(textos.plataforma.lote.enviados, { n: r.valor.enviados }));
+}
+
+export async function revocarInvitacionAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  return responder(await intentar(() => socios.revocar(p.base.supabase, texto(fd, "id"))), ts.invitaciones.revocada);
+}
+
+export async function revisarAltaPanelAccion(_: EstadoRevision, fd: FormData): Promise<EstadoRevision> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ...p.estado, reporte: null };
+  const r = await intentar(async () =>
+    nucleo.revisarAlta(
+      p.base.supabase,
+      p.ctx.cadena.id,
+      { nombre: texto(fd, "nombreArchivo"), texto: texto(fd, "csv") },
+      await alcanceDeInvitar(p.base.supabase, p.ctx.cadena.id),
+    ),
+  );
+  if (!r.ok) {
+    const errores: Readonly<Record<string, string>> = textos.plataforma.alta.erroresArchivo;
+    return { ok: false, estado: r.estado, mensaje: errores[r.error] ?? mensajeDeError(r.error), reporte: null };
+  }
+  return { ok: true, mensaje: null, reporte: r.valor };
+}
+
+export async function confirmarAltaPanelAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  const r = await intentar(async () =>
+    nucleo.confirmarAlta(
+      p.base,
+      p.ctx.cadena.id,
+      { nombre: texto(fd, "nombreArchivo"), texto: texto(fd, "csv") },
+      await alcanceDeInvitar(p.base.supabase, p.ctx.cadena.id),
+    ),
+  );
+  if (!r.ok) return fallo(r);
+  redirect(`/panel/${p.ctx.cadena.slug}/socios/lotes/${r.valor.loteId}`);
+}
+
+// Código de mostrador (design D6) ---------------------------------------------
+
+export interface EstadoMostrador extends EstadoAccion {
+  codigo: { id: string; codigo: string; sedeId: string; venceEn: string; usos: number; qr: string } | null;
+}
+
+export async function abrirMostradorAccion(_: EstadoMostrador, fd: FormData): Promise<EstadoMostrador> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ...p.estado, codigo: null };
+  const r = await intentar(() => socios.abrirMostrador(p.base.supabase, texto(fd, "sedeId")));
+  if (!r.ok) return { ...fallo(r), codigo: null };
+  return { ok: true, mensaje: null, codigo: { ...r.valor, qr: await qrSvg(urlDeInvitacion(p.base.sitioUrl, r.valor.codigo)) } };
+}
+
+/** Lo llama la pestaña abierta: renueva el vencimiento si corresponde y devuelve los usos. */
+export async function seguirMostradorAccion(
+  cadena: string,
+  id: string,
+  renovar: boolean,
+): Promise<{ ok: true; venceEn: string; usos: number } | { ok: false; mensaje: string }> {
+  const fd = new FormData();
+  fd.set("cadena", cadena);
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ok: false, mensaje: p.estado.mensaje ?? "" };
+  const r = await intentar(async () => {
+    if (renovar) await socios.renovarMostrador(p.base.supabase, id);
+    return socios.estadoDelMostrador(p.base.supabase, id);
+  });
+  if (!r.ok) return { ok: false, mensaje: fallo(r).mensaje ?? "" };
+  if (!r.valor) return { ok: false, mensaje: ts.mostrador.vencido };
+  return { ok: true, venceEn: r.valor.venceEn, usos: r.valor.usos };
+}
+
+export async function cerrarMostradorAccion(cadena: string, id: string): Promise<{ ok: boolean; mensaje: string }> {
+  const fd = new FormData();
+  fd.set("cadena", cadena);
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ok: false, mensaje: p.estado.mensaje ?? "" };
+  const r = await intentar(() => socios.cerrarMostrador(p.base.supabase, id));
+  return r.ok ? { ok: true, mensaje: ts.mostrador.cerrado } : { ok: false, mensaje: fallo(r).mensaje ?? "" };
+}
+
+// Equipo (design D7) ----------------------------------------------------------
+
+export async function sumarAlEquipoAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "equipo");
+  if (!p.ok) return p.estado;
+  const email = texto(fd, "email").trim().toLowerCase();
+  const r = await intentar(() =>
+    equipo.sumarAlEquipo(p.base, p.ctx.cadena.id, { nombre: texto(fd, "nombre"), email, rol: texto(fd, "rol"), sedeId: texto(fd, "sedeId") }),
+  );
+  return responder(r, te.dialogo.hecho(email), EN_DIALOGO);
+}
+
+const rolSumable = (v: string): equipo.RolSumable => (v === "admin_sede" ? "admin_sede" : "entrenador");
+
+export async function agregarSedeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "equipo");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => equipo.sumarASede(p.base.supabase, rolSumable(texto(fd, "rol")), texto(fd, "usuarioId"), texto(fd, "sedeId")));
+  return responder(r, te.sumada, EN_DIALOGO);
+}
+
+export async function quitarSedeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "equipo");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => equipo.quitarDeSede(p.base.supabase, rolSumable(texto(fd, "rol")), texto(fd, "usuarioId"), texto(fd, "sedeId")));
+  return responder(r, te.quitada, EN_DIALOGO);
+}
+
+export async function reenviarMailEquipoAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "equipo");
+  if (!p.ok) return p.estado;
+  const r = await intentar(async () => {
+    const persona = await equipo.personaDelEquipo(p.base.supabase, p.ctx.cadena.id, texto(fd, "usuarioId"));
+    // El admin de sede gestiona solo entrenadores (D7); los jefes no tienen acciones.
+    const esJefe = p.ctx.sedes === "todas" || p.ctx.roles.includes("jefe_admin");
+    if (!persona || (persona.rol !== "entrenador" && !esJefe)) throw nucleo.error("SIN_PERMISO");
+    await equipo.reenviarAviso(p.base, p.ctx.cadena.id, persona);
+  });
+  return responder(r, te.mailReenviado);
+}
+
+// Sedes (design D8) -----------------------------------------------------------
+
+const datosDeSede = (fd: FormData) => ({ nombre: texto(fd, "nombre"), direccion: texto(fd, "direccion"), zonaHoraria: texto(fd, "zonaHoraria") });
+
+export async function guardarSedeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "sedes");
+  if (!p.ok) return p.estado;
+  const sedeId = texto(fd, "sedeId");
+  if (sedeId) return responder(await intentar(() => sedes.editarSede(p.base.supabase, p.ctx.cadena.id, sedeId, datosDeSede(fd))), tsd.guardada, EN_DIALOGO);
+  return responder(await intentar(() => sedes.crearSede(p.base.supabase, p.ctx.cadena.id, datosDeSede(fd))), tsd.creada, EN_DIALOGO);
+}
+
+export async function cerrarSedeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "sedes");
+  if (!p.ok) return p.estado;
+  return responder(await intentar(() => sedes.cerrarSede(p.base.supabase, texto(fd, "sedeId"))), tsd.cerrada_ok, EN_DIALOGO);
+}

@@ -2,11 +2,11 @@
 
 import type { EstadoInvitacionLote } from "@app/shared";
 import { useState } from "react";
-import { reenviarAccion } from "@/app/(plataforma)/plataforma/acciones";
+import { BotonEnviar, FormularioAccion } from "@/componentes/plataforma/FormularioAccion";
 import { textos } from "@/i18n/es-AR";
 import { conVariables, fechaHora, minutosParaReenviar } from "@/lib/plataforma/formato";
-import type { PersonaDeLote } from "@/lib/plataforma/servicio";
-import { BotonEnviar, FormularioAccion } from "./FormularioAccion";
+import type { AccionDeFormulario } from "@/lib/invitaciones/estado";
+import type { PersonaDeLote } from "@/lib/invitaciones/nucleo";
 
 const t = textos.plataforma.lote;
 const ORDEN: EstadoInvitacionLote[] = ["pendiente", "sumada", "sin_enviar", "error_envio", "vencida", "revocada"];
@@ -25,7 +25,12 @@ function ultimoMail(p: PersonaDeLote): string {
   return conVariables(p.envios === 1 ? t.unEnvio : t.envios, { fecha: fechaHora(p.enviada_en), n: p.envios });
 }
 
-function BotonFila({ p, gimnasioId }: { p: PersonaDeLote; gimnasioId: string }) {
+interface Acciones {
+  ocultos: Readonly<Record<string, string>>;
+  reenviarAccion: AccionDeFormulario;
+}
+
+function BotonFila({ p, ocultos, reenviarAccion }: { p: PersonaDeLote } & Acciones) {
   if (p.estado === "sumada" || p.estado === "revocada") return null;
   const espera = p.estado === "pendiente" ? minutosParaReenviar(p.enviada_en) : 0;
   const texto =
@@ -39,7 +44,7 @@ function BotonFila({ p, gimnasioId }: { p: PersonaDeLote; gimnasioId: string }) 
             ? t.renovar
             : t.reenviar;
   return (
-    <FormularioAccion accion={reenviarAccion} ocultos={{ gimnasioId, id: p.id }}>
+    <FormularioAccion accion={reenviarAccion} ocultos={{ ...ocultos, id: p.id }}>
       <BotonEnviar className="btn btn-secundario btn-chico" disabled={espera > 0}>
         {texto}
       </BotonEnviar>
@@ -47,8 +52,8 @@ function BotonFila({ p, gimnasioId }: { p: PersonaDeLote; gimnasioId: string }) 
   );
 }
 
-/** Lista del avance de un lote con filtro por estado y búsqueda (mockup 7). */
-export function PersonasDelLote({ personas, gimnasioId }: { personas: PersonaDeLote[]; gimnasioId: string }) {
+/** Avance de un lote con filtro por estado y búsqueda (C-08 mockup 7, C-36 mockup 9). */
+export function PersonasDelLote({ personas, ocultos, reenviarAccion }: { personas: PersonaDeLote[] } & Acciones) {
   const [filtro, setFiltro] = useState<EstadoInvitacionLote | "todas">("todas");
   const [busqueda, setBusqueda] = useState("");
   const cuenta = (e: EstadoInvitacionLote) => personas.filter((p) => p.estado === e).length;
@@ -108,7 +113,7 @@ export function PersonasDelLote({ personas, gimnasioId }: { personas: PersonaDeL
                   {ultimoMail(p)}
                 </td>
                 <td className="der acciones">
-                  <BotonFila p={p} gimnasioId={gimnasioId} />
+                  <BotonFila p={p} ocultos={ocultos} reenviarAccion={reenviarAccion} />
                 </td>
               </tr>
             ))}

@@ -855,10 +855,10 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `design-system/README.md`
 
 ### [C-36] `panel-socios-entrenadores-invitaciones`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-09, archivado en `openspec/changes/archive/2026-12-09-c-36-panel-socios-entrenadores-invitaciones/`)
 - **Scope**:
   - Gestión de socios: listado, alta por email, enlace o QR, baja (membresía `baja`) (US-070).
-  - Alta masiva desde el panel para Jefe de Administradores y admins de sede, con el mismo flujo de C-08 (CSV, invitación individual por email, avance y reenvío), más el QR compartido por sede regenerable (RN-AU-06, RN-AU-07).
+  - Alta masiva desde el panel para Jefe de Administradores y admins de sede, con el mismo flujo de C-08 (CSV, invitación individual por email, avance y reenvío), más el código de mostrador de C-07 abierto también desde el panel (RN-AU-06, RN-AU-07). Sin QR fijo por sede (decisión del usuario, 2026-12-09).
   - Gestión de sedes (Jefe de Administradores), de admins de sede y de entrenadores por sede (US-071, DD-12). El entrenador ve a los socios de sus sedes con consentimiento; ya no hay `asignacion_entrenador`. Invitan el jefe y los admins de sede; los entrenadores no (RN-AU-05).
   - Tests: admin solo ve su gimnasio, baja conserva datos personales (RN-TE-02), no se exponen datos de alimentación (RN-GI-04).
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
