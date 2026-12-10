@@ -25,9 +25,9 @@ describe("Requirement: Navegación por rol", () => {
     expect(ids([])).toEqual([]);
   });
 
-  it("Sección que todavía no existe: solo Inicio está disponible en C-35", () => {
+  it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36)", () => {
     const disponibles = SECCIONES.filter((s) => s.disponible).map((s) => s.id);
-    expect(disponibles).toEqual(["inicio"]);
+    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes"]);
   });
 });
 

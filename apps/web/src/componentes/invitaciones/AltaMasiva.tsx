@@ -2,16 +2,11 @@
 
 import { MAX_BYTES_CSV } from "@app/shared";
 import { startTransition, useActionState, useMemo, useState } from "react";
-import {
-  confirmarAltaAccion,
-  revisarAltaAccion,
-  type EstadoAccion,
-  type EstadoRevision,
-} from "@/app/(plataforma)/plataforma/acciones";
+import { BotonEnviar, Resultado } from "@/componentes/plataforma/FormularioAccion";
 import { textos } from "@/i18n/es-AR";
 import { conVariables } from "@/lib/plataforma/formato";
-import type { FilaSalteada } from "@/lib/plataforma/servicio";
-import { BotonEnviar, Resultado } from "./FormularioAccion";
+import type { AccionDeFormulario, EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
+import type { FilaSalteada } from "@/lib/invitaciones/nucleo";
 
 const t = textos.plataforma.alta;
 const FILAS_A_LA_VISTA = 10;
@@ -28,14 +23,27 @@ function csvDelReporte(filas: FilaSalteada[]): string {
     .join("\r\n");
 }
 
-/** Alta masiva en tres pasos (mockup 6): subir el CSV, revisar (sin guardar nada) e invitar. */
-export function AltaMasiva({ gimnasioId, nombreApp }: { gimnasioId: string; nombreApp: string }) {
-  const [revision, revisar, revisando] = useActionState<EstadoRevision, FormData>(revisarAltaAccion, {
+/**
+ * Alta masiva en tres pasos (C-08 mockup 6, C-36 mockup 8): subir el CSV, revisar (sin guardar nada) e
+ * invitar. Las acciones y sus campos ocultos llegan por props: las usan la plataforma y el panel.
+ */
+export function AltaMasiva({
+  ocultos,
+  nombreApp,
+  revisarAccion,
+  confirmarAccion,
+}: {
+  ocultos: Readonly<Record<string, string>>;
+  nombreApp: string;
+  revisarAccion: AccionDeFormulario<EstadoRevision>;
+  confirmarAccion: AccionDeFormulario;
+}) {
+  const [revision, revisar, revisando] = useActionState<EstadoRevision, FormData>(revisarAccion, {
     ok: null,
     mensaje: null,
     reporte: null,
   });
-  const [confirmacion, confirmar] = useActionState<EstadoAccion, FormData>(confirmarAltaAccion, { ok: null, mensaje: null });
+  const [confirmacion, confirmar] = useActionState<EstadoAccion, FormData>(confirmarAccion, { ok: null, mensaje: null });
   const [archivo, setArchivo] = useState<{ nombre: string; texto: string } | null>(null);
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
   const [descartado, setDescartado] = useState(false);
@@ -57,7 +65,7 @@ export function AltaMasiva({ gimnasioId, nombreApp }: { gimnasioId: string; nomb
     setArchivo(leido);
     setDescartado(false);
     const fd = new FormData();
-    fd.set("gimnasioId", gimnasioId);
+    for (const [nombre, valor] of Object.entries(ocultos)) fd.set(nombre, valor);
     fd.set("nombreArchivo", leido.nombre);
     fd.set("csv", leido.texto);
     startTransition(() => revisar(fd));
@@ -170,7 +178,9 @@ export function AltaMasiva({ gimnasioId, nombreApp }: { gimnasioId: string; nomb
             <span>{conVariables(t.avisoDatos, { app: nombreApp })}</span>
           </div>
           <form action={confirmar} className="grupo-botones">
-            <input type="hidden" name="gimnasioId" value={gimnasioId} />
+            {Object.entries(ocultos).map(([nombre, valor]) => (
+              <input key={nombre} type="hidden" name={nombre} value={valor} />
+            ))}
             <input type="hidden" name="nombreArchivo" value={archivo?.nombre ?? ""} />
             <input type="hidden" name="csv" value={archivo?.texto ?? ""} />
             <BotonEnviar enviando={t.invitando} disabled={reporte.conteo.listas === 0}>

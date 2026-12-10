@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-36 · Panel: socios, equipo, invitaciones y sedes</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+  .tbd { font-size: var(--text-xs); font-weight: var(--weight-bold); padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); white-space: nowrap; }
+
+  /* Barra superior del panel */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); position: relative; }
+  .top-izq { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel-cadena { position: relative; }
+  .sel-cadena > button { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-3);
+                         border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); cursor: pointer; font-weight: var(--weight-semibold); max-width: 320px; }
+  .sel-cadena > button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lista-cadenas { position: absolute; top: calc(100% + 6px); left: 0; z-index: 10; min-width: 300px; background: var(--color-surface);
+                   border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: var(--space-2); }
+  .lista-cadenas p { padding: var(--space-2) var(--space-3); }
+  .op-cadena { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); min-height: var(--touch-min); text-decoration: none; color: var(--color-text); }
+  .op-cadena:hover, .op-cadena[aria-current="true"] { background: var(--color-surface-2); }
+  .op-cadena .mini { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-bold); flex: none; }
+  .op-cadena .txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .op-cadena .tilde { color: var(--brand-accent-text); }
+  .top-der { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+
+  /* Marco con navegación lateral */
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .lateral .grupo { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--space-3) var(--space-3) var(--space-1); }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  a.nav-item:hover { color: var(--color-text); background: var(--color-surface-2); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); cursor: default; }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  .lateral .pie { margin-top: auto; padding: var(--space-4) var(--space-3) 0; border-top: 1px solid var(--color-border); }
+
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+  .cab { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .cab p { margin-top: var(--space-1); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); padding: 4px 12px; border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-surface); }
+  .chip.rol { background: var(--brand-accent-soft); border-color: transparent; color: var(--brand-accent-text); font-weight: var(--weight-semibold); }
+
+  /* Botones, campos, tarjetas */
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; color: var(--color-text); text-decoration: none;
+           transition: background var(--duration-fast) var(--ease-out); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario:hover { background: var(--brand-accent-hover); }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .grupo-botones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .tarjeta + .tarjeta { margin-top: var(--space-6); }
+  .tarjeta-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+
+  .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+  .numero { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+  .numero b { font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+  .numero .etq { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  .proximas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+  .proxima { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4); border-radius: var(--radius-md); border: 1px dashed var(--color-border-strong); }
+  .proxima .ico { color: var(--color-text-subtle); margin-top: 2px; }
+  .proxima b { display: block; font-size: var(--text-sm); }
+  .proxima span { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .insignia::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .i-ok { background: var(--color-success-soft); color: var(--color-success); }
+  .i-aviso { background: var(--color-warning-soft); color: var(--color-warning); }
+  .i-error { background: var(--color-danger-soft); color: var(--color-danger); }
+  .i-info { background: var(--color-info-soft); color: var(--color-info); }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+
+  .tabla { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .tabla th { text-align: left; font-weight: var(--weight-medium); color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em;
+              padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .tabla td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+  .tabla tr:last-child td { border-bottom: 0; }
+  .tabla .der { text-align: right; }
+
+  .form { display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr; }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .campo .ayuda { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .campo .error { font-size: var(--text-xs); color: var(--color-danger); }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  .vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-10) var(--space-6);
+           border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); }
+  .vacio .burbuja { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .vacio .burbuja .ico { width: 26px; height: 26px; }
+  .vacio p { max-width: 44ch; color: var(--color-text-muted); }
+
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso-info { background: var(--color-info-soft); }
+  .aviso b { display: block; }
+
+  .dos-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+
+  /* Pantallas centradas: entrada, sin acceso, 403, suspendida */
+  .centro { min-height: calc(100dvh - 44px); display: grid; place-items: center; padding: var(--space-6); }
+  .caja { width: 100%; max-width: 520px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+  .caja.centrada { text-align: center; align-items: center; }
+  .logo-plat { height: 32px; width: auto; color: var(--color-text); }
+  .codigo-http { font-size: var(--text-4xl); font-weight: var(--weight-bold); color: var(--color-text-subtle); line-height: 1; font-variant-numeric: tabular-nums; }
+  .cadenas-entrada { display: flex; flex-direction: column; gap: var(--space-2); }
+  .cadena-entrada { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); text-decoration: none; color: var(--color-text); background: var(--color-bg); min-height: 72px; }
+  .cadena-entrada:hover { border-color: var(--color-border-strong); }
+  .cadena-entrada .mini { width: 44px; height: 44px; border-radius: var(--radius-md); display: grid; place-items: center; font-weight: var(--weight-bold); flex: none; }
+  .cadena-entrada .txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .cadena-entrada .flecha { color: var(--color-text-subtle); }
+  .pie-caja { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-sm); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+
+  /* Menú del teléfono (<dialog> en el producto) */
+  .menu-movil { position: fixed; inset: 0; z-index: 30; display: flex; }
+  .menu-movil .fondo { position: absolute; inset: 0; background: var(--color-overlay, rgb(0 0 0 / 0.6)); }
+  .menu-movil .hoja { position: relative; width: min(320px, 86vw); height: 100%; background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  .menu-movil .hoja-cab { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2) var(--space-3); }
+
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .marco > .lateral { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+    .persona { display: none; }
+    .solo-escritorio { display: none !important; }
+  }
+  /* Solo para las capturas: los teléfonos usan barras de scroll superpuestas. */
+  @media (max-width: 767px) { html { scrollbar-width: none; } }
+  @media (max-width: 767px) {
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .numeros { grid-template-columns: 1fr; gap: var(--space-3); }
+    .numero { flex-direction: row; align-items: baseline; gap: var(--space-3); padding: var(--space-4); }
+    .numero b { font-size: var(--text-2xl); }
+    .dos-col, .form { grid-template-columns: 1fr; }
+    .tarjeta { padding: var(--space-4); }
+    .sel-cadena > button { max-width: 180px; }
+    .lista-cadenas { min-width: min(300px, calc(100vw - 32px)); }
+    .caja { padding: var(--space-6); }
+    /* Tabla → tarjetas */
+    .tabla thead { display: none; }
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
+    .tabla tr { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+    .tabla td { border: 0; padding: var(--space-1) 0; display: flex; justify-content: space-between; gap: var(--space-3); }
+    .tabla td::before { content: attr(data-etiqueta); color: var(--color-text-muted); font-size: var(--text-xs); }
+    .tabla td.der { justify-content: flex-end; }
+    .tabla td.der::before { content: none; }
+    .ocultar-movil { display: none; }
+  }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* ===== C-36: pestañas, filtros, diálogos, código de mostrador ===== */
+  .pestanas { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-6); overflow-x: auto; scrollbar-width: none; }
+  .pestana { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); color: var(--color-text-muted); text-decoration: none;
+             font-weight: var(--weight-medium); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .pestana:hover { color: var(--color-text); }
+  .pestana[aria-current="page"] { color: var(--color-text); border-bottom-color: var(--brand-accent); }
+  .pestana .cuenta { font-size: 11px; padding: 1px 7px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .filtros { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-4); }
+  .filtros .busca { position: relative; flex: 1 1 260px; }
+  .filtros .busca .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-text-subtle); width: 18px; height: 18px; }
+  .filtros .busca .entrada { padding-left: 38px; }
+  .filtros select.entrada { width: auto; min-width: 150px; }
+  .persona-celda { display: flex; flex-direction: column; min-width: 0; }
+  .persona-celda span { color: var(--color-text-muted); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; }
+  .tabla tr.de-baja td { color: var(--color-text-muted); }
+  .paginacion { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); flex-wrap: wrap; }
+  .acciones-fila { display: inline-flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; }
+  .boton-peligro { background: var(--color-danger-soft); color: var(--color-danger); }
+  .boton-peligro-lleno { background: var(--color-danger-soft); color: var(--color-danger); border-color: var(--color-danger); }
+  .resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-5); }
+  .resumen .numero { padding: var(--space-4); }
+  .resumen .numero b { font-size: var(--text-2xl); }
+  .barra-avance { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; margin-top: var(--space-2); }
+  .barra-avance span { display: block; height: 100%; background: var(--brand-accent); border-radius: inherit; }
+  .lote { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; gap: var(--space-4); align-items: center; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+  .lote + .lote { margin-top: var(--space-3); }
+  .pasos { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-6); font-size: var(--text-sm); flex-wrap: wrap; }
+  .paso { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+  .paso b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); font-size: var(--text-xs); }
+  .paso.hecho b { background: var(--color-success-soft); color: var(--color-success); }
+  .paso.actual { color: var(--color-text); font-weight: var(--weight-semibold); }
+  .paso.actual b { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .paso-sep { width: 24px; height: 1px; background: var(--color-border-strong); }
+  .subir { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; }
+
+  /* QR de sedes */
+  .qrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+  .qr-tarjeta { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .qr-tarjeta .cab-qr { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .qr-img { width: 168px; height: 168px; padding: 10px; background: #fff; border-radius: var(--radius-md); align-self: center; }
+  .qr-img.apagado { opacity: 0.25; filter: grayscale(1); }
+  .qr-img svg { width: 100%; height: 100%; display: block; }
+  .codigo { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-lg); letter-spacing: 0.12em; font-weight: var(--weight-bold); }
+  .enlace-copiar { display: flex; gap: var(--space-2); }
+  .enlace-copiar .entrada { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-sm); }
+
+  /* Código de mostrador */
+  .mostrador { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--space-8); align-items: center; }
+  .codigo-grande { font-family: var(--font-mono); font-size: clamp(40px, 7vw, 72px); font-weight: var(--weight-bold); letter-spacing: 0.14em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .reloj { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .reloj b { color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .mostrador .qr-img { width: 220px; height: 220px; }
+  .pasos-socio { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .elegir-sede { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+  .op-sede { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); font-weight: var(--weight-semibold); cursor: pointer; text-align: left; }
+  .op-sede:hover { border-color: var(--color-border-strong); }
+
+  /* Diálogo (<dialog> en el producto) */
+  .dialogo-fondo { position: fixed; inset: 0; z-index: 40; background: var(--color-overlay, rgb(0 0 0 / 0.6)); display: grid; place-items: center; padding: var(--space-4); }
+  .dialogo { width: 100%; max-width: 520px; max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+  .dialogo-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .dialogo .form { grid-template-columns: 1fr; }
+  .dialogo-pie { display: flex; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+  .segmento { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--color-surface-2); border-radius: var(--radius-md); }
+  .segmento button { min-height: 40px; border: 0; border-radius: var(--radius-sm); background: transparent; font-weight: var(--weight-semibold); color: var(--color-text-muted); cursor: pointer; }
+  .segmento button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+  .aviso-peligro { background: var(--color-danger-soft); }
+  .aviso-ok { background: var(--color-success-soft); }
+  .lista-puntos { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  /* Equipo y sedes */
+  .grupo-tit { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-6) 0 var(--space-3); }
+  .grupo-tit:first-child { margin-top: 0; }
+  .tabla.fija { table-layout: fixed; }
+  .chips-sede { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-sede { font-size: var(--text-xs); padding: 2px 10px; border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-bg); white-space: nowrap; }
+  .sedes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
+  .sede-tarjeta { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .sede-tarjeta.cerrada { background: transparent; border-style: dashed; }
+  .sede-datos { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+  .sede-datos dt { color: var(--color-text-muted); }
+  .sede-datos dd { margin: 0; }
+  .sede-nums { display: flex; gap: var(--space-5); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .sede-nums b { color: var(--color-text); font-size: var(--text-lg); font-variant-numeric: tabular-nums; margin-right: 4px; }
+
+  .volver { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none; margin-bottom: var(--space-3); }
+
+  @media (max-width: 767px) {
+    .mostrador { grid-template-columns: 1fr; gap: var(--space-5); justify-items: center; text-align: center; }
+    .mostrador .qr-img { width: 200px; height: 200px; }
+    .mostrador .pasos-socio { text-align: left; justify-self: start; }
+    .filtros select.entrada { flex: 1 1 140px; }
+    .resumen { grid-template-columns: 1fr 1fr; }
+    .lote { grid-template-columns: 1fr; gap: var(--space-3); }
+    .dialogo { padding: var(--space-5); }
+    .dialogo-pie .boton { flex: 1 1 auto; }
+    .cab .grupo-botones { width: 100%; }
+    .cab .grupo-botones .boton { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <b>Mockup C-36</b>
+  <label>Pantalla
+    <select id="m-pantalla">
+      <option value="socios">1 · Socios (admin de sede)</option>
+      <option value="buscar">2 · Socios: búsqueda y filtros con baja</option>
+      <option value="invitar">3 · Invitar socio: por email</option>
+      <option value="enlace">4 · Invitar socio: enlace y QR de un uso</option>
+      <option value="baja">5 · Confirmar baja de un socio</option>
+      <option value="invitaciones">6 · Invitaciones pendientes</option>
+      <option value="lotes">7 · Altas masivas (lotes)</option>
+      <option value="alta">8 · Alta masiva: revisar el CSV</option>
+      <option value="lote">9 · Avance de un lote</option>
+      <option value="mostrador">10 · Código de mostrador: elegir sede</option>
+      <option value="mostrador-abierto">11 · Código de mostrador abierto</option>
+      <option value="mostrador-movil">12 · Código de mostrador (jefe, varias sedes)</option>
+      <option value="entrenador">13 · Socios (entrenadora, solo lectura)</option>
+      <option value="vacio">14 · Socios: sede sin socios</option>
+      <option value="equipo">15 · Equipo (jefe)</option>
+      <option value="sumar">16 · Sumar al equipo</option>
+      <option value="equipo-admin">17 · Equipo (admin de sede)</option>
+      <option value="sedes">18 · Sedes (jefe)</option>
+      <option value="sede-editar">19 · Editar / crear sede</option>
+      <option value="cerrar-sede">20 · Confirmar cierre de sede</option>
+    </select>
+  </label>
+  <label>Tema
+    <select id="m-tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select>
+  </label>
+  <label>Cadena
+    <select id="m-cadena"><option value="norte">Norte (#ff7a3d)</option><option value="sur">Sur (#4cc3ff)</option></select>
+  </label>
+  <span class="tbd">Datos y nombres ficticios</span>
+</div>
+<div id="raiz"></div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var P = q.get("p") || "socios";
+  var TEMA = q.get("theme") || "dark";
+  var CAD = q.get("gym") || "norte";
+  document.getElementById("m-pantalla").value = P;
+  document.getElementById("m-tema").value = TEMA;
+  document.getElementById("m-cadena").value = CAD;
+  ["m-pantalla", "m-tema", "m-cadena"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function () {
+      var n = new URLSearchParams();
+      n.set("p", document.getElementById("m-pantalla").value);
+      n.set("theme", document.getElementById("m-tema").value);
+      n.set("gym", document.getElementById("m-cadena").value);
+      location.search = n.toString();
+    });
+  });
+  if (TEMA === "light") document.documentElement.setAttribute("data-theme", "light");
+  var NOMBRE = { norte: "Norte Fit", sur: "Sur Training" }[CAD];
+  var SITIO = "panel.ejemplo.test";
+
+  function ico(d) { return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    inicio: ico('<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>'),
+    socios: ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),
+    equipo: ico('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'),
+    sedes: ico('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    rutinas: ico('<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>'),
+    biblioteca: ico('<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4-1 2 15-4 1z"/>'),
+    desafios: ico('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'),
+    metricas: ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    avisos: ico('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'),
+    marca: ico('<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h2a3 3 0 0 0 3-3"/>'),
+    menu: ico('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+    cerrar: ico('<path d="M6 6l12 12M18 6 6 18"/>'),
+    salir: ico('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>'),
+    lupa: ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+    mas: ico('<path d="M12 5v14M5 12h14"/>'),
+    subir: ico('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),
+    mail: ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    enlace: ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    copiar: ico('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+    qr: ico('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>'),
+    imprimir: ico('<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>'),
+    descargar: ico('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),
+    regenerar: ico('<path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"/>'),
+    reenviar: ico('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'),
+    lapiz: ico('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    izq: ico('<path d="m15 6-6 6 6 6"/>'),
+    der: ico('<path d="m9 6 6 6-6 6"/>'),
+    alerta: ico('<path d="M12 3 2 21h20zM12 10v5M12 18h.01"/>'),
+    tilde: ico('<path d="m5 12 5 5 9-10"/>'),
+    archivo: ico('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>')
+  };
+
+  var SECCIONES = [
+    { id: "inicio", txt: "Inicio", roles: ["jefe", "admin", "entrenador"], disp: true },
+    { id: "socios", txt: "Socios", roles: ["jefe", "admin", "entrenador"], disp: true },
+    { id: "equipo", txt: "Equipo", roles: ["jefe", "admin"], disp: true },
+    { id: "sedes", txt: "Sedes", roles: ["jefe", "admin"], disp: true },
+    { id: "rutinas", txt: "Rutinas", roles: ["jefe", "admin", "entrenador"] },
+    { id: "biblioteca", txt: "Biblioteca", roles: ["jefe", "admin"] },
+    { id: "desafios", txt: "Desafíos", roles: ["jefe", "admin"] },
+    { id: "metricas", txt: "Métricas", roles: ["jefe", "admin"] },
+    { id: "avisos", txt: "Avisos", roles: ["jefe", "admin", "entrenador"] },
+    { id: "marca", txt: "Marca", roles: ["jefe"] }
+  ];
+  var PERSONAS = {
+    admin: { nombre: "Ana Admin Centro", rol: "Admin de sede" },
+    jefe: { nombre: "Julián Jefe Norte", rol: "Jefe de Administradores" },
+    entrenador: { nombre: "Elena Entrenadora Centro", rol: "Entrenador" }
+  };
+
+  function top(p) {
+    return '<header class="top"><div class="top-izq">' +
+      '<button class="boton boton-secundario boton-chico boton-menu" type="button" aria-label="Abrir menú">' + I.menu + '</button>' +
+      '<div class="marca-cadena"><span class="logo-cadena" aria-hidden="true">' + NOMBRE[0] + '</span><b>' + NOMBRE + '</b></div></div>' +
+      '<div class="top-der"><span class="persona"><b>' + p.nombre + '</b><span class="xs">' + p.rol + '</span></span>' +
+      '<button class="boton boton-fantasma boton-chico" type="button" aria-label="Cerrar sesión">' + I.salir + '<span class="solo-escritorio">Cerrar sesión</span></button></div></header>';
+  }
+  function nav(rol, actual) {
+    var h = '<nav class="lateral" aria-label="Secciones del panel">';
+    SECCIONES.forEach(function (s) {
+      if (s.roles.indexOf(rol) < 0) return;
+      if (s.disp) h += '<a class="nav-item" href="#"' + (s.id === actual ? ' aria-current="page"' : '') + '>' + I[s.id] + s.txt + '</a>';
+      else h += '<span class="nav-item pronto" aria-disabled="true">' + I[s.id] + s.txt + '<span class="pill">Pronto</span></span>';
+    });
+    return h + '</nav>';
+  }
+  function panel(rol, actual, contenido, extra) {
+    return top(PERSONAS[rol]) + '<div class="marco">' + nav(rol, actual) + '<main>' + contenido + '</main></div>' + (extra || '');
+  }
+
+  // QR de ejemplo (patrón fijo, no escaneable): 25 × 25 módulos con los tres buscadores.
+  function qrSvg(semilla) {
+    var n = 25, s = semilla || 7, r = '';
+    function rnd() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
+    function buscador(x, y) {
+      return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>';
+    }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var enBuscador = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+      if (!enBuscador && rnd() > 0.52) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="Código QR"><g fill="#111">' + r + buscador(0, 0) + buscador(n - 7, 0) + buscador(0, n - 7) + '</g></svg>';
+  }
+
+  function pestanas(actual, rol) {
+    var t = [["socios", "Socios", "96"], ["invitaciones", "Invitaciones", "5"], ["lotes", "Altas masivas", null], ["mostrador", "Código de mostrador", null]];
+    return '<nav class="pestanas" aria-label="Vistas de Socios">' + t.map(function (x) {
+      return '<a class="pestana" href="#"' + (x[0] === actual ? ' aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<span class="cuenta">' + x[2] + '</span>' : '') + '</a>';
+    }).join('') + '</nav>';
+  }
+  function cabSocios(rol) {
+    var sub = rol === "jefe" ? "Los socios de toda la cadena." : "Los socios de tus sedes: Centro.";
+    return '<div class="cab"><div><h1>Socios</h1><p class="muted">' + sub + '</p></div>' +
+      '<div class="grupo-botones"><a class="boton boton-secundario" href="#">' + I.subir + 'Alta masiva</a><button class="boton boton-primario" type="button">' + I.mas + 'Invitar socio</button></div></div>';
+  }
+  function chips(sedes) { return '<span class="chips-sede">' + sedes.map(function (s) { return '<span class="chip-sede">' + s + '</span>'; }).join('') + '</span>'; }
+
+  var SOCIOS = [
+    ["Sofía Núñez", "sofia.nunez@ejemplo.test", ["Centro"], "activa", "02/12/2026"],
+    ["Tomás Prueba", "tomas.prueba@ejemplo.test", ["Centro", "Norte"], "activa", "28/11/2026"],
+    ["Valentina Ruiz", "vale.ruiz@ejemplo.test", ["Centro"], "activa", "21/11/2026"],
+    ["Bruno Ficticio", "bruno.f@ejemplo.test", ["Centro"], "activa", "14/11/2026"],
+    ["Lucía Ejemplo", "lucia.ejemplo@ejemplo.test", ["Centro"], "baja", "03/12/2026"],
+    ["Martín Demo", "martin.demo@ejemplo.test", ["Centro"], "activa", "02/11/2026"]
+  ];
+  function filas(lista) {
+    return lista.map(function (s) {
+      var baja = s[3] === "baja";
+      return '<tr' + (baja ? ' class="de-baja"' : '') + '><td data-etiqueta="Socio"><span class="persona-celda"><b>' + s[0] + '</b><span>' + s[1] + '</span></span></td>' +
+        '<td data-etiqueta="Sedes">' + chips(s[2]) + '</td>' +
+        '<td data-etiqueta="Estado">' + (baja ? '<span class="insignia i-neutra">De baja</span>' : '<span class="insignia i-ok">Activo</span>') + '</td>' +
+        '<td data-etiqueta="' + (baja ? 'Baja' : 'Alta') + '" class="num ocultar-movil">' + s[4] + '</td>' +
+        '<td class="der"><span class="acciones-fila">' + (baja ? '<button class="boton boton-secundario boton-chico">' + I.reenviar + 'Volver a invitar</button>' : '<button class="boton boton-fantasma boton-chico">Dar de baja</button>') + '</span></td></tr>';
+    }).join('');
+  }
+  function tablaSocios(lista, pie) {
+    return '<table class="tabla"><thead><tr><th>Socio</th><th>Sedes</th><th>Estado</th><th class="ocultar-movil">Alta / baja</th><th class="der"><span class="solo-lector">Acciones</span></th></tr></thead><tbody>' + filas(lista) + '</tbody></table>' +
+      '<div class="paginacion"><span class="num">' + pie + '</span><span class="grupo-botones"><button class="boton boton-secundario boton-chico" disabled aria-label="Página anterior">' + I.izq + '</button><button class="boton boton-secundario boton-chico" aria-label="Página siguiente">' + I.der + '</button></span></div>';
+  }
+  function filtros(busq, sede, estado) {
+    return '<form class="filtros" role="search"><label class="busca"><span class="solo-lector">Buscar</span>' + I.lupa + '<input class="entrada" type="search" placeholder="Buscar por nombre o email" value="' + (busq || '') + '"></label>' +
+      '<select class="entrada" aria-label="Sede"><option>' + (sede || 'Todas tus sedes') + '</option></select>' +
+      '<select class="entrada" aria-label="Estado"><option>' + (estado || 'Activos') + '</option></select></form>';
+  }
+  function socios(rol) {
+    return cabSocios(rol) + pestanas("socios") + '<section class="tarjeta">' + filtros() + tablaSocios(SOCIOS.filter(function (s) { return s[3] === "activa"; }), "1–50 de 96 socios activos") + '</section>';
+  }
+  function buscar() {
+    return cabSocios("admin") + pestanas("socios") + '<section class="tarjeta">' + filtros("lucia", "Centro", "Todos") + tablaSocios([SOCIOS[4], ["Lucía Prueba", "lucia.p@ejemplo.test", ["Centro"], "activa", "10/09/2026"]], "2 resultados para “lucia”") + '</section>';
+  }
+
+  function dialogo(titulo, sub, cuerpo, pie) {
+    return '<div class="dialogo-fondo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-t">' +
+      '<div class="dialogo-cab"><div><h2 id="dlg-t">' + titulo + '</h2>' + (sub ? '<p class="sm muted" style="margin-top:var(--space-1)">' + sub + '</p>' : '') + '</div>' +
+      '<button class="boton boton-fantasma boton-chico" aria-label="Cerrar">' + I.cerrar + '</button></div>' + cuerpo + '<div class="dialogo-pie">' + pie + '</div></div></div>';
+  }
+  function invitar() {
+    return dialogo("Invitar socio", "Le llega una invitación para sumarse con la app de " + NOMBRE + ".",
+      '<div class="segmento" role="group" aria-label="Forma de invitar"><button aria-pressed="true">' + 'Por email</button><button aria-pressed="false">Enlace o QR</button></div>' +
+      '<div class="form"><div class="campo"><label for="i-n">Nombre</label><input id="i-n" class="entrada" value="Camila Prueba"></div>' +
+      '<div class="campo"><label for="i-e">Email</label><input id="i-e" class="entrada" type="email" value="camila.prueba@ejemplo.test"><span class="ayuda">La invitación solo la puede usar una cuenta con este email.</span></div>' +
+      '<div class="campo"><label for="i-s">Sede</label><select id="i-s" class="entrada"><option>Centro</option></select></div></div>' +
+      '<p class="xs muted">Vence en 30 días. Si no le llega, la podés reenviar desde Invitaciones.</p>',
+      '<button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">' + I.mail + 'Mandar invitación</button>');
+  }
+  function enlace() {
+    return dialogo("Enlace de invitación listo", "Para una sola persona, en la sede Centro. Vence el 16/12/2026.",
+      '<div class="qr-img">' + qrSvg(31) + '</div>' +
+      '<div class="campo"><label for="l-u">Enlace</label><div class="enlace-copiar"><input id="l-u" class="entrada" readonly value="https://' + SITIO + '/invitacion/K7Q2M9XP"><button class="boton boton-secundario" aria-label="Copiar enlace">' + I.copiar + '<span class="solo-escritorio">Copiar</span></button></div></div>' +
+      '<p class="sm muted" style="text-align:center">Código <span class="codigo">K7Q2 M9XP</span></p>' +
+      '<div class="aviso aviso-info"><div><b>Mandalo por WhatsApp o mostrá el QR</b>Quien lo use primero se suma como socio. Para varias personas en la recepción, usá el código de mostrador.</div></div>',
+      '<button class="boton boton-secundario">' + I.descargar + 'Descargar QR</button><button class="boton boton-primario">Listo</button>');
+  }
+  function baja() {
+    return dialogo("¿Dar de baja a Sofía Núñez?", null,
+      '<ul class="lista-puntos"><li>Deja de ser socia de ' + NOMBRE + ' y no puede entrar a la app de la cadena.</li><li>Los entrenadores dejan de verla.</li><li><b style="color:var(--color-text)">No se borra nada</b>: sus entrenamientos, rutinas, medidas y comidas siguen siendo suyos.</li><li>Si vuelve, la invitás de nuevo y recupera todo.</li></ul>',
+      '<button class="boton boton-secundario">Cancelar</button><button class="boton boton-peligro-lleno">Dar de baja</button>');
+  }
+  function invitaciones() {
+    var f = [
+      ["Camila Prueba", "camila.prueba@ejemplo.test", "Centro", '<span class="insignia i-aviso">Pendiente</span>', "Hace 2 días", "Por email", true],
+      ["Diego Ejemplo", "diego.e@ejemplo.test", "Centro", '<span class="insignia i-error">No se pudo mandar</span>', "Hoy", "Alta masiva · socios-diciembre.csv", true],
+      ["Rocío Demo", "rocio.demo@ejemplo.test", "Centro", '<span class="insignia i-neutra">Vencida</span>', "Hace 31 días", "Alta masiva · socios-noviembre.csv", true],
+      ["Enlace de un uso", "Código K7Q2M9XP", "Centro", '<span class="insignia i-aviso">Pendiente</span>', "Hoy", "Enlace", false]
+    ];
+    return cabSocios("admin") + pestanas("invitaciones") + '<section class="tarjeta"><div class="tarjeta-cab"><p class="sm muted">Invitaciones de socios que todavía nadie usó. Las que se usaron pasan a Socios.</p></div>' +
+      '<table class="tabla"><thead><tr><th>Para</th><th>Sede</th><th>Estado</th><th class="ocultar-movil">Origen</th><th class="ocultar-movil">Último envío</th><th class="der"><span class="solo-lector">Acciones</span></th></tr></thead><tbody>' +
+      f.map(function (x) {
+        return '<tr><td data-etiqueta="Para"><span class="persona-celda"><b>' + x[0] + '</b><span>' + x[1] + '</span></span></td><td data-etiqueta="Sede">' + x[2] + '</td><td data-etiqueta="Estado">' + x[3] + '</td>' +
+          '<td data-etiqueta="Origen" class="ocultar-movil sm muted">' + x[5] + '</td><td data-etiqueta="Último envío" class="ocultar-movil sm">' + x[4] + '</td>' +
+          '<td class="der"><span class="acciones-fila">' + (x[6] ? '<button class="boton boton-secundario boton-chico">' + I.reenviar + 'Reenviar</button>' : '<button class="boton boton-secundario boton-chico">' + I.copiar + 'Copiar</button>') +
+          '<button class="boton boton-fantasma boton-chico">Revocar</button></span></td></tr>';
+      }).join('') + '</tbody></table></section>';
+  }
+  function lotes() {
+    function lote(nom, quien, fecha, sumadas, total, extra) {
+      var pct = Math.round(sumadas / total * 100);
+      return '<div class="lote"><div><b>' + nom + '</b><p class="xs muted">' + quien + ' · ' + fecha + '</p></div>' +
+        '<div><span class="sm num"><b>' + sumadas + '</b> de ' + total + ' se sumaron</span><div class="barra-avance"><span style="width:' + pct + '%"></span></div>' + (extra ? '<span class="xs muted">' + extra + '</span>' : '') + '</div>' +
+        '<a class="boton boton-secundario boton-chico" href="#">Ver avance</a></div>';
+    }
+    return cabSocios("admin") + pestanas("lotes") + '<section class="tarjeta"><div class="tarjeta-cab"><div><h2>Altas masivas</h2><p class="sm muted">Subí la lista de socios que ya tenés y cada uno recibe su invitación por email.</p></div><a class="boton boton-primario boton-chico" href="#">' + I.subir + 'Nueva alta masiva</a></div>' +
+      lote("socios-diciembre.csv", "Ana Admin Centro", "05/12/2026", 41, 64, "1 no se pudo mandar") + lote("socios-noviembre.csv", "Julián Jefe Norte", "18/11/2026", 52, 58, "Ves solo las personas de Centro") + '</section>';
+  }
+  function alta() {
+    var f = [
+      ["2", "Camila Prueba", "camila.prueba@ejemplo.test", "Centro", '<span class="insignia i-ok">Lista</span>'],
+      ["3", "Diego Ejemplo", "diego.e@ejemplo.test", "Centro", '<span class="insignia i-ok">Lista</span>'],
+      ["4", "Rocío Demo", "rocio.demo@", "Centro", '<span class="insignia i-error">Email inválido</span>'],
+      ["5", "Pablo Ficticio", "pablo.f@ejemplo.test", "Norte", '<span class="insignia i-error">Sede fuera de tu alcance</span>'],
+      ["6", "Sofía Núñez", "sofia.nunez@ejemplo.test", "Centro", '<span class="insignia i-neutra">Ya es socia</span>']
+    ];
+    return '<a class="volver" href="#">' + I.izq + 'Socios</a><div class="cab"><div><h1>Alta masiva</h1><p class="muted">Archivo: socios-diciembre.csv · 64 filas</p></div></div>' +
+      '<div class="pasos"><span class="paso hecho"><b>' + I.tilde.replace('class="ico"', 'class="ico" style="width:14px;height:14px"') + '</b>Subir CSV</span><span class="paso-sep"></span><span class="paso actual"><b>2</b>Revisar</span><span class="paso-sep"></span><span class="paso"><b>3</b>Mandar invitaciones</span></div>' +
+      '<div class="resumen"><div class="numero"><b>58</b><span class="etq">listas para invitar</span></div><div class="numero"><b>3</b><span class="etq">con error</span></div><div class="numero"><b>2</b><span class="etq">ya son socios</span></div><div class="numero"><b>1</b><span class="etq">ya invitados</span></div></div>' +
+      '<section class="tarjeta"><div class="tarjeta-cab"><h2>Revisión por fila</h2><select class="entrada" style="width:auto" aria-label="Mostrar"><option>Mostrar: todas</option></select></div>' +
+      '<table class="tabla"><thead><tr><th>Fila</th><th>Nombre</th><th>Email</th><th>Sede</th><th>Resultado</th></tr></thead><tbody>' +
+      f.map(function (x) { return '<tr><td data-etiqueta="Fila" class="num">' + x[0] + '</td><td data-etiqueta="Nombre">' + x[1] + '</td><td data-etiqueta="Email">' + x[2] + '</td><td data-etiqueta="Sede">' + x[3] + '</td><td data-etiqueta="Resultado">' + x[4] + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="xs muted" style="margin-top:var(--space-3)">Las filas con error no se invitan. Corregilas en la planilla y subí solo esas en otra alta.</p>' +
+      '<div class="grupo-botones" style="margin-top:var(--space-5);justify-content:flex-end"><button class="boton boton-secundario">Subir otro archivo</button><button class="boton boton-primario">' + I.mail + 'Invitar a 58 personas</button></div></section>';
+  }
+  function lote() {
+    var f = [
+      ["Camila Prueba", "camila.prueba@ejemplo.test", "Centro", '<span class="insignia i-ok">Se sumó</span>', false],
+      ["Diego Ejemplo", "diego.e@ejemplo.test", "Centro", '<span class="insignia i-error">No se pudo mandar</span>', true],
+      ["Martina Prueba", "martina.p@ejemplo.test", "Centro", '<span class="insignia i-aviso">Pendiente</span>', true],
+      ["Rocío Demo", "rocio.demo@ejemplo.test", "Centro", '<span class="insignia i-neutra">Vencida</span>', true]
+    ];
+    return '<a class="volver" href="#">' + I.izq + 'Altas masivas</a><div class="cab"><div><h1>socios-diciembre.csv</h1><p class="muted">Subido por Ana Admin Centro el 05/12/2026</p></div>' +
+      '<div class="grupo-botones"><button class="boton boton-primario">' + I.reenviar + 'Reenviar a las 22 pendientes</button></div></div>' +
+      '<div class="resumen"><div class="numero"><b>41</b><span class="etq">se sumaron</span></div><div class="numero"><b>21</b><span class="etq">pendientes</span></div><div class="numero"><b>1</b><span class="etq">no se pudo mandar</span></div><div class="numero"><b>1</b><span class="etq">vencidas</span></div></div>' +
+      '<section class="tarjeta"><div class="filtros"><label class="busca"><span class="solo-lector">Buscar</span>' + I.lupa + '<input class="entrada" type="search" placeholder="Buscar por nombre o email"></label><select class="entrada" aria-label="Estado"><option>Todos los estados</option></select></div>' +
+      '<table class="tabla"><thead><tr><th>Persona</th><th>Sede</th><th>Estado</th><th class="der"><span class="solo-lector">Acciones</span></th></tr></thead><tbody>' +
+      f.map(function (x) { return '<tr><td data-etiqueta="Persona"><span class="persona-celda"><b>' + x[0] + '</b><span>' + x[1] + '</span></span></td><td data-etiqueta="Sede">' + x[2] + '</td><td data-etiqueta="Estado">' + x[3] + '</td><td class="der">' + (x[4] ? '<button class="boton boton-secundario boton-chico">' + I.reenviar + 'Reenviar</button>' : '') + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="xs muted" style="margin-top:var(--space-3)">Al reenviar una vencida, vuelve a valer 30 días. Entre un envío y otro tienen que pasar 10 minutos.</p></section>';
+  }
+  function cabSoc(rol) {
+    return '<div class="cab"><div><h1>Socios</h1><p class="muted">' + (rol === "jefe" ? "Los socios de toda la cadena." : "Los socios de tus sedes: Centro.") + '</p></div>' +
+      '<div class="grupo-botones"><a class="boton boton-secundario" href="#">' + I.subir + 'Alta masiva</a><button class="boton boton-primario" type="button">' + I.mas + 'Invitar socio</button></div></div>';
+  }
+  var ayudaMostrador = '<div class="aviso aviso-info" style="margin-bottom:var(--space-5)"><div><b>Para quien se suma en la recepción</b>Abrilo cuando llega alguien: vale unos minutos y lo pueden usar varias personas mientras está abierto. Cerralo cuando terminás. Si te olvidás, vence solo a los 15 minutos.</div></div>';
+  function mostradorElegir(rol) {
+    var sedes = rol === "jefe" ? ["Centro", "Norte", "Palermo"] : ["Centro"];
+    return cabSoc(rol) + pestanas("mostrador") + ayudaMostrador +
+      '<section class="tarjeta"><h2 style="margin-bottom:var(--space-4)">¿Para qué sede?</h2><div class="elegir-sede">' +
+      sedes.map(function (x) { return '<button class="op-sede" type="button"><span>' + I.sedes + ' ' + x + '</span>' + I.der + '</button>'; }).join('') + '</div></section>';
+  }
+  function mostradorAbierto(rol) {
+    return cabSoc(rol) + pestanas("mostrador") +
+      '<section class="tarjeta"><div class="tarjeta-cab"><div><h2>Código de mostrador · Centro</h2><p class="sm muted">Se renueva solo mientras tengas esta pantalla abierta.</p></div><span class="insignia i-ok">Abierto</span></div>' +
+      '<div class="mostrador"><div style="display:flex;flex-direction:column;gap:var(--space-4)">' +
+      '<div><p class="sm muted">Que lo escriba en la app, en “Tengo un código de invitación”</p><div class="codigo-grande" aria-label="Código H4TR 82KD">H4TR 82KD</div></div>' +
+      '<ol class="pasos-socio"><li>Se baja la app de ' + NOMBRE + ' y crea su cuenta.</li><li>Toca “Tengo un código de invitación” y escribe este código, o escanea el QR.</li><li>Queda como socio de Centro.</li></ol>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:var(--space-5);align-items:center"><span class="reloj">' + I.regenerar + 'Se renueva en <b>9:42</b></span><span class="reloj">' + I.socios + '<b>2</b> personas se sumaron</span></div>' +
+      '<div class="grupo-botones"><button class="boton boton-secundario">' + I.cerrar + 'Cerrar código</button></div></div>' +
+      '<div class="qr-img">' + qrSvg(11) + '</div></div></section>';
+  }
+  function entrenador() {
+    var f = [["Sofía Núñez", ["Centro"], "Desde 12/11/2026"], ["Bruno Ficticio", ["Centro"], "Desde 20/11/2026"], ["Martín Demo", ["Centro"], "Desde 01/12/2026"]];
+    return '<div class="cab"><div><h1>Socios</h1><p class="muted">Los socios de Centro que te comparten su progreso.</p></div></div>' +
+      '<div class="aviso aviso-info" style="margin-bottom:var(--space-5)"><div><b>Solo ves a quien te compartió su progreso</b>Cada socio lo decide desde la app y puede retirarlo cuando quiera. Para sumar socios, hablá con la admin de tu sede.</div></div>' +
+      '<section class="tarjeta"><form class="filtros" role="search"><label class="busca"><span class="solo-lector">Buscar</span>' + I.lupa + '<input class="entrada" type="search" placeholder="Buscar por nombre"></label></form>' +
+      '<table class="tabla"><thead><tr><th>Socio</th><th>Sedes</th><th>Comparte</th></tr></thead><tbody>' +
+      f.map(function (x) { return '<tr><td data-etiqueta="Socio"><b>' + x[0] + '</b></td><td data-etiqueta="Sedes">' + chips(x[1]) + '</td><td data-etiqueta="Comparte" class="sm muted">' + x[2] + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="xs muted" style="margin-top:var(--space-3)">El progreso de cada socio llega en una próxima versión del panel.</p></section>';
+  }
+  function vacio() {
+    return cabSocios("admin") + pestanas("socios") + '<section class="tarjeta">' + filtros(null, "Palermo") +
+      '<div class="vacio"><span class="burbuja">' + I.socios + '</span><b>Todavía no hay socios en Palermo</b><p>Invitalos por email, subí la lista que ya tenés o abrí el código de mostrador cuando llegan.</p>' +
+      '<div class="grupo-botones" style="justify-content:center"><button class="boton boton-primario">' + I.mas + 'Invitar socio</button><a class="boton boton-secundario" href="#">' + I.subir + 'Alta masiva</a><a class="boton boton-secundario" href="#">' + I.qr + 'Código de mostrador</a></div></div></section>';
+  }
+  function filaEquipo(n, e, rol, sedes, acc) {
+    return '<tr><td data-etiqueta="Persona"><span class="persona-celda"><b>' + n + '</b><span>' + e + '</span></span></td><td data-etiqueta="Rol">' + rol + '</td><td data-etiqueta="Sedes">' + chips(sedes) + '</td>' +
+      '<td class="der"><span class="acciones-fila">' + (acc || '') + '</span></td></tr>';
+  }
+  var accEq = '<button class="boton boton-secundario boton-chico">' + I.mas + 'Sede</button><button class="boton boton-fantasma boton-chico">Quitar de una sede</button>';
+  function equipo(rol) {
+    var cab = '<div class="cab"><div><h1>Equipo</h1><p class="muted">' + (rol === "jefe" ? "Quienes trabajan en las sedes de la cadena." : "Los entrenadores y admins de Centro.") + '</p></div>' +
+      '<button class="boton boton-primario">' + I.mas + 'Sumar al equipo</button></div>';
+    var th = '<table class="tabla fija"><colgroup><col style="width:32%"><col style="width:20%"><col style="width:20%"><col style="width:28%"></colgroup><thead><tr><th>Persona</th><th>Rol</th><th>Sedes</th><th class="der"><span class="solo-lector">Acciones</span></th></tr></thead><tbody>';
+    var h = cab + '<section class="tarjeta">';
+    if (rol === "jefe") {
+      h += '<div class="grupo-tit"><h2>Jefes de administradores</h2><span class="sm muted num">1</span></div>' + th +
+        filaEquipo("Julián Jefe Norte", "jefe.norte@ejemplo.test", "Jefe de Administradores", ["Toda la cadena"], '<span class="xs muted">Lo gestiona la plataforma</span>') + '</tbody></table>' +
+        '<div class="grupo-tit"><h2>Admins de sede</h2><span class="sm muted num">2</span></div>' + th +
+        filaEquipo("Ana Admin Centro", "admin.centro1@ejemplo.test", "Admin de sede", ["Centro"], accEq) +
+        filaEquipo("Nico Admin Norte", "admin.norte@ejemplo.test", "Admin de sede", ["Norte"], accEq) + '</tbody></table>';
+    } else {
+      h += '<div class="grupo-tit"><h2>Admins de sede</h2><span class="sm muted num">1</span></div>' + th +
+        filaEquipo("Ana Admin Centro", "admin.centro1@ejemplo.test", "Admin de sede (vos)", ["Centro"], '') + '</tbody></table>';
+    }
+    h += '<div class="grupo-tit"><h2>Entrenadores</h2><span class="sm muted num">' + (rol === "jefe" ? 4 : 3) + '</span></div>' + th +
+      filaEquipo("Elena Entrenadora Centro", "entrenador.centro@ejemplo.test", "Entrenador", ["Centro"], accEq) +
+      filaEquipo("Pedro Ejemplo", "pedro.e@ejemplo.test", "Entrenador", rol === "jefe" ? ["Centro", "Norte"] : ["Centro"], accEq) +
+      filaEquipo("Laura Prueba", "laura.p@ejemplo.test", "Entrenador", ["Centro"], '<span class="insignia i-aviso">Falta crear la contraseña</span><button class="boton boton-secundario boton-chico">' + I.reenviar + 'Reenviar mail</button>') +
+      (rol === "jefe" ? filaEquipo("Gonzalo Demo", "gonzalo.d@ejemplo.test", "Entrenador", ["Norte"], accEq) : '') + '</tbody></table></section>';
+    return h;
+  }
+  function sumar() {
+    return dialogo("Sumar al equipo", "Si todavía no tiene cuenta, le llega un mail para crear su contraseña y entrar al panel.",
+      '<div class="form"><div class="campo"><label for="e-n">Nombre</label><input id="e-n" class="entrada" value="Laura Prueba"></div>' +
+      '<div class="campo"><label for="e-e">Email</label><input id="e-e" class="entrada" type="email" value="laura.p@ejemplo.test"></div>' +
+      '<div class="campo"><label for="e-r">Rol</label><select id="e-r" class="entrada"><option>Entrenador</option><option>Admin de sede</option></select><span class="ayuda">Solo el Jefe de Administradores suma admins de sede.</span></div>' +
+      '<div class="campo"><label for="e-s">Sede</label><select id="e-s" class="entrada"><option>Centro</option><option>Norte</option></select></div></div>',
+      '<button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">' + I.mail + 'Sumar y avisarle</button>');
+  }
+  function sede(nom, dir, zona, socios, eq, acc, cerrada) {
+    return '<div class="sede-tarjeta' + (cerrada ? ' cerrada' : '') + '"><div class="cab-qr" style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)"><h2>' + nom + '</h2>' +
+      (cerrada ? '<span class="insignia i-neutra">Cerrada</span>' : '<span class="insignia i-ok">Activa</span>') + '</div>' +
+      '<dl class="sede-datos"><dt>Dirección</dt><dd>' + dir + '</dd><dt>Zona horaria</dt><dd>' + zona + '</dd></dl>' +
+      (cerrada ? '<p class="xs muted">La reabre el equipo de la plataforma.</p>' : '<div class="sede-nums"><span><b>' + socios + '</b>socios</span><span><b>' + eq + '</b>en el equipo</span></div>') +
+      (acc ? '<div class="grupo-botones">' + acc + '</div>' : '') + '</div>';
+  }
+  function sedes() {
+    var acc = '<button class="boton boton-secundario boton-chico">' + I.lapiz + 'Editar</button><button class="boton boton-fantasma boton-chico">Cerrar sede</button>';
+    return '<div class="cab"><div><h1>Sedes</h1><p class="muted">Las sedes de ' + NOMBRE + '.</p></div><button class="boton boton-primario">' + I.mas + 'Nueva sede</button></div>' +
+      '<div class="sedes-grid">' + sede("Centro", "Av. Ficticia 1234, CABA", "Buenos Aires (UTC−3)", 96, 5, acc) + sede("Norte", "Calle de Prueba 567, Vicente López", "Buenos Aires (UTC−3)", 52, 3, acc) +
+      sede("Palermo", "Sin dirección", "Buenos Aires (UTC−3)", 0, 0, acc) + '</div>' +
+      '<div class="grupo-tit" style="margin-top:var(--space-8)"><h2>Cerradas</h2><span class="sm muted num">1</span></div><div class="sedes-grid">' + sede("Belgrano", "Calle Inventada 89, CABA", "Buenos Aires (UTC−3)", 0, 0, null, true) + '</div>';
+  }
+  function sedeEditar() {
+    return dialogo("Editar sede", null,
+      '<div class="form"><div class="campo"><label for="s-n">Nombre</label><input id="s-n" class="entrada" value="Centro"></div>' +
+      '<div class="campo"><label for="s-d">Dirección</label><input id="s-d" class="entrada" value="Av. Ficticia 1234, CABA"></div>' +
+      '<div class="campo"><label for="s-z">Zona horaria</label><select id="s-z" class="entrada"><option>Buenos Aires (UTC−3)</option></select><span class="ayuda">Se usa para los horarios de los avisos y de las métricas.</span></div></div>',
+      '<button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">Guardar</button>');
+  }
+  function cerrarSede() {
+    return dialogo("¿Cerrar la sede Palermo?", null,
+      '<ul class="lista-puntos"><li>No se puede sumar gente nueva a esta sede.</li><li>Ya no se puede elegir al invitar ni abrir su código de mostrador.</li><li>Los socios y su historial se conservan.</li><li>Para reabrirla, hay que pedírselo al equipo de la plataforma.</li></ul>',
+      '<button class="boton boton-secundario">Cancelar</button><button class="boton boton-peligro-lleno">Cerrar sede</button>');
+  }
+
+  var h = "";
+  if (P === "socios") h = panel("admin", "socios", socios("admin"));
+  else if (P === "buscar") h = panel("admin", "socios", buscar());
+  else if (P === "invitar") h = panel("admin", "socios", socios("admin"), invitar());
+  else if (P === "enlace") h = panel("admin", "socios", socios("admin"), enlace());
+  else if (P === "baja") h = panel("admin", "socios", socios("admin"), baja());
+  else if (P === "invitaciones") h = panel("admin", "socios", invitaciones());
+  else if (P === "lotes") h = panel("admin", "socios", lotes());
+  else if (P === "alta") h = panel("admin", "socios", alta());
+  else if (P === "lote") h = panel("admin", "socios", lote());
+  else if (P === "mostrador") h = panel("admin", "socios", mostradorElegir("admin"));
+  else if (P === "mostrador-abierto") h = panel("admin", "socios", mostradorAbierto("admin"));
+  else if (P === "mostrador-movil") h = panel("jefe", "socios", mostradorElegir("jefe"));
+  else if (P === "entrenador") h = panel("entrenador", "socios", entrenador());
+  else if (P === "vacio") h = panel("admin", "socios", vacio());
+  else if (P === "equipo") h = panel("jefe", "equipo", equipo("jefe"));
+  else if (P === "sumar") h = panel("jefe", "equipo", equipo("jefe"), sumar());
+  else if (P === "equipo-admin") h = panel("admin", "equipo", equipo("admin"));
+  else if (P === "sedes") h = panel("jefe", "sedes", sedes());
+  else if (P === "sede-editar") h = panel("jefe", "sedes", sedes(), sedeEditar());
+  else if (P === "cerrar-sede") h = panel("jefe", "sedes", sedes(), cerrarSede());
+  document.getElementById("raiz").innerHTML = h;
+  applyGymBrand(CAD);
+})();
+</script>
+</body>
+</html>

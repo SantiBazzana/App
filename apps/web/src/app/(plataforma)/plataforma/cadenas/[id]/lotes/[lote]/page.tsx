@@ -4,7 +4,7 @@ import { ESTADOS_INVITACION_LOTE, resumenLote } from "@app/shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotonEnviar, FormularioAccion } from "@/componentes/plataforma/FormularioAccion";
-import { PersonasDelLote } from "@/componentes/plataforma/PersonasDelLote";
+import { PersonasDelLote } from "@/componentes/invitaciones/PersonasDelLote";
 import { textos } from "@/i18n/es-AR";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
 import { conVariables, fechaCorta, minutosParaReenviar } from "@/lib/plataforma/formato";
@@ -100,7 +100,7 @@ async function PaginaLote({ params, searchParams }: PageProps<"/plataforma/caden
         ))}
       </div>
       <p className="xs muted abajo">{t.nota}</p>
-      <PersonasDelLote personas={personas} gimnasioId={id} />
+      <PersonasDelLote personas={personas} ocultos={{ gimnasioId: id }} reenviarAccion={reenviarAccion} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { tokensClaro } from "@app/ui-tokens";
 import { describe, expect, it, vi } from "vitest";
 import { crearEnviadorEnMemoria, crearEnviadorMailpit, crearEnviadorResend, type Mail } from "./enviador";
-import { mailBienvenidaJefe, mailInvitacionSocio, type MarcaDeMail } from "./plantillas";
+import { mailBienvenidaJefe, mailInvitacionSocio, mailSumadoAlEquipo, type MarcaDeMail } from "./plantillas";
 
 const marca: MarcaDeMail = {
   nombreCadena: "Cadena Norte",
@@ -82,6 +82,20 @@ describe("plantillas (spec mails-transaccionales)", () => {
     expect(m.asunto).toBe("Ya sos Jefe de Administradores de Cadena Norte");
     expect(m.html).toContain("Crear mi contraseña");
     expect(m.texto).toContain("https://sitio.ejemplo.test/recuperar-clave");
+  });
+
+  it("aviso al equipo (C-36): rol y sede, crear contraseña si la cuenta es nueva", () => {
+    const nueva = mailSumadoAlEquipo({ marca, nombre: "Laura", rol: "entrenador", sede: "Centro", url: "https://sitio.ejemplo.test/recuperar-clave?email=x", cuentaNueva: true });
+    expect(nueva.asunto).toBe("Te sumaron al equipo de Cadena Norte");
+    expect(nueva.html).toContain("Hola, Laura");
+    expect(nueva.html).toContain("entrenador en Centro");
+    expect(nueva.html).toContain("Crear mi contraseña");
+    expect(nueva.texto).toContain("https://sitio.ejemplo.test/recuperar-clave?email=x");
+
+    const existente = mailSumadoAlEquipo({ marca, nombre: "<b>Ana</b>", rol: "admin_sede", sede: "Norte", url: "https://sitio.ejemplo.test/panel", cuentaNueva: false });
+    expect(existente.html).toContain("admin de sede en Norte");
+    expect(existente.html).toContain("Ir al panel");
+    expect(existente.html).not.toContain("<b>Ana</b>");
   });
 });
 

@@ -1,7 +1,11 @@
 import type { IdSeccion } from "@/lib/panel/secciones";
 
 /** Íconos de trazo del panel (mockup de C-35). Siempre decorativos: el texto va al lado. */
-const TRAZOS: Record<IdSeccion | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion", string[]> = {
+type Extra =
+  | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion"
+  | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der";
+
+const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],
   socios: ["M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5", "M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2", "M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"],
   equipo: ["M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", "M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"],
@@ -20,6 +24,20 @@ const TRAZOS: Record<IdSeccion | "menu" | "cerrar" | "abajo" | "flecha" | "salir
   salir: ["M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"],
   tilde: ["m5 12 5 5 9-10"],
   candado: ["M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V7a4 4 0 0 1 8 0v4"],
+  // C-36 (mockup de Socios, Equipo y Sedes)
+  lupa: ["M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0", "m20 20-3.5-3.5"],
+  mas: ["M12 5v14M5 12h14"],
+  subir: ["M12 16V4M7 9l5-5 5 5M4 20h16"],
+  mail: ["M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "m3 7 9 6 9-6"],
+  enlace: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"],
+  copiar: ["M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"],
+  qr: ["M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z", "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"],
+  descargar: ["M12 4v12M7 11l5 5 5-5M4 20h16"],
+  regenerar: ["M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"],
+  reenviar: ["M22 2 11 13M22 2l-7 20-4-9-9-4z"],
+  lapiz: ["M4 20h4L19 9l-4-4L4 16z"],
+  izq: ["m15 6-6 6 6 6"],
+  der: ["m9 6 6 6-6 6"],
   pausa: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M10 9v6M14 9v6"],
 };
 

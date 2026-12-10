@@ -154,7 +154,7 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 ### US-070 — Gestión de socios e invitaciones
 - [ ] Invitar por email, enlace o QR; dar de baja.
 - [ ] Alta masiva: subir un CSV de socios activos (nombre, email, sede), mandar una invitación individual de un uso a cada uno, ver quién se sumó y reenviar a quien falta (RN-AU-06). En F1 lo hace el superadmin (C-08); en F3, los admins desde el panel (C-36).
-- [ ] QR compartido por sede para socios nuevos, regenerable (RN-AU-07).
+- [ ] Código de mostrador desde el panel para socios nuevos en la recepción, además de la app (RN-AU-07). Sin QR fijo por sede.
 **Reglas**: RN-AU-05, RN-AU-06, RN-AU-07, RN-AU-08
 ### US-071 — Entrenadores y asignaciones
 ### US-072 — Marca blanca (logo, colores, nombre)

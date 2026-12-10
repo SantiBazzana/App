@@ -4,21 +4,18 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { textos } from "@/i18n/es-AR";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
-import { mensajeDeError, type EstadoHttp } from "@/lib/plataforma/errores";
+import { mensajeDeError } from "@/lib/plataforma/errores";
 import { conVariables } from "@/lib/plataforma/formato";
 import * as plataforma from "@/lib/plataforma/servicio";
-import type { ReporteAlta, Respuesta } from "@/lib/plataforma/servicio";
+import type { Respuesta } from "@/lib/plataforma/servicio";
 
 /**
  * Server Actions del panel de plataforma (C-08). Cada una delega en `lib/plataforma/servicio`, que
  * empieza exigiendo superadmin: si no lo es, la acción responde `estado: 403` sin tocar nada (design D2).
  */
 
-export interface EstadoAccion {
-  ok: boolean | null;
-  estado?: EstadoHttp;
-  mensaje: string | null;
-}
+export type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
+import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
 
 const texto = (fd: FormData, campo: string) => {
   const v = fd.get(campo);
@@ -134,10 +131,6 @@ export async function revocarInvitacionAccion(_: EstadoAccion, fd: FormData): Pr
 }
 
 // Alta masiva ----------------------------------------------------------------
-
-export interface EstadoRevision extends EstadoAccion {
-  reporte: ReporteAlta | null;
-}
 
 /** Paso 1: el navegador manda el texto del CSV; la revisión no guarda nada. */
 export async function revisarAltaAccion(_: EstadoRevision, fd: FormData): Promise<EstadoRevision> {
