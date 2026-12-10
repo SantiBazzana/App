@@ -55,7 +55,8 @@ perfil 1──* consentimiento ; perfil 1──* enlace_compartido ; perfil 1─
 ### gimnasio
 **Representa la cadena**, que es el cliente y el tenant (DD-10). Por ejemplo: LEVEL GYM. La marca blanca es de la cadena.
 - `id`, `nombre`, `slug` (único), `nombre_app`, `logo_path`, `color_primario`, `color_acento`, `plan_id → plan`, `estado` (`activo | suspendido | baja`), `zona_horaria` (default `America/Argentina/Buenos_Aires`), `limite_ia_diario` (override del plan, nullable), `modulo_qr_maquinas bool` (default `false`; módulo opcional de máquinas con QR, RN-EJ-09).
-- `logo_path` apunta al bucket público `marcas` de Storage (`<gimnasio_id>/logo-<marca de tiempo>.<ext>`; PNG, JPEG o WebP, hasta 1 MB, sin SVG). Solo el superadmin escribe en el bucket (C-08).
+- `logo_path` apunta al bucket público `marcas` de Storage (`<gimnasio_id>/logo-<marca de tiempo>.<ext>`; PNG, JPEG o WebP, hasta 1 MB, sin SVG). Escriben en el bucket el superadmin (C-08) y el Jefe de Administradores de la cadena, solo dentro de la carpeta `<gimnasio_id>/` de su cadena (C-37, `privado.es_jefe_de`).
+- `color_acento` es el único color de la marca que usan el panel y la app (C-37, D3). `color_primario` queda sin uso: no se borra, pero ninguna pantalla lo lee ni lo escribe.
 - Índices: `slug` único.
 
 ### plan

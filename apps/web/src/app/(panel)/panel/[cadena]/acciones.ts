@@ -7,6 +7,7 @@ import * as nucleo from "@/lib/invitaciones/nucleo";
 import { intentar, urlDeInvitacion } from "@/lib/invitaciones/nucleo";
 import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
 import * as equipo from "@/lib/panel/equipo";
+import * as marca from "@/lib/panel/marca-servicio";
 import * as sedes from "@/lib/panel/sedes";
 import * as socios from "@/lib/panel/socios";
 import { conVariables, fechaCorta } from "@/lib/plataforma/formato";
@@ -14,7 +15,7 @@ import { mensajeDeError } from "@/lib/plataforma/errores";
 import { qrSvg } from "@/lib/plataforma/qr";
 
 /**
- * Server Actions del panel del gimnasio (C-36). Cada una exige la sección con `prepararAccion` y
+ * Server Actions del panel del gimnasio (C-36 y C-37). Cada una exige la sección con `prepararAccion` y
  * delega en `lib/panel/*`; la base vuelve a validar el alcance en cada RPC (design D3).
  */
 
@@ -217,4 +218,17 @@ export async function cerrarSedeAccion(_: EstadoAccion, fd: FormData): Promise<E
   const p = await prepararAccion(fd, "sedes");
   if (!p.ok) return p.estado;
   return responder(await intentar(() => sedes.cerrarSede(p.base.supabase, texto(fd, "sedeId"))), tsd.cerrada_ok, EN_DIALOGO);
+}
+
+// Marca (C-37) ------------------------------------------------------------------
+
+export async function guardarMarcaPanelAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "marca");
+  if (!p.ok) return p.estado;
+  const archivo = fd.get("logo");
+  const r = await marca.guardarMarca(p.base.supabase, p.ctx.cadena.id, texto(fd, "colorAcento"), {
+    archivo: archivo instanceof Blob && archivo.size > 0 ? archivo : null,
+    quitar: texto(fd, "quitarLogo") === "1",
+  });
+  return responder(r, textos.panel.marca.guardada);
 }

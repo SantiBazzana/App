@@ -34,3 +34,14 @@ export function pantallaSegun({
   // Con la cadena suspendida no se puede otorgar nada (solo lectura): no se traba a la persona en el onboarding.
   return legal === "pendiente" && servicio !== "suspendido" ? "onboarding-legal" : "pestanas";
 }
+
+/** Mínimo entre dos recargas de la cadena al volver a la app (C-37, design D8). */
+export const RECARGA_MINIMA_MS = 60_000;
+
+/**
+ * Al volver a primer plano se recarga la cadena (color, nombre, sedes) para tomar los cambios del
+ * panel sin cerrar sesión; como mucho una vez por minuto.
+ */
+export function recargarAlVolver(estadoApp: string, ultimaCarga: number, ahora: number): boolean {
+  return estadoApp === "active" && ahora - ultimaCarga >= RECARGA_MINIMA_MS;
+}

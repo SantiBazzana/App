@@ -1,4 +1,4 @@
-import { colorDeLaApp, pantallaSegun } from "./reglas-cadena-de-la-app";
+import { colorDeLaApp, pantallaSegun, recargarAlVolver } from "./reglas-cadena-de-la-app";
 
 const CLIENTE = "#ff7a3d";
 
@@ -60,5 +60,20 @@ describe("Requirement: Términos y privacidad obligatorios (C-06)", () => {
 
   it("Sin membresía, el estado legal no importa", () => {
     expect(pantallaSegun({ servicio: "activo", conSesion: true, membresia: "no", legal: "pendiente" })).toBe("sin-membresia");
+  });
+});
+
+describe("Requirement: Marca de la cadena desde la bienvenida (recarga al volver, C-37 D8)", () => {
+  it("Color cambiado con la app abierta: al volver a primer plano se recarga", () => {
+    expect(recargarAlVolver("active", 0, 61_000)).toBe(true);
+  });
+
+  it("dos vueltas dentro del minuto: una sola recarga", () => {
+    expect(recargarAlVolver("active", 100_000, 130_000)).toBe(false);
+  });
+
+  it("al irse a segundo plano no recarga", () => {
+    expect(recargarAlVolver("background", 0, 600_000)).toBe(false);
+    expect(recargarAlVolver("inactive", 0, 600_000)).toBe(false);
   });
 });

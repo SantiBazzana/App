@@ -6,7 +6,7 @@
 begin;
 \ir _helpers.psql
 
-select plan(13);
+select plan(14);
 
 \set norte '''b0000000-0000-4000-8000-000000000001'''
 \set entreno '''f6000000-0000-4000-8000-000000000001'''
@@ -83,7 +83,10 @@ select is_empty($$ select * from tests.violaciones_storage(array(select bucket f
 select tests.como('admin.centro1@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array(select bucket from tests.archivo)) $$, 'admin de su sede: nada');
 select tests.como('jefe.norte@ejemplo.test');
-select is_empty($$ select * from tests.violaciones_storage(array(select bucket from tests.archivo)) $$, 'Jefe de Norte: nada');
+select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'exportaciones']) $$,
+  'Jefe de Norte: nada de los archivos de los socios');
+select isnt_empty($$ select * from tests.violaciones_storage(array['marcas']) $$,
+  'Jefe de Norte: gestiona la marca de su cadena (C-37)');
 select tests.como('superadmin@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'exportaciones']) $$,
   'superadmin: nada de los archivos de los socios');

@@ -3,7 +3,8 @@ import type { IdSeccion } from "@/lib/panel/secciones";
 /** Íconos de trazo del panel (mockup de C-35). Siempre decorativos: el texto va al lado. */
 type Extra =
   | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion"
-  | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der";
+  | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der"
+  | "alerta" | "papelera" | "listo";
 
 const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],
@@ -24,6 +25,10 @@ const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   salir: ["M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"],
   tilde: ["m5 12 5 5 9-10"],
   candado: ["M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V7a4 4 0 0 1 8 0v4"],
+  // C-37 (mockup de Marca)
+  alerta: ["M12 3 22 21H2z", "M12 10v5M12 18h.01"],
+  papelera: ["M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"],
+  listo: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "m8 12.5 2.7 2.7L16 9.8"],
   // C-36 (mockup de Socios, Equipo y Sedes)
   lupa: ["M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0", "m20 20-3.5-3.5"],
   mas: ["M12 5v14M5 12h14"],

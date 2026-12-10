@@ -1,11 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Rol } from "@app/shared";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AppState } from "react-native";
 import { cliente } from "@/lib/cliente";
 import { mensajeDeCanje } from "@/lib/codigo-invitacion";
 import { canjearPendiente, canjearPorEmail } from "@/lib/invitaciones";
 import { supabase } from "@/lib/supabase";
-import { colorDeLaApp, type EstadoMembresia, type EstadoServicio } from "./reglas-cadena-de-la-app";
+import { colorDeLaApp, recargarAlVolver, type EstadoMembresia, type EstadoServicio } from "./reglas-cadena-de-la-app";
 import { useSesion } from "./sesion";
 
 export interface Cadena {
@@ -120,6 +121,7 @@ export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
   // invitaciones por email (C-07, D6–D7); después carga la membresía en la cadena de la app.
   const [version, setVersion] = useState(0);
   const [avisoCanje, setAvisoCanje] = useState<{ usuarioId: string; texto: string } | null>(null);
+  const ultimaCarga = useRef(0);
   useEffect(() => {
     if (!usuarioId) return;
     let vigente = true;
@@ -128,12 +130,31 @@ export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
       if (vigente && pendiente && !pendiente.ok) setAvisoCanje({ usuarioId, texto: mensajeDeCanje(pendiente.error) });
       await canjearPorEmail();
       const cadena = await cargarCadena(usuarioId);
+      ultimaCarga.current = Date.now();
       if (vigente) setCadenaDe({ usuarioId, cadena });
     })();
     return () => {
       vigente = false;
     };
   }, [usuarioId, version]);
+
+  // C-37 (D8): al volver a primer plano, recarga la cadena para tomar el color nuevo del panel sin
+  // cerrar sesión. Solo la cadena: los canjes ya corrieron al iniciar sesión.
+  useEffect(() => {
+    if (!usuarioId) return;
+    let vigente = true;
+    const sub = AppState.addEventListener("change", (estado) => {
+      if (!recargarAlVolver(estado, ultimaCarga.current, Date.now())) return;
+      ultimaCarga.current = Date.now();
+      void cargarCadena(usuarioId).then((cadena) => {
+        if (vigente) setCadenaDe({ usuarioId, cadena });
+      });
+    });
+    return () => {
+      vigente = false;
+      sub.remove();
+    };
+  }, [usuarioId]);
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
   const valor = useMemo<EstadoCadenaDeLaApp>(() => {

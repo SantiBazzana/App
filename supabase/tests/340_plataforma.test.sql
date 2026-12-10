@@ -145,8 +145,8 @@ select lives_ok(
   'El superadmin sube un logo');
 select tests.como('jefe.norte@ejemplo.test');
 select throws_ok(
-  format($$ insert into storage.objects (bucket_id, name) values ('marcas', %L) $$, :norte || '/logo-jefe.png'),
-  '42501', null, 'Un Jefe no sube logos (todavía)');
+  format($$ insert into storage.objects (bucket_id, name) values ('marcas', %L) $$, :'oeste' || '/logo-jefe.png'),
+  '42501', null, 'Un Jefe no sube logos en otra cadena (en la suya sí, C-37)');
 -- Storage no deja borrar filas directo (solo por su API): se prueba que un Jefe tampoco las cambia.
 select is_empty(
   format($$ update storage.objects set name = name where bucket_id = 'marcas' and name = %L returning 1 $$, :'oeste' || '/logo-2.png'),

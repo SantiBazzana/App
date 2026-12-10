@@ -11,6 +11,7 @@ import {
   type JefeSumado,
 } from "@app/shared";
 import * as nucleo from "@/lib/invitaciones/nucleo";
+import { limpiarLogo, resolverLogo, type LogoNuevo } from "@/lib/marca/logo";
 import {
   enviadorOFallo,
   error,
@@ -141,44 +142,24 @@ export function cambiarPlan(ctx: Contexto, id: string, planId: string): Promise<
   });
 }
 
-export const TIPOS_DE_LOGO = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
-export const MAX_BYTES_LOGO = 1024 * 1024;
-
-export interface LogoNuevo {
-  /** El archivo subido, o null para dejar el actual. */
-  archivo: Blob | null;
-  quitar: boolean;
-}
-
-function extensionDeLogo(tipo: string): string | null {
-  return Object.hasOwn(TIPOS_DE_LOGO, tipo) ? TIPOS_DE_LOGO[tipo as keyof typeof TIPOS_DE_LOGO] : null;
-}
+export { MAX_BYTES_LOGO, TIPOS_DE_LOGO, type LogoNuevo } from "@/lib/marca/logo";
 
 export function actualizarMarca(ctx: Contexto, id: string, datos: unknown, logo: LogoNuevo): Promise<Respuesta<void>> {
   return protegida(ctx, async () => {
     const d = validar(marcaSchema, datos, { nombre: "NOMBRE_INVALIDO", nombreApp: "NOMBRE_APP_INVALIDO", colorAcento: "COLOR_INVALIDO" });
     const actual = await cargarCadena(ctx.supabase, id);
-    let ruta = logo.quitar ? null : actual.gimnasio.logo_path;
-
-    if (logo.archivo && logo.archivo.size > 0) {
-      const extension = extensionDeLogo(logo.archivo.type);
-      if (!extension || logo.archivo.size > MAX_BYTES_LOGO) throw error("LOGO_INVALIDO");
-      ruta = `${id}/logo-${Date.now()}.${extension}`;
-      const subida = await ctx.supabase.storage
-        .from("marcas")
-        .upload(ruta, logo.archivo, { contentType: logo.archivo.type, upsert: false });
-      if (subida.error) throw error(subida.error.message.includes("row-level security") ? "SIN_PERMISO" : "LOGO_INVALIDO");
-    }
-
-    sinError(
-      await ctx.supabase.rpc("admin_plataforma_actualizar_marca", {
-        p_gimnasio: id,
-        p_nombre: d.nombre,
-        p_nombre_app: d.nombreApp ?? "",
-        p_color_acento: d.colorAcento,
-        p_logo_path: ruta ?? "",
-      }),
-    );
+    const anterior = actual.gimnasio.logo_path;
+    const { ruta, subida } = await resolverLogo(ctx.supabase, id, logo, anterior);
+    const r = await ctx.supabase.rpc("admin_plataforma_actualizar_marca", {
+      p_gimnasio: id,
+      p_nombre: d.nombre,
+      p_nombre_app: d.nombreApp ?? "",
+      p_color_acento: d.colorAcento,
+      p_logo_path: ruta ?? "",
+    });
+    if (r.error) await limpiarLogo(ctx.supabase, subida);
+    sinError(r);
+    if (anterior !== ruta) await limpiarLogo(ctx.supabase, anterior);
   });
 }
 

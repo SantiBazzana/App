@@ -1281,6 +1281,9 @@ isOneToOne: false
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
                            },
+"panel_actualizar_marca":
+{ Args: { "p_color_acento": string,"p_gimnasio": string,"p_logo_path": string }; Returns: undefined
+                           },
 "personas_de_mi_alcance":
 { Args: { "p_gimnasio": string }; Returns: {
               "apellido": string,"nombre": string,"roles": (Database["public"]['Enums']["rol_membresia"])[],"sedes": (string)[],"usuario_id": string

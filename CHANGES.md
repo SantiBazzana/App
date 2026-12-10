@@ -870,7 +870,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-14
 
 ### [C-37] `panel-marca-blanca`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-10, archivado en `openspec/changes/archive/2026-12-10-c-37-panel-marca-blanca/`)
 - **Scope**:
   - Edición de nombre de la app, logo (Storage), color primario y de acento por el admin (US-072); validación de contraste accesible.
   - La app móvil consume el color vía tokens en runtime (C-04, C-51) y se refresca al cambiar. El nombre de la app, el ícono y el splash quedan fijos en el build de cada cliente (DD-13): cambiarlos requiere publicar una versión nueva.
