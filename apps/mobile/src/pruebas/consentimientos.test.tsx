@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { versionVigente } from "@app/shared";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { precargarApp, TIEMPO_PRECARGA_MS } from "./precargar-app";
 
 // Consentimientos (C-06) con el router real. La base se simula: las RPC otorgar y retirar
 // cambian las filas vigentes como lo hace la migración (sus reglas se prueban con pgTAP).
@@ -86,6 +87,8 @@ const fila = (tipo: "terminos" | "privacidad" | "registro_nutricional" | "compar
 });
 const legalAlDia = () => [fila("terminos"), fila("privacidad")];
 const otorgados = () => mockEstado.rpcs.filter((r) => r.funcion === "otorgar_consentimiento").map((r) => r.args.p_tipo);
+
+beforeAll(precargarApp, TIEMPO_PRECARGA_MS);
 
 beforeEach(async () => {
   await AsyncStorage.clear();

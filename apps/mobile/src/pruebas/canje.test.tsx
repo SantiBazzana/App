@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { precargarApp, TIEMPO_PRECARGA_MS } from "./precargar-app";
 
 // Pantallas de canje (C-07) con el router real. El servicio de invitaciones y la cámara se
 // reemplazan por dobles (el servicio tiene sus propios tests).
@@ -84,6 +85,8 @@ jest.mock("expo-camera", () => {
 // eslint-disable-next-line import/first
 import * as invitaciones from "@/lib/invitaciones";
 const mockInv = jest.mocked(invitaciones);
+
+beforeAll(precargarApp, TIEMPO_PRECARGA_MS);
 
 beforeEach(async () => {
   jest.clearAllMocks();

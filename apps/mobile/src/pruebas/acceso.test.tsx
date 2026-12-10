@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { precargarApp, TIEMPO_PRECARGA_MS } from "./precargar-app";
 
 // Pantallas de acceso (C-05) con el router real. El servicio de autenticación se reemplaza por
 // dobles (tiene sus propios tests); cuando "inicia sesión", el doble emite SIGNED_IN como Supabase.
@@ -67,6 +68,8 @@ jest.mock("@/lib/autenticacion", () => ({
 // eslint-disable-next-line import/first
 import * as auth from "@/lib/autenticacion";
 const mockAuth = jest.mocked(auth);
+
+beforeAll(precargarApp, TIEMPO_PRECARGA_MS);
 
 beforeEach(async () => {
   jest.clearAllMocks();

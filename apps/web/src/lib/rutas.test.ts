@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoSeguro, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "./rutas";
+import { abreLaPagina, destinoSeguro, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "./rutas";
 
 describe("Requirement: Acceso al panel de una cadena (C-35)", () => {
   it.each([
@@ -10,6 +10,32 @@ describe("Requirement: Acceso al panel de una cadena (C-35)", () => {
 
   it.each(["/panel", "/panel/", "/plataforma/norte", "/panelx/norte", "/"])("%s no es el panel de una cadena", (ruta) => {
     expect(slugDePanel(ruta)).toBeNull();
+  });
+});
+
+describe("Requirement: Cadena activa (C-35)", () => {
+  it.each([
+    ["GET", {}],
+    ["GET", { rsc: "1" }],
+    ["GET", { accept: "text/html" }],
+  ])("abrir la página (%s %o) la recuerda", (metodo, encabezados) => {
+    expect(abreLaPagina(metodo, new Headers(encabezados))).toBe(true);
+  });
+
+  it.each([
+    ["GET", { "next-router-prefetch": "1" }],
+    ["GET", { "next-router-prefetch": "1", "next-router-segment-prefetch": "/_tree" }],
+    ["GET", { "sec-purpose": "prefetch" }],
+    ["GET", { purpose: "prefetch" }],
+  ])("un prefetch (%s %o) no la cambia", (metodo, encabezados) => {
+    expect(abreLaPagina(metodo, new Headers(encabezados))).toBe(false);
+  });
+
+  it.each([
+    ["POST", { "next-action": "abc123" }],
+    ["POST", {}],
+  ])("una server action (%s %o) no la toca: Next refrescaría la página entera", (metodo, encabezados) => {
+    expect(abreLaPagina(metodo, new Headers(encabezados))).toBe(false);
   });
 });
 

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { precargarApp, TIEMPO_PRECARGA_MS } from "./precargar-app";
 
 // Los tests usan el cliente de desarrollo por defecto: app de "Cadena Norte (dev)" (slug cadena-norte).
 
@@ -79,6 +80,8 @@ const socioDeNorte = (sedes: string[] = ["Centro"]) => {
   mockEstado.sesion = SESION;
   mockEstado.membresias = [membresiaNorte(sedes)];
 };
+
+beforeAll(precargarApp, TIEMPO_PRECARGA_MS);
 
 beforeEach(async () => {
   await AsyncStorage.clear();

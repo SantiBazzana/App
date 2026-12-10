@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@app/shared";
 import { tieneAccesoAlPanel } from "@/lib/panel/contexto";
-import { esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "@/lib/rutas";
+import { COOKIE_CADENA, OPCIONES_COOKIE_CADENA } from "@/lib/panel/entrada";
+import { abreLaPagina, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "@/lib/rutas";
 import { supabaseClave, supabaseUrl } from "@/lib/supabase/config";
 
 /**
@@ -52,6 +53,14 @@ export async function proxy(pedido: NextRequest) {
   // inexistente responden igual. El layout de la cadena lo vuelve a verificar y muestra la pantalla 403.
   const slug = slugDePanel(pathname);
   if (user && slug && !(await tieneAccesoAlPanel(supabase, user.id, slug))) return prohibir();
+
+  // Design D5: la cadena abierta queda recordada para la entrada (`/panel`) en la misma respuesta que
+  // sirve la página, así ya está guardada cuando la página se ve. Solo llega acá una cadena donde la
+  // persona es staff activo, y la entrada la vuelve a validar: la cookie nunca da acceso.
+  const recordada = pedido.cookies.get(COOKIE_CADENA)?.value;
+  if (user && slug && recordada !== slug && abreLaPagina(pedido.method, pedido.headers)) {
+    respuesta.cookies.set(COOKIE_CADENA, slug, OPCIONES_COOKIE_CADENA);
+  }
 
   return respuesta;
 
