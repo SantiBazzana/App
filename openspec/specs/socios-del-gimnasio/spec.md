@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change c-36-panel-socios-entrenadores-invitaciones. Update Purpose after archive.
+Define qué socios ve cada rol en el panel del gimnasio según su alcance (la administración, los de las sedes a su cargo; el entrenador, solo los que le comparten su progreso), y cómo se invita y se da de baja a un socio sin borrar sus datos.
 
 ## Requirements
 
