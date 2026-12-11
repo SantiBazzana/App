@@ -1,5 +1,6 @@
 "use server";
 
+import { equipamientoSchema } from "@app/shared";
 import { redirect } from "next/navigation";
 import { textos } from "@/i18n/es-AR";
 import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
@@ -9,6 +10,7 @@ import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
 import * as biblioteca from "@/lib/panel/biblioteca";
 import * as equipo from "@/lib/panel/equipo";
 import * as marca from "@/lib/panel/marca-servicio";
+import * as rutinas from "@/lib/panel/rutinas";
 import * as sedes from "@/lib/panel/sedes";
 import * as socios from "@/lib/panel/socios";
 import { conVariables, fechaCorta } from "@/lib/plataforma/formato";
@@ -16,7 +18,7 @@ import { mensajeDeError } from "@/lib/plataforma/errores";
 import { qrSvg } from "@/lib/plataforma/qr";
 
 /**
- * Server Actions del panel del gimnasio (C-36, C-37 y C-38). Cada una exige la sección con `prepararAccion` y
+ * Server Actions del panel del gimnasio (C-36 a C-39). Cada una exige la sección con `prepararAccion` y
  * delega en `lib/panel/*`; la base vuelve a validar el alcance en cada RPC (design D3).
  */
 
@@ -293,5 +295,103 @@ export async function sugerirEjerciciosAccion(cadena: string, busqueda: string):
   const p = await prepararAccion(fd, "biblioteca");
   if (!p.ok) return [];
   const r = await intentar(() => biblioteca.sugerirEjercicios(p.base.supabase, p.ctx.cadena.id, busqueda));
+  return r.ok ? r.valor : [];
+}
+
+// Rutinas (C-39) ----------------------------------------------------------------
+
+const tr = textos.panel.rutinas;
+const rutaDeRutinas = (slug: string) => `/panel/${slug}/rutinas`;
+
+/** JSON de los ejercicios del editor; si no parsea, Zod lo rechaza como EJERCICIOS_INVALIDOS. */
+function ejerciciosDelFormulario(fd: FormData): unknown {
+  try {
+    return JSON.parse(texto(fd, "ejercicios") || "[]");
+  } catch {
+    return null;
+  }
+}
+
+/** El tipo pedido, si quien actúa puede crearlo (design D6); si no, SIN_PERMISO antes de llamar a la base. */
+function tipoPermitido(fd: FormData, roles: Parameters<typeof rutinas.puedeCrear>[1]): rutinas.TipoEditable {
+  const tipo = rutinas.tipoEditableSchema.safeParse(texto(fd, "tipo"));
+  if (!tipo.success) throw nucleo.error("DATOS_INVALIDOS");
+  if (!rutinas.puedeCrear(tipo.data, roles)) throw nucleo.error("SIN_PERMISO");
+  return tipo.data;
+}
+
+/** Crea o edita (`rutinaId`) y lleva al detalle de la rutina guardada. */
+export async function guardarRutinaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() =>
+    rutinas.guardarRutina(p.base.supabase, p.ctx.cadena.id, texto(fd, "rutinaId") || null, tipoPermitido(fd, p.ctx.roles), {
+      nombre: texto(fd, "nombre"),
+      notas: texto(fd, "notas"),
+      ejercicios: ejerciciosDelFormulario(fd),
+    }),
+  );
+  if (!r.ok) return fallo(r);
+  redirect(`${rutaDeRutinas(p.ctx.cadena.slug)}/${r.valor}`);
+}
+
+/** Duplica con el tipo elegido (design D8) y lleva al detalle de la copia. */
+export async function duplicarRutinaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() =>
+    rutinas.duplicarRutina(p.base.supabase, p.ctx.cadena.id, texto(fd, "rutinaId"), tipoPermitido(fd, p.ctx.roles), texto(fd, "nombre")),
+  );
+  if (!r.ok) return fallo(r);
+  redirect(`${rutaDeRutinas(p.ctx.cadena.slug)}/${r.valor}`);
+}
+
+/** Desde el detalle (`volverALista`), vuelve a la lista; desde una tarjeta, refresca al cerrar el diálogo. */
+export async function borrarRutinaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => rutinas.borrarRutina(p.base.supabase, texto(fd, "rutinaId")));
+  if (r.ok && texto(fd, "volverALista") === "1") redirect(rutaDeRutinas(p.ctx.cadena.slug));
+  return responder(r, tr.borrada, EN_DIALOGO);
+}
+
+export interface EstadoAsignar extends EstadoAccion {
+  /** El socio que frenó la asignación (todo o nada), para marcarlo en la lista. */
+  socioConError: string | null;
+  /** true: ya la tenía asignada (YA_ASIGNADA); false: no se le puede asignar (SOCIO_NO_ASIGNABLE). */
+  yaAsignada: boolean;
+}
+
+/**
+ * Asigna a los socios elegidos (todo o nada) y lleva a "Mis asignaciones". Si un socio la frena, el
+ * mensaje lo nombra: la base devuelve su id y acá se busca su nombre entre los socios del entrenador.
+ */
+export async function asignarRutinaAccion(_: EstadoAsignar, fd: FormData): Promise<EstadoAsignar> {
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return { ...p.estado, socioConError: null, yaAsignada: false };
+  if (!rutinas.puedeAsignar(p.ctx.roles)) return { ok: false, estado: 403, mensaje: mensajeDeError("SIN_PERMISO"), socioConError: null, yaAsignada: false };
+  const r = await intentar(() => rutinas.asignarRutina(p.base.supabase, p.ctx.cadena.id, texto(fd, "rutinaId"), todos(fd, "socio")));
+  if (r.ok) redirect(`${rutaDeRutinas(p.ctx.cadena.slug)}?pestana=mis-asignaciones`);
+  if ((r.error !== "SOCIO_NO_ASIGNABLE" && r.error !== "YA_ASIGNADA") || !r.detalle) return { ...fallo(r), socioConError: null, yaAsignada: false };
+  const visibles = await intentar(() => rutinas.sociosParaAsignar(p.base.supabase, p.ctx.cadena.id));
+  const nombre = (visibles.ok ? visibles.valor.find((s) => s.id === r.detalle)?.nombre : undefined) ?? tr.asignaciones.socioSinNombre;
+  return { ok: false, estado: r.estado, mensaje: mensajeDeError(r.error, nombre), socioConError: r.detalle, yaAsignada: r.error === "YA_ASIGNADA" };
+}
+
+export async function desactivarAsignacionAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => rutinas.desactivarAsignacion(p.base.supabase, texto(fd, "asignacionId")));
+  return responder(r, tr.asignaciones.desactivada, EN_DIALOGO);
+}
+
+/** Buscador del selector de ejercicios del editor (mockup 5). */
+export async function buscarEjerciciosRutinaAccion(cadena: string, busqueda: string, equipamiento: string): Promise<rutinas.EjercicioParaRutina[]> {
+  const fd = new FormData();
+  fd.set("cadena", cadena);
+  const p = await prepararAccion(fd, "rutinas");
+  if (!p.ok) return [];
+  const equipo = equipamientoSchema.safeParse(equipamiento);
+  const r = await intentar(() => rutinas.buscarEjerciciosParaRutina(p.base.supabase, p.ctx.cadena.id, busqueda, equipo.success ? equipo.data : null));
   return r.ok ? r.valor : [];
 }

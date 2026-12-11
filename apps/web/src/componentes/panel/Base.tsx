@@ -6,7 +6,7 @@ import { Icono, type NombreIcono } from "./Icono";
  * desde `i18n/es-AR.ts`. En C-35 los usa Inicio; las secciones de C-36 en adelante, el resto.
  */
 
-export type TipoInsignia = "ok" | "aviso" | "error" | "info" | "neutra";
+export type TipoInsignia = "ok" | "aviso" | "error" | "info" | "neutra" | "acento";
 
 export function Insignia({ tipo, children }: { tipo: TipoInsignia; children: ReactNode }) {
   return <span className={`insignia i-${tipo}`}>{children}</span>;

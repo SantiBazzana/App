@@ -1082,6 +1082,16 @@ isOneToOne: false
 "alta_masiva":
 { Args: { "p_filas": Json,"p_filas_con_error": number,"p_gimnasio": string,"p_nombre_archivo": string }; Returns: Json
                            },
+"asignaciones_de_mi_alcance":
+{ Args: { "p_entrenador"?: string,"p_gimnasio": string,"p_sede"?: string }; Returns: {
+              "asignacion_id": string,"asignada_en": string,"entrenador_id": string,"entrenador_nombre": string,"rutina_id": string,"rutina_nombre": string,"sedes": Json,"socio_id": string,"socio_nombre": string
+            }[]
+                           },
+"asignar_rutina":
+{ Args: { "p_gimnasio": string,"p_rutina": string,"p_socios": (string)[] }; Returns: {
+              "asignacion_id": string,"rutina_id": string,"socio_id": string
+            }[]
+                           },
 "baja_admin_sede":
 { Args: { "p_sede": string,"p_usuario": string }; Returns: undefined
                            },
@@ -1090,6 +1100,9 @@ isOneToOne: false
                            },
 "borrar_datos_titular":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
+"borrar_rutina_panel":
+{ Args: { "p_rutina": string }; Returns: undefined
                            },
 "buscar_alimentos":
 { Args: { "p_gimnasio": string,"p_limite"?: number,"p_texto": string }; Returns: {
@@ -1262,6 +1275,9 @@ isOneToOne: false
 "guardar_rutina":
 { Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string }; Returns: string
                            },
+"guardar_rutina_panel":
+{ Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string,"p_tipo": string }; Returns: string
+                           },
 "importar_alimentos":
 { Args: { "p_alimentos": Json }; Returns: Json
                            },
@@ -1283,6 +1299,11 @@ isOneToOne: false
                            },
 "media_ejercicio_huerfana":
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: string[]
+                           },
+"mis_asignaciones":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "activa": boolean,"asignacion_id": string,"asignada_en": string,"desactivada_en": string,"rutina_id": string,"rutina_nombre": string,"socio_id": string,"socio_nombre": string
+            }[]
                            },
 "otorgar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"],"p_version": string }; Returns: undefined
@@ -1329,6 +1350,11 @@ isOneToOne: false
 "rutinas_de_la_app":
 { Args: { "p_gimnasio": string }; Returns: {
               "actualizado_en": string,"asignada": boolean,"asignada_en": string,"autor_id": string,"autor_nombre": string,"cantidad_ejercicios": number,"carpeta_id": string,"es_plantilla": boolean,"gimnasio_id": string,"id": string,"nombre": string,"notas": string,"orden": number,"origen_rutina_id": string,"propietario": Database["public"]['Enums']["propietario_rutina"],"resumen": (string)[]
+            }[]
+                           },
+"rutinas_del_panel":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "actualizado_en": string,"asignadas": number,"autor": string,"cantidad": number,"es_plantilla": boolean,"id": string,"nombre": string,"notas": string,"origen_nombre": string,"primeros": (string)[],"propietario": Database["public"]['Enums']["propietario_rutina"],"usuario_id": string
             }[]
                            },
 "sedes_de_mi_alcance":

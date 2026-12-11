@@ -38,7 +38,7 @@ export const SECCIONES: readonly Seccion[] = [
   { id: "socios", ruta: "socios", roles: TODOS, disponible: true }, // C-36 (C-40 suma el progreso)
   { id: "equipo", ruta: "equipo", roles: ADMINS, disponible: true }, // C-36
   { id: "sedes", ruta: "sedes", roles: ADMINS, disponible: true }, // C-36
-  { id: "rutinas", ruta: "rutinas", roles: TODOS, disponible: false }, // C-39
+  { id: "rutinas", ruta: "rutinas", roles: TODOS, disponible: true }, // C-39
   { id: "biblioteca", ruta: "biblioteca", roles: ADMINS, disponible: true }, // C-38
   { id: "desafios", ruta: "desafios", roles: ADMINS, disponible: false }, // C-41
   { id: "metricas", ruta: "metricas", roles: ADMINS, disponible: false }, // C-42

@@ -4,7 +4,7 @@ import type { IdSeccion } from "@/lib/panel/secciones";
 type Extra =
   | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion"
   | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der"
-  | "alerta" | "papelera" | "listo" | "imprimir" | "maquina" | "camara";
+  | "alerta" | "papelera" | "listo" | "imprimir" | "maquina" | "camara" | "arriba" | "asignar" | "info";
 
 const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],
@@ -21,6 +21,9 @@ const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   menu: ["M4 6h16M4 12h16M4 18h16"],
   cerrar: ["M6 6l12 12M18 6 6 18"],
   abajo: ["m6 9 6 6 6-6"],
+  arriba: ["m6 15 6-6 6 6"],
+  asignar: ["M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.5 0 2.9.4 4 1.3M18 14v6M15 17h6", "M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"],
+  info: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M12 11v6M12 7.5h.01"],
   flecha: ["m9 6 6 6-6 6"],
   salir: ["M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"],
   tilde: ["m5 12 5 5 9-10"],
