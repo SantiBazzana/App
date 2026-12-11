@@ -32,7 +32,7 @@ El panel SHALL mostrar al Jefe de Administradores los socios de toda la cadena y
 - **THEN** la operación se rechaza con `SIN_PERMISO`
 
 ### Requirement: Socios visibles para el entrenador en el panel
-El entrenador SHALL ver en Socios, solo para leer, los socios de sus sedes que le dieron el consentimiento de compartir su progreso, con nombre y sedes. MUST NO ver emails, socios sin consentimiento, socios de baja ni acciones de invitar o dar de baja.
+El entrenador SHALL ver en Socios, solo para leer, los socios de sus sedes que le dieron el consentimiento de compartir su progreso, con nombre, sedes y la fecha de su último entrenamiento visible, ordenados del que entrenó más recientemente al que hace más que no entrena. Cada socio SHALL abrir su ficha de seguimiento. MUST NO ver emails, socios sin consentimiento, socios de baja ni acciones de invitar o dar de baja.
 
 #### Scenario: Entrenadora
 - **WHEN** la entrenadora de Centro abre Socios
@@ -41,6 +41,20 @@ El entrenador SHALL ver en Socios, solo para leer, los socios de sus sedes que l
 #### Scenario: Entrenador intenta dar de baja
 - **WHEN** un entrenador llama a la acción de baja de un socio
 - **THEN** la operación se rechaza con `SIN_PERMISO` y nada cambia
+
+#### Scenario: Última actividad visible
+- **GIVEN** una socia que entrenó ayer con un entrenamiento no visible y hace una semana con uno visible
+- **WHEN** la entrenadora de Centro abre Socios
+- **THEN** ve como último entrenamiento el de hace una semana
+
+#### Scenario: Abrir la ficha
+- **WHEN** la entrenadora toca a una socia de la lista
+- **THEN** se abre la ficha de seguimiento de esa socia
+
+#### Scenario: La entrenadora que también es socia
+- **GIVEN** una entrenadora de Centro que también es socia de Centro y comparte sus entrenamientos
+- **WHEN** abre Socios
+- **THEN** no se ve a sí misma en la lista
 
 ### Requirement: Baja de un socio
 El Jefe de Administradores y el administrador de sede que alcanza al socio SHALL poder darlo de baja de la cadena después de confirmar. La membresía MUST pasar a baja con su fecha y sus sedes cerrarse en ese momento, y MUST NO borrarse ningún dato personal del socio: entrenamientos, rutinas, medidas, alimentación y consentimientos se conservan (RN-TE-02). Desde ese momento el socio deja de acceder a la cadena y ningún entrenador lo ve. Nadie SHALL poder darse de baja a sí mismo desde el panel.
