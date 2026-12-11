@@ -903,7 +903,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §maquina, §maquina_ejercicio
 
 ### [C-39] `panel-plantillas-asignacion-rutinas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-11, archivado en `openspec/changes/archive/2026-12-11-c-39-panel-plantillas-asignacion-rutinas/`)
 - **Scope**:
   - Panel: plantillas de rutina del gimnasio y del entrenador (CRUD) y asignación a socios, que aparecen en "Mis rutinas" con etiqueta del entrenador (US-074, US-022 parte F3, IN-05).
   - La RPC de asignar desde el panel va acá. C-12 dejó la tabla `asignacion_rutina`, sus permisos y el trigger de coherencia. Para asignar una plantilla, la RPC crea una rutina para asignar (no plantilla) y la asigna (C-12, design D7).

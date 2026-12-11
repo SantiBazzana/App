@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-39 · Rutinas del panel: plantillas y asignación</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+
+  /* Marco del panel (C-35) */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none; overflow: hidden;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .logo-cadena img { width: 100%; height: 100%; object-fit: contain; background: var(--color-surface-2); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+  .cab { margin-bottom: var(--space-6); }
+  .cab p { margin-top: var(--space-1); }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--color-text); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario:hover { background: var(--brand-accent-hover); }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; color: var(--color-text-muted); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .tarjeta h2 { margin-bottom: var(--space-1); }
+  .tarjeta > .muted { margin-bottom: var(--space-5); }
+  .dos-col { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-6); align-items: start; }
+  .pila { display: flex; flex-direction: column; gap: var(--space-5); }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label, .campo .etq { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .campo .ayuda { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .campo .error { font-size: var(--text-xs); color: var(--color-danger); display: flex; gap: 6px; align-items: flex-start; }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .solo-lectura { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+                  border-radius: var(--radius-md); border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); }
+  .solo-lectura b { color: var(--color-text); font-weight: var(--weight-medium); }
+  .fila-color { display: flex; gap: var(--space-3); align-items: center; }
+  .fila-color input[type="color"] { width: 56px; height: var(--touch-min); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); cursor: pointer; flex: none; }
+  .fila-color .entrada { font-family: var(--font-mono); text-transform: lowercase; max-width: 160px; }
+  .logo-zona { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); border-radius: var(--radius-md); border: 1px dashed var(--color-border-strong); }
+  .logo-zona[data-error] { border-color: var(--color-danger); }
+  .logo-mini { width: 64px; height: 64px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none; overflow: hidden;
+               background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); font-size: var(--text-xl); }
+  .logo-mini.con-logo { background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .logo-zona .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .logo-zona .txt b { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acciones-logo { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+  .pie-form { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso .ico { margin-top: 1px; }
+  .aviso-info { background: var(--color-info-soft); }
+  .aviso-info .ico { color: var(--color-info); }
+  .aviso-ok { background: var(--color-success-soft); }
+  .aviso-ok .ico { color: var(--color-success); }
+  .aviso-alerta { background: var(--color-warning-soft); }
+  .aviso-alerta .ico { color: var(--color-warning); }
+  .aviso b { display: block; }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; align-self: flex-start; }
+  .insignia::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .i-ok { background: var(--color-success-soft); color: var(--color-success); }
+  .i-aviso { background: var(--color-warning-soft); color: var(--color-warning); }
+
+  /* 403 */
+  .centro { min-height: calc(100dvh - 104px); display: grid; place-items: center; padding: var(--space-6); }
+  .caja { width: 100%; max-width: 520px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-8);
+          display: flex; flex-direction: column; gap: var(--space-4); text-align: center; align-items: center; }
+  .codigo-http { font-size: var(--text-4xl); font-weight: var(--weight-bold); color: var(--color-text-subtle); line-height: 1; }
+  /* ===== C-38 ===== */
+  .marco.sin-lateral { grid-template-columns: minmax(0, 1fr); }
+  .tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-5); }
+  .tabs a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-semibold); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a[aria-current="page"] { color: var(--color-text); border-color: var(--brand-accent); }
+  .tabs .cuenta { font-size: var(--text-xs); color: var(--color-text-subtle); margin-left: 6px; }
+  .cab-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .filtros { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .filtros .entrada { width: auto; min-width: 160px; }
+  .filtros .buscar { flex: 1; min-width: 220px; }
+  table { width: 100%; border-collapse: collapse; }
+  .tabla { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+  td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: var(--text-sm); }
+  tr:last-child td { border-bottom: 0; }
+  .ej { display: flex; gap: var(--space-3); align-items: center; }
+  .marcador { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; font-weight: var(--weight-bold); flex: none; }
+  .ej b { display: block; font-size: var(--text-sm); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); white-space: nowrap; }
+  .chip button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--color-text-muted); display: grid; place-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .acc { display: flex; gap: var(--space-2); justify-content: flex-end; }
+  .pie-tabla { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  /* diálogo */
+  .velo { position: fixed; inset: 0; background: var(--color-overlay); display: grid; place-items: center; padding: var(--space-4); z-index: 10; overflow: auto; }
+  .dialogo { width: 100%; max-width: 640px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+  .dialogo header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .dialogo .cuerpo { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); overflow: auto; }
+  .dialogo footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .grilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  textarea.entrada { min-height: 84px; padding: var(--space-2) var(--space-3); resize: vertical; }
+  select.entrada { appearance: auto; }
+  .sugerencias { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+  .sugerencias div { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border); }
+  .sugerencias div:last-child { border-bottom: 0; }
+  .ambito { font-size: 11px; color: var(--color-text-subtle); }
+  /* ===== C-39 ===== */
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs a { white-space: nowrap; }
+  .grilla-rutinas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+  .rut { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .rut-cab { display: flex; justify-content: space-between; gap: var(--space-3); align-items: flex-start; }
+  .rut h3 { font-size: var(--text-md); }
+  .rut .resumen { font-size: var(--text-sm); color: var(--color-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rut .meta { display: flex; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .rut .pie { display: flex; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); flex-wrap: wrap; }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .i-acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .seccion-cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: var(--space-6) 0 var(--space-3); }
+  .seccion-cab:first-child { margin-top: 0; }
+  .segmento { display: inline-flex; border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .segmento button { border: 0; background: transparent; padding: 0 var(--space-4); min-height: 36px; font-size: var(--text-sm); color: var(--color-text-muted); cursor: pointer; }
+  .segmento button[aria-pressed="true"] { background: var(--color-surface-2); color: var(--color-text); font-weight: var(--weight-semibold); }
+  .migas { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .migas a { color: inherit; }
+  .acciones-cab { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+  /* detalle y editor */
+  .lista-ej { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  .fila-ej { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .fila-ej:last-child { border-bottom: 0; }
+  .fila-ej .n { width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--color-surface-2); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+  .fila-ej b { font-size: var(--text-sm); display: block; }
+  .objetivo { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .superserie { border-left: 3px solid var(--brand-accent); }
+  .superserie-cab { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--brand-accent-text); background: var(--brand-accent-soft); border-bottom: 1px solid var(--color-border); }
+  .ej-editor { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .ej-editor[data-error] { border-color: var(--color-danger); }
+  .ej-editor .fila-sup { display: flex; gap: var(--space-3); align-items: center; }
+  .ej-editor .fila-sup .txt { flex: 1; min-width: 0; }
+  .objetivos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
+  .objetivos .entrada { min-height: 40px; }
+  .rango { display: flex; gap: var(--space-2); align-items: center; }
+  .rango .entrada { min-width: 0; }
+  .unidad { position: relative; }
+  .unidad .entrada { padding-right: 36px; }
+  .unidad span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .mover { display: flex; flex-direction: column; gap: 2px; }
+  .mover button, .icono-boton { border: 1px solid var(--color-border); background: var(--color-surface-2); border-radius: var(--radius-sm); width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; color: var(--color-text-muted); padding: 0; }
+  .mover button { height: 24px; width: 32px; }
+  .agrupar { font-size: var(--text-xs); color: var(--color-text-muted); display: flex; gap: var(--space-2); align-items: center; }
+  .agrupar button { border: 1px dashed var(--color-border-strong); background: transparent; border-radius: var(--radius-full); padding: 2px 10px; font-size: var(--text-xs); cursor: pointer; color: var(--color-text-muted); }
+  .grupo-editor { border-left: 3px solid var(--brand-accent); padding-left: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+  .grupo-editor > .etq-grupo { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--brand-accent-text); }
+  .barra-guardar { position: sticky; bottom: 0; display: flex; gap: var(--space-3); justify-content: flex-end; align-items: center; padding: var(--space-4) 0; background: var(--color-bg); border-top: 1px solid var(--color-border); margin-top: var(--space-6); flex-wrap: wrap; }
+  .barra-guardar .muted { margin-right: auto; }
+  .error-ej { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-xs); color: var(--color-danger); }
+  .error-ej .ico { width: 16px; height: 16px; flex: none; }
+
+  /* selector y asignar */
+  .opcion { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); cursor: pointer; }
+  .opcion:last-child { border-bottom: 0; }
+  .opcion input { width: 20px; height: 20px; accent-color: var(--brand-accent); flex: none; }
+  .opcion .txt { flex: 1; min-width: 0; }
+  .opcion .txt b { display: block; font-size: var(--text-sm); }
+  .opcion[data-error] { background: var(--color-danger-soft, var(--color-warning-soft)); }
+  .lista-opciones { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); max-height: 360px; overflow: auto; }
+  .avatar { width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-semibold); flex: none; }
+  .aviso-error { background: var(--color-danger-soft, var(--color-warning-soft)); }
+  .aviso-error .ico { color: var(--color-danger); }
+  .resumen-asig { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-2); }
+  .contador { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .vista-previa-nombres { font-size: var(--text-sm); display: flex; flex-direction: column; gap: 4px; }
+  .vista-previa-nombres code { font-family: var(--font-sans); background: var(--color-surface-2); padding: 2px 8px; border-radius: var(--radius-sm); }
+
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lateral, .persona { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+  }
+  @media (max-width: 767px) {
+    html { scrollbar-width: none; }
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .tarjeta { padding: var(--space-4); }
+    .cab-fila .boton { flex: 1; }
+    .filtros .entrada { flex: 1 1 140px; }
+    .col-op { display: none; }
+    .grilla-2 { grid-template-columns: 1fr; }
+    .dialogo footer .boton { flex: 1; }
+    .velo { padding: 0; align-items: end; }
+    .dialogo { border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-height: 92dvh; }
+    .objetivos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .barra-guardar .boton { flex: 1; }
+    .barra-guardar .muted { flex-basis: 100%; }
+    .acciones-cab { width: 100%; }
+    .acciones-cab .boton { flex: 1; }
+    .dos-col { grid-template-columns: minmax(0, 1fr); }
+    .filtros select.entrada { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-socios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.6 3.1 2.3 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1 .8-1.7 1.8-1.7H16a5 5 0 005-5C21 6.3 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-biblio" viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4-1 2 15-4 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-quitar" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-asignar" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.5 0 2.9.4 4 1.3M18 14v6M15 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-cadena" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="mock-bar" role="region" aria-label="Controles del mockup">
+  <b>Mockup C-39</b>
+  <label>Pantalla
+    <select id="pantalla">
+      <optgroup label="Entrenadora (Elena E., sede Centro)">
+        <option value="1">1 · Rutinas: Mis rutinas</option>
+        <option value="3">3 · Detalle de una plantilla del gimnasio</option>
+        <option value="4">4 · Editor de una rutina asignada (con error)</option>
+        <option value="5">5 · Agregar ejercicios</option>
+        <option value="6">6 · Asignar a socios</option>
+        <option value="6e">6b · Asignar: error de todo o nada</option>
+        <option value="7">7 · Mis asignaciones y desactivar</option>
+        <option value="9">9 · Borrar una rutina asignada</option>
+      </optgroup>
+      <optgroup label="Administración">
+        <option value="2">2 · Rutinas del gimnasio (admin de Centro)</option>
+        <option value="8">8 · Asignaciones de la cadena (Jefe)</option>
+      </optgroup>
+    </select>
+  </label>
+  <label>Tema
+    <select id="tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select>
+  </label>
+  <span>Datos ficticios.</span>
+</div>
+
+<header class="top">
+  <div class="marca-cadena">
+    <button class="boton boton-secundario boton-chico boton-menu" aria-label="Abrir menú"><svg class="ico"><use href="#i-menu"/></svg></button>
+    <span class="logo-cadena">C</span>
+    <b>Cadena Norte (ficticia)</b>
+  </div>
+  <div style="display:flex;gap:var(--space-3);align-items:center">
+    <span class="persona"><b id="persona-nombre">Elena Entrenadora</b><span id="persona-rol">Entrenadora · Centro</span></span>
+    <button class="boton boton-fantasma boton-chico" aria-label="Salir"><svg class="ico"><use href="#i-salir"/></svg></button>
+  </div>
+</header>
+<div class="marco">
+  <nav class="lateral" aria-label="Secciones">
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-inicio"/></svg>Inicio</a>
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-socios"/></svg>Socios</a>
+    <a class="nav-item solo-admin" href="#"><svg class="ico"><use href="#i-socios"/></svg>Equipo</a>
+    <a class="nav-item solo-admin" href="#"><svg class="ico"><use href="#i-otra"/></svg>Sedes</a>
+    <a class="nav-item" href="#" aria-current="page"><svg class="ico"><use href="#i-rutina"/></svg>Rutinas</a>
+    <a class="nav-item solo-admin" href="#"><svg class="ico"><use href="#i-biblio"/></svg>Biblioteca</a>
+    <span class="nav-item pronto solo-admin"><svg class="ico"><use href="#i-otra"/></svg>Desafíos<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto solo-admin"><svg class="ico"><use href="#i-otra"/></svg>Métricas<span class="pill">Pronto</span></span>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Avisos<span class="pill">Pronto</span></span>
+    <a class="nav-item solo-jefe" href="#"><svg class="ico"><use href="#i-marca"/></svg>Marca</a>
+  </nav>
+
+  <main>
+    <!-- ========== 1 / 2 / 7 / 8: listado con pestañas ========== -->
+    <div id="v-listado">
+      <div class="cab-fila">
+        <div class="cab" style="margin:0">
+          <h1>Rutinas</h1>
+          <p class="muted" id="bajada">Armá plantillas y rutinas, y asignáselas a los socios que te comparten su progreso.</p>
+        </div>
+        <a class="boton boton-primario" href="#" id="boton-nueva"><svg class="ico"><use href="#i-mas"/></svg><span id="boton-nueva-txt">Nueva rutina</span></a>
+      </div>
+
+      <nav class="tabs" aria-label="Rutinas" id="tabs-entrenador">
+        <a href="#" data-tab="mias">Mis rutinas<span class="cuenta">5</span></a>
+        <a href="#" data-tab="gimnasio">Del gimnasio<span class="cuenta">3</span></a>
+        <a href="#" data-tab="generales">Generales<span class="cuenta">3</span></a>
+        <a href="#" data-tab="otros">De otros entrenadores<span class="cuenta">2</span></a>
+        <a href="#" data-tab="mis-asig">Mis asignaciones<span class="cuenta">4</span></a>
+      </nav>
+      <nav class="tabs" aria-label="Rutinas" id="tabs-admin" hidden>
+        <a href="#" data-tab="gimnasio">Del gimnasio<span class="cuenta">3</span></a>
+        <a href="#" data-tab="generales">Generales<span class="cuenta">3</span></a>
+        <a href="#" data-tab="asig-cadena">Asignaciones<span class="cuenta" id="cuenta-asig">6</span></a>
+      </nav>
+
+      <!-- 1 · Mis rutinas (entrenadora) -->
+      <section id="s-mias">
+        <div class="filtros">
+          <div class="segmento" role="group" aria-label="Tipo">
+            <button aria-pressed="true">Todas</button><button aria-pressed="false">Plantillas</button><button aria-pressed="false">Para asignar</button>
+          </div>
+          <input class="entrada buscar" placeholder="Buscar por nombre" aria-label="Buscar rutina">
+        </div>
+        <div class="grilla-rutinas">
+          <article class="rut">
+            <div class="rut-cab"><h3>Fuerza base 3 días</h3><span class="insignia i-acento">Plantilla</span></div>
+            <p class="resumen">Sentadilla con barra, Press de banca, Remo con barra, Peso muerto rumano y 2 más</p>
+            <div class="meta"><span class="num">6 ejercicios</span><span>Visible para los socios de la cadena</span></div>
+            <div class="pie"><a class="boton boton-primario boton-chico" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a><a class="boton boton-secundario boton-chico" href="#">Editar</a></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Plan de Santiago · Semana 1</h3><span class="insignia i-neutra">Para asignar</span></div>
+            <p class="resumen">Sentadilla goblet, Flexiones de brazos, Remo con mancuerna a una mano, Plancha</p>
+            <div class="meta"><span class="num">4 ejercicios</span><span class="num">Asignada a 1 socio</span></div>
+            <div class="pie"><a class="boton boton-primario boton-chico" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a><a class="boton boton-secundario boton-chico" href="#">Editar</a></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Fuerza base 3 días · Martina G.</h3><span class="insignia i-neutra">Para asignar</span></div>
+            <p class="resumen">Sentadilla con barra, Press de banca, Remo con barra, Peso muerto rumano y 2 más</p>
+            <div class="meta"><span class="num">6 ejercicios</span><span class="num">Asignada a 1 socio</span><span>De «Fuerza base 3 días»</span></div>
+            <div class="pie"><a class="boton boton-primario boton-chico" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a><a class="boton boton-secundario boton-chico" href="#">Editar</a></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Movilidad de cadera</h3><span class="insignia i-acento">Plantilla</span></div>
+            <p class="resumen">Bicicleta fija, Puente de glúteos, Zancada caminando</p>
+            <div class="meta"><span class="num">3 ejercicios</span><span>Visible para los socios de la cadena</span></div>
+            <div class="pie"><a class="boton boton-primario boton-chico" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a><a class="boton boton-secundario boton-chico" href="#">Editar</a></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Cardio intervalado</h3><span class="insignia i-neutra">Para asignar</span></div>
+            <p class="resumen">Cinta de correr, Remo ergómetro, Saltos a la soga</p>
+            <div class="meta"><span class="num">3 ejercicios</span><span>Sin asignar</span></div>
+            <div class="pie"><a class="boton boton-primario boton-chico" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a><a class="boton boton-secundario boton-chico" href="#">Editar</a></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2 · Del gimnasio (admin) -->
+      <section id="s-gimnasio" hidden>
+        <div class="filtros"><input class="entrada buscar" placeholder="Buscar por nombre" aria-label="Buscar plantilla"></div>
+        <div class="grilla-rutinas">
+          <article class="rut">
+            <div class="rut-cab"><h3>Rutina de la casa</h3><span class="insignia i-acento">Del gimnasio</span></div>
+            <p class="resumen">Prensa de piernas, Jalón al pecho, Press de pecho en máquina, Curl femoral y 1 más</p>
+            <div class="meta"><span class="num">5 ejercicios</span><span>Actualizada el 3/12</span></div>
+            <div class="pie"><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-lapiz"/></svg>Editar</a><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-copiar"/></svg>Duplicar</a><button class="boton boton-fantasma boton-chico"><svg class="ico"><use href="#i-quitar"/></svg>Borrar</button></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Principiantes · Semana 1</h3><span class="insignia i-acento">Del gimnasio</span></div>
+            <p class="resumen">Bicicleta fija, Prensa de piernas, Remo sentado en polea, Plancha</p>
+            <div class="meta"><span class="num">4 ejercicios</span><span>Actualizada el 28/11</span></div>
+            <div class="pie"><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-lapiz"/></svg>Editar</a><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-copiar"/></svg>Duplicar</a><button class="boton boton-fantasma boton-chico"><svg class="ico"><use href="#i-quitar"/></svg>Borrar</button></div>
+          </article>
+          <article class="rut">
+            <div class="rut-cab"><h3>Circuito funcional del sábado</h3><span class="insignia i-acento">Del gimnasio</span></div>
+            <p class="resumen">Burpees, Swing con pesa rusa, Saltos al cajón, Remo ergómetro, Plancha lateral y 3 más</p>
+            <div class="meta"><span class="num">8 ejercicios</span><span>Actualizada el 20/11</span></div>
+            <div class="pie"><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-lapiz"/></svg>Editar</a><a class="boton boton-secundario boton-chico" href="#"><svg class="ico"><use href="#i-copiar"/></svg>Duplicar</a><button class="boton boton-fantasma boton-chico"><svg class="ico"><use href="#i-quitar"/></svg>Borrar</button></div>
+          </article>
+        </div>
+        <div class="aviso aviso-info" style="margin-top:var(--space-5)"><svg class="ico"><use href="#i-info"/></svg><div>Los socios ven estas plantillas en «Explorar» y pueden copiarlas. Los entrenadores pueden asignarlas; borrar una no cambia las copias que ya existen.</div></div>
+      </section>
+
+      <!-- 7 · Mis asignaciones (entrenadora) -->
+      <section id="s-mis-asig" hidden>
+        <div class="filtros">
+          <div class="segmento" role="group" aria-label="Estado">
+            <button aria-pressed="true">Activas</button><button aria-pressed="false">Inactivas</button><button aria-pressed="false">Todas</button>
+          </div>
+          <input class="entrada buscar" placeholder="Buscar socio o rutina" aria-label="Buscar asignación">
+        </div>
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Socio</th><th>Rutina</th><th class="col-op">Asignada</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="ej"><span class="avatar">SP</span><b>Santiago P.</b></div></td><td>Plan de Santiago · Semana 1</td><td class="col-op num">2/12</td><td><span class="insignia i-ok">Activa</span></td><td><div class="acc"><button class="boton boton-fantasma boton-chico">Desactivar</button></div></td></tr>
+              <tr><td><div class="ej"><span class="avatar">MG</span><b>Martina G.</b></div></td><td>Fuerza base 3 días · Martina G.</td><td class="col-op num">9/12</td><td><span class="insignia i-ok">Activa</span></td><td><div class="acc"><button class="boton boton-fantasma boton-chico">Desactivar</button></div></td></tr>
+              <tr><td><div class="ej"><span class="avatar">TR</span><b>Tomás R.</b></div></td><td>Movilidad de cadera</td><td class="col-op num">5/12</td><td><span class="insignia i-ok">Activa</span></td><td><div class="acc"><button class="boton boton-fantasma boton-chico">Desactivar</button></div></td></tr>
+              <tr><td><div class="ej"><span class="avatar">VS</span><b>Valeria S.</b></div></td><td>Principiantes · Semana 1 · Valeria S.</td><td class="col-op num">1/12</td><td><span class="insignia i-neutra">Inactiva desde 8/12</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8 · Asignaciones de la cadena (Jefe) -->
+      <section id="s-asig-cadena" hidden>
+        <div class="filtros">
+          <select class="entrada" aria-label="Entrenador"><option>Todos los entrenadores</option><option>Elena E.</option><option>Ramiro D.</option></select>
+          <select class="entrada" aria-label="Sede"><option>Todas las sedes</option><option>Centro</option><option>Palermo</option></select>
+          <input class="entrada buscar" placeholder="Buscar socio o rutina" aria-label="Buscar asignación">
+        </div>
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Socio</th><th>Rutina</th><th>Entrenador</th><th class="col-op">Sede</th><th class="col-op">Asignada</th></tr></thead>
+            <tbody>
+              <tr><td><b class="sm">Santiago P.</b></td><td>Plan de Santiago · Semana 1</td><td>Elena E.</td><td class="col-op">Centro</td><td class="col-op num">2/12</td></tr>
+              <tr><td><b class="sm">Martina G.</b></td><td>Fuerza base 3 días · Martina G.</td><td>Elena E.</td><td class="col-op">Centro</td><td class="col-op num">9/12</td></tr>
+              <tr><td><b class="sm">Tomás R.</b></td><td>Movilidad de cadera</td><td>Elena E.</td><td class="col-op">Centro</td><td class="col-op num">5/12</td></tr>
+              <tr class="fila-palermo"><td><b class="sm">Camila F.</b></td><td>Rutina de la casa · Camila F.</td><td>Ramiro D.</td><td class="col-op">Palermo</td><td class="col-op num">6/12</td></tr>
+              <tr class="fila-palermo"><td><b class="sm">Diego L.</b></td><td>Hipertrofia torso</td><td>Ramiro D.</td><td class="col-op">Palermo</td><td class="col-op num">4/12</td></tr>
+              <tr class="fila-palermo"><td><b class="sm">Nicolás B.</b></td><td>Hipertrofia torso</td><td>Ramiro D.</td><td class="col-op">Palermo</td><td class="col-op num">4/12</td></tr>
+            </tbody>
+          </table>
+          <div class="pie-tabla"><span>Solo asignaciones activas. Las asignan y desactivan los entrenadores.</span><span class="num">6 de 6</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== 3 · Detalle (entrenadora ve plantilla del gimnasio) ========== -->
+    <div id="v-detalle" hidden>
+      <div class="migas"><a href="#">Rutinas</a><span>/</span><a href="#">Del gimnasio</a></div>
+      <div class="cab-fila">
+        <div class="cab" style="margin:0">
+          <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap"><h1>Rutina de la casa</h1><span class="insignia i-acento">Del gimnasio</span></div>
+          <p class="muted">Para empezar en el gimnasio: tren inferior, espalda y pecho en máquinas. Tres veces por semana.</p>
+        </div>
+        <div class="acciones-cab">
+          <a class="boton boton-secundario" href="#"><svg class="ico"><use href="#i-copiar"/></svg>Duplicar en mis rutinas</a>
+          <a class="boton boton-primario" href="#"><svg class="ico"><use href="#i-asignar"/></svg>Asignar</a>
+        </div>
+      </div>
+      <div class="aviso aviso-info" style="margin-bottom:var(--space-5)"><svg class="ico"><use href="#i-candado"/></svg><div>La edita la administración del gimnasio. Para ajustarla, duplicala en tus rutinas o asignala: cada socio recibe su propia copia, que podés cambiar.</div></div>
+      <div class="lista-ej">
+        <div class="fila-ej"><span class="n">1</span><div><b>Bicicleta fija</b><span class="objetivo">10 min · entrada en calor</span></div><span class="objetivo"></span></div>
+        <div class="superserie">
+          <div class="superserie-cab">Superserie A</div>
+          <div class="fila-ej"><span class="n">2</span><div><b>Prensa de piernas</b><span class="objetivo num">3 × 10–12 · 80 kg · descanso 90 s</span></div></div>
+          <div class="fila-ej"><span class="n">3</span><div><b>Curl femoral acostado</b><span class="objetivo num">3 × 12 · 30 kg · descanso 90 s</span></div></div>
+        </div>
+        <div class="fila-ej"><span class="n">4</span><div><b>Jalón al pecho</b><span class="objetivo num">3 × 10 · 45 kg · descanso 75 s</span></div></div>
+        <div class="fila-ej"><span class="n">5</span><div><b>Press de pecho en máquina</b><span class="objetivo num">3 × 10 · 35 kg · descanso 75 s</span><span class="objetivo" style="display:block">Bajá controlando 2 segundos.</span></div></div>
+      </div>
+    </div>
+
+    <!-- ========== 4 · Editor ========== -->
+    <div id="v-editor" hidden>
+      <div class="migas"><a href="#">Rutinas</a><span>/</span><a href="#">Mis rutinas</a><span>/</span><span>Editar</span></div>
+      <div class="cab-fila" style="margin-bottom:var(--space-4)">
+        <div class="cab" style="margin:0"><h1>Editar rutina</h1><p class="muted">Para asignar · solo la ven los socios a los que se la asignás.</p></div>
+      </div>
+      <div class="aviso aviso-alerta" style="margin-bottom:var(--space-5)"><svg class="ico"><use href="#i-alerta"/></svg><div><b>Asignada a 1 socio</b>Santiago P. va a ver los cambios apenas guardes.</div></div>
+      <div class="pila">
+        <div class="tarjeta pila" style="gap:var(--space-4)">
+          <div class="campo"><label for="nombre">Nombre</label><input class="entrada" id="nombre" value="Plan de Santiago · Semana 1"><span class="ayuda num">27 de 80</span></div>
+          <div class="campo"><label for="notas">Notas <span class="muted">(opcional)</span></label><textarea class="entrada" id="notas">Primera semana: técnica antes que peso. Si algo duele, avisame.</textarea></div>
+        </div>
+
+        <div class="seccion-cab"><h2>Ejercicios <span class="muted sm num">4 de 50</span></h2><button class="boton boton-secundario boton-chico"><svg class="ico"><use href="#i-mas"/></svg>Agregar ejercicios</button></div>
+
+        <div class="ej-editor">
+          <div class="fila-sup">
+            <div class="mover"><button aria-label="Subir" disabled><svg class="ico"><use href="#i-arriba"/></svg></button><button aria-label="Bajar"><svg class="ico"><use href="#i-abajo"/></svg></button></div>
+            <div class="txt"><b>Sentadilla goblet</b><div class="xs muted">Pesa rusa · Cuádriceps</div></div>
+            <button class="icono-boton" aria-label="Quitar Sentadilla goblet"><svg class="ico"><use href="#i-quitar"/></svg></button>
+          </div>
+          <div class="objetivos">
+            <div class="campo"><span class="etq xs">Series</span><input class="entrada num" value="3"></div>
+            <div class="campo"><span class="etq xs">Reps</span><div class="rango"><input class="entrada num" value="10" aria-label="Mínimo"><span class="muted">a</span><input class="entrada num" value="12" aria-label="Máximo"></div></div>
+            <div class="campo"><span class="etq xs">Peso</span><div class="unidad"><input class="entrada num" value="16"><span>kg</span></div></div>
+            <div class="campo"><span class="etq xs">Descanso</span><div class="unidad"><input class="entrada num" value="90"><span>s</span></div></div>
+            <div class="campo"><span class="etq xs">Notas</span><input class="entrada" placeholder="Opcional"></div>
+          </div>
+          <div class="agrupar"><button>Agrupar con el siguiente</button></div>
+        </div>
+
+        <div class="grupo-editor">
+          <span class="etq-grupo">Superserie A</span>
+          <div class="ej-editor" data-error>
+            <div class="fila-sup">
+              <div class="mover"><button aria-label="Subir"><svg class="ico"><use href="#i-arriba"/></svg></button><button aria-label="Bajar"><svg class="ico"><use href="#i-abajo"/></svg></button></div>
+              <div class="txt"><b>Flexiones de brazos</b><div class="xs muted">Peso corporal · Pecho</div></div>
+              <button class="icono-boton" aria-label="Quitar Flexiones de brazos"><svg class="ico"><use href="#i-quitar"/></svg></button>
+            </div>
+            <div class="objetivos">
+              <div class="campo"><span class="etq xs">Series</span><input class="entrada num" value="3"></div>
+              <div class="campo"><span class="etq xs">Reps</span><div class="rango"><input class="entrada num" value="12" aria-invalid="true" aria-label="Mínimo"><span class="muted">a</span><input class="entrada num" value="8" aria-invalid="true" aria-label="Máximo"></div></div>
+              <div class="campo"><span class="etq xs">Peso</span><div class="unidad"><input class="entrada num" placeholder="—"><span>kg</span></div></div>
+              <div class="campo"><span class="etq xs">Descanso</span><div class="unidad"><input class="entrada num" value="60"><span>s</span></div></div>
+              <div class="campo"><span class="etq xs">Notas</span><input class="entrada" placeholder="Opcional"></div>
+            </div>
+            <span class="error-ej"><svg class="ico"><use href="#i-alerta"/></svg>El mínimo de repeticiones no puede ser mayor que el máximo.</span>
+          </div>
+          <div class="ej-editor">
+            <div class="fila-sup">
+              <div class="mover"><button aria-label="Subir"><svg class="ico"><use href="#i-arriba"/></svg></button><button aria-label="Bajar"><svg class="ico"><use href="#i-abajo"/></svg></button></div>
+              <div class="txt"><b>Remo con mancuerna a una mano</b><div class="xs muted">Mancuernas · Espalda</div></div>
+              <button class="icono-boton" aria-label="Quitar Remo con mancuerna"><svg class="ico"><use href="#i-quitar"/></svg></button>
+            </div>
+            <div class="objetivos">
+              <div class="campo"><span class="etq xs">Series</span><input class="entrada num" value="3"></div>
+              <div class="campo"><span class="etq xs">Reps</span><div class="rango"><input class="entrada num" value="10" aria-label="Mínimo"><span class="muted">a</span><input class="entrada num" value="12" aria-label="Máximo"></div></div>
+              <div class="campo"><span class="etq xs">Peso</span><div class="unidad"><input class="entrada num" value="14"><span>kg</span></div></div>
+              <div class="campo"><span class="etq xs">Descanso</span><div class="unidad"><input class="entrada num" value="60"><span>s</span></div></div>
+              <div class="campo"><span class="etq xs">Notas</span><input class="entrada" placeholder="Opcional"></div>
+            </div>
+            <div class="agrupar"><button>Quitar del grupo</button></div>
+          </div>
+        </div>
+
+        <div class="ej-editor">
+          <div class="fila-sup">
+            <div class="mover"><button aria-label="Subir"><svg class="ico"><use href="#i-arriba"/></svg></button><button aria-label="Bajar" disabled><svg class="ico"><use href="#i-abajo"/></svg></button></div>
+            <div class="txt"><b>Plancha</b><div class="xs muted">Peso corporal · Abdomen · Por tiempo</div></div>
+            <button class="icono-boton" aria-label="Quitar Plancha"><svg class="ico"><use href="#i-quitar"/></svg></button>
+          </div>
+          <div class="objetivos">
+            <div class="campo"><span class="etq xs">Series</span><input class="entrada num" value="3"></div>
+            <div class="campo"><span class="etq xs">Duración</span><div class="unidad"><input class="entrada num" value="30"><span>s</span></div></div>
+            <div class="campo"><span class="etq xs">Descanso</span><div class="unidad"><input class="entrada num" value="45"><span>s</span></div></div>
+            <div class="campo" style="grid-column:span 2"><span class="etq xs">Notas</span><input class="entrada" placeholder="Opcional"></div>
+          </div>
+        </div>
+      </div>
+      <div class="barra-guardar">
+        <span class="muted sm"><span style="color:var(--color-danger)">1 error</span> · Cambios sin guardar</span>
+        <button class="boton boton-fantasma">Cancelar</button>
+        <button class="boton boton-primario">Guardar</button>
+      </div>
+    </div>
+
+    <!-- ========== 6 · Asignar ========== -->
+    <div id="v-asignar" hidden>
+      <div class="migas"><a href="#">Rutinas</a><span>/</span><a href="#">Rutina de la casa</a><span>/</span><span>Asignar</span></div>
+      <div class="cab" ><h1>Asignar «Rutina de la casa»</h1><p class="muted">Cada socio recibe su propia rutina, que después podés ajustar. La plantilla no cambia.</p></div>
+      <div class="aviso aviso-error" id="error-asignar" hidden style="margin-bottom:var(--space-5)"><svg class="ico"><use href="#i-alerta"/></svg><div><b>No asignamos a nadie</b>Tomás R. ya tiene asignada «Rutina de la casa · Tomás R.». Sacalo de la lista o desactivá esa asignación y volvé a intentar.</div></div>
+      <div class="dos-col">
+        <div class="tarjeta pila" style="gap:var(--space-4)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)"><h2>Socios</h2><span class="contador num" id="contador">3 elegidos</span></div>
+          <input class="entrada" placeholder="Buscar socio" aria-label="Buscar socio">
+          <div class="lista-opciones">
+            <label class="opcion"><input type="checkbox" checked><span class="avatar">SP</span><span class="txt"><b>Santiago P.</b><span class="xs muted">Centro</span></span></label>
+            <label class="opcion"><input type="checkbox" checked><span class="avatar">MG</span><span class="txt"><b>Martina G.</b><span class="xs muted">Centro</span></span></label>
+            <label class="opcion" id="op-tomas"><input type="checkbox" checked><span class="avatar">TR</span><span class="txt"><b>Tomás R.</b><span class="xs muted" id="tomas-sub">Centro</span></span></label>
+            <label class="opcion"><input type="checkbox"><span class="avatar">VS</span><span class="txt"><b>Valeria S.</b><span class="xs muted">Centro · Palermo</span></span></label>
+            <label class="opcion"><input type="checkbox"><span class="avatar">JM</span><span class="txt"><b>Joaquín M.</b><span class="xs muted">Centro</span></span></label>
+          </div>
+          <p class="xs muted">Solo aparecen los socios de tus sedes que te comparten su progreso. Hasta 50 por vez.</p>
+        </div>
+        <div class="tarjeta pila" style="gap:var(--space-4)">
+          <h2>Se van a crear</h2>
+          <div class="vista-previa-nombres">
+            <code>Rutina de la casa · Santiago P.</code>
+            <code>Rutina de la casa · Martina G.</code>
+            <code>Rutina de la casa · Tomás R.</code>
+          </div>
+          <p class="sm muted">Las vas a encontrar en «Mis rutinas», como rutinas para asignar. Cada socio la ve en la app, en «De tu entrenador».</p>
+          <div class="pie-form"><button class="boton boton-fantasma">Cancelar</button><button class="boton boton-primario" style="margin-left:auto">Asignar a 3 socios</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 5 · Agregar ejercicios -->
+<div class="velo" id="dlg-ejercicios" hidden>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="t-ej">
+    <header><h2 id="t-ej">Agregar ejercicios</h2><button class="boton boton-fantasma boton-chico" aria-label="Cerrar"><svg class="ico"><use href="#i-cerrar"/></svg></button></header>
+    <div class="cuerpo">
+      <div class="filtros" style="margin:0"><input class="entrada buscar" value="remo" aria-label="Buscar ejercicio"><select class="entrada" aria-label="Equipamiento"><option>Todo el equipamiento</option></select></div>
+      <div class="lista-opciones">
+        <label class="opcion"><input type="checkbox" checked><span class="txt"><b>Remo con barra</b><span class="xs muted">Barra · Espalda</span></span><span class="ambito">General</span></label>
+        <label class="opcion"><input type="checkbox"><span class="txt"><b>Remo con mancuerna a una mano</b><span class="xs muted">Mancuernas · Espalda</span></span><span class="ambito">General · ya está en la rutina</span></label>
+        <label class="opcion"><input type="checkbox" checked><span class="txt"><b>Remo sentado en polea</b><span class="xs muted">Polea · Espalda</span></span><span class="ambito">General</span></label>
+        <label class="opcion"><input type="checkbox"><span class="txt"><b>Remo ergómetro</b><span class="xs muted">Máquina · Cardio · Por distancia</span></span><span class="ambito">General</span></label>
+        <label class="opcion"><input type="checkbox"><span class="txt"><b>Remo en máquina Hammer del 2.º piso</b><span class="xs muted">Máquina · Espalda</span></span><span class="ambito">Del gimnasio</span></label>
+      </div>
+    </div>
+    <footer><span class="contador num" style="margin-right:auto;align-self:center">2 elegidos</span><button class="boton boton-fantasma">Cancelar</button><button class="boton boton-primario">Agregar 2</button></footer>
+  </div>
+</div>
+
+<!-- 7 · Desactivar -->
+<div class="velo" id="dlg-desactivar" hidden>
+  <div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="t-des" style="max-width:480px">
+    <header><h2 id="t-des">¿Desactivar la asignación?</h2></header>
+    <div class="cuerpo"><p>Santiago P. deja de ver «Plan de Santiago · Semana 1» en la app. Sus entrenamientos y la copia que haya hecho no cambian.</p><p class="sm muted">No se puede volver a activar: si querés que la vuelva a ver, asignásela de nuevo.</p></div>
+    <footer><button class="boton boton-fantasma">Cancelar</button><button class="boton boton-primario">Desactivar</button></footer>
+  </div>
+</div>
+
+<!-- 9 · Borrar -->
+<div class="velo" id="dlg-borrar" hidden>
+  <div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="t-bor" style="max-width:480px">
+    <header><h2 id="t-bor">¿Borrar «Fuerza base 3 días · Martina G.»?</h2></header>
+    <div class="cuerpo">
+      <div class="aviso aviso-alerta"><svg class="ico"><use href="#i-alerta"/></svg><div><b>Está asignada a 1 socio</b>Al borrarla, la asignación se desactiva y Martina G. deja de verla.</div></div>
+      <p class="sm muted">Si Martina la copió a sus rutinas, esa copia no cambia.</p>
+    </div>
+    <footer><button class="boton boton-fantasma">Cancelar</button><button class="boton boton-primario">Borrar</button></footer>
+  </div>
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var personas = {
+    entrenadora: ["Elena Entrenadora", "Entrenadora · Centro"],
+    admin: ["Lucía Admin Centro", "Admin de sede · Centro"],
+    jefe: ["Julián Jefe Norte", "Jefe de Administradores"]
+  };
+  function mostrar() {
+    var p = $("pantalla").value;
+    document.documentElement.setAttribute("data-theme", $("tema").value === "light" ? "light" : "dark");
+    var quien = p === "2" ? "admin" : p === "8" ? "jefe" : "entrenadora";
+    $("persona-nombre").textContent = personas[quien][0];
+    $("persona-rol").textContent = personas[quien][1];
+    document.querySelectorAll(".solo-admin").forEach(function (e) { e.hidden = quien === "entrenadora"; });
+    document.querySelectorAll(".solo-jefe").forEach(function (e) { e.hidden = quien !== "jefe"; });
+
+    var listado = ["1", "2", "7", "8", "9"].indexOf(p) >= 0;
+    $("v-listado").hidden = !listado;
+    $("v-detalle").hidden = p !== "3";
+    $("v-editor").hidden = !(p === "4" || p === "5");
+    $("v-asignar").hidden = !(p === "6" || p === "6e");
+
+    var admin = quien !== "entrenadora";
+    $("tabs-entrenador").hidden = admin; $("tabs-admin").hidden = !admin;
+    var tab = p === "2" ? "gimnasio" : p === "7" ? "mis-asig" : p === "8" ? "asig-cadena" : "mias";
+    document.querySelectorAll(".tabs a").forEach(function (a) { a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"); });
+    ["mias", "gimnasio", "mis-asig", "asig-cadena"].forEach(function (s) { $("s-" + s).hidden = s !== tab; });
+    $("bajada").textContent = admin
+      ? "Las plantillas del gimnasio que ven todos los socios, y las rutinas que asignaron los entrenadores."
+      : "Armá plantillas y rutinas, y asignáselas a los socios que te comparten su progreso.";
+    $("boton-nueva").hidden = p === "8";
+    $("boton-nueva-txt").textContent = admin ? "Nueva plantilla" : "Nueva rutina";
+
+    $("error-asignar").hidden = p !== "6e";
+    $("op-tomas").toggleAttribute("data-error", p === "6e");
+    $("tomas-sub").textContent = p === "6e" ? "Centro · ya la tiene asignada" : "Centro";
+
+    $("dlg-ejercicios").hidden = p !== "5";
+    $("dlg-desactivar").hidden = p !== "7";
+    $("dlg-borrar").hidden = p !== "9";
+  }
+  ["pantalla", "tema"].forEach(function (id) { $(id).addEventListener("change", mostrar); });
+  var q = new URLSearchParams(location.search);
+  if (q.get("p")) $("pantalla").value = q.get("p");
+  if (q.get("tema")) $("tema").value = q.get("tema");
+  mostrar();
+</script>
+</body>
+</html>
