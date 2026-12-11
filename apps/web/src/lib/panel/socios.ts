@@ -1,3 +1,4 @@
+import { sociosVisiblesDesdeServidor } from "@app/shared";
 import { z } from "zod";
 import {
   enviarInvitaciones,
@@ -115,18 +116,31 @@ export async function listarSocios(
   };
 }
 
-/** Vista del entrenador: solo quien le comparte su progreso, sin email (RN-GI-02). */
-export async function sociosDelEntrenador(
-  supabase: Supabase,
-  gimnasioId: string,
-  busqueda: string,
-): Promise<{ usuarioId: string; nombre: string; sedes: string[] }[]> {
-  const filas = sinError(await supabase.rpc("socios_visibles_entrenador", { p_gimnasio: gimnasioId }));
+export interface SocioDelEntrenador {
+  usuarioId: string;
+  nombre: string;
+  /** Ids de sus sedes activas. */
+  sedes: string[];
+  ultimoEntrenamiento: string | null;
+  entrenamientos4Semanas: number;
+}
+
+/**
+ * Vista del entrenador: solo quien le comparte su progreso, sin email (RN-GI-02). Mantiene el orden
+ * de la base (C-40): último entrenamiento visible primero, los que no tienen al final.
+ */
+export async function sociosDelEntrenador(supabase: Supabase, gimnasioId: string, busqueda: string): Promise<SocioDelEntrenador[]> {
+  const filas = sociosVisiblesDesdeServidor(sinError(await supabase.rpc("socios_visibles_entrenador", { p_gimnasio: gimnasioId })));
   const q = busqueda.trim().toLocaleLowerCase("es");
   return filas
-    .map((s) => ({ usuarioId: s.usuario_id, nombre: nombreCompleto(s.nombre, s.apellido, "—"), sedes: s.sedes }))
-    .filter((s) => !q || s.nombre.toLocaleLowerCase("es").includes(q))
-    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    .map((s) => ({
+      usuarioId: s.usuarioId,
+      nombre: nombreCompleto(s.nombre, s.apellido, "—"),
+      sedes: s.sedes,
+      ultimoEntrenamiento: s.ultimoEntrenamiento,
+      entrenamientos4Semanas: s.entrenamientos4Semanas,
+    }))
+    .filter((s) => !q || s.nombre.toLocaleLowerCase("es").includes(q));
 }
 
 export async function darDeBaja(supabase: Supabase, membresiaId: string): Promise<void> {

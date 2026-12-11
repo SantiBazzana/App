@@ -34,6 +34,9 @@ import {
 import { urlDelSitio } from "@/lib/mails-config";
 import { fechaCorta, minutosParaReenviar } from "@/lib/plataforma/formato";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { rutaDeFicha } from "@/componentes/panel/Seguimiento";
+import { haceCuanto } from "@/lib/panel/formato-seguimiento";
+import { iniciales, ZONA_POR_DEFECTO } from "@/lib/panel/seguimiento";
 
 const t = textos.panel.socios;
 const tc = textos.panel.comun;
@@ -330,6 +333,9 @@ async function VistaLotes({ b }: { b: Base }) {
 async function VistaEntrenador({ ctx, supabase, slug, busqueda }: { ctx: ContextoOk; supabase: Supabase; slug: string; busqueda: string }) {
   const te = t.entrenador;
   const filas = await sociosDelEntrenador(supabase, ctx.cadena.id, busqueda);
+  const nombresDeSede = new Map((ctx.sedes === "todas" ? await listarSedes(supabase, ctx.cadena.id) : ctx.sedes).map((s) => [s.id, s.nombre]));
+  const ahora = new Date();
+  const zona = (await supabase.from("gimnasio").select("zona_horaria").eq("id", ctx.cadena.id).maybeSingle()).data?.zona_horaria ?? ZONA_POR_DEFECTO;
   return (
     <>
       <Cabecera titulo={t.titulo} bajada={te.bajada(nombresDeSedes(ctx).join(", ") || ctx.cadena.nombre)} />
@@ -346,24 +352,46 @@ async function VistaEntrenador({ ctx, supabase, slug, busqueda }: { ctx: Context
             <thead>
               <tr>
                 <th scope="col">{te.columnas.socio}</th>
-                <th scope="col">{te.columnas.sedes}</th>
+                <th scope="col" className="ocultar-movil">
+                  {te.columnas.sedes}
+                </th>
+                <th scope="col">{te.columnas.ultimo}</th>
+                <th scope="col" className="der ocultar-movil">
+                  {te.columnas.cuatroSemanas}
+                </th>
               </tr>
             </thead>
             <tbody>
               {filas.map((s) => (
-                <tr key={s.usuarioId}>
+                <tr key={s.usuarioId} className="seg-fila-enlace">
                   <td data-etiqueta={te.columnas.socio}>
-                    <b>{s.nombre}</b>
+                    <Link className="seg-enlace-fila quien" href={rutaDeFicha(slug, s.usuarioId)} aria-label={te.abrirFicha(s.nombre)}>
+                      <span className="avatar" aria-hidden="true">
+                        {iniciales(s.nombre)}
+                      </span>
+                      <b>{s.nombre}</b>
+                    </Link>
                   </td>
-                  <td data-etiqueta={te.columnas.sedes}>
-                    <ChipsDeSede sedes={s.sedes} />
+                  <td data-etiqueta={te.columnas.sedes} className="ocultar-movil">
+                    <ChipsDeSede sedes={s.sedes.map((id) => nombresDeSede.get(id)).filter((n): n is string => !!n)} />
+                  </td>
+                  <td data-etiqueta={te.columnas.ultimo} className={s.ultimoEntrenamiento ? undefined : "muted"}>
+                    {s.ultimoEntrenamiento ? haceCuanto(s.ultimoEntrenamiento, ahora, zona) : te.sinVisibles}
+                  </td>
+                  <td data-etiqueta={te.columnas.cuatroSemanas} className="der num ocultar-movil">
+                    {s.entrenamientos4Semanas > 0 ? te.entrenamientos(s.entrenamientos4Semanas) : <span className="muted">—</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        <p className="xs muted arriba">{te.pronto}</p>
+        {filas.length > 0 ? (
+          <div className="pie-tabla">
+            <span className="sm muted">{te.cantidad(filas.length)}</span>
+            <span className="xs muted">{te.orden}</span>
+          </div>
+        ) : null}
       </section>
     </>
   );

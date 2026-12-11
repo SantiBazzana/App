@@ -919,8 +919,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 ### [C-40] `entrenador-vista-comentarios`
 - **Estado**: `[ ]` pendiente
 - **Scope**:
-  - Vista del entrenador: progreso de socios asignados que dieron `compartir_entrenador`, solo entrenamientos con `visible_entrenador`; medidas solo si el consentimiento las incluye (US-078, IN-02, PA-03).
-  - Comentarios del entrenador sobre entrenamientos (`comentario`) con aviso al socio.
+  - Vista del entrenador: progreso de socios asignados que dieron `compartir_entrenador`, solo entrenamientos con `visible_entrenador`; ~~medidas solo si el consentimiento las incluye~~ sin medidas, fotos ni nutrición (PA-03 resuelta; US-078, IN-02).
+  - Comentarios del entrenador sobre entrenamientos (`comentario`) con aviso al socio dentro de la app (tarjeta en Inicio, pantalla de comentarios, no leídos en `comentario_lectura`); el push llega en C-43.
   - RLS final del entrenador sobre `entrenamiento`, `serie_registrada`, `medida_corporal`; corte inmediato al retirar el consentimiento (RN-CO-03).
   - Tests pgTAP: entrenador no asignado, sin consentimiento o con entreno no visible no ve nada; nunca ve nutrición.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.

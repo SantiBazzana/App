@@ -158,6 +158,11 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 
 ### comentario
 - `id`, `entrenamiento_id`, `autor_id` (entrenador), `texto`, `creado_en`.
+- C-40: el entrenador comenta, edita y borra los suyos solo en entrenamientos terminados, visibles y de socios que le dieron `compartir_entrenador` en una sede donde trabaja (nunca en los propios). Retirar el consentimiento, ocultar o borrar el entrenamiento corta el acceso en el acto. El socio los lee con `mis_comentarios` y `comentarios_no_leidos` (nombre del autor desde `perfil_cadena`, nunca el email).
+
+### comentario_lectura
+- C-40 (`supabase/migrations/20261228120000_entrenador_vista_comentarios.sql`): `comentario_id` (pk → `comentario`, `on delete cascade`), `leido_en`.
+- RLS forzada: el socio lee las lecturas de los comentarios de sus entrenamientos; nadie escribe directo. Se marca con `marcar_comentarios_leidos(uuid[])` (hasta 200, solo comentarios propios). Editar el texto de un comentario borra su lectura (vuelve a "nuevo").
 
 ### medida_corporal
 - `id`, `usuario_id`, `fecha`, `peso_kg`, `grasa_pct`, `cintura_cm`, `cadera_cm`, `brazo_cm`, `pierna_cm`, `nota`.
