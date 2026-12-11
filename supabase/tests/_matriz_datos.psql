@@ -42,6 +42,9 @@ select 'f4400000-0000-4000-8000-000000000101', id, 100 from public.alimento wher
 insert into public.registro_agua (usuario_id, gimnasio_id, fecha_local, ml) values (:'snorte', :norte, current_date, 500);
 insert into public.comentario (entrenamiento_id, autor_id, texto)
 values ('f6000000-0000-4000-8000-000000000001', tests.id('entrenador.centro@ejemplo.test'), 'Buen trabajo');
+-- C-40: socio.centro leyó ese comentario (el estado de lectura es solo suyo).
+insert into public.comentario_lectura (comentario_id)
+select id from public.comentario where entrenamiento_id = 'f6000000-0000-4000-8000-000000000001';
 insert into public.lote_alta (gimnasio_id, nombre_archivo, invitadas, salteadas, creado_por)
 values (:norte, 'socios.csv', 1, 0, tests.id('superadmin@ejemplo.test'));
 insert into public.accion_plataforma (actor_id, accion, gimnasio_id)
@@ -73,6 +76,10 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('carpeta_rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('comentario', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
      'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{entrenador}'),
+  ('comentario_lectura',
+     'comentario_id in (select c.id from public.comentario c join public.entrenamiento e on e.id = c.entrenamiento_id where e.gimnasio_id = {g})',
+     'comentario_id in (select c.id from public.comentario c join public.entrenamiento e on e.id = c.entrenamiento_id where e.usuario_id = {u})',
+     false, '{}', '{}'),
   ('comida_guardada', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('consentimiento', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
   ('ejercicio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador}', '{}'),

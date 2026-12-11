@@ -321,6 +321,9 @@ export * from "./ejercicios/biblioteca";
 // Exportar el historial en CSV (C-19)
 export * from "./historial/csv";
 
+// Seguimiento del entrenador y comentarios (C-40)
+export * from "./entrenador";
+
 // Observabilidad (C-26): lista blanca de lo que se manda a Sentry.
 export {
   filtrarEvento,

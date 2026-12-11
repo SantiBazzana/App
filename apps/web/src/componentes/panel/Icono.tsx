@@ -4,7 +4,8 @@ import type { IdSeccion } from "@/lib/panel/secciones";
 type Extra =
   | "menu" | "cerrar" | "abajo" | "flecha" | "salir" | "tilde" | "candado" | "pausa" | "ubicacion"
   | "lupa" | "mas" | "subir" | "mail" | "enlace" | "copiar" | "qr" | "descargar" | "regenerar" | "reenviar" | "lapiz" | "izq" | "der"
-  | "alerta" | "papelera" | "listo" | "imprimir" | "maquina" | "camara" | "arriba" | "asignar" | "info";
+  | "alerta" | "papelera" | "listo" | "imprimir" | "maquina" | "camara" | "arriba" | "asignar" | "info"
+  | "ojoNo" | "globo";
 
 const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],
@@ -49,6 +50,8 @@ const TRAZOS: Record<IdSeccion | Extra, string[]> = {
   pausa: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M10 9v6M14 9v6"],
   imprimir: ["M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"],
   maquina: ["M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"],
+  ojoNo: ["M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2M9.9 10a3 3 0 0 0 4.1 4.1"],
+  globo: ["M4 5h16v11H9l-5 4z"],
   camara: ["M4 8h3l2-3h6l2 3h3v11H4z", "M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"],
 };
 

@@ -1,12 +1,14 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { EstadoVacio, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
+import { useNoLeidos } from "@/estado/comentarios";
 import { usePreferencias } from "@/estado/preferencias";
+import { extracto, nombreDeAutor } from "@/lib/comentarios";
 import { useProgreso } from "@/estado/progreso";
 import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
@@ -24,8 +26,34 @@ function Dato({ valor, etiqueta, testID }: { valor: string; etiqueta: string; te
   );
 }
 
+/** C-40: aparece arriba solo si hay comentarios sin leer; tocarla abre la pantalla (mockup 1). */
+function TarjetaComentarios({ cantidad, autor, texto }: { cantidad: number; autor: string; texto: string }) {
+  const { tokens } = useApariencia();
+  const titulo = t("comentarios.tarjetaTitulo");
+  const etiquetaCantidad = cantidad === 1 ? t("comentarios.tarjetaUno") : t("comentarios.tarjetaVarios", { n: cantidad });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("comentarios.tarjetaAccesible", { cantidad: etiquetaCantidad, titulo })}
+      onPress={() => router.push("/comentarios")}
+      testID="tarjeta-comentarios"
+    >
+      <Tarjeta style={{ borderColor: tokens.brandAccent, backgroundColor: tokens.brandAccentSoft, gap: tokens.space2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space2 }}>
+          <MaterialCommunityIcons name="message-text-outline" size={18} color={tokens.brandAccentText} />
+          <Texto tamanio="xs" peso="bold" tono="acento" mayusculas style={{ flex: 1 }}>{etiquetaCantidad}</Texto>
+          <MaterialCommunityIcons name="chevron-right" size={20} color={tokens.brandAccentText} />
+        </View>
+        <Texto peso="bold">{titulo}</Texto>
+        <Texto tamanio="sm" tono="muted" numberOfLines={2}>{t("comentarios.tarjetaExtracto", { autor, texto: extracto(texto) })}</Texto>
+      </Tarjeta>
+    </Pressable>
+  );
+}
+
 export default function Inicio() {
   const { tokens } = useApariencia();
+  const noLeidos = useNoLeidos();
   const { perfil, preferencias } = usePreferencias();
   const sesionNueva = useEmpezarSesion();
   const { entrenamientos, origen } = useProgreso();
@@ -38,6 +66,13 @@ export default function Inicio() {
         </Texto>
         <Texto tamanio="sm" tono="muted">{fechaLarga()}</Texto>
       </View>
+      {noLeidos && noLeidos.cantidad > 0 ? (
+        <TarjetaComentarios
+          cantidad={noLeidos.cantidad}
+          autor={nombreDeAutor(noLeidos.ultimoAutorNombre, noLeidos.ultimoAutorApellido)}
+          texto={noLeidos.ultimoTexto ?? ""}
+        />
+      ) : null}
       <Tarjeta testID="tarjeta-semana">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space2 }}>
           <Texto tamanio="sm" tono="muted" peso="semibold" mayusculas>{t("inicio.estaSemana")}</Texto>

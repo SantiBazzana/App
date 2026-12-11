@@ -165,6 +165,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"comentario_lectura": {
+                  Row: {
+                    "comentario_id": string,"leido_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comentario_id": string,"leido_en"?: string
+                  }
+                  Update: {
+                    "comentario_id"?: string,"leido_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comentario_lectura_comentario_id_fkey"
+      columns: ["comentario_id"]
+isOneToOne: true
+      referencedRelation: "comentario"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"comida_guardada": {
                   Row: {
                     "actualizado_en": string,"creado_en": string,"gimnasio_id": string,"id": string,"items": NonNullable<Json>,"nombre": string,"usuario_id": string
@@ -1160,6 +1180,16 @@ isOneToOne: false
 "clave_limpieza_valida":
 { Args: { "p_clave": string }; Returns: boolean
                            },
+"comentarios_de_entrenamiento":
+{ Args: { "p_entrenamiento": string }; Returns: {
+              "autor_apellido": string,"autor_id": string,"autor_nombre": string,"creado_en": string,"editado": boolean,"es_propio": boolean,"id": string,"texto": string
+            }[]
+                           },
+"comentarios_no_leidos":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "cantidad": number,"ultimo_autor_apellido": string,"ultimo_autor_nombre": string,"ultimo_texto": string
+            }[]
+                           },
 "comidas_guardadas":
 { Args: { "p_gimnasio": string }; Returns: {
               "id": string,"items": number,"kcal": number,"nombre": string,"nombres": (string)[]
@@ -1201,9 +1231,19 @@ isOneToOne: false
               "ejercicio_id": string,"ultimo_uso": string
             }[]
                            },
+"ejercicios_visibles_de_socio":
+{ Args: { "p_gimnasio": string,"p_socio": string }; Returns: {
+              "ejercicio_id": string,"nombre": string,"sesiones": number,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"ultima": string
+            }[]
+                           },
 "entrenamientos_para_progreso":
 { Args: { "p_gimnasio": string }; Returns: {
               "duracion_s": number,"ejercicios": Json,"fin": string,"id": string,"inicio": string,"reps": number,"series": number,"titulo": string,"volumen_kg": number
+            }[]
+                           },
+"entrenamientos_visibles_de_socio":
+{ Args: { "p_antes_id"?: string,"p_antes_inicio"?: string,"p_gimnasio": string,"p_limite"?: number,"p_socio": string }; Returns: {
+              "comentarios": number,"duracion_s": number,"fin": string,"id": string,"inicio": string,"series_total": number,"titulo": string,"volumen_kg": number
             }[]
                            },
 "equipo_de_mi_alcance":
@@ -1297,12 +1337,20 @@ isOneToOne: false
               "creado_en": string,"creado_por": string,"filas_con_error": number,"id": string,"invitadas": number,"nombre_archivo": string,"salteadas": number,"sumadas": number
             }[]
                            },
+"marcar_comentarios_leidos":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
 "media_ejercicio_huerfana":
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: string[]
                            },
 "mis_asignaciones":
 { Args: { "p_gimnasio": string }; Returns: {
               "activa": boolean,"asignacion_id": string,"asignada_en": string,"desactivada_en": string,"rutina_id": string,"rutina_nombre": string,"socio_id": string,"socio_nombre": string
+            }[]
+                           },
+"mis_comentarios":
+{ Args: { "p_antes_creado"?: string,"p_antes_id"?: string,"p_gimnasio": string,"p_limite"?: number }; Returns: {
+              "autor_apellido": string,"autor_nombre": string,"creado_en": string,"editado": boolean,"entrenamiento_id": string,"entrenamiento_inicio": string,"entrenamiento_titulo": string,"id": string,"leido": boolean,"texto": string
             }[]
                            },
 "otorgar_consentimiento":
@@ -1335,6 +1383,11 @@ isOneToOne: false
                            },
 "resumen_borrado_titular":
 { Args: { "p_gimnasio": string,"p_usuario": string }; Returns: Json
+                           },
+"resumen_socio_entrenador":
+{ Args: { "p_desde": string,"p_gimnasio": string,"p_socio": string }; Returns: {
+              "recientes": Json,"total_visibles": number,"ultimo": string
+            }[]
                            },
 "retirar_consentimiento":
 { Args: { "p_gimnasio": string,"p_tipo": Database["public"]['Enums']["tipo_consentimiento"] }; Returns: undefined
@@ -1372,6 +1425,11 @@ isOneToOne: false
               "distancia_m": number,"duracion_s": number,"ejercicio_nombre": string,"ejercicio_orden": number,"entrenamiento_id": string,"inicio": string,"numero": number,"peso_kg": number,"reps": number,"rir": number,"rpe": number,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"],"tipo_serie": Database["public"]['Enums']["tipo_serie"],"titulo": string
             }[]
                            },
+"series_visibles_de_ejercicio":
+{ Args: { "p_ejercicio": string,"p_gimnasio": string,"p_socio": string }; Returns: {
+              "entrenamiento_id": string,"inicio": string,"peso_corporal_kg": number,"series": Json,"tipo_ejercicio": Database["public"]['Enums']["tipo_ejercicio"]
+            }[]
+                           },
 "socios_de_mi_alcance":
 { Args: { "p_busqueda"?: string,"p_desde"?: number,"p_estado"?: string,"p_gimnasio": string,"p_limite"?: number,"p_sede"?: string }; Returns: {
               "alta_en": string,"apellido": string,"baja_en": string,"email": string,"estado": Database["public"]['Enums']["estado_membresia"],"membresia_id": string,"nombre": string,"sedes": Json,"total": number,"usuario_id": string
@@ -1379,7 +1437,7 @@ isOneToOne: false
                            },
 "socios_visibles_entrenador":
 { Args: { "p_gimnasio": string }; Returns: {
-              "apellido": string,"nombre": string,"sedes": (string)[],"usuario_id": string
+              "apellido": string,"entrenamientos_4_semanas": number,"nombre": string,"sedes": (string)[],"ultimo_entrenamiento": string,"usuario_id": string
             }[]
                            },
 "sumar_al_equipo":

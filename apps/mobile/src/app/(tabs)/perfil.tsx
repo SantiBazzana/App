@@ -5,6 +5,7 @@ import { Chip, EtiquetaSeccion, FilaLista, Lista, SelectorSegmentado } from "@/c
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { useNoLeidos } from "@/estado/comentarios";
 import { puedeInvitar, sedesParaInvitar } from "@/lib/invitaciones";
 import { usePreferencias } from "@/estado/preferencias";
 import { useSesion } from "@/estado/sesion";
@@ -37,6 +38,7 @@ export default function Perfil() {
   const { cadena, servicio } = useCadenaDeLaApp();
   // Cadena suspendida: solo lectura (spec app-de-la-cadena, "Servicio suspendido").
   const soloLectura = servicio === "suspendido";
+  const noLeidos = useNoLeidos();
 
   return (
     <Pantalla conCadena={false}>
@@ -96,6 +98,40 @@ export default function Perfil() {
               subtitulo={t("mostrador.generarAyuda")}
               testID="generar-codigo"
               onPress={() => void generarCodigo(cadena.id, sesion.user.id, cadena.roles)}
+            />
+          </Lista>
+        </>
+      ) : null}
+
+      {cadena ? (
+        <>
+          <EtiquetaSeccion>{t("comentarios.perfilSeccion")}</EtiquetaSeccion>
+          <Lista>
+            <FilaLista
+              primera
+              titulo={t("comentarios.perfilFila")}
+              subtitulo={t("comentarios.perfilSubtitulo")}
+              derecha={
+                noLeidos && noLeidos.cantidad > 0 ? (
+                  <View
+                    accessible
+                    accessibilityLabel={t("comentarios.perfilNoLeidos", { n: noLeidos.cantidad })}
+                    style={{
+                      minWidth: 24,
+                      paddingHorizontal: tokens.space2,
+                      paddingVertical: 2,
+                      borderRadius: tokens.radiusFull,
+                      backgroundColor: tokens.brandAccent,
+                      alignItems: "center",
+                    }}
+                    testID="comentarios-no-leidos"
+                  >
+                    <Texto tamanio="xs" peso="bold" tono="sobreAcento">{String(noLeidos.cantidad)}</Texto>
+                  </View>
+                ) : undefined
+              }
+              onPress={() => router.push("/comentarios")}
+              testID="ir-comentarios"
             />
           </Lista>
         </>

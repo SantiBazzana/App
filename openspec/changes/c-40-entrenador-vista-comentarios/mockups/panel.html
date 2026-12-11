@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-40 · Seguimiento del entrenador (panel)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .subtle { color: var(--color-text-subtle); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+
+  /* Marco del panel (C-35) */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--color-text); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario[disabled] { opacity: .5; cursor: not-allowed; }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; color: var(--color-text-muted); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso .ico { margin-top: 1px; }
+  .aviso b { display: block; }
+  .aviso-info { background: var(--color-info-soft); } .aviso-info .ico { color: var(--color-info); }
+  .aviso-alerta { background: var(--color-warning-soft); } .aviso-alerta .ico { color: var(--color-warning); }
+  .aviso-error { background: var(--color-danger-soft); } .aviso-error .ico { color: var(--color-danger); }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .i-acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-5); overflow-x: auto; scrollbar-width: none; }
+  .tabs a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-semibold); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current="page"] { color: var(--color-text); border-color: var(--brand-accent); }
+  .cab-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .cab-fila p { margin-top: var(--space-1); }
+  .migas { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .migas a { color: inherit; }
+  .filtros { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .filtros .entrada { width: auto; min-width: 180px; }
+  .filtros .buscar { flex: 1; min-width: 220px; }
+  select.entrada { appearance: auto; }
+  textarea.entrada { min-height: 96px; padding: var(--space-2) var(--space-3); resize: vertical; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .tabla { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+  td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: var(--text-sm); }
+  tr:last-child td { border-bottom: 0; }
+  td:not(:first-child) { white-space: nowrap; }
+  tr.enlace { cursor: pointer; }
+  tr.enlace:hover td { background: var(--color-surface-2); }
+  .der { text-align: right; }
+  .avatar { width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-semibold); flex: none; }
+  .avatar.grande { width: 56px; height: 56px; font-size: var(--text-lg); background: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: transparent; }
+  .quien { display: flex; gap: var(--space-3); align-items: center; }
+  .quien b { display: block; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pie-tabla { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .chev { color: var(--color-text-subtle); width: 18px; height: 18px; }
+
+  /* ===== C-40: ficha ===== */
+  .ficha-cab { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .ficha-cab .txt { flex: 1; min-width: 220px; }
+  .ficha-cab .txt p { margin-top: 2px; }
+  .privacidad { display: inline-flex; gap: 6px; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .privacidad .ico { width: 16px; height: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+  .kpi { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); min-width: 0; }
+  .kpi small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .kpi b { font-size: var(--text-xl); white-space: nowrap; }
+  .kpi b span { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: var(--weight-semibold); margin-left: 6px; }
+  .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .grafico h3 { font-size: var(--text-sm); margin-bottom: 2px; }
+  .grafico .tarjeta-cuerpo { margin-top: var(--space-3); }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid-l { stroke: var(--color-border); stroke-width: 1; }
+  .chart .axis { fill: var(--color-text-subtle); font-size: 10px; font-family: var(--font-sans); }
+  .chart .bar { fill: var(--color-surface-3); }
+  .chart .bar.on { fill: var(--brand-accent); }
+  .chart .line { fill: none; stroke: var(--brand-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .area { fill: var(--brand-accent-soft); }
+  .chart .dot { fill: var(--color-surface); stroke: var(--brand-accent); stroke-width: 2; }
+  .chart .dot.rec { fill: var(--brand-accent); }
+  .chart .tip { fill: var(--color-text); font-size: 11px; font-weight: 700; font-family: var(--font-sans); }
+  .seccion-cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: 0 0 var(--space-3); }
+
+  /* Progreso */
+  .prog { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .mejores { display: flex; flex-direction: column; gap: var(--space-3); }
+  .mejor { display: flex; gap: var(--space-3); align-items: center; }
+  .trofeo { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent-soft); color: var(--brand-accent-text); flex: none; }
+  .mejor b { display: block; font-size: var(--text-lg); }
+  .segmento { display: inline-flex; border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .segmento button { border: 0; background: transparent; padding: 0 var(--space-4); min-height: 36px; font-size: var(--text-sm); color: var(--color-text-muted); cursor: pointer; }
+  .segmento button[aria-pressed="true"] { background: var(--color-surface-2); color: var(--color-text); font-weight: var(--weight-semibold); }
+
+  /* Detalle */
+  .detalle { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: var(--space-6); align-items: start; }
+  .resumen-entreno { display: flex; gap: var(--space-6); flex-wrap: wrap; font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-2); }
+  .resumen-entreno b { color: var(--color-text); }
+  .nota-socio { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--color-border-strong); background: var(--color-surface); border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: var(--text-sm); }
+  .nota-socio small { display: block; color: var(--color-text-subtle); font-size: var(--text-xs); }
+  .bloque-ej { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: var(--space-4); }
+  .bloque-ej.superserie { border-left: 3px solid var(--brand-accent); }
+  .superserie-cab { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--brand-accent-text); background: var(--brand-accent-soft); border-bottom: 1px solid var(--color-border); }
+  .ej-cab { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); }
+  .marcador { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; font-weight: var(--weight-bold); flex: none; }
+  .ej-cab b { display: block; font-size: var(--text-sm); }
+  .ej-nota { padding: 0 var(--space-4) var(--space-3); font-size: var(--text-xs); color: var(--color-text-muted); font-style: italic; }
+  .series th, .series td { padding: var(--space-2) var(--space-4); }
+  .series th { background: transparent; border-top: 1px solid var(--color-border); }
+  .tipo { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: var(--weight-bold); background: var(--color-surface-2); color: var(--set-normal); }
+  .tipo.cal { color: var(--set-warmup); }
+  .tipo.fallo { color: var(--set-failure); }
+  .tipo.drop { color: var(--set-drop); }
+  .series tr.mejor-serie td { background: var(--brand-accent-soft); }
+  .sin-foto { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-xs); color: var(--color-text-subtle); margin-top: var(--space-2); }
+  .sin-foto .ico { width: 16px; height: 16px; }
+
+  /* Comentarios */
+  .comentarios { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .comentarios .tarjeta { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+  .com { display: flex; gap: var(--space-3); }
+  .com .cuerpo-com { flex: 1; min-width: 0; }
+  .com .meta { display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .com .meta b { color: var(--color-text); font-size: var(--text-sm); }
+  .com p { font-size: var(--text-sm); margin-top: 2px; white-space: pre-wrap; }
+  .com .acciones { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+  .com .acciones button { border: 0; background: none; padding: 4px 6px; margin-left: -6px; font-size: var(--text-xs); color: var(--color-text-muted); cursor: pointer; border-radius: var(--radius-sm); font-weight: var(--weight-semibold); }
+  .com.propio .avatar { background: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: transparent; }
+  .separador { border: 0; border-top: 1px solid var(--color-border); margin: 0; }
+  .escribir { display: flex; flex-direction: column; gap: var(--space-2); }
+  .escribir .pie { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+  .contador { font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .contador.error { color: var(--color-danger); font-weight: var(--weight-semibold); }
+  .error-campo { font-size: var(--text-xs); color: var(--color-danger); display: flex; gap: 6px; align-items: center; }
+  .error-campo .ico { width: 16px; height: 16px; }
+
+  /* Estados */
+  .estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); }
+  .estado .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--color-surface-2); color: var(--color-text-muted); display: grid; place-items: center; }
+  .estado .ic.acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .estado .ic .ico { width: 28px; height: 28px; }
+  .estado p { max-width: 460px; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Diálogo */
+  .velo { position: fixed; inset: 0; background: var(--color-overlay); display: grid; place-items: center; padding: var(--space-4); z-index: 10; }
+  .dialogo { width: 100%; max-width: 480px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .dialogo header { padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .dialogo .cuerpo { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+  .dialogo footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .boton-peligro { background: var(--color-danger); color: var(--color-bg); }
+
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lateral, .persona { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+    .detalle { grid-template-columns: minmax(0, 1fr); }
+    .comentarios { position: static; }
+  }
+  @media (max-width: 767px) {
+    html { scrollbar-width: none; }
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .tarjeta { padding: var(--space-4); }
+    .kpis { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .graficos, .prog { grid-template-columns: minmax(0, 1fr); }
+    .col-op { display: none; }
+    .filtros .entrada { flex: 1 1 140px; }
+    .velo { padding: 0; align-items: end; }
+    .dialogo { border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-width: none; }
+    .dialogo footer .boton { flex: 1; }
+    .resumen-entreno { gap: var(--space-3) var(--space-5); }
+    .series th, .series td { padding: var(--space-2) var(--space-3); }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-socios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.6 3.1 2.3 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 9 6 9 6a17 17 0 01-2.6 3.2M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2M9.9 10a3 3 0 004.1 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pesa" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trofeo" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-recarga" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="mock-bar" role="region" aria-label="Controles del mockup">
+  <b>Mockup C-40 · Panel</b>
+  <label>Pantalla
+    <select id="pantalla">
+      <option value="1">1 · Socios: lista con último entrenamiento</option>
+      <option value="2">2 · Ficha: Actividad</option>
+      <option value="3">3 · Ficha: Progreso por ejercicio</option>
+      <option value="4">4 · Entrenamiento y comentarios</option>
+      <option value="4e">4b · Editar comentario (error de largo)</option>
+      <option value="5">5 · Borrar comentario</option>
+      <option value="6">6 · El socio dejó de compartir al enviar</option>
+      <option value="7">7 · Ficha sin entrenamientos visibles</option>
+      <option value="8">8 · Socio que no comparte (o ajeno)</option>
+      <option value="9">9 · Entrenamiento que ya no está disponible</option>
+    </select>
+  </label>
+  <label>Tema
+    <select id="tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select>
+  </label>
+  <span>Entrenadora: Elena E., sede Centro. Datos ficticios. Hoy: viernes 11/12/2026.</span>
+</div>
+
+<header class="top">
+  <div class="marca-cadena">
+    <button class="boton boton-secundario boton-chico boton-menu" aria-label="Abrir menú"><svg class="ico"><use href="#i-menu"/></svg></button>
+    <span class="logo-cadena">C</span>
+    <b>Cadena Norte (ficticia)</b>
+  </div>
+  <div style="display:flex;gap:var(--space-3);align-items:center">
+    <span class="persona"><b>Elena Entrenadora</b><span>Entrenadora · Centro</span></span>
+    <button class="boton boton-fantasma boton-chico" aria-label="Salir"><svg class="ico"><use href="#i-salir"/></svg></button>
+  </div>
+</header>
+<div class="marco">
+  <nav class="lateral" aria-label="Secciones">
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-inicio"/></svg>Inicio</a>
+    <a class="nav-item" href="#" aria-current="page"><svg class="ico"><use href="#i-socios"/></svg>Socios</a>
+    <a class="nav-item" href="#"><svg class="ico"><use href="#i-rutina"/></svg>Rutinas</a>
+    <span class="nav-item pronto"><svg class="ico"><use href="#i-otra"/></svg>Avisos<span class="pill">Pronto</span></span>
+  </nav>
+
+  <main>
+    <!-- ========== 1 · Socios ========== -->
+    <section id="v-socios">
+      <div class="cab-fila">
+        <div>
+          <h1>Socios</h1>
+          <p class="muted">Los socios de tus sedes que te comparten sus entrenamientos. Cada uno elige qué entrenamientos ves.</p>
+        </div>
+      </div>
+      <div class="filtros">
+        <input class="entrada buscar" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+        <select class="entrada" aria-label="Sede"><option>Todas mis sedes</option><option>Centro</option><option>Palermo</option></select>
+      </div>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Socio</th><th class="col-op">Sedes</th><th>Último entrenamiento</th><th class="col-op der">Últimas 4 semanas</th><th aria-label="Abrir"></th></tr></thead>
+          <tbody>
+            <tr class="enlace"><td><div class="quien"><span class="avatar">MG</span><b>Martina González</b></div></td><td class="col-op"><span class="chip">Centro</span></td><td>Ayer</td><td class="col-op der num">11 entrenamientos</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+            <tr class="enlace"><td><div class="quien"><span class="avatar">SP</span><b>Santiago Pereyra</b></div></td><td class="col-op"><div class="chips"><span class="chip">Centro</span><span class="chip">Palermo</span></div></td><td>Hace 3 días</td><td class="col-op der num">7 entrenamientos</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+            <tr class="enlace"><td><div class="quien"><span class="avatar">LR</span><b>Lucía Romero</b></div></td><td class="col-op"><span class="chip">Centro</span></td><td>Hace 9 días</td><td class="col-op der num">3 entrenamientos</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+            <tr class="enlace"><td><div class="quien"><span class="avatar">TR</span><b>Tomás Ríos</b></div></td><td class="col-op"><span class="chip">Palermo</span></td><td class="muted">Sin entrenamientos visibles</td><td class="col-op der num muted">—</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+          </tbody>
+        </table>
+        <div class="pie-tabla"><span>4 socios</span><span class="xs">Ordenados por último entrenamiento visible</span></div>
+      </div>
+    </section>
+
+    <!-- ========== 2 / 3 / 7 · Ficha ========== -->
+    <section id="v-ficha" hidden>
+      <div class="migas"><a href="#">Socios</a><svg class="chev"><use href="#i-chev"/></svg><span>Martina González</span></div>
+      <div class="ficha-cab">
+        <span class="avatar grande">MG</span>
+        <div class="txt">
+          <h1>Martina González</h1>
+          <p class="muted sm" id="ficha-sub">Centro · Último entrenamiento visible: ayer, jueves 10/12</p>
+        </div>
+        <span class="privacidad"><svg class="ico"><use href="#i-candado"/></svg>Ves solo los entrenamientos que Martina marcó visibles. No ves medidas, fotos ni nutrición.</span>
+      </div>
+
+      <nav class="tabs" aria-label="Ficha">
+        <a href="#" data-tab="actividad">Actividad</a>
+        <a href="#" data-tab="progreso">Progreso</a>
+      </nav>
+
+      <!-- 2 · Actividad -->
+      <div id="s-actividad">
+        <div class="kpis">
+          <div class="kpi"><small>Esta semana</small><b class="num">3<span>entrenamientos</span></b></div>
+          <div class="kpi"><small>Promedio semanal (12 sem.)</small><b class="num">2,6<span>entrenamientos</span></b></div>
+          <div class="kpi"><small>Volumen esta semana</small><b class="num">14.320<span>kg</span></b></div>
+          <div class="kpi"><small>Visibles en total</small><b class="num">48</b></div>
+        </div>
+        <div class="graficos">
+          <div class="tarjeta grafico">
+            <h3>Entrenamientos por semana</h3>
+            <p class="xs muted">Últimas 12 semanas</p>
+            <div class="tarjeta-cuerpo"><svg class="chart" id="g-entrenos" viewBox="0 0 420 170" role="img" aria-label="Entrenamientos visibles por semana en las últimas 12 semanas. Esta semana: 3."></svg></div>
+          </div>
+          <div class="tarjeta grafico">
+            <h3>Volumen por semana</h3>
+            <p class="xs muted">Series completadas, sin calentamiento</p>
+            <div class="tarjeta-cuerpo"><svg class="chart" id="g-volumen" viewBox="0 0 420 170" role="img" aria-label="Volumen semanal de entrenamientos visibles. Esta semana: 14.320 kg."></svg></div>
+          </div>
+        </div>
+        <div class="seccion-cab"><h2>Entrenamientos visibles</h2><span class="xs muted">Del más nuevo al más viejo</span></div>
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Entrenamiento</th><th>Fecha</th><th class="col-op">Duración</th><th class="der">Volumen</th><th class="col-op der">Series</th><th class="col-op">Comentarios</th><th aria-label="Abrir"></th></tr></thead>
+            <tbody>
+              <tr class="enlace"><td><b>Piernas pesado</b></td><td>Jue 10/12</td><td class="col-op num">1 h 12 min</td><td class="der num">6.840 kg</td><td class="col-op der num">18</td><td class="col-op"><span class="insignia i-neutra">2</span></td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+              <tr class="enlace"><td><b>Empuje</b></td><td>Mar 8/12</td><td class="col-op num">58 min</td><td class="der num">4.120 kg</td><td class="col-op der num">16</td><td class="col-op muted">—</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+              <tr class="enlace"><td><b>Tirón y core</b></td><td>Lun 7/12</td><td class="col-op num">1 h 4 min</td><td class="der num">3.360 kg</td><td class="col-op der num">17</td><td class="col-op"><span class="insignia i-neutra">1</span></td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+              <tr class="enlace"><td><b>Piernas pesado</b></td><td>Jue 3/12</td><td class="col-op num">1 h 9 min</td><td class="der num">6.500 kg</td><td class="col-op der num">18</td><td class="col-op muted">—</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+              <tr class="enlace"><td><b>Empuje</b></td><td>Mar 1/12</td><td class="col-op num">55 min</td><td class="der num">3.980 kg</td><td class="col-op der num">15</td><td class="col-op muted">—</td><td class="der"><svg class="chev"><use href="#i-chev"/></svg></td></tr>
+            </tbody>
+          </table>
+          <div class="pie-tabla"><span>Mostrando 5 de 48</span><button class="boton boton-secundario boton-chico">Ver más</button></div>
+        </div>
+      </div>
+
+      <!-- 3 · Progreso -->
+      <div id="s-progreso" hidden>
+        <div class="filtros">
+          <select class="entrada" aria-label="Ejercicio" style="min-width:280px"><option>Sentadilla con barra</option><option>Press de banca con barra</option><option>Peso muerto rumano</option><option>Dominadas</option></select>
+          <div class="segmento" role="group" aria-label="Período"><button aria-pressed="false">1 mes</button><button aria-pressed="true">3 meses</button><button aria-pressed="false">1 año</button></div>
+        </div>
+        <div class="prog">
+          <div class="tarjeta grafico">
+            <div class="seccion-cab" style="margin:0">
+              <h3>1RM estimado por sesión</h3>
+              <div class="segmento" role="group" aria-label="Métrica"><button aria-pressed="true">1RM</button><button aria-pressed="false">Mejor peso</button></div>
+            </div>
+            <p class="xs muted">Con Epley sobre la mejor serie de cada sesión visible (hasta 12 repeticiones, sin calentamiento)</p>
+            <div class="tarjeta-cuerpo"><svg class="chart" id="g-1rm" viewBox="0 0 520 200" role="img" aria-label="1RM estimado de sentadilla por sesión, de 102 a 118,7 kg en 3 meses."></svg></div>
+          </div>
+          <div class="tarjeta">
+            <h3 style="margin-bottom:var(--space-4)">Mejores valores visibles</h3>
+            <div class="mejores">
+              <div class="mejor"><span class="trofeo"><svg class="ico"><use href="#i-trofeo"/></svg></span><div><small class="xs muted">1RM estimado</small><b class="num">118,7 kg</b><small class="xs subtle">Jue 10/12</small></div></div>
+              <div class="mejor"><span class="trofeo"><svg class="ico"><use href="#i-trofeo"/></svg></span><div><small class="xs muted">Mayor peso</small><b class="num">105 kg × 4</b><small class="xs subtle">Jue 10/12</small></div></div>
+              <div class="mejor"><span class="trofeo"><svg class="ico"><use href="#i-trofeo"/></svg></span><div><small class="xs muted">Mejor serie (volumen)</small><b class="num">90 kg × 8</b><small class="xs subtle">Jue 26/11</small></div></div>
+            </div>
+            <div class="aviso aviso-info" style="margin-top:var(--space-5)"><svg class="ico"><use href="#i-info"/></svg><span>Se calculan solo con entrenamientos visibles. Pueden ser menores que los récords que Martina ve en su app.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 · Ficha vacía -->
+      <div id="s-vacia" hidden>
+        <div class="tarjeta estado">
+          <span class="ic acento"><svg class="ico"><use href="#i-ojo-no"/></svg></span>
+          <h2>Tomás todavía no marcó entrenamientos visibles</h2>
+          <p>Tomás te comparte sus entrenamientos, pero elige uno por uno cuáles ves. Cuando marque alguno como visible para su entrenador, va a aparecer acá.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 4 / 4e / 5 / 6 · Detalle ========== -->
+    <section id="v-detalle" hidden>
+      <div class="migas"><a href="#">Socios</a><svg class="chev"><use href="#i-chev"/></svg><a href="#">Martina González</a><svg class="chev"><use href="#i-chev"/></svg><span>Piernas pesado</span></div>
+      <div class="detalle">
+        <div>
+          <h1>Piernas pesado</h1>
+          <div class="resumen-entreno">
+            <span>Jueves 10/12 · 18:05</span>
+            <span><b class="num">1 h 12 min</b></span>
+            <span>Volumen <b class="num">6.840 kg</b></span>
+            <span><b class="num">18</b> series</span>
+            <span>Sede Centro</span>
+          </div>
+          <div class="nota-socio"><small>Nota de Martina</small>Me molestó un poco la rodilla derecha en la última serie de sentadilla.</div>
+
+          <div class="bloque-ej">
+            <div class="ej-cab"><span class="marcador">C</span><div><b>Sentadilla con barra</b><span class="xs muted">Cuádriceps · Barra</span></div></div>
+            <table class="series">
+              <thead><tr><th>Serie</th><th>Peso</th><th>Reps</th><th>RPE</th><th class="der">1RM est.</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tipo cal">C</span></td><td class="num">60 kg</td><td class="num">8</td><td class="muted">—</td><td class="der muted">—</td></tr>
+                <tr><td><span class="tipo">1</span></td><td class="num">95 kg</td><td class="num">6</td><td class="num">7</td><td class="der num">114 kg</td></tr>
+                <tr class="mejor-serie"><td><span class="tipo">2</span></td><td class="num">105 kg</td><td class="num">4</td><td class="num">8,5</td><td class="der num"><b>118,7 kg</b></td></tr>
+                <tr><td><span class="tipo fallo">F</span></td><td class="num">95 kg</td><td class="num">5</td><td class="num">10</td><td class="der num">110,8 kg</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bloque-ej superserie">
+            <div class="superserie-cab">Superserie</div>
+            <div class="ej-cab"><span class="marcador">I</span><div><b>Curl femoral acostado</b><span class="xs muted">Isquiotibiales · Máquina</span></div></div>
+            <table class="series">
+              <thead><tr><th>Serie</th><th>Peso</th><th>Reps</th><th>RPE</th><th class="der">1RM est.</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tipo">1</span></td><td class="num">40 kg</td><td class="num">12</td><td class="muted">—</td><td class="der num">56 kg</td></tr>
+                <tr><td><span class="tipo">2</span></td><td class="num">40 kg</td><td class="num">10</td><td class="muted">—</td><td class="der num">53,3 kg</td></tr>
+                <tr><td><span class="tipo drop">D</span></td><td class="num">30 kg</td><td class="num">10</td><td class="muted">—</td><td class="der num">40 kg</td></tr>
+              </tbody>
+            </table>
+            <div class="ej-cab" style="border-top:1px solid var(--color-border)"><span class="marcador">C</span><div><b>Plancha</b><span class="xs muted">Core · Peso corporal</span></div></div>
+            <table class="series">
+              <thead><tr><th>Serie</th><th colspan="4">Duración</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tipo">1</span></td><td colspan="4" class="num">1 min 10 s</td></tr>
+                <tr><td><span class="tipo">2</span></td><td colspan="4" class="num">55 s</td></tr>
+              </tbody>
+            </table>
+            <p class="ej-nota">«Con 5 kg en la espalda»</p>
+          </div>
+          <p class="sin-foto"><svg class="ico"><use href="#i-candado"/></svg>Las fotos de los entrenamientos no se comparten con el entrenador.</p>
+        </div>
+
+        <aside class="comentarios" aria-label="Comentarios">
+          <div class="tarjeta">
+            <div class="seccion-cab" style="margin:0"><h2>Comentarios</h2><span class="xs muted">Martina los ve en su app</span></div>
+            <div class="com">
+              <span class="avatar">DE</span>
+              <div class="cuerpo-com">
+                <div class="meta"><b>Diego Entrenador</b><span>Jue 10/12, 20:14</span></div>
+                <p>Buen trabajo hoy. Ojo con la rodilla: probá bajar a 95 kg la próxima.</p>
+              </div>
+            </div>
+            <div class="com propio" id="com-propio">
+              <span class="avatar">EE</span>
+              <div class="cuerpo-com">
+                <div class="meta"><b>Vos</b><span>Vie 11/12, 9:02</span><span>· editado</span></div>
+                <p id="com-propio-txt">Coincido con Diego. Antes de la sentadilla sumá 2 series de movilidad de cadera y contame cómo sigue la rodilla.</p>
+                <div class="acciones" id="com-propio-acc"><button>Editar</button><button>Borrar</button></div>
+                <div class="escribir" id="com-propio-edit" hidden>
+                  <textarea class="entrada" aria-label="Editar comentario" aria-invalid="true" aria-describedby="err-largo">Coincido con Diego. Antes de la sentadilla sumá 2 series de movilidad de cadera y contame cómo sigue la rodilla. […]</textarea>
+                  <span class="error-campo" id="err-largo"><svg class="ico"><use href="#i-alerta"/></svg>El comentario puede tener hasta 1000 caracteres.</span>
+                  <div class="pie"><span class="contador error num">1.043 / 1000</span><span style="display:flex;gap:var(--space-2)"><button class="boton boton-fantasma boton-chico">Cancelar</button><button class="boton boton-primario boton-chico" disabled>Guardar</button></span></div>
+                </div>
+              </div>
+            </div>
+            <hr class="separador">
+            <div class="escribir" id="escribir">
+              <label class="sm" for="nuevo" style="font-weight:var(--weight-medium)">Nuevo comentario</label>
+              <textarea class="entrada" id="nuevo" placeholder="Escribile a Martina sobre este entrenamiento">Bajá el peso y cuidá la espalda</textarea>
+              <div class="aviso aviso-error" id="err-sin-permiso" hidden><svg class="ico"><use href="#i-alerta"/></svg><div><b>Martina dejó de compartir sus entrenamientos</b>No se envió el comentario. Ya no podés ver este entrenamiento.</div></div>
+              <div class="pie"><span class="contador num">31 / 1000</span><button class="boton boton-primario boton-chico" id="boton-enviar">Comentar</button></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== 8 · No comparte ========== -->
+    <section id="v-no-comparte" hidden>
+      <div class="migas"><a href="#">Socios</a></div>
+      <div class="tarjeta estado">
+        <span class="ic"><svg class="ico"><use href="#i-candado"/></svg></span>
+        <h2>Este socio no te comparte sus entrenamientos</h2>
+        <p>Solo ves a los socios de tus sedes que te dieron permiso desde su app. Si lo retiran, dejás de ver sus datos en ese momento.</p>
+        <a class="boton boton-secundario" href="#"><svg class="ico"><use href="#i-volver"/></svg>Volver a Socios</a>
+      </div>
+    </section>
+
+    <!-- ========== 9 · Ya no disponible ========== -->
+    <section id="v-no-disponible" hidden>
+      <div class="migas"><a href="#">Socios</a><svg class="chev"><use href="#i-chev"/></svg><a href="#">Martina González</a></div>
+      <div class="tarjeta estado">
+        <span class="ic"><svg class="ico"><use href="#i-ojo-no"/></svg></span>
+        <h2>Este entrenamiento ya no está disponible</h2>
+        <p>Martina lo dejó de compartir o lo borró. Sus otros entrenamientos visibles siguen en su ficha.</p>
+        <a class="boton boton-secundario" href="#"><svg class="ico"><use href="#i-volver"/></svg>Volver a la ficha</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 5 · Borrar comentario -->
+<div class="velo" id="dlg-borrar" hidden>
+  <div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="t-bor">
+    <header><h2 id="t-bor">¿Borrar tu comentario?</h2></header>
+    <div class="cuerpo"><p class="sm">Martina deja de verlo en su app. No se puede deshacer.</p></div>
+    <footer><button class="boton boton-fantasma">Cancelar</button><button class="boton boton-peligro">Borrar</button></footer>
+  </div>
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  var semanas = ["21/9","28/9","5/10","12/10","19/10","26/10","2/11","9/11","16/11","23/11","30/11","7/12"];
+  function barras(id, valores, max, pasos, fmtEje, fmtTip) {
+    var s = $(id); if (!s) return;
+    var L = 40, R = 416, T = 12, B = 140;
+    pasos.forEach(function (v) {
+      var y = B - (v / max) * (B - T);
+      el("line", { x1: L, x2: R, y1: y, y2: y, class: "grid-l" }, s);
+      el("text", { x: L - 6, y: y + 3, "text-anchor": "end", class: "axis" }, s, fmtEje(v));
+    });
+    var w = (R - L) / valores.length;
+    valores.forEach(function (v, i) {
+      var h = Math.max((v / max) * (B - T), 2), x = L + i * w + 4;
+      el("rect", { x: x, y: B - h, width: w - 8, height: h, rx: 3, class: "bar" + (i === valores.length - 1 ? " on" : "") }, s);
+      if (i % 2 === 1) el("text", { x: x + (w - 8) / 2, y: B + 16, "text-anchor": "middle", class: "axis" }, s, semanas[i]);
+    });
+    var last = valores[valores.length - 1];
+    el("text", { x: R - (w - 8) / 2 - 4, y: B - (last / max) * (B - T) - 6, "text-anchor": "middle", class: "tip" }, s, fmtTip(last));
+  }
+  barras("g-entrenos", [3, 2, 3, 2, 0, 3, 3, 2, 3, 4, 3, 3], 5, [0, 1, 2, 3, 4, 5], function (v) { return v; }, function (v) { return v; });
+  barras("g-volumen", [11800, 9100, 12400, 8800, 0, 12900, 13100, 9400, 13600, 15800, 13900, 14320], 16000, [0, 4000, 8000, 12000, 16000],
+    function (v) { return v ? (v / 1000) + "k" : "0"; }, function (v) { return miles(v) + " kg"; });
+
+  (function () {
+    var s = $("g-1rm"); if (!s) return;
+    var pts = [102, 104.5, 104, 107.3, 108, 110.7, 109.3, 112, 114.7, 113.3, 116, 118.7];
+    var fechas = ["17/9","24/9","1/10","8/10","15/10","29/10","5/11","12/11","19/11","26/11","3/12","10/12"];
+    var L = 44, R = 512, T = 18, B = 164, min = 95, max = 125;
+    [95, 105, 115, 125].forEach(function (v) {
+      var y = B - ((v - min) / (max - min)) * (B - T);
+      el("line", { x1: L, x2: R, y1: y, y2: y, class: "grid-l" }, s);
+      el("text", { x: L - 6, y: y + 3, "text-anchor": "end", class: "axis" }, s, v + " kg");
+    });
+    var paso = (R - L) / (pts.length - 1), d = "", area = "";
+    pts.forEach(function (v, i) {
+      var x = L + i * paso, y = B - ((v - min) / (max - min)) * (B - T);
+      d += (i ? "L" : "M") + x + " " + y;
+      if (i % 2 === 0 || i === pts.length - 1) el("text", { x: x, y: B + 18, "text-anchor": "middle", class: "axis" }, s, fechas[i]);
+    });
+    area = d + "L" + R + " " + B + "L" + L + " " + B + "Z";
+    el("path", { d: area, class: "area" }, s);
+    el("path", { d: d, class: "line" }, s);
+    pts.forEach(function (v, i) {
+      var x = L + i * paso, y = B - ((v - min) / (max - min)) * (B - T);
+      el("circle", { cx: x, cy: y, r: i === pts.length - 1 ? 5 : 3.5, class: "dot" + (i === pts.length - 1 ? " rec" : "") }, s);
+    });
+    el("text", { x: R, y: B - ((118.7 - min) / (max - min)) * (B - T) - 12, "text-anchor": "end", class: "tip" }, s, "118,7 kg");
+  })();
+
+  function mostrar() {
+    var p = $("pantalla").value;
+    document.documentElement.setAttribute("data-theme", $("tema").value === "light" ? "light" : "dark");
+    applyGymBrand("norte");
+    var ficha = p === "2" || p === "3" || p === "7";
+    var detalle = ["4", "4e", "5", "6"].indexOf(p) >= 0;
+    $("v-socios").hidden = p !== "1";
+    $("v-ficha").hidden = !ficha;
+    $("v-detalle").hidden = !detalle;
+    $("v-no-comparte").hidden = p !== "8";
+    $("v-no-disponible").hidden = p !== "9";
+
+    var tab = p === "3" ? "progreso" : "actividad";
+    document.querySelectorAll(".tabs a").forEach(function (a) { a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"); });
+    $("s-actividad").hidden = p !== "2";
+    $("s-progreso").hidden = p !== "3";
+    $("s-vacia").hidden = p !== "7";
+    document.querySelector("#v-ficha .ficha-cab h1").textContent = p === "7" ? "Tomás Ríos" : "Martina González";
+    document.querySelector("#v-ficha .migas span").textContent = p === "7" ? "Tomás Ríos" : "Martina González";
+    document.querySelector("#v-ficha .avatar.grande").textContent = p === "7" ? "TR" : "MG";
+    $("ficha-sub").textContent = p === "7" ? "Palermo · Sin entrenamientos visibles" : "Centro · Último entrenamiento visible: ayer, jueves 10/12";
+    document.querySelector("#v-ficha .privacidad").lastChild.textContent = p === "7"
+      ? "Ves solo los entrenamientos que Tomás marcó visibles. No ves medidas, fotos ni nutrición."
+      : "Ves solo los entrenamientos que Martina marcó visibles. No ves medidas, fotos ni nutrición.";
+
+    $("com-propio-txt").hidden = p === "4e";
+    $("com-propio-acc").hidden = p === "4e";
+    $("com-propio-edit").hidden = p !== "4e";
+    $("err-sin-permiso").hidden = p !== "6";
+    $("boton-enviar").disabled = p === "6";
+    $("dlg-borrar").hidden = p !== "5";
+  }
+  ["pantalla", "tema"].forEach(function (id) { $(id).addEventListener("change", mostrar); });
+  var q = new URLSearchParams(location.search);
+  if (q.get("p")) $("pantalla").value = q.get("p");
+  if (q.get("tema")) $("tema").value = q.get("tema");
+  mostrar();
+</script>
+</body>
+</html>
