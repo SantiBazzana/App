@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change c-36-panel-socios-entrenadores-invitaciones. Update Purpose after archive.
+Define cómo el jefe y la administración del gimnasio ven y arman su equipo desde el panel (sumar personas por email, asignarles sedes y roles) y gestionan las sedes de la cadena.
 
 ## Requirements
 

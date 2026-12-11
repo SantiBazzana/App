@@ -917,7 +917,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-05
 
 ### [C-40] `entrenador-vista-comentarios`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-11, PR #63, archivado en `openspec/changes/archive/2026-12-11-c-40-entrenador-vista-comentarios/`)
 - **Scope**:
   - Vista del entrenador: progreso de socios asignados que dieron `compartir_entrenador`, solo entrenamientos con `visible_entrenador`; ~~medidas solo si el consentimiento las incluye~~ sin medidas, fotos ni nutrición (PA-03 resuelta; US-078, IN-02).
   - Comentarios del entrenador sobre entrenamientos (`comentario`) con aviso al socio dentro de la app (tarjeta en Inicio, pantalla de comentarios, no leídos en `comentario_lectura`); el push llega en C-43.

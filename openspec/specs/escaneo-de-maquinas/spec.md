@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change c-38-panel-biblioteca-maquinas-qr. Update Purpose after archive.
+Define qué pasa cuando el socio escanea con la app el QR de una máquina del gimnasio: qué ejercicios y último registro ve, cómo se tratan los códigos ajenos o inexistentes, el módulo apagado y la sede habitual que se suma al escanear.
 
 ## Requirements
 
