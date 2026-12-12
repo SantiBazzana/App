@@ -11,6 +11,7 @@ import * as biblioteca from "@/lib/panel/biblioteca";
 import * as desafios from "@/lib/panel/desafios";
 import * as equipo from "@/lib/panel/equipo";
 import * as marca from "@/lib/panel/marca-servicio";
+import * as metricas from "@/lib/panel/metricas";
 import * as rutinas from "@/lib/panel/rutinas";
 import * as sedes from "@/lib/panel/sedes";
 import * as socios from "@/lib/panel/socios";
@@ -433,6 +434,15 @@ export async function borrarDesafioAccion(_: EstadoAccion, fd: FormData): Promis
   const r = await intentar(() => desafios.borrarDesafio(p.base.supabase, texto(fd, "desafioId")));
   if (r.ok) redirect(rutaDeDesafios(p.ctx.cadena.slug));
   return responder(r);
+}
+
+export async function guardarUmbralAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "metricas");
+  if (!p.ok) return p.estado;
+  // La base exige Jefe: un admin de sede recibe SIN_PERMISO.
+  const r = await intentar(() => metricas.guardarUmbral(p.base.supabase, p.ctx.cadena.id, texto(fd, "dias")));
+  if (r.ok && !r.valor.ok) return { ok: false, estado: 400, mensaje: textos.panel.metricas.umbralInvalido };
+  return responder(r, (v) => (v.ok ? textos.panel.metricas.umbralGuardado(v.dias) : ""), { refrescar: false });
 }
 
 export async function ocultarAliasAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {

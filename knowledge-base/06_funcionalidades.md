@@ -177,6 +177,9 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 **Reglas**: RN-GI-05
 ### US-077 — Métricas y socios en riesgo
 **Reglas**: RN-GI-01, RN-GI-02, RN-GI-04
+- [ ] El Jefe ve las métricas de toda la cadena o de una sede; el admin de sede, las de sus sedes. El entrenador no las ve.
+- [ ] La lista de socios en riesgo muestra nombre, email, sedes, fecha de alta y fecha del último entrenamiento: nada del contenido del entrenamiento ni de la alimentación.
+- [ ] Solo el Jefe cambia el umbral de días.
 ### US-078 — Vista del entrenador
 - [ ] Ver el progreso de los socios asignados que lo autorizaron y dejar comentarios.
 

@@ -37,7 +37,7 @@
 │  Storage privado (fotos) + URLs firmadas             │
 │  Edge Functions: analizar-foto, generar-informe,     │
 │     enviar-push, canjear-invitacion                  │
-│  pg_cron: resumen semanal, socios en riesgo,         │
+│  pg_cron: resumen semanal,                           │
 │     vencimiento de enlaces, cuotas de IA             │
 └───────────────┬──────────────────────────────────────┘
                 │

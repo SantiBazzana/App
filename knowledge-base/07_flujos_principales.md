@@ -90,9 +90,9 @@ Socio edita / confirma ──► se crean items con origen=ia
 
 ## Flujo 6: Socios en riesgo y métricas [F3]
 
-1. pg_cron diario calcula los socios con membresía activa y sin entrenamientos en N días (default 10).
-2. El panel del admin muestra la lista con la última actividad (sin datos de nutrición).
-3. El admin puede mandar un aviso o push a ese segmento.
+1. Al abrir el panel, la base calcula en el momento los socios en riesgo (`privado.socios_en_riesgo`, RN-GI-01). No hay tarea diaria.
+2. El panel del admin muestra la lista con la fecha del último entrenamiento (sin datos de nutrición) y las métricas agregadas.
+3. El admin puede mandar un aviso o push a ese segmento (C-43, reutiliza el mismo cálculo).
 
 ## Flujo 7: Retiro de consentimiento y borrado de cuenta
 

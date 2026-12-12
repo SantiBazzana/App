@@ -1,0 +1,77 @@
+-- C-42: cadenas propias de los tests de métricas y riesgo, para que los conteos sean exactos.
+-- Se incluye después de _helpers.psql.
+\set cadena '''e4200000-0000-4000-8000-000000000001'''
+\set nueva  '''e4200000-0000-4000-8000-000000000002'''
+\set sede_a '''e4200000-0000-4000-8000-0000000000a1'''
+\set sede_b '''e4200000-0000-4000-8000-0000000000b1'''
+\set sede_n '''e4200000-0000-4000-8000-0000000000c1'''
+\set norte  '''b0000000-0000-4000-8000-000000000001'''
+\set sur    '''b0000000-0000-4000-8000-000000000002'''
+
+insert into public.gimnasio (id, nombre, slug, plan_id) values
+  (:cadena, 'Cadena Métricas', 'cadena-metricas', 'd0000000-0000-4000-8000-000000000001'),
+  (:nueva, 'Cadena Recién Abierta', 'cadena-recien-abierta', 'd0000000-0000-4000-8000-000000000001');
+insert into public.sede (id, gimnasio_id, nombre) values
+  (:sede_a, :cadena, 'A'), (:sede_b, :cadena, 'B'), (:sede_n, :nueva, 'N');
+
+-- Fecha local de hace p_dias días.
+create function tests.dia(p_dias integer) returns date language sql stable as $$
+  select (now() at time zone 'America/Argentina/Buenos_Aires')::date - p_dias;
+$$;
+-- Lunes de hace p_semanas semanas (0 = la semana en curso).
+create function tests.lunes(p_semanas integer) returns date language sql stable as $$
+  select date_trunc('week', tests.dia(0)::timestamp)::date - 7 * p_semanas;
+$$;
+
+-- Persona de una cadena. p_email sin dominio; p_alta = días desde el alta.
+create function tests.persona(p_email text, p_gimnasio uuid, p_rol text, p_alta integer, p_sedes uuid[] default '{}')
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_membresia uuid;
+begin
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', p_email || '@ejemplo.test', '',
+          now(), '{}'::jsonb, jsonb_build_object('nombre', p_email, 'apellido', 'Prueba'), now(), now());
+  insert into public.membresia (usuario_id, gimnasio_id, rol, alta_en)
+  values (v_id, p_gimnasio, p_rol::public.rol_membresia, now() - make_interval(days => p_alta))
+  returning id into v_membresia;
+  insert into public.membresia_sede (membresia_id, sede_id, origen)
+  select v_membresia, s, (case when p_rol = 'socio' then 'invitacion' else 'asignada' end)::public.origen_sede
+    from unnest(p_sedes) s;
+  return v_id;
+end;
+$$;
+
+-- Entrenamiento terminado de una hora. p_cuando es hora local; p_series = series que cuentan.
+create function tests.entreno(p_email text, p_gimnasio uuid, p_cuando timestamp, p_series integer default 1)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_inicio timestamptz := p_cuando at time zone 'America/Argentina/Buenos_Aires';
+begin
+  insert into public.entrenamiento (id, usuario_id, gimnasio_id, dispositivo_id, titulo, inicio, fin, series_total, version)
+  select v_id, u.id, p_gimnasio, 'test', 'Prueba', v_inicio, v_inicio + interval '1 hour', p_series, 1
+    from auth.users u where u.email = p_email || '@ejemplo.test';
+  return v_id;
+end;
+$$;
+
+create function tests.baja(p_email text, p_hace integer) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.membresia m set estado = 'baja', baja_en = now() - make_interval(days => p_hace)
+   where m.usuario_id = (select id from auth.users where email = p_email || '@ejemplo.test');
+  update public.membresia_sede ms set baja_en = m.baja_en from public.membresia m
+   where m.id = ms.membresia_id and m.estado = 'baja'
+     and m.usuario_id = (select id from auth.users where email = p_email || '@ejemplo.test');
+end;
+$$;
+
+-- Email sin dominio para comparar resultados.
+create function tests.corto(p_email text) returns text language sql immutable as $$
+  select split_part(p_email, '@', 1);
+$$;
+
+grant execute on function tests.dia(integer), tests.lunes(integer), tests.corto(text) to anon, authenticated;

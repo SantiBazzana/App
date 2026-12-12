@@ -87,7 +87,8 @@ const INICIAL: EstadoAccion = { ok: null, mensaje: null };
 export function FormDialogo(props: {
   accion: AccionDeFormulario;
   ocultos: Readonly<Record<string, string>>;
-  children?: ReactNode;
+  /** Como función, recibe el estado para marcar el error en su campo (y entonces no se repite abajo). */
+  children?: ReactNode | ((estado: EstadoAccion) => ReactNode);
   enviar: ReactNode;
   enviando: string;
   icono?: NombreIcono;
@@ -115,8 +116,8 @@ export function FormDialogo(props: {
       {Object.entries(props.ocultos).map(([nombre, valor]) => (
         <input key={nombre} type="hidden" name={nombre} value={valor} />
       ))}
-      {props.children}
-      <Resultado estado={estado} />
+      {typeof props.children === "function" ? props.children(estado) : props.children}
+      {typeof props.children === "function" ? null : <Resultado estado={estado} />}
       <div className="dialogo-pie">
         <button type="button" className="btn btn-secundario" onClick={cerrar}>
           {t.cancelar}
