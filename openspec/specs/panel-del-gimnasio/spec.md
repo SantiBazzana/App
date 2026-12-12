@@ -74,7 +74,7 @@ Si la cadena no está activa (`suspendida` o `baja`), el panel SHALL mostrar a s
 - **THEN** ve "Cadena suspendida" sin navegación
 
 ### Requirement: Navegación por rol
-El panel SHALL mostrar en su navegación solo las secciones de los roles de la persona en la cadena activa (matriz RBAC): el Jefe ve todas; el administrador de sede, todas salvo Marca; el entrenador, Inicio, Socios, Rutinas y Avisos. Con varios roles MUST ver la unión. Una sección no construida SHALL mostrarse con la marca "Pronto" y sin enlace. Inicio, Socios, Equipo, Sedes, Rutinas, Biblioteca, Desafíos y Marca están disponibles.
+El panel SHALL mostrar en su navegación solo las secciones de los roles de la persona en la cadena activa (matriz RBAC): el Jefe ve todas; el administrador de sede, todas salvo Marca; el entrenador, Inicio, Socios, Rutinas y Avisos. Con varios roles MUST ver la unión. Una sección no construida SHALL mostrarse con la marca "Pronto" y sin enlace. Inicio, Socios, Equipo, Sedes, Rutinas, Biblioteca, Desafíos, Métricas y Marca están disponibles.
 
 #### Scenario: Entrenador
 - **WHEN** la entrenadora de la sede Centro abre el panel
@@ -95,7 +95,7 @@ El panel SHALL mostrar en su navegación solo las secciones de los roles de la p
 
 #### Scenario: Sección que todavía no existe
 - **WHEN** la administradora de Centro mira la navegación
-- **THEN** Métricas aparece con la marca "Pronto" y no se puede abrir, mientras Socios, Equipo, Sedes, Rutinas, Biblioteca y Desafíos sí
+- **THEN** Avisos aparece con la marca "Pronto" y no se puede abrir, mientras Socios, Equipo, Sedes, Rutinas, Biblioteca, Desafíos y Métricas sí
 
 ### Requirement: Guarda por sección
 Cada página y cada Server Action del panel MUST verificar, antes de responder, que su sección corresponde a los roles de la persona en la cadena. Si no corresponde, la página SHALL responder 403 y la acción SHALL devolver `SIN_PERMISO` sin hacer cambios.
