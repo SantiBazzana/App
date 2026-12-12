@@ -4,11 +4,14 @@ import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import { EstadoVacio, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
+import { TarjetaDesafioInicio, TarjetaLogroNuevo } from "@/componentes/Desafios";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useNoLeidos } from "@/estado/comentarios";
+import { useDesafios, useLogros } from "@/estado/desafios";
 import { usePreferencias } from "@/estado/preferencias";
 import { extracto, nombreDeAutor } from "@/lib/comentarios";
+import { desafioDeInicio, logrosSinVer } from "@/lib/desafios";
 import { useProgreso } from "@/estado/progreso";
 import { tituloSesionVacia, useEmpezarSesion } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
@@ -57,6 +60,9 @@ export default function Inicio() {
   const { perfil, preferencias } = usePreferencias();
   const sesionNueva = useEmpezarSesion();
   const { entrenamientos, origen } = useProgreso();
+  const desafios = useDesafios().datos;
+  const desafio = desafios ? desafioDeInicio(desafios.desafios) : null;
+  const logrosNuevos = logrosSinVer(useLogros().datos ?? []);
   const semana = useMemo(() => estaSemana(entrenamientos, new Date(), zonaDelTelefono()), [entrenamientos]);
   return (
     <Pantalla>
@@ -73,6 +79,9 @@ export default function Inicio() {
           texto={noLeidos.ultimoTexto ?? ""}
         />
       ) : null}
+      {logrosNuevos.length > 0 ? (
+        <TarjetaLogroNuevo logros={logrosNuevos} onPress={() => router.push("/logros")} testID="tarjeta-logro" />
+      ) : null}
       <Tarjeta testID="tarjeta-semana">
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space2 }}>
           <Texto tamanio="sm" tono="muted" peso="semibold" mayusculas>{t("inicio.estaSemana")}</Texto>
@@ -85,6 +94,7 @@ export default function Inicio() {
         </View>
         <Boton etiqueta={t("inicio.verProgreso")} variante="secundario" onPress={() => router.push("/progreso")} testID="ver-progreso" />
       </Tarjeta>
+      {desafio && desafios ? <TarjetaDesafioInicio d={desafio} hoy={desafios.hoy} unidad={preferencias.unidadPeso} /> : null}
       {semana.entrenamientos === 0 ? (
         <EstadoVacio
           icono={<MaterialCommunityIcons name="dumbbell" size={28} color={tokens.brandAccentText} />}

@@ -1,6 +1,6 @@
 "use server";
 
-import { equipamientoSchema } from "@app/shared";
+import { equipamientoSchema, tipoDesafioSchema, type ErroresDesafio } from "@app/shared";
 import { redirect } from "next/navigation";
 import { textos } from "@/i18n/es-AR";
 import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
@@ -8,6 +8,7 @@ import * as nucleo from "@/lib/invitaciones/nucleo";
 import { intentar, urlDeInvitacion } from "@/lib/invitaciones/nucleo";
 import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
 import * as biblioteca from "@/lib/panel/biblioteca";
+import * as desafios from "@/lib/panel/desafios";
 import * as equipo from "@/lib/panel/equipo";
 import * as marca from "@/lib/panel/marca-servicio";
 import * as rutinas from "@/lib/panel/rutinas";
@@ -394,4 +395,50 @@ export async function buscarEjerciciosRutinaAccion(cadena: string, busqueda: str
   const equipo = equipamientoSchema.safeParse(equipamiento);
   const r = await intentar(() => rutinas.buscarEjerciciosParaRutina(p.base.supabase, p.ctx.cadena.id, busqueda, equipo.success ? equipo.data : null));
   return r.ok ? r.valor : [];
+}
+
+// Desafíos (C-41) --------------------------------------------------------------------
+
+export interface EstadoDesafioForm extends EstadoAccion {
+  errores: ErroresDesafio;
+}
+
+const rutaDeDesafios = (slug: string) => `/panel/${slug}/desafios`;
+
+/** Crea o edita un desafío y lleva a su detalle. Los errores vuelven por campo. */
+export async function guardarDesafioAccion(_: EstadoDesafioForm, fd: FormData): Promise<EstadoDesafioForm> {
+  const p = await prepararAccion(fd, "desafios");
+  if (!p.ok) return { ...p.estado, errores: {} };
+  const tipo = tipoDesafioSchema.safeParse(texto(fd, "tipo"));
+  const r = await intentar(() =>
+    desafios.guardarDesafio(p.base.supabase, p.ctx.cadena.id, texto(fd, "desafioId") || null, {
+      titulo: texto(fd, "titulo"),
+      descripcion: texto(fd, "descripcion"),
+      tipo: tipo.success ? tipo.data : "cantidad_entrenamientos",
+      ejercicioId: texto(fd, "ejercicioId") || null,
+      objetivo: texto(fd, "objetivo"),
+      inicio: texto(fd, "inicio"),
+      fin: texto(fd, "fin"),
+      rankingVisible: texto(fd, "rankingVisible") === "on",
+    }),
+  );
+  if (!r.ok) return { ...fallo(r), errores: {} };
+  if (!r.valor.ok) return { ok: false, estado: 400, mensaje: null, errores: r.valor.errores };
+  redirect(`${rutaDeDesafios(p.ctx.cadena.slug)}/${r.valor.id}`);
+}
+
+export async function borrarDesafioAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "desafios");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => desafios.borrarDesafio(p.base.supabase, texto(fd, "desafioId")));
+  if (r.ok) redirect(rutaDeDesafios(p.ctx.cadena.slug));
+  return responder(r);
+}
+
+export async function ocultarAliasAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "desafios");
+  if (!p.ok) return p.estado;
+  const r = await intentar(() => desafios.ocultarAlias(p.base.supabase, texto(fd, "participacionId")));
+  // El diálogo vuelve a pedir la página al cerrarse.
+  return responder(r, textos.panel.desafios.ocultar.hecho, { refrescar: false });
 }

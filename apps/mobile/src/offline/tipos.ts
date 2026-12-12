@@ -54,6 +54,8 @@ export interface EntrenamientoLocal {
   estado: EstadoLocal;
   errorCodigo: string | null;
   recordsNuevos: RecordNuevo[];
+  /** Claves de los logros que dio el servidor al sincronizarlo (C-41). */
+  logrosNuevos: string[];
   ejercicios: EjercicioLocal[];
 }
 

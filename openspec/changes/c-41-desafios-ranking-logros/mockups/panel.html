@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-41 · Desafíos (panel)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .subtle { color: var(--color-text-subtle); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+
+  /* Marco del panel (C-35) */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--color-text); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario[disabled] { opacity: .5; cursor: not-allowed; }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; color: var(--color-text-muted); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso .ico { margin-top: 1px; }
+  .aviso b { display: block; }
+  .aviso-info { background: var(--color-info-soft); } .aviso-info .ico { color: var(--color-info); }
+  .aviso-alerta { background: var(--color-warning-soft); } .aviso-alerta .ico { color: var(--color-warning); }
+  .aviso-error { background: var(--color-danger-soft); } .aviso-error .ico { color: var(--color-danger); }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .i-acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-5); overflow-x: auto; scrollbar-width: none; }
+  .tabs a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-semibold); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current="page"] { color: var(--color-text); border-color: var(--brand-accent); }
+  .cab-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .cab-fila p { margin-top: var(--space-1); }
+  .migas { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .migas a { color: inherit; }
+  .filtros { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .filtros .entrada { width: auto; min-width: 180px; }
+  .filtros .buscar { flex: 1; min-width: 220px; }
+  select.entrada { appearance: auto; }
+  textarea.entrada { min-height: 96px; padding: var(--space-2) var(--space-3); resize: vertical; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .tabla { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+  td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: var(--text-sm); }
+  tr:last-child td { border-bottom: 0; }
+  td:not(:first-child) { white-space: nowrap; }
+  tr.enlace { cursor: pointer; }
+  tr.enlace:hover td { background: var(--color-surface-2); }
+  .der { text-align: right; }
+  .avatar { width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-semibold); flex: none; }
+  .avatar.grande { width: 56px; height: 56px; font-size: var(--text-lg); background: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: transparent; }
+  .quien { display: flex; gap: var(--space-3); align-items: center; }
+  .quien b { display: block; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pie-tabla { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .chev { color: var(--color-text-subtle); width: 18px; height: 18px; }
+
+  /* C-41 */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+  .kpi { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); min-width: 0; }
+  .kpi small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .kpi b { font-size: var(--text-xl); }
+  .campo { display: flex; flex-direction: column; gap: var(--space-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .campo > label, .campo > legend { font-size: var(--text-sm); font-weight: var(--weight-semibold); padding: 0; }
+  .campo > legend { margin-bottom: var(--space-2); }
+  .ayuda { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .error-campo { font-size: var(--text-xs); color: var(--color-danger); display: flex; gap: 6px; align-items: center; }
+  .error-campo .ico { width: 16px; height: 16px; }
+  .form { display: flex; flex-direction: column; gap: var(--space-6); max-width: 760px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+  .tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .tipo-op { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--color-bg); cursor: pointer; }
+  .tipo-op.sel { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .tipo-op b { display: block; font-size: var(--text-sm); }
+  .tipo-op small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+  input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--brand-accent); }
+  .opcion { display: flex; gap: var(--space-3); align-items: flex-start; min-height: var(--touch-min); }
+  .opcion b { font-size: var(--text-sm); display: block; }
+  .pie-form { display: flex; justify-content: flex-end; gap: var(--space-3); border-top: 1px solid var(--color-border); padding-top: var(--space-5); }
+  .bloqueado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+  .bloqueado dt { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .bloqueado dd { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .privacidad { display: flex; gap: 6px; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .privacidad .ico { width: 16px; height: 16px; }
+  .pos { font-weight: var(--weight-bold); font-size: var(--text-md); width: 72px; }
+  .oculto { color: var(--color-text-subtle); font-style: italic; }
+  .meta-ok { color: var(--color-success); font-weight: var(--weight-semibold); }
+  .tit-desafio b { display: block; font-size: var(--text-md); }
+  .tit-desafio small { color: var(--color-text-muted); white-space: normal; }
+  .det-cab h1 { margin-top: var(--space-2); }
+  .det-cab .desc { margin-top: var(--space-2); max-width: 640px; font-size: var(--text-sm); }
+  .acciones { display: flex; gap: var(--space-3); }
+  .boton-borde-peligro { background: transparent; border-color: var(--color-danger); color: var(--color-danger); }
+
+  /* Estados */
+  .estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); }
+  .estado .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--color-surface-2); color: var(--color-text-muted); display: grid; place-items: center; }
+  .estado .ic.acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .estado .ic .ico { width: 28px; height: 28px; }
+  .estado p { max-width: 460px; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Diálogo */
+  .velo { position: fixed; inset: 0; background: var(--color-overlay); display: grid; place-items: center; padding: var(--space-4); z-index: 10; }
+  .dialogo { width: 100%; max-width: 480px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .dialogo header { padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .dialogo .cuerpo { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+  .dialogo footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .boton-peligro { background: var(--color-danger); color: var(--color-bg); }
+
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lateral, .persona { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+  }
+  @media (max-width: 767px) {
+    html { scrollbar-width: none; }
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .tarjeta { padding: var(--space-4); }
+    .kpis { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .tipos, .dos, .bloqueado { grid-template-columns: minmax(0, 1fr); }
+    .pie-form .boton { flex: 1; }
+    .pos { width: 56px; }
+    .ranking td, .ranking th { padding: var(--space-3) var(--space-2); }
+    .col-op { display: none; }
+    .filtros .entrada { flex: 1 1 140px; }
+    .velo { padding: 0; align-items: end; }
+    .dialogo { border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-width: none; }
+    .dialogo footer .boton { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-socios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.6 3.1 2.3 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 9 6 9 6a17 17 0 01-2.6 3.2M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2M9.9 10a3 3 0 004.1 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pesa" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trofeo" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-recarga" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="mock-bar" role="region" aria-label="Controles del mockup"><b>Mockup C-41 · Panel</b>
+<label>Pantalla <select id="pantalla"><option value="1">1 · Lista de desafíos</option><option value="2">2 · Sin desafíos</option><option value="3">3 · Nuevo desafío</option><option value="3b">3b · Nuevo desafío con errores</option><option value="4">4 · Editar un desafío en curso</option><option value="5">5 · Detalle con ranking</option><option value="6">6 · Detalle sin ranking</option><option value="7">7 · Resultado final</option><option value="8">8 · Ocultar un alias</option><option value="9">9 · Borrar un desafío</option></select></label>
+<label>Tema <select id="tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+<span>Admin de sede: Andrea A., Centro. Datos ficticios. Hoy: sábado 12/12/2026.</span></div>
+<header class="top"><div class="marca-cadena"><button class="boton boton-secundario boton-chico boton-menu" aria-label="Abrir menú"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="logo-cadena">C</span><b>Cadena Norte (ficticia)</b></div>
+<div class="acciones"><span class="persona"><b>Andrea Admin</b><span>Admin de sede · Centro</span></span><button class="boton boton-fantasma boton-chico" aria-label="Salir"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg></button></div></header>
+<div class="marco"><nav class="lateral" aria-label="Secciones">
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-inicio"/></svg>Inicio</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-socios"/></svg>Socios</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Equipo</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Sedes</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-rutina"/></svg>Rutinas</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-pesa"/></svg>Biblioteca</a>
+<a class="nav-item" href="#" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-trofeo"/></svg>Desafíos</a>
+<span class="nav-item pronto"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Métricas<span class="pill">Pronto</span></span>
+<span class="nav-item pronto"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Avisos<span class="pill">Pronto</span></span>
+</nav><main>
+<!-- 1 · Lista de desafíos -->
+<section data-p="1" hidden><div class="cab-fila"><div><h1>Desafíos</h1><p class="muted">Para todos los socios de la cadena. Participar es voluntario.</p></div><button class="boton boton-primario">Nuevo desafío</button></div>
+<nav class="tabs" aria-label="Desafíos"><a href="#" aria-current="page">En curso (3)</a><a href="#">Próximos (1)</a><a href="#">Terminados (4)</a></nav>
+<div class="tabla"><table><thead><tr><th>Desafío</th><th class="col-op">Fechas</th><th class="der">Participan</th><th class="col-op der">Cumplieron</th><th class="col-op">Ranking</th><th aria-label="Abrir"></th></tr></thead><tbody>
+<tr class="enlace"><td class="tit-desafio"><b>Diciembre en movimiento</b><small>16 días entrenados · faltan 19 días</small></td><td class="col-op">1 al 31 de diciembre</td><td class="der num">38</td><td class="col-op der num">0</td><td class="col-op">Con alias</td><td class="der"><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></td></tr>
+<tr class="enlace"><td class="tit-desafio"><b>20 toneladas de banca</b><small>20.000 kg en Press de banca · faltan 19 días</small></td><td class="col-op">1 al 31 de diciembre</td><td class="der num">112</td><td class="col-op der num">64</td><td class="col-op">Con alias</td><td class="der"><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></td></tr>
+<tr class="enlace"><td class="tit-desafio"><b>Ni una semana en blanco</b><small>4 semanas seguidas · faltan 8 días</small></td><td class="col-op">23 de noviembre al 20 de diciembre</td><td class="der num">52</td><td class="col-op der num">0</td><td class="col-op">Sin ranking</td><td class="der"><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></td></tr>
+</tbody></table></div></section>
+<!-- 2 · Sin desafíos -->
+<section data-p="2" hidden><div class="cab-fila"><div><h1>Desafíos</h1></div></div><div class="tarjeta estado"><span class="ic acento"><svg class="ico" aria-hidden="true"><use href="#i-trofeo"/></svg></span><h2>Creá el primer desafío</h2><p>Proponé una meta para el mes: días entrenados, kilos en un ejercicio o semanas seguidas. Tus socios lo ven en la app y deciden si participan.</p><button class="boton boton-primario">Nuevo desafío</button></div></section>
+<!-- 3 · Nuevo desafío -->
+<section data-p="3" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Nuevo desafío</span></div>
+<div class="cab-fila"><div><h1>Nuevo desafío</h1><p class="muted">Lo ven todos los socios de la cadena. Cada uno decide si participa.</p></div></div>
+<form class="form" onsubmit="return false">
+  
+  <div class="campo"><label for="t">Título</label><input id="t" class="entrada" value="Enero en movimiento"></div>
+  <div class="campo"><label for="d">Descripción <span class="muted">(opcional)</span></label><textarea id="d" class="entrada">Arrancá el año entrenando 16 días. Si llegás, pasá por recepción con la app abierta.</textarea><span class="ayuda">Hasta 300 caracteres. Si hay premio, contalo acá.</span></div>
+  <fieldset class="campo"><legend>Qué se cuenta</legend><div class="tipos">
+    <label class="tipo-op sel"><input type="radio" name="tipo" checked><span><b>Días entrenados</b><small>Cuenta uno por día, aunque entrenen dos veces.</small></span></label>
+    <label class="tipo-op"><input type="radio" name="tipo"><span><b>Kilos en un ejercicio</b><small>Suma peso × repeticiones de ese ejercicio.</small></span></label>
+    <label class="tipo-op"><input type="radio" name="tipo"><span><b>Semanas seguidas</b><small>Al menos un entrenamiento por semana, de lunes a domingo.</small></span></label>
+  </div></fieldset>
+  <div class="dos">
+    
+    <div class="campo"><label for="o">Objetivo (días)</label><input id="o" class="entrada num" inputmode="numeric" value="16"><span class="ayuda">Hasta 31, los días que dura el desafío.</span></div>
+  </div>
+  <div class="dos">
+    <div class="campo"><label for="i">Empieza</label><input id="i" type="date" class="entrada" value="2027-01-01"></div>
+    <div class="campo"><label for="f">Termina</label><input id="f" type="date" class="entrada" value="2027-01-31"><span class="ayuda">De 7 a 31 días. Lo que se sincronice hasta el 3 de febrero también suma.</span></div>
+  </div>
+  <label class="opcion"><input type="checkbox" checked><span><b>Mostrar ranking</b><span class="ayuda">Los participantes y los admins ven alias y progreso. Nadie ve nombres, tampoco vos.</span></span></label>
+  <div class="pie-form"><button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">Publicar desafío</button></div>
+</form></section>
+<!-- 3b · Nuevo desafío con errores -->
+<section data-p="3b" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Nuevo desafío</span></div>
+<div class="cab-fila"><div><h1>Nuevo desafío</h1><p class="muted">Lo ven todos los socios de la cadena. Cada uno decide si participa.</p></div></div>
+<form class="form" onsubmit="return false">
+  <div class="aviso aviso-error" role="alert"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><div><b>Revisá 3 campos</b>Todavía no guardamos el desafío.</div></div>
+  <div class="campo"><label for="te">Título</label><input id="te" class="entrada" value="" aria-invalid="true"><span class="error-campo"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg>Escribí un título de 3 a 60 caracteres.</span></div>
+  <div class="campo"><label for="de">Descripción <span class="muted">(opcional)</span></label><textarea id="de" class="entrada"></textarea><span class="ayuda">Hasta 300 caracteres. Si hay premio, contalo acá.</span></div>
+  <fieldset class="campo"><legend>Qué se cuenta</legend><div class="tipos">
+    <label class="tipo-op"><input type="radio" name="tipoe"><span><b>Días entrenados</b><small>Cuenta uno por día, aunque entrenen dos veces.</small></span></label>
+    <label class="tipo-op sel"><input type="radio" name="tipoe" checked><span><b>Kilos en un ejercicio</b><small>Suma peso × repeticiones de ese ejercicio.</small></span></label>
+    <label class="tipo-op"><input type="radio" name="tipoe"><span><b>Semanas seguidas</b><small>Al menos un entrenamiento por semana, de lunes a domingo.</small></span></label>
+  </div></fieldset>
+  <div class="dos">
+    <div class="campo"><label for="ej">Ejercicio</label><select id="ej" class="entrada" aria-invalid="true"><option>Elegí un ejercicio</option></select><span class="error-campo"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg>Elegí un ejercicio.</span><span class="ayuda">Solo ejercicios de peso y repeticiones.</span></div>
+    <div class="campo"><label for="oe">Objetivo (kg)</label><input id="oe" class="entrada num" inputmode="numeric" value="20.000"></div>
+  </div>
+  <div class="dos">
+    <div class="campo"><label for="ie">Empieza</label><input id="ie" type="date" class="entrada" value="2027-01-01"></div>
+    <div class="campo"><label for="fe">Termina</label><input id="fe" type="date" class="entrada" value="2027-02-14" aria-invalid="true"><span class="error-campo"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg>Dura 45 días. El máximo es 31.</span></div>
+  </div>
+  <label class="opcion"><input type="checkbox" checked><span><b>Mostrar ranking</b><span class="ayuda">Los participantes y los admins ven alias y progreso. Nadie ve nombres, tampoco vos.</span></span></label>
+  <div class="pie-form"><button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">Publicar desafío</button></div>
+</form></section>
+<!-- 4 · Editar un desafío en curso -->
+<section data-p="4" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><a href="#">Diciembre en movimiento</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Editar</span></div><div class="cab-fila"><div><h1>Editar desafío</h1></div></div>
+<form class="form" onsubmit="return false">
+  <div class="campo"><label for="t4">Título</label><input id="t4" class="entrada" value="Diciembre en movimiento"></div>
+  <div class="campo"><label for="d4">Descripción <span class="muted">(opcional)</span></label><textarea id="d4" class="entrada">Cerrá el año entrenando. Cuenta un entrenamiento por día.</textarea></div>
+  <div class="tarjeta"><div class="aviso aviso-info" style="margin-bottom:var(--space-5)"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg><div><b>Estos datos ya no se cambian</b>El desafío empezó y 38 personas participan con estas reglas.</div></div>
+  <dl class="bloqueado"><div><dt>Qué se cuenta</dt><dd>Días entrenados</dd></div><div><dt>Objetivo</dt><dd>16 días</dd></div><div><dt>Fechas</dt><dd>1 al 31 de diciembre de 2026</dd></div><div><dt>Ranking</dt><dd>Con alias</dd></div></dl></div>
+  <div class="pie-form"><button class="boton boton-secundario">Cancelar</button><button class="boton boton-primario">Guardar cambios</button></div>
+</form></section>
+<!-- 5 · Detalle con ranking -->
+<section data-p="5" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Diciembre en movimiento</span></div>
+<div class="cab-fila det-cab"><div><span class="insignia i-acento">En curso</span><h1>Diciembre en movimiento</h1><p class="muted">16 días entrenados · 1 al 31 de diciembre · faltan 19 días</p><p class="desc">Cerrá el año entrenando. Cuenta un entrenamiento por día.</p></div><div class="acciones"><button class="boton boton-secundario">Editar</button><button class="boton boton-borde-peligro">Borrar</button></div></div><div class="kpis"><div class="kpi"><small>Participan</small><b class="num">38</b></div><div class="kpi"><small>Cumplieron el objetivo</small><b class="num">0</b></div><div class="kpi"><small>Objetivo</small><b class="num">16 días</b></div><div class="kpi"><small>Resultado final</small><b class="num">3 de enero</b></div></div><h2 style="margin-bottom:var(--space-2)">Ranking</h2><p class="privacidad"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Ves solo alias. El ganador se presenta en recepción con su app.</p><div class="tabla ranking"><table><thead><tr><th>Puesto</th><th>Alias</th><th class="der">Días</th><th class="col-op">Objetivo</th><th aria-label="Acciones"></th></tr></thead><tbody>
+<tr><td class="pos num">1</td><td><b>Rayo Verde</b></td><td class="der num">12</td><td class="col-op"><span class="muted num">Faltan 4</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Rayo Verde">Ocultar</button></td></tr>
+<tr><td class="pos num">2</td><td><b>Kilo y Medio</b></td><td class="der num">11</td><td class="col-op"><span class="muted num">Faltan 5</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Kilo y Medio">Ocultar</button></td></tr>
+<tr><td class="pos num">3</td><td><span class="oculto">Alias oculto</span></td><td class="der num">10</td><td class="col-op"><span class="muted num">Faltan 6</span></td><td class="der"></td></tr>
+<tr><td class="pos num">4</td><td><b>La Topo</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias La Topo">Ocultar</button></td></tr>
+<tr><td class="pos num">4</td><td><b>Pantera 77</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Pantera 77">Ocultar</button></td></tr>
+<tr><td class="pos num">6</td><td><b>Mate Amargo</b></td><td class="der num">8</td><td class="col-op"><span class="muted num">Faltan 8</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Mate Amargo">Ocultar</button></td></tr>
+<tr><td class="pos num">7</td><td><b>Don Remo</b></td><td class="der num">7</td><td class="col-op"><span class="muted num">Faltan 9</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Don Remo">Ocultar</button></td></tr>
+<tr><td class="pos num">8</td><td><b>Sin Excusas</b></td><td class="der num">6</td><td class="col-op"><span class="muted num">Faltan 10</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Sin Excusas">Ocultar</button></td></tr>
+</tbody></table><div class="pie-tabla"><span>1 a 8 de 38</span><button class="boton boton-secundario boton-chico">Ver más</button></div></div></section>
+<!-- 6 · Detalle sin ranking -->
+<section data-p="6" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Ni una semana en blanco</span></div>
+<div class="cab-fila det-cab"><div><span class="insignia i-acento">En curso</span><h1>Ni una semana en blanco</h1><p class="muted">4 semanas seguidas · 23 de noviembre al 20 de diciembre · faltan 8 días</p><p class="desc">Al menos un entrenamiento por semana.</p></div><div class="acciones"><button class="boton boton-secundario">Editar</button><button class="boton boton-borde-peligro">Borrar</button></div></div><div class="kpis"><div class="kpi"><small>Participan</small><b class="num">52</b></div><div class="kpi"><small>Cumplieron el objetivo</small><b class="num">0</b></div><div class="kpi"><small>Objetivo</small><b class="num">4 semanas</b></div><div class="kpi"><small>Resultado final</small><b class="num">23 de diciembre</b></div></div><div class="tarjeta estado"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg></span><h2>Este desafío no tiene ranking</h2><p>Cada socio ve solo su propio progreso. Acá ves cuántos participan y cuántos llegaron al objetivo.</p></div></section>
+<!-- 7 · Resultado final -->
+<section data-p="7" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Noviembre en movimiento</span></div>
+<div class="cab-fila det-cab"><div><span class="insignia i-neutra">Terminado</span><h1>Noviembre en movimiento</h1><p class="muted">16 días entrenados · 1 al 30 de noviembre</p><p class="desc">El resultado quedó fijo el 3 de diciembre.</p></div><div class="acciones"><button class="boton boton-borde-peligro">Borrar</button></div></div><div class="kpis"><div class="kpi"><small>Participaron</small><b class="num">38</b></div><div class="kpi"><small>Cumplieron el objetivo</small><b class="num">6</b></div><div class="kpi"><small>Objetivo</small><b class="num">16 días</b></div><div class="kpi"><small>Mejor resultado</small><b class="num">24 días</b></div></div><h2 style="margin-bottom:var(--space-2)">Ranking final</h2><p class="privacidad"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Ves solo alias. El ganador se presenta en recepción con su app.</p><div class="tabla ranking"><table><thead><tr><th>Puesto</th><th>Alias</th><th class="der">Días</th><th class="col-op">Objetivo</th><th aria-label="Acciones"></th></tr></thead><tbody>
+<tr><td class="pos num">1</td><td><b>Rayo Verde</b></td><td class="der num">24</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">2</td><td><b>Kilo y Medio</b></td><td class="der num">22</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">3</td><td><span class="oculto">Alias oculto</span></td><td class="der num">19</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">4</td><td><b>La Topo</b></td><td class="der num">17</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">4</td><td><b>Pantera 77</b></td><td class="der num">17</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">6</td><td><b>Mate Amargo</b></td><td class="der num">16</td><td class="col-op"><span class="meta-ok">Cumplido</span></td><td class="der"></td></tr>
+<tr><td class="pos num">7</td><td><b>Don Remo</b></td><td class="der num">14</td><td class="col-op"><span class="muted num">Faltaron 2</span></td><td class="der"></td></tr>
+<tr><td class="pos num">8</td><td><b>Sin Excusas</b></td><td class="der num">12</td><td class="col-op"><span class="muted num">Faltaron 4</span></td><td class="der"></td></tr>
+</tbody></table><div class="pie-tabla"><span>1 a 8 de 38</span><button class="boton boton-secundario boton-chico">Ver más</button></div></div></section>
+<!-- 8 · Ocultar un alias -->
+<section data-p="8" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Diciembre en movimiento</span></div>
+<div class="cab-fila det-cab"><div><span class="insignia i-acento">En curso</span><h1>Diciembre en movimiento</h1><p class="muted">16 días entrenados · 1 al 31 de diciembre · faltan 19 días</p><p class="desc">Cerrá el año entrenando. Cuenta un entrenamiento por día.</p></div><div class="acciones"><button class="boton boton-secundario">Editar</button><button class="boton boton-borde-peligro">Borrar</button></div></div><div class="kpis"><div class="kpi"><small>Participan</small><b class="num">38</b></div><div class="kpi"><small>Cumplieron el objetivo</small><b class="num">0</b></div><div class="kpi"><small>Objetivo</small><b class="num">16 días</b></div><div class="kpi"><small>Resultado final</small><b class="num">3 de enero</b></div></div><h2 style="margin-bottom:var(--space-2)">Ranking</h2><p class="privacidad"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Ves solo alias. El ganador se presenta en recepción con su app.</p><div class="tabla ranking"><table><thead><tr><th>Puesto</th><th>Alias</th><th class="der">Días</th><th class="col-op">Objetivo</th><th aria-label="Acciones"></th></tr></thead><tbody>
+<tr><td class="pos num">1</td><td><b>Rayo Verde</b></td><td class="der num">12</td><td class="col-op"><span class="muted num">Faltan 4</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Rayo Verde">Ocultar</button></td></tr>
+<tr><td class="pos num">2</td><td><b>Kilo y Medio</b></td><td class="der num">11</td><td class="col-op"><span class="muted num">Faltan 5</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Kilo y Medio">Ocultar</button></td></tr>
+<tr><td class="pos num">3</td><td><b>Alias Ofensivo</b></td><td class="der num">10</td><td class="col-op"><span class="muted num">Faltan 6</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias del puesto 3">Ocultar</button></td></tr>
+<tr><td class="pos num">4</td><td><b>La Topo</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias La Topo">Ocultar</button></td></tr>
+<tr><td class="pos num">4</td><td><b>Pantera 77</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Pantera 77">Ocultar</button></td></tr>
+<tr><td class="pos num">6</td><td><b>Mate Amargo</b></td><td class="der num">8</td><td class="col-op"><span class="muted num">Faltan 8</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Mate Amargo">Ocultar</button></td></tr>
+<tr><td class="pos num">7</td><td><b>Don Remo</b></td><td class="der num">7</td><td class="col-op"><span class="muted num">Faltan 9</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Don Remo">Ocultar</button></td></tr>
+<tr><td class="pos num">8</td><td><b>Sin Excusas</b></td><td class="der num">6</td><td class="col-op"><span class="muted num">Faltan 10</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Sin Excusas">Ocultar</button></td></tr>
+</tbody></table><div class="pie-tabla"><span>1 a 8 de 38</span><button class="boton boton-secundario boton-chico">Ver más</button></div></div></section>
+<!-- 9 · Borrar un desafío -->
+<section data-p="9" hidden><div class="migas"><a href="#">Desafíos</a><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Diciembre en movimiento</span></div>
+<div class="cab-fila det-cab"><div><span class="insignia i-acento">En curso</span><h1>Diciembre en movimiento</h1><p class="muted">16 días entrenados · 1 al 31 de diciembre · faltan 19 días</p><p class="desc">Cerrá el año entrenando. Cuenta un entrenamiento por día.</p></div><div class="acciones"><button class="boton boton-secundario">Editar</button><button class="boton boton-borde-peligro">Borrar</button></div></div><div class="kpis"><div class="kpi"><small>Participan</small><b class="num">38</b></div><div class="kpi"><small>Cumplieron el objetivo</small><b class="num">0</b></div><div class="kpi"><small>Objetivo</small><b class="num">16 días</b></div><div class="kpi"><small>Resultado final</small><b class="num">3 de enero</b></div></div><h2 style="margin-bottom:var(--space-2)">Ranking</h2><p class="privacidad"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Ves solo alias. El ganador se presenta en recepción con su app.</p><div class="tabla ranking"><table><thead><tr><th>Puesto</th><th>Alias</th><th class="der">Días</th><th class="col-op">Objetivo</th><th aria-label="Acciones"></th></tr></thead><tbody>
+<tr><td class="pos num">1</td><td><b>Rayo Verde</b></td><td class="der num">12</td><td class="col-op"><span class="muted num">Faltan 4</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Rayo Verde">Ocultar</button></td></tr>
+<tr><td class="pos num">2</td><td><b>Kilo y Medio</b></td><td class="der num">11</td><td class="col-op"><span class="muted num">Faltan 5</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Kilo y Medio">Ocultar</button></td></tr>
+<tr><td class="pos num">3</td><td><span class="oculto">Alias oculto</span></td><td class="der num">10</td><td class="col-op"><span class="muted num">Faltan 6</span></td><td class="der"></td></tr>
+<tr><td class="pos num">4</td><td><b>La Topo</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias La Topo">Ocultar</button></td></tr>
+<tr><td class="pos num">4</td><td><b>Pantera 77</b></td><td class="der num">9</td><td class="col-op"><span class="muted num">Faltan 7</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Pantera 77">Ocultar</button></td></tr>
+<tr><td class="pos num">6</td><td><b>Mate Amargo</b></td><td class="der num">8</td><td class="col-op"><span class="muted num">Faltan 8</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Mate Amargo">Ocultar</button></td></tr>
+<tr><td class="pos num">7</td><td><b>Don Remo</b></td><td class="der num">7</td><td class="col-op"><span class="muted num">Faltan 9</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Don Remo">Ocultar</button></td></tr>
+<tr><td class="pos num">8</td><td><b>Sin Excusas</b></td><td class="der num">6</td><td class="col-op"><span class="muted num">Faltan 10</span></td><td class="der"><button class="boton boton-fantasma boton-chico" aria-label="Ocultar el alias Sin Excusas">Ocultar</button></td></tr>
+</tbody></table><div class="pie-tabla"><span>1 a 8 de 38</span><button class="boton boton-secundario boton-chico">Ver más</button></div></div></section>
+</main></div>
+<div class="velo" id="dlg-8" hidden><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-8-t"><header><h2 id="dlg-8-t">¿Ocultar este alias?</h2></header><div class="cuerpo"><p>El puesto 3 va a figurar como <b>Alias oculto</b>. La persona sigue participando y la app le avisa que puede elegir otro.</p><p class="muted sm">No vas a ver quién es.</p></div><footer><button class="boton boton-secundario">Cancelar</button><button class="boton boton-peligro">Ocultar alias</button></footer></div></div>
+<div class="velo" id="dlg-9" hidden><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-9-t"><header><h2 id="dlg-9-t">¿Borrar «Diciembre en movimiento»?</h2></header><div class="cuerpo"><p>38 personas participan y dejan de verlo en la app, con su progreso y el ranking.</p><p class="muted sm">Los logros que ya ganaron se conservan. No se puede deshacer.</p></div><footer><button class="boton boton-secundario">Cancelar</button><button class="boton boton-peligro">Borrar desafío</button></footer></div></div>
+<script>
+  var $ = function (i) { return document.getElementById(i); };
+  function mostrar() {
+    var p = $("pantalla").value;
+    document.documentElement.setAttribute("data-theme", $("tema").value);
+    applyGymBrand("norte");
+    document.querySelectorAll("[data-p]").forEach(function (s) { s.hidden = s.dataset.p !== p; });
+    $("dlg-8").hidden = p !== "8";
+    $("dlg-9").hidden = p !== "9";
+  }
+  ["pantalla", "tema"].forEach(function (i) { $(i).addEventListener("change", mostrar); });
+  var q = new URLSearchParams(location.search);
+  if (q.get("p")) $("pantalla").value = q.get("p");
+  if (q.get("tema")) $("tema").value = q.get("tema");
+  mostrar();
+</script>
+</body>
+</html>

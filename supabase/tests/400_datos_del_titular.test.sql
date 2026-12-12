@@ -44,7 +44,9 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.alimento where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.receta where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.comida_guardada where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.favorito_nutricion where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.favorito_nutricion where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.participacion_desafio where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.logro_usuario where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -93,6 +95,16 @@ select public.agregar_a_comida(:norte, current_date, 'cena', '{"nombre": "Cena e
 select public.agregar_a_comida(:sur, current_date, 'cena', '{"nombre": "Cena en Sur", "kcal": 500}');
 reset role;
 
+-- C-41: un desafío en el que participan él y otra persona, y dos logros suyos.
+insert into public.desafio (id, gimnasio_id, titulo, tipo, objetivo, inicio, fin)
+values ('e2500000-0000-4000-8000-000000000301', :norte, 'Desafío de prueba', 'cantidad_entrenamientos', 5, current_date, current_date + 20);
+insert into public.participacion_desafio (desafio_id, usuario_id, gimnasio_id, alias_publico, progreso)
+values ('e2500000-0000-4000-8000-000000000301', :'centro', :norte, 'La Topo', 3),
+       ('e2500000-0000-4000-8000-000000000301', :'dos', :norte, 'Don Remo', 1);
+insert into public.logro_usuario (usuario_id, gimnasio_id, logro)
+values (:'centro', :norte, 'primer_entrenamiento'), (:'centro', :norte, 'sesiones_10')
+on conflict do nothing;
+
 select tests.filas_titular(:'centro', :norte) as filas_centro \gset
 select count(*) as ajenos_antes from public.entrenamiento where usuario_id <> :'centro' and usuario_id <> :'dos' \gset
 
@@ -130,8 +142,8 @@ select is(
          where k not in ('version', 'exportado_en', 'cadena') order by k),
   array['alimentos', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
         'consentimientos', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion',
-        'ingredientes_receta', 'items_comida', 'membresias', 'metas_nutricionales', 'perfil_cadena',
-        'porciones_alimento', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
+        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'participaciones_desafio',
+        'perfil_cadena', 'porciones_alimento', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
   'una clave por tabla del titular');
 select is(
   array(select k from jsonb_each(:'exp_centro'::jsonb) e(k, v)
@@ -208,7 +220,7 @@ select is(
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
   array['alimento', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento',
-        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'membresia', 'meta_nutricional', 'perfil_cadena', 'receta',
+        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'participacion_desafio', 'perfil_cadena', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 

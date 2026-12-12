@@ -79,7 +79,12 @@ export function OfflineProvider({
     [base, dispositivoId, usuarioId, gimnasioId],
   );
 
-  const invalidar = useCallback(() => void consultas.invalidateQueries({ queryKey: [CLAVE_OFFLINE] }), [consultas]);
+  const invalidar = useCallback(() => {
+    void consultas.invalidateQueries({ queryKey: [CLAVE_OFFLINE] });
+    // C-41: lo sincronizado puede haber cambiado el progreso de los desafíos y los logros.
+    void consultas.invalidateQueries({ queryKey: ["desafios"] });
+    void consultas.invalidateQueries({ queryKey: ["logros"] });
+  }, [consultas]);
 
   useEffect(() => {
     if (!ctx) return;

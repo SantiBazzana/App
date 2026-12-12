@@ -6,6 +6,8 @@ import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useNoLeidos } from "@/estado/comentarios";
+import { useDesafios, useLogros } from "@/estado/desafios";
+import { logrosSinVer } from "@/lib/desafios";
 import { puedeInvitar, sedesParaInvitar } from "@/lib/invitaciones";
 import { usePreferencias } from "@/estado/preferencias";
 import { useSesion } from "@/estado/sesion";
@@ -39,6 +41,10 @@ export default function Perfil() {
   // Cadena suspendida: solo lectura (spec app-de-la-cadena, "Servicio suspendido").
   const soloLectura = servicio === "suspendido";
   const noLeidos = useNoLeidos();
+  const desafios = useDesafios().datos;
+  const logros = useLogros().datos;
+  const enCurso = desafios?.desafios.filter((d) => d.estado === "en_curso").length;
+  const logrosNuevos = logrosSinVer(logros ?? []).length;
 
   return (
     <Pantalla conCadena={false}>
@@ -105,6 +111,41 @@ export default function Perfil() {
 
       {cadena ? (
         <>
+          <EtiquetaSeccion>{t("desafios.perfilSeccion")}</EtiquetaSeccion>
+          <Lista>
+            <FilaLista
+              primera
+              titulo={t("desafios.titulo")}
+              subtitulo={enCurso === undefined ? undefined : enCurso > 0 ? t("desafios.perfilEnCurso", { n: enCurso }) : t("desafios.perfilSinEnCurso")}
+              onPress={() => router.push("/desafios")}
+              testID="ir-desafios"
+            />
+            <FilaLista
+              titulo={t("logros.perfilFila")}
+              subtitulo={logros ? t("logros.perfilResumen", { n: logros.filter((l) => l.obtenidoEn).length, total: logros.length }) : undefined}
+              derecha={
+                logrosNuevos > 0 ? (
+                  <View
+                    accessible
+                    accessibilityLabel={logrosNuevos === 1 ? t("logros.perfilNuevo") : t("logros.perfilNuevos", { n: logrosNuevos })}
+                    style={{
+                      minWidth: 24,
+                      paddingHorizontal: tokens.space2,
+                      paddingVertical: 2,
+                      borderRadius: tokens.radiusFull,
+                      backgroundColor: tokens.brandAccent,
+                      alignItems: "center",
+                    }}
+                    testID="logros-nuevos"
+                  >
+                    <Texto tamanio="xs" peso="bold" tono="sobreAcento">{String(logrosNuevos)}</Texto>
+                  </View>
+                ) : undefined
+              }
+              onPress={() => router.push("/logros")}
+              testID="ir-logros"
+            />
+          </Lista>
           <EtiquetaSeccion>{t("comentarios.perfilSeccion")}</EtiquetaSeccion>
           <Lista>
             <FilaLista

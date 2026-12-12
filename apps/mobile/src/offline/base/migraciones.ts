@@ -102,6 +102,10 @@ export const MIGRACIONES: readonly string[] = [
     primary key (usuario_id, gimnasio_id, tipo, id)
   );
   `,
+  // C-41: logros nuevos que informa el servidor al sincronizar.
+  `
+  alter table entrenamiento_local add column logros_nuevos text;
+  `,
 ];
 
 /** Lleva la base a la última versión. Devuelve cuántos pasos corrió. */

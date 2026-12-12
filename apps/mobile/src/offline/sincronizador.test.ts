@@ -84,6 +84,14 @@ describe("Requirement: Sincronización con reintentos sin duplicados", () => {
     ]);
   });
 
+  it("guarda los logros nuevos que informa el servidor", async () => {
+    const { ctx, servidor, sync } = await preparar();
+    const id = await entrenarYTerminar(ctx);
+    servidor.logros.set(id, ["primer_entrenamiento"]);
+    await sync();
+    expect((await leerEntrenamiento(ctx, id)).logrosNuevos).toEqual(["primer_entrenamiento"]);
+  });
+
   it("se pierde la respuesta: el reintento no duplica y quedan todas las series", async () => {
     const { ctx, servidor, sync } = await preparar();
     const id = await entrenarYTerminar(ctx);

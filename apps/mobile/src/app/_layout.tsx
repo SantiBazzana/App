@@ -72,6 +72,9 @@ function Navegacion() {
           <Stack.Screen name="maquina" />
           <Stack.Screen name="progreso" />
           <Stack.Screen name="comentarios" />
+          <Stack.Screen name="desafios/index" />
+          <Stack.Screen name="desafios/[id]" />
+          <Stack.Screen name="logros" />
           <Stack.Screen name="nutricion" />
           {/* C-16 (D2): la sesión en curso, a pantalla completa fuera de las pestañas. */}
           <Stack.Screen name="sesion" options={{ presentation: "fullScreenModal" }} />
