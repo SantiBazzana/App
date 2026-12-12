@@ -933,7 +933,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-02, PA-03
 
 ### [C-41] `desafios-ranking-logros`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-12, PR #65, archivado en `openspec/changes/archive/2026-12-12-c-41-desafios-ranking-logros/`)
 - **Scope**:
   - Migración: `desafio`, `participacion_desafio` (alias público), `logro`, `logro_usuario` con catálogo (`primer_entrenamiento`, `sesiones_50`, `nuevo_record`, ...).
   - Panel: crear desafíos mensuales (cantidad de entrenamientos, volumen de ejercicio, racha) con ranking opcional que muestra solo el alias elegido (US-075, RN-GI-03); móvil: ver y participar.

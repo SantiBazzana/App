@@ -7,7 +7,7 @@ Derechos del titular sobre sus datos en una cadena: exportarlos en un JSON desca
 ## Requirements
 
 ### Requirement: Exportar mis datos de la cadena
-La app SHALL permitir, desde Perfil > Privacidad, pedir un archivo JSON con todos los datos del socio en la cadena de esa app: identidad y consentimientos, entrenamiento (con rutinas, récords y comentarios recibidos) y nutrición (con alimentos y recetas propios, también los dados de baja). MUST incluirlos aunque haya retirado un consentimiento, y MUST NO incluir datos de otras cadenas ni de otras personas.
+La app SHALL permitir, desde Perfil > Privacidad, pedir un archivo JSON con todos los datos del socio en la cadena de esa app: identidad y consentimientos, entrenamiento (con rutinas, récords, comentarios recibidos, participaciones en desafíos y logros) y nutrición (con alimentos y recetas propios, también los dados de baja). MUST incluirlos aunque haya retirado un consentimiento, y MUST NO incluir datos de otras cadenas ni de otras personas.
 
 #### Scenario: Exportación completa
 - **GIVEN** una socia de "Cadena Norte" con entrenamientos, comidas, una receta propia y metas
@@ -23,6 +23,11 @@ La app SHALL permitir, desde Perfil > Privacidad, pedir un archivo JSON con todo
 - **GIVEN** una socia de "Cadena Norte" y "Cadena Sur"
 - **WHEN** exporta desde la app de "Cadena Norte"
 - **THEN** el archivo no contiene nada de "Cadena Sur"
+
+#### Scenario: Desafíos y logros
+- **GIVEN** un socio que participó en un desafío con alias y ganó dos logros
+- **WHEN** exporta sus datos
+- **THEN** el archivo incluye su participación, con el alias y el progreso, y los dos logros, sin datos de otros participantes
 
 ### Requirement: Entrega del archivo exportado
 El servidor SHALL guardar el archivo en un bucket privado y SHALL entregarlo con un enlace firmado que vence a los 15 minutos. Las fotos de entrenamiento SHALL figurar en el archivo con un enlace firmado con el mismo vencimiento. El archivo MUST borrarse del bucket a las 24 horas, como máximo una hora más tarde. Solo el titular MUST poder pedir la exportación de sus datos.
@@ -76,6 +81,11 @@ El borrado MUST eliminar, en una sola operación, todos los datos del titular en
 #### Scenario: Otros socios
 - **WHEN** un socio borra su cuenta
 - **THEN** los entrenamientos, comidas y rutinas de los demás socios de la cadena no cambian
+
+#### Scenario: Participante de un desafío
+- **GIVEN** un socio que figura en el ranking de un desafío terminado
+- **WHEN** confirma el borrado
+- **THEN** su fila desaparece del ranking y no queda ninguna participación ni logro suyo de esa cadena
 
 ### Requirement: Confirmación fuerte para borrar
 El borrado MUST exigir que el socio haya ingresado de nuevo, con su método (email y contraseña, Google o Apple), dentro de los últimos 10 minutos, y que escriba "BORRAR". El servidor MUST verificar las dos cosas; no alcanza con que lo haga la app.
