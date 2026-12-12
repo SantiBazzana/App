@@ -60,3 +60,23 @@ describe("Requirement: Compartir con el entrenador cubre solo entrenamientos (PA
     expect(texto).toMatch(/no ve[^.]*comidas/);
   });
 });
+
+describe("Requirement: la privacidad dice qué ve la administración del gimnasio (C-42)", () => {
+  const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
+
+  it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-2");
+    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-12");
+  });
+
+  it("nombra los datos de cada socio que ve la administración y para qué", () => {
+    expect(texto).toContain(
+      "la administración del gimnasio ve tu nombre, tu email, tus sedes, tus fechas de alta y baja y la fecha de tu último entrenamiento. la usa para acercarse si dejás de venir.",
+    );
+  });
+
+  it("aclara lo que no ve, y ya no dice que no recibe datos de cada persona", () => {
+    expect(texto).toContain("el gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos.");
+    expect(texto).not.toContain("sin datos de cada persona");
+  });
+});

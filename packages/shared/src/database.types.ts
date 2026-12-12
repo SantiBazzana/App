@@ -425,14 +425,14 @@ isOneToOne: false
                   ]
                 },"gimnasio": {
                   Row: {
-                    "actualizado_en": string,"color_acento": string | null,"creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"suspendida_en": string | null,"zona_horaria": string
+                    "actualizado_en": string,"color_acento": string | null,"creado_en": string,"dias_riesgo": number,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"suspendida_en": string | null,"zona_horaria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre": string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug": string,"suspendida_en"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre": string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug": string,"suspendida_en"?: string | null,"zona_horaria"?: string
                   }
                   Update: {
-                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre"?: string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug"?: string,"suspendida_en"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre"?: string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug"?: string,"suspendida_en"?: string | null,"zona_horaria"?: string
                   }
                   Relationships: [
                     {
@@ -1471,6 +1471,9 @@ isOneToOne: false
 "media_ejercicio_huerfana":
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: string[]
                            },
+"metricas_del_gimnasio":
+{ Args: { "p_gimnasio": string,"p_sede"?: string }; Returns: Json
+                           },
 "mis_asignaciones":
 { Args: { "p_gimnasio": string }; Returns: {
               "activa": boolean,"asignacion_id": string,"asignada_en": string,"desactivada_en": string,"rutina_id": string,"rutina_nombre": string,"socio_id": string,"socio_nombre": string
@@ -1494,6 +1497,9 @@ isOneToOne: false
                            },
 "panel_actualizar_marca":
 { Args: { "p_color_acento": string,"p_gimnasio": string,"p_logo_path": string }; Returns: undefined
+                           },
+"panel_guardar_umbral_riesgo":
+{ Args: { "p_dias": number,"p_gimnasio": string }; Returns: undefined
                            },
 "participar_en_desafio":
 { Args: { "p_alias"?: string,"p_desafio": string }; Returns: undefined
@@ -1582,6 +1588,11 @@ isOneToOne: false
 "socios_de_mi_alcance":
 { Args: { "p_busqueda"?: string,"p_desde"?: number,"p_estado"?: string,"p_gimnasio": string,"p_limite"?: number,"p_sede"?: string }; Returns: {
               "alta_en": string,"apellido": string,"baja_en": string,"email": string,"estado": Database["public"]['Enums']["estado_membresia"],"membresia_id": string,"nombre": string,"sedes": Json,"total": number,"usuario_id": string
+            }[]
+                           },
+"socios_en_riesgo_panel":
+{ Args: { "p_desde"?: number,"p_gimnasio": string,"p_limite"?: number,"p_sede"?: string,"p_tramo"?: string }; Returns: {
+              "alta": string,"apellido": string,"dias_sin_entrenar": number,"email": string,"membresia_id": string,"nombre": string,"sedes": Json,"total": number,"ultimo_entrenamiento": string
             }[]
                            },
 "socios_visibles_entrenador":

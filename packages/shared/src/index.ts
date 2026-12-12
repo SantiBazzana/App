@@ -335,3 +335,6 @@ export { opcionesObservabilidad } from "./observabilidad/opciones";
 
 // Desafíos, ranking y logros (C-41)
 export * from "./desafios";
+
+// Métricas del gimnasio y socios en riesgo (C-42)
+export * from "./metricas";

@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 
-select plan(23);
+select plan(25);
 
 -- Invitaciones de prueba (Cadena Norte, sede Centro). Códigos con el alfabeto de las invitaciones.
 insert into public.invitacion (gimnasio_id, sede_id, codigo, email, rol, usos_max, usos, vence_en, revocada_en)
@@ -118,6 +118,29 @@ select throws_ok($$ select 1 from public.intento_canje $$, '42501', null, 'inten
 select tests.anonimo();
 select throws_ok($$ select * from public.canjear_invitacion('CNTRA226', 'cadena-norte') $$, '42501', null,
   'Un pedido sin sesión no puede canjear');
+
+-- C-42: spec socios-del-gimnasio "Fecha de alta al volver".
+reset role;
+insert into public.invitacion (gimnasio_id, sede_id, codigo, rol, usos_max, vence_en)
+values ('b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'VLVER222', 'socio', 5,
+        now() + interval '1 day');
+update public.membresia set estado = 'baja', alta_en = now() - interval '2 years', baja_en = now() - interval '1 year'
+ where usuario_id = tests.id('socio.baja@ejemplo.test') and gimnasio_id = 'b0000000-0000-4000-8000-000000000001';
+update public.membresia set alta_en = now() - interval '2 years'
+ where usuario_id = tests.id('socio.centro@ejemplo.test') and rol = 'socio';
+select tests.como('socio.baja@ejemplo.test');
+select public.canjear_invitacion('VLVER222', 'cadena-norte');
+select tests.como('socio.centro@ejemplo.test');
+select public.canjear_invitacion('VLVER222', 'cadena-norte');
+reset role;
+select ok(
+  (select alta_en > now() - interval '1 minute' from public.membresia
+    where usuario_id = tests.id('socio.baja@ejemplo.test') and gimnasio_id = 'b0000000-0000-4000-8000-000000000001'),
+  'Quien vuelve después de una baja renueva su fecha de alta');
+select ok(
+  (select alta_en < now() - interval '1 year' from public.membresia
+    where usuario_id = tests.id('socio.centro@ejemplo.test') and rol = 'socio'),
+  'Quien ya era socio conserva su fecha de alta');
 
 select * from finish();
 rollback;

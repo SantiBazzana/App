@@ -951,8 +951,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - RPC `security definer` que devuelven solo agregados: socios activos por semana, entrenamientos totales, horarios pico y retención a 30/60/90 días (US-077, RN-GI-02).
-  - pg_cron diario que calcula socios en riesgo (membresía activa sin entrenar en N días, default 10, configurable por gimnasio) y muestra última actividad sin datos de nutrición (RN-GI-01, RN-GI-04, Flujo 6).
-  - Dashboard del panel con gráficos y lista de socios en riesgo.
+  - Socios en riesgo calculados en el momento, sin pg_cron (membresía activa sin entrenar en N días, default 10, configurable por gimnasio), con la fecha del último entrenamiento y sin datos de nutrición (RN-GI-01, RN-GI-04, Flujo 6).
+  - Dashboard del panel con gráficos y lista de socios en riesgo; política de privacidad actualizada con lo que ve la administración.
   - Tests: ninguna RPC devuelve filas de nutrición ni de un gimnasio ajeno, umbral configurable.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-14`, `C-35`

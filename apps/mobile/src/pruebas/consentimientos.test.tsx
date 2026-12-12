@@ -118,6 +118,12 @@ describe("Requirement: Términos y privacidad obligatorios", () => {
     expect(await screen.findByTestId("antes-de-empezar")).toBeTruthy();
   });
 
+  it("Privacidad nueva (C-42): quien aceptó la anterior la tiene que aceptar de nuevo", async () => {
+    mockEstado.vigentes = [fila("terminos"), fila("privacidad", "2026-12-provisorio-1")];
+    await abrir();
+    expect(await screen.findByTestId("antes-de-empezar")).toBeTruthy();
+  });
+
   it("Al día: entra directo a las pestañas", async () => {
     mockEstado.vigentes = legalAlDia();
     await abrir();

@@ -62,7 +62,8 @@ Leyenda: C = crear, R = leer, U = actualizar, D = borrar. "Propio" = solo sus pr
 | Desafíos | R, participar (solo la cadena activa) | — (C-41: el panel no le muestra desafíos) | CRUD; ve alias y progreso, nunca quién es | — | R (de la base, sin panel) |
 | Logros | R propios | — | — | — | — |
 | Avisos / notificaciones | R propias | C a asignados (PA-14) | C segmentadas | — | C globales |
-| Métricas de uso | R propias | R agregadas de asignados | R agregadas del gimnasio | — | R globales |
+| Métricas de uso | R propias | — (C-42: el panel no le muestra métricas) | R agregadas (Jefe: la cadena; admin de sede: sus sedes) | — | R globales |
+| Socios en riesgo | — | — | R nombre, email, sedes, alta y fecha del último entrenamiento (C-42); solo el Jefe cambia el umbral | — | — |
 | Planes / facturación | — | — | R su plan | — | CRUD |
 
 Reglas transversales:

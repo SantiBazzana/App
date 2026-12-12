@@ -87,10 +87,10 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-1",
+  version: "2026-12-provisorio-2",
   provisorio: true,
   titulo: "Política de privacidad",
-  actualizado: "2026-12-01",
+  actualizado: "2026-12-12",
   secciones: [
     {
       titulo: "Qué datos guardamos",
@@ -103,7 +103,8 @@ const privacidad: DocumentoLegal = {
       titulo: "Quién los ve",
       parrafos: [
         "Vos. Tu entrenador ve tus entrenamientos solo si activás «Compartir con mi entrenador».",
-        "El gimnasio no ve tu alimentación: solo recibe números de uso de la app, sin datos de cada persona.",
+        "La administración del gimnasio ve tu nombre, tu email, tus sedes, tus fechas de alta y baja y la fecha de tu último entrenamiento. La usa para acercarse si dejás de venir.",
+        "El gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos. Además recibe números de uso de toda la app, sin nombres.",
         "Un profesional externo ve solo lo que le compartas y por el tiempo que elijas.",
       ],
     },
