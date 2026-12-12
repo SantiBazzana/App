@@ -194,3 +194,13 @@ export const sexoSchema = z.enum(SEXOS);
 export const UNIDADES_PESO = ["kg", "lb"] as const;
 export type UnidadPeso = (typeof UNIDADES_PESO)[number];
 export const unidadPesoSchema = z.enum(UNIDADES_PESO);
+
+/** C-41: qué cuenta un desafío del gimnasio. */
+export const TIPOS_DESAFIO = ["cantidad_entrenamientos", "volumen_ejercicio", "racha"] as const;
+export type TipoDesafio = (typeof TIPOS_DESAFIO)[number];
+export const tipoDesafioSchema = z.enum(TIPOS_DESAFIO);
+
+/** C-41: qué mide cada logro del catálogo. */
+export const METRICAS_LOGRO = ["entrenamientos", "records", "racha", "desafios"] as const;
+export type MetricaLogro = (typeof METRICAS_LOGRO)[number];
+export const metricaLogroSchema = z.enum(METRICAS_LOGRO);

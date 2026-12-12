@@ -332,3 +332,6 @@ export {
   type MigajaObservable,
 } from "./observabilidad/privacidad";
 export { opcionesObservabilidad } from "./observabilidad/opciones";
+
+// Desafíos, ranking y logros (C-41)
+export * from "./desafios";

@@ -25,6 +25,18 @@ export const serieDesdeFila = (f: Fila): SerieLocal => ({
   completadaEn: textoONulo(f, "completada_en"),
 });
 
+const logrosSchema = z.array(z.string());
+
+function logrosDesdeTexto(crudo: string | null): string[] {
+  if (!crudo) return [];
+  try {
+    const r = logrosSchema.safeParse(JSON.parse(crudo));
+    return r.success ? r.data : [];
+  } catch {
+    return [];
+  }
+}
+
 function recordsDesdeTexto(crudo: string | null): RecordNuevo[] {
   if (!crudo) return [];
   try {
@@ -87,6 +99,7 @@ export async function leerConConsultas(
     estado: estadoSchema.parse(texto(f, "estado")) satisfies EstadoLocal,
     errorCodigo: textoONulo(f, "error_codigo"),
     recordsNuevos: recordsDesdeTexto(textoONulo(f, "records_nuevos")),
+    logrosNuevos: logrosDesdeTexto(textoONulo(f, "logros_nuevos")),
     ejercicios: ejercicios.map(
       (e): EjercicioLocal => ({
         id: texto(e, "id"),

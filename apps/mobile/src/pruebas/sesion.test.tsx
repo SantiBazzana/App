@@ -49,7 +49,16 @@ const mockContexto: {
   alCambiarRed: ((hay: boolean) => void) | null;
 } = { unidad: "kg", servicio: "activo", entrenosVisibles: false, compartir: false, consentimientosCargados: true, red: false, alCambiarRed: null };
 
-jest.mock("@/lib/supabase", () => ({ supabase: {} }));
+const mockVistos: unknown[] = [];
+jest.mock("@/lib/supabase", () => ({
+  supabase: {
+    rpc: async (nombre: string, args: unknown) => {
+      if (nombre !== "marcar_logros_vistos") return { data: null, error: { message: "sin dobles" } };
+      mockVistos.push(args);
+      return { data: null, error: null };
+    },
+  },
+}));
 jest.mock("@/estado/cadena-de-la-app", () => ({
   useCadenaDeLaApp: () => ({
     nombre: "Cadena Norte",
@@ -892,6 +901,16 @@ describe("Requirement: Récords nuevos confirmados por el servidor / Celebració
     expect(screen.getByTestId(`record-${ID.banca}-mayor_peso`)).toHaveTextContent(/Press de banca.*Mayor peso.*40 kg/);
     expect(screen.getByTestId("metrica-records")).toHaveTextContent(/\D1$/);
     await waitFor(() => expect(jest.mocked(Haptics.notificationAsync)).toHaveBeenCalledTimes(1));
+  });
+
+  it("C-41: el logro nuevo se muestra en el resumen y queda visto una sola vez", async () => {
+    const id = await terminarCon({ titulo: "Torso", ejercicios: [banca] }, marcarPrimeras(1));
+    servidor.logros.set(id, ["primer_entrenamiento", "uno_que_esta_version_no_conoce"]);
+    await volverLaRed(id, []);
+    expect(await screen.findByTestId("logros-resumen")).toBeTruthy();
+    expect(screen.getByText("Primer entrenamiento")).toBeTruthy();
+    expect(screen.getByText("Arrancaste. Ya está el primero.")).toBeTruthy();
+    await waitFor(() => expect(mockVistos).toEqual([{ p_gimnasio: CADENA, p_claves: ["primer_entrenamiento"] }]));
   });
 
   it("Sin récords: lo dice", async () => {

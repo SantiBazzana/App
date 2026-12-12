@@ -1,0 +1,66 @@
+-- C-41: helpers de los tests de desafíos y logros. Se incluye después de _helpers.psql.
+\set norte '''b0000000-0000-4000-8000-000000000001'''
+\set sur   '''b0000000-0000-4000-8000-000000000002'''
+\set banca '''f1000000-0000-4000-8000-000000000001'''
+\set sentadilla '''f1000000-0000-4000-8000-000000000002'''
+\set plancha '''f1000000-0000-4000-8000-000000000007'''
+
+select tests.id('socio.centro@ejemplo.test') as centro \gset
+select tests.id('socio.norte@ejemplo.test') as snorte \gset
+select tests.id('socio.sur@ejemplo.test') as ssur \gset
+select tests.id('socio.dos.cadenas@ejemplo.test') as dos \gset
+
+-- Fecha local de hace p_dias días (negativo = futuro).
+create function tests.dia(p_dias integer) returns date language sql stable as $$
+  select (now() at time zone 'America/Argentina/Buenos_Aires')::date - p_dias;
+$$;
+
+-- Entrenamiento terminado, con una serie de 100 kg x 10 en press de banca (o lo que diga p_extra).
+-- p_cuando es hora local de la cadena.
+create function tests.entreno(p_usuario uuid, p_cuando timestamp, p_extra jsonb default '{}') returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_det uuid := gen_random_uuid();
+  v_inicio timestamptz := p_cuando at time zone 'America/Argentina/Buenos_Aires';
+begin
+  insert into public.entrenamiento (id, usuario_id, gimnasio_id, dispositivo_id, titulo, inicio, fin, version)
+  values (v_id, p_usuario, coalesce((p_extra ->> 'gimnasio')::uuid, 'b0000000-0000-4000-8000-000000000001'),
+    'test', 'Prueba', v_inicio, v_inicio + interval '1 hour', 1);
+  insert into public.ejercicio_de_entrenamiento (id, entrenamiento_id, ejercicio_id, orden)
+  values (v_det, v_id, coalesce((p_extra ->> 'ejercicio')::uuid, 'f1000000-0000-4000-8000-000000000001'), 1);
+  insert into public.serie_registrada (id, ejercicio_entrenamiento_id, numero, tipo_serie, peso_kg, reps, completada, completada_en)
+  values (gen_random_uuid(), v_det, 1, coalesce(p_extra ->> 'tipoSerie', 'normal')::public.tipo_serie,
+    coalesce((p_extra ->> 'peso')::numeric, 100), coalesce((p_extra ->> 'reps')::smallint, 10),
+    coalesce((p_extra ->> 'completada')::boolean, true), v_inicio);
+  return v_id;
+end;
+$$;
+
+-- Atajo: hace p_dias días, al mediodía.
+create function tests.entreno_hace(p_usuario uuid, p_dias integer, p_extra jsonb default '{}') returns uuid
+language sql as $$
+  select tests.entreno(p_usuario, tests.dia(p_dias) + time '12:00', p_extra);
+$$;
+
+-- Desafío directo en la tabla (sin las reglas de la RPC): empezó hace p_desde días y termina en p_hasta días.
+create function tests.desafio(p_id uuid, p_tipo text, p_objetivo numeric, p_desde integer, p_hasta integer, p_extra jsonb default '{}')
+returns void language sql as $$
+  insert into public.desafio (id, gimnasio_id, titulo, tipo, ejercicio_id, objetivo, inicio, fin, ranking_visible)
+  values (p_id, coalesce((p_extra ->> 'gimnasio')::uuid, 'b0000000-0000-4000-8000-000000000001'),
+    coalesce(p_extra ->> 'titulo', 'Desafío de prueba'), p_tipo::public.tipo_desafio,
+    case when p_tipo = 'volumen_ejercicio' then 'f1000000-0000-4000-8000-000000000001'::uuid end,
+    p_objetivo, tests.dia(p_desde), tests.dia(-p_hasta), coalesce((p_extra ->> 'ranking')::boolean, true));
+$$;
+
+create function tests.anotar(p_desafio uuid, p_usuario uuid, p_alias text, p_progreso numeric default 0) returns void
+language sql as $$
+  insert into public.participacion_desafio (desafio_id, usuario_id, gimnasio_id, alias_publico, progreso)
+  select p_desafio, p_usuario, d.gimnasio_id, p_alias, p_progreso from public.desafio d where d.id = p_desafio;
+$$;
+
+grant execute on function tests.dia(integer) to anon, authenticated;
+
+-- Punto de partida limpio para los socios que usan los tests (todo se descarta con el rollback).
+delete from public.record_personal where usuario_id in (:'centro', :'snorte', :'ssur', :'dos');
+delete from public.entrenamiento where usuario_id in (:'centro', :'snorte', :'ssur', :'dos');

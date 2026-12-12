@@ -138,6 +138,8 @@ export const respuestaSyncSchema = z.object({
     }),
   ),
   recordsNuevos: z.array(z.object({ ejercicioId: z.string(), tipoRecord: tipoRecordSchema, valor: z.number(), serieId: z.string() })),
+  // C-41: un servidor anterior no lo manda.
+  logrosNuevos: z.array(z.string()).default([]),
 });
 export type RespuestaSync = z.output<typeof respuestaSyncSchema>;
 
@@ -241,13 +243,14 @@ async function aplicarRespuesta(ctx: Contexto, enviado: EntrenamientoSync, crudo
     if (!fila) return;
     const local = numero(fila, "version");
     const records = JSON.stringify(r.recordsNuevos);
+    const logros = JSON.stringify(r.logrosNuevos);
     if (local === enviado.version) {
       if (r.version > enviado.version) await adoptar(tx, ctx, r);
       await tx.ejecutar(
         `update entrenamiento_local
-            set version_sincronizada = ?, records_nuevos = ?, estado = 'sincronizado', error_codigo = null
+            set version_sincronizada = ?, records_nuevos = ?, logros_nuevos = ?, estado = 'sincronizado', error_codigo = null
           where id = ?`,
-        [r.version, records, enviado.id],
+        [r.version, records, logros, enviado.id],
       );
       await tx.ejecutar("delete from outbox where entrenamiento_id = ? and version <= ?", [enviado.id, r.version]);
       return;
@@ -255,9 +258,9 @@ async function aplicarRespuesta(ctx: Contexto, enviado: EntrenamientoSync, crudo
     // Hubo cambios mientras se mandaba: quedan para la próxima vuelta, con una versión que le gane
     // a la del servidor (si otro dispositivo la subió).
     const nueva = Math.max(local, r.version + 1);
-    await tx.ejecutar("update entrenamiento_local set version_sincronizada = ?, records_nuevos = ?, version = ? where id = ?", [
+    await tx.ejecutar("update entrenamiento_local set version_sincronizada = ?, records_nuevos = ?, logros_nuevos = ?, version = ? where id = ?", [
       r.version,
-      records,
+      records, logros,
       nueva,
       enviado.id,
     ]);

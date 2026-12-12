@@ -225,12 +225,12 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `deficit_habilitado_en` (timestamptz, nullable): para socios menores, momento en que este profesional habilitó el objetivo "bajar grasa" (RN-NU-08). Se pierde al revocar o vencer el acceso. Un tutor nunca puede escribir este campo.
 
 ### desafio / participacion_desafio
-- `desafio`: `id`, `gimnasio_id`, `titulo`, `tipo` (`cantidad_entrenamientos | volumen_ejercicio | racha`), `ejercicio_id`, `objetivo`, `inicio`, `fin`, `ranking_visible bool`.
-- `participacion_desafio`: `desafio_id`, `usuario_id`, `progreso`, `alias_publico`.
+- `desafio`: `id`, `gimnasio_id`, `titulo`, `descripcion`, `tipo` (`cantidad_entrenamientos | volumen_ejercicio | racha`), `ejercicio_id` (solo en `volumen_ejercicio`; de peso y repeticiones, general o de la cadena), `objetivo` (días, kg o semanas), `inicio`, `fin` (de 7 a 31 días, en la fecha de la cadena), `ranking_visible bool`, `borrado_en`.
+- `participacion_desafio`: `id`, `desafio_id`, `usuario_id`, `gimnasio_id`, `progreso` (lo calcula el servidor), `alias_publico` (único por desafío sin distinguir mayúsculas ni acentos; nulo sin ranking), `alias_oculto`.
 
 ### logro / logro_usuario
-- `logro`: catálogo (`primer_entrenamiento`, `sesiones_50`, `nuevo_record`, ...).
-- `logro_usuario`: `usuario_id`, `logro_id`, `obtenido_en`.
+- `logro`: catálogo común a todas las cadenas, cargado por migración: `clave` (`primer_entrenamiento`, `sesiones_10|50|100|250`, `nuevo_record`, `racha_4|12|26`, `desafio_cumplido`), `metrica`, `umbral`, `orden`.
+- `logro_usuario`: `usuario_id`, `gimnasio_id`, `logro`, `entrenamiento_id`, `obtenido_en`, `visto_en`. Solo lo lee su dueño.
 
 ### aviso / notificacion / dispositivo_push
 - `aviso`: `id`, `gimnasio_id`, `titulo`, `cuerpo`, `segmento` (jsonb), `programado_para`, `enviado_en`.

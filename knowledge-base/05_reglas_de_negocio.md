@@ -126,12 +126,12 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 ## Dominio: Panel del gimnasio (RN-GI)
 - **RN-GI-01**: Socio en riesgo de abandono: membresía activa y sin entrenamientos registrados en los últimos 10 días (umbral configurable por gimnasio).
 - **RN-GI-02**: Métricas: socios activos por semana, entrenamientos totales y horarios pico de uso.
-- **RN-GI-03**: Desafíos mensuales con ranking opcional; en el ranking aparece solo el alias que el socio elija.
+- **RN-GI-03**: Desafíos mensuales con ranking opcional; en el ranking aparece solo el alias que el socio elija. Desde C-41: duran de 7 a 31 días; cuentan días entrenados, kilos en un ejercicio (sin calentamiento) o semanas seguidas; participar es voluntario y lo ya entrenado dentro de las fechas suma; el resultado queda fijo 3 días después del último; una vez empezado o con participantes solo cambian título y descripción; el admin puede ocultar un alias y no ve nunca quién está detrás.
 - **RN-GI-04**: El administrador nunca ve datos de alimentación de los socios, ni siquiera agregados por socio. Solo ve métricas agregadas de uso de la app.
 - **RN-GI-05**: Las notificaciones push segmentadas respetan las preferencias de notificación del socio.
 
 ## Dominio: Motivación (RN-MO)
-- **RN-MO-01**: Logros por hitos: primer entrenamiento, 50 sesiones, récord nuevo, entre otros.
+- **RN-MO-01**: Logros por hitos: primer entrenamiento; 10, 50, 100 y 250 entrenamientos; récord nuevo (superar una marca propia, no la primera vez); 4, 12 y 26 semanas seguidas; desafío cumplido. Los otorga el servidor al sincronizar, por persona y cadena; no se pierden y solo los ve su dueño (C-41).
 - **RN-MO-02**: El resumen semanal automático (lunes) incluye entrenamientos, volumen y promedio de calorías y proteínas contra la meta.
 - **RN-MO-03**: Las funciones sociales son opcionales, solo dentro del mismo gimnasio y privadas por defecto.
 

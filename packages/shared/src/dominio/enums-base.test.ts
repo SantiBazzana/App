@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { Constants } from "../database.types";
 import {
   EQUIPAMIENTOS,
+  METRICAS_LOGRO,
   MUSCULOS,
   PROPIETARIOS_RUTINA,
   ROLES,
   TIPOS_CONSENTIMIENTO,
+  TIPOS_DESAFIO,
   TIPOS_EJERCICIO,
   TIPOS_RECORD,
   TIPOS_SERIE,
@@ -34,5 +36,10 @@ describe("enums de la base alineados con packages/shared", () => {
   it("tipos de serie y de récord coinciden en valores y orden (C-14)", () => {
     expect(base.tipo_serie).toEqual(TIPOS_SERIE);
     expect(base.tipo_record).toEqual(TIPOS_RECORD);
+  });
+
+  it("tipos de desafío y métricas de logro coinciden en valores y orden (C-41)", () => {
+    expect(base.tipo_desafio).toEqual(TIPOS_DESAFIO);
+    expect(base.metrica_logro).toEqual(METRICAS_LOGRO);
   });
 });

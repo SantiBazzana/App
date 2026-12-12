@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { MAX_TITULO_ENTRENAMIENTO, resumenDeEntrenamiento, type UnidadPeso, mostrarPeso } from "@app/shared";
+import { esClaveLogro, MAX_TITULO_ENTRENAMIENTO, resumenDeEntrenamiento, type UnidadPeso, mostrarPeso } from "@app/shared";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Aviso, Interruptor } from "@/componentes/Basicos";
+import { TarjetaLogroNuevo } from "@/componentes/Desafios";
 import { Hoja, volver } from "@/componentes/Ejercicios";
 import {
   FilaEstado,
@@ -21,6 +22,7 @@ import {
 import { OpcionMenu } from "@/componentes/Rutinas";
 import { Texto } from "@/componentes/Texto";
 import { useConsentimientos } from "@/estado/consentimientos";
+import { useMarcarVistos } from "@/estado/desafios";
 import { useAccionesOffline, useCatalogoSinConexion, useEntrenamientoLocal } from "@/estado/offline";
 import { usePreferencias } from "@/estado/preferencias";
 import { t } from "@/i18n/t";
@@ -82,6 +84,9 @@ export default function PantallaResumen() {
   }, [e, catalogo.data, preferencias.unidadPeso]);
 
   const sincronizado = e?.estado === "sincronizado";
+  // C-41: los logros que dio el servidor; verlos acá evita que Inicio los vuelva a anunciar.
+  const logros = (e?.logrosNuevos ?? []).filter(esClaveLogro);
+  useMarcarVistos(logros);
   // Si el entrenamiento ya no está en el teléfono (otro dispositivo lo borró, o se abrió un enlace viejo),
   // no hay nada que resumir: se vuelve al inicio en vez de quedarse cargando.
   const noEsta = entreno.isError;
@@ -224,6 +229,10 @@ export default function PantallaResumen() {
         </View>
         {resumen.seriesSinPesoCorporal > 0 ? (
           <NotaConIcono icono="information-outline" texto={t("resumen.sinPesoCorporal", { n: resumen.seriesSinPesoCorporal })} />
+        ) : null}
+
+        {logros.length > 0 ? (
+          <TarjetaLogroNuevo logros={logros.map((clave) => ({ clave }))} frase sinMovimiento={sinMovimiento} testID="logros-resumen" />
         ) : null}
 
         {records.length > 0 ? (

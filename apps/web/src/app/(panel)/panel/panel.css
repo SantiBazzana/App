@@ -684,3 +684,39 @@
   .pan .seg-series td.num, .pan .seg-series th { white-space: nowrap; }
   .pan .seg-series th, .pan .seg-series td { padding: var(--space-2); }
 }
+
+/* Desafíos (C-41) */
+.pan .tit-desafio b { display: block; font-size: var(--text-md); }
+.pan .tit-desafio small { color: var(--color-text-muted); }
+.pan .tit-desafio a { color: inherit; text-decoration: none; }
+.pan .tit-desafio a:hover b { text-decoration: underline; }
+.pan .det-desc { max-width: 640px; font-size: var(--text-sm); margin-top: var(--space-2); }
+.pan .btn-borde-peligro { background: transparent; border-color: var(--color-danger); color: var(--color-danger); }
+.pan .privacidad { display: flex; gap: 6px; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); margin: var(--space-2) 0; }
+.pan .privacidad .ico { width: 16px; height: 16px; }
+.pan .puesto { font-weight: var(--weight-bold); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.pan .alias-oculto { color: var(--color-text-subtle); font-style: italic; }
+.pan .meta-ok { color: var(--color-success); font-weight: var(--weight-semibold); }
+.pan .desafio-form { display: flex; flex-direction: column; gap: var(--space-5); max-width: 760px; }
+.pan .desafio-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pan .desafio-form legend { font-size: var(--text-sm); font-weight: var(--weight-semibold); padding: 0; margin-bottom: var(--space-2); }
+.pan .tipos-desafio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.pan .tipo-desafio { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--color-bg); cursor: pointer; }
+.pan .tipo-desafio:has(input:checked) { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.pan .tipo-desafio b { display: block; font-size: var(--text-sm); }
+.pan .tipo-desafio small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+.pan .desafio-form input[type="radio"], .pan .desafio-form input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--brand-accent); }
+.pan .dos-campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+.pan .casilla-desafio { display: flex; gap: var(--space-3); align-items: flex-start; min-height: var(--touch-min); }
+.pan .casilla-desafio b { display: block; font-size: var(--text-sm); }
+.pan .casilla-desafio span span { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+.pan .datos-fijos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-4) 0 0; }
+.pan .datos-fijos dt { font-size: var(--text-xs); color: var(--color-text-muted); }
+.pan .datos-fijos dd { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+@media (max-width: 767px) {
+  .pan .tipos-desafio, .pan .dos-campos, .pan .datos-fijos { grid-template-columns: minmax(0, 1fr); }
+  .pan .col-opcional { display: none; }
+}
+
+.pan .tabla-desafios tbody tr { position: relative; }
+.pan .tabla-desafios .tit-desafio a::after { content: ""; position: absolute; inset: 0; }

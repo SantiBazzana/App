@@ -54,6 +54,13 @@ insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_1
 values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
 insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
 
+-- C-41: un desafío de Norte en el que participa socio.centro, con un logro suyo.
+insert into public.desafio (id, gimnasio_id, titulo, tipo, objetivo, inicio, fin)
+values ('f4400000-0000-4000-8000-000000000401', :norte, 'Desafío de prueba', 'cantidad_entrenamientos', 5, current_date, current_date + 20);
+insert into public.participacion_desafio (desafio_id, usuario_id, gimnasio_id, alias_publico)
+values ('f4400000-0000-4000-8000-000000000401', :'centro', :norte, 'La Topo');
+insert into public.logro_usuario (usuario_id, gimnasio_id, logro) values (:'centro', :norte, 'primer_entrenamiento');
+
 -- Nutrición de socio.norte: el seed no la trae (una base recién reseteada no tiene diario).
 insert into public.meta_nutricional (usuario_id, gimnasio_id, vigente_desde, kcal, proteinas_g, carbohidratos_g, grasas_g, objetivo)
 values (:'snorte', :norte, current_date, 2000, 130, 220, 65, 'mantener');
@@ -82,6 +89,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
      false, '{}', '{}'),
   ('comida_guardada', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('consentimiento', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
+  ('desafio', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('ejercicio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador}', '{}'),
   ('ejercicio_de_entrenamiento', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
      'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{}'),
@@ -96,6 +104,8 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',
      'registro_id in (select id from public.registro_comida where usuario_id = {v})', false, '{}', '{}'),
+  ('logro', 'true', null, true, '{}', '{}'),
+  ('logro_usuario', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('lote_alta', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('maquina', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('maquina_ejercicio', 'maquina_id in (select id from public.maquina where gimnasio_id = {g})', null, false, '{}', '{}'),
@@ -103,6 +113,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('membresia_sede', 'membresia_id in (select id from public.membresia where gimnasio_id = {g})',
      'membresia_id in (select id from public.membresia where usuario_id = {u})', false, '{entrenador,admin_sede,jefe_admin,superadmin}', '{}'),
   ('meta_nutricional', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('participacion_desafio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('perfil', 'id = {u}', 'id = {u}', false, '{superadmin}', '{}'),
   ('perfil_cadena', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
   ('plan', 'id in (select plan_id from public.gimnasio where id = {g})', null, true, '{}', '{}'),

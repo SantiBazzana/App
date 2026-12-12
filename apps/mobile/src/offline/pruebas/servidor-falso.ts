@@ -19,6 +19,8 @@ export interface ServidorFalso extends Servidor {
   editarDesdeOtroDispositivo(id: string, cambio: (e: EntrenamientoSync) => EntrenamientoSync): void;
   /** Récords nuevos que va a informar el servidor para un entrenamiento. */
   records: Map<string, { ejercicioId: string; tipoRecord: string; valor: number; serieId: string }[]>;
+  /** Logros nuevos que va a informar el servidor para un entrenamiento (C-41). */
+  logros: Map<string, string[]>;
   /** Subidas de fotos recibidas. */
   fotos: Map<string, string>;
   fallarFotos(n: number): void;
@@ -36,6 +38,7 @@ export function servidorFalso(): ServidorFalso {
   const llamadas: EntrenamientoSync[] = [];
   const fallos: Fallo[] = [];
   const records = new Map<string, { ejercicioId: string; tipoRecord: string; valor: number; serieId: string }[]>();
+  const logros = new Map<string, string[]>();
   const fotos = new Map<string, string>();
   const ultimas: unknown[] = [];
   let perder = false;
@@ -53,6 +56,7 @@ export function servidorFalso(): ServidorFalso {
       series: ej.series.map((s) => ({ ...s, completadaEn: comoPostgres(s.completadaEn) })),
     })),
     recordsNuevos: records.get(e.id) ?? [],
+    logrosNuevos: logros.get(e.id) ?? [],
     aplicado,
   });
 
@@ -60,6 +64,7 @@ export function servidorFalso(): ServidorFalso {
     guardados,
     llamadas,
     records,
+    logros,
     fotos,
     ultimas,
     fallarCon: (...f) => void fallos.push(...f),
