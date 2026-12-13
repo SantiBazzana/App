@@ -948,7 +948,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §desafio, §logro
 
 ### [C-42] `metricas-socios-en-riesgo`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-12, PR #67, archivado en `openspec/changes/archive/2026-12-12-c-42-metricas-socios-en-riesgo/`)
 - **Scope**:
   - RPC `security definer` que devuelven solo agregados: socios activos por semana, entrenamientos totales, horarios pico y retención a 30/60/90 días (US-077, RN-GI-02).
   - Socios en riesgo calculados en el momento, sin pg_cron (membresía activa sin entrenar en N días, default 10, configurable por gimnasio), con la fecha del último entrenamiento y sin datos de nutrición (RN-GI-01, RN-GI-04, Flujo 6).
