@@ -437,6 +437,10 @@ verify_jwt = false
 [functions.limpiar-media-huerfana]
 verify_jwt = false
 
+# C-43 (D2): entrega de push a Expo, la llama pg_cron cada minuto con la clave de Vault.
+[functions.enviar-push]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

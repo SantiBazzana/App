@@ -1,0 +1,39 @@
+-- C-43: fixtures de notificaciones, avisos y resumen. Se incluye después de _helpers.psql y _metricas.psql.
+
+-- Dispositivo de un usuario en una cadena (como lo deja registrar_dispositivo).
+create function tests.dispositivo(p_email text, p_gimnasio uuid, p_token text default null)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  v_token text := coalesce(p_token, 'ExponentPushToken[' || p_email || '-' || p_gimnasio || ']');
+begin
+  insert into public.dispositivo_push (usuario_id, gimnasio_id, expo_token, plataforma)
+  select u.id, p_gimnasio, v_token, 'android' from auth.users u where u.email = p_email || '@ejemplo.test';
+  return v_token;
+end;
+$$;
+
+-- Id del usuario por email corto.
+create function tests.uid(p_email text) returns uuid language sql stable security definer set search_path = '' as $$
+  select id from auth.users where email = p_email || '@ejemplo.test';
+$$;
+
+-- Cantidad de notificaciones de un usuario (se lee sin RLS).
+create function tests.notifs(p_email text, p_tipo text default null, p_estado text default null) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select count(*) from public.notificacion n
+   where n.usuario_id = (select id from auth.users where email = p_email || '@ejemplo.test')
+     and (p_tipo is null or n.tipo::text = p_tipo) and (p_estado is null or n.push_estado::text = p_estado);
+$$;
+
+grant execute on function tests.dispositivo(text, uuid, text), tests.uid(text), tests.notifs(text, text, text) to anon, authenticated;
+
+-- Dispositivos y notificaciones de un usuario, leídos sin RLS.
+create function tests.dispositivos_de(p_email text) returns setof public.dispositivo_push
+language sql stable security definer set search_path = '' as $$
+  select d.* from public.dispositivo_push d where d.usuario_id = (select id from auth.users where email = p_email || '@ejemplo.test');
+$$;
+create function tests.notif_de(p_email text) returns setof public.notificacion
+language sql stable security definer set search_path = '' as $$
+  select n.* from public.notificacion n where n.usuario_id = (select id from auth.users where email = p_email || '@ejemplo.test');
+$$;
+grant execute on function tests.dispositivos_de(text), tests.notif_de(text) to anon, authenticated;

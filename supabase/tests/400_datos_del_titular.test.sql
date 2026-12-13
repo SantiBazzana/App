@@ -46,7 +46,10 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.comida_guardada where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.favorito_nutricion where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.participacion_desafio where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.logro_usuario where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.logro_usuario where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.notificacion where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.dispositivo_push where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.preferencia_notificacion where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -104,6 +107,13 @@ values ('e2500000-0000-4000-8000-000000000301', :'centro', :norte, 'La Topo', 3)
 insert into public.logro_usuario (usuario_id, gimnasio_id, logro)
 values (:'centro', :norte, 'primer_entrenamiento'), (:'centro', :norte, 'sesiones_10')
 on conflict do nothing;
+-- C-43: un dispositivo, sus preferencias y un aviso del gimnasio (la notificación del comentario la crea el trigger).
+insert into public.dispositivo_push (usuario_id, gimnasio_id, expo_token, plataforma)
+values (:'centro', :norte, 'ExponentPushToken[prueba-centro-1]', 'android');
+insert into public.preferencia_notificacion (usuario_id, gimnasio_id, resumen) values (:'centro', :norte, false);
+insert into public.aviso (id, gimnasio_id, titulo, cuerpo, enviado_en, destinatarios)
+values ('e2500000-0000-4000-8000-000000000401', :norte, 'Aviso de prueba', 'Texto', now(), 1);
+insert into public.notificacion (usuario_id, gimnasio_id, tipo, aviso_id) values (:'centro', :norte, 'aviso', 'e2500000-0000-4000-8000-000000000401');
 
 select tests.filas_titular(:'centro', :norte) as filas_centro \gset
 select count(*) as ajenos_antes from public.entrenamiento where usuario_id <> :'centro' and usuario_id <> :'dos' \gset
@@ -141,9 +151,9 @@ select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
   array['alimentos', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
-        'consentimientos', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion',
-        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'participaciones_desafio',
-        'perfil_cadena', 'porciones_alimento', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
+        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion',
+        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio',
+        'perfil_cadena', 'porciones_alimento', 'preferencias_notificacion', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
   'una clave por tabla del titular');
 select is(
   array(select k from jsonb_each(:'exp_centro'::jsonb) e(k, v)
@@ -219,8 +229,8 @@ select is(
            and c.column_name in ('usuario_id', 'socio_id', 'autor_id') order by 1),
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
-  array['alimento', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento',
-        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'participacion_desafio', 'perfil_cadena', 'receta',
+  array['alimento', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
+        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'perfil_cadena', 'preferencia_notificacion', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 

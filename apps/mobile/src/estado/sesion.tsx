@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AppState, type AppStateStatus } from "react-native";
+import { quitarEsteTelefono } from "@/lib/notificaciones";
 import { supabase } from "@/lib/supabase";
 
 /** Tiempo que se espera la sesión guardada antes de avisar que el servidor no responde. */
@@ -76,6 +77,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   };
 
   const cerrarSesion = async () => {
+    // C-43: este teléfono deja de recibir las push de la cuenta (antes de perder la sesión).
+    await quitarEsteTelefono();
     await supabase.auth.signOut();
   };
 

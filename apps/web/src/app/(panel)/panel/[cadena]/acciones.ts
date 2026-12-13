@@ -7,6 +7,7 @@ import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
 import * as nucleo from "@/lib/invitaciones/nucleo";
 import { intentar, urlDeInvitacion } from "@/lib/invitaciones/nucleo";
 import { fallo, prepararAccion, responder, texto } from "@/lib/panel/accion";
+import * as avisos from "@/lib/panel/avisos";
 import * as biblioteca from "@/lib/panel/biblioteca";
 import * as desafios from "@/lib/panel/desafios";
 import * as equipo from "@/lib/panel/equipo";
@@ -451,4 +452,35 @@ export async function ocultarAliasAccion(_: EstadoAccion, fd: FormData): Promise
   const r = await intentar(() => desafios.ocultarAlias(p.base.supabase, texto(fd, "participacionId")));
   // El diálogo vuelve a pedir la página al cerrarse.
   return responder(r, textos.panel.desafios.ocultar.hecho, { refrescar: false });
+}
+
+// Avisos ---------------------------------------------------------------------
+
+/** Cuántos socios lo recibirían con el destino elegido. Solo el número: el panel no muestra quiénes. */
+export async function alcanceAvisoAccion(fd: FormData): Promise<{ ok: boolean; cantidad: number | null }> {
+  const p = await prepararAccion(fd, "avisos");
+  if (!p.ok) return { ok: false, cantidad: null };
+  const sedeId = texto(fd, "sedeId") || null;
+  const r = await intentar(() => avisos.alcanceDeAviso(p.base.supabase, p.ctx.cadena.id, sedeId, texto(fd, "segmento") === "riesgo"));
+  return r.ok ? { ok: true, cantidad: r.valor } : { ok: false, cantidad: null };
+}
+
+export async function enviarAvisoAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "avisos");
+  if (!p.ok) return p.estado;
+  const ta = textos.panel.avisos;
+  const r = await intentar(() =>
+    avisos.enviarAviso(p.base.supabase, p.ctx.cadena.id, {
+      sedeId: texto(fd, "sedeId") || null,
+      soloEnRiesgo: texto(fd, "segmento") === "riesgo",
+      titulo: texto(fd, "titulo"),
+      cuerpo: texto(fd, "cuerpo"),
+    }),
+  );
+  if (r.ok && !r.valor.ok) {
+    const mensajes = { VACIO: ta.errorVacio, TITULO_LARGO: ta.errorTituloLargo, TEXTO_LARGO: ta.errorTextoLargo } as const;
+    return { ok: false, estado: 400, mensaje: mensajes[r.valor.error] };
+  }
+  // El diálogo vuelve a pedir la página al cerrarse: ahí aparecen el historial y los avisos que quedan.
+  return responder(r, (v) => (v.ok ? ta.enviado(v.destinatarios) : ""), EN_DIALOGO);
 }

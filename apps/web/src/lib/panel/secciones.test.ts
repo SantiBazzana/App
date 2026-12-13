@@ -4,8 +4,8 @@ import { ROLES_DE_STAFF, SECCIONES, puedeVer, rolPrincipal, seccionesVisibles, t
 const ids = (roles: readonly RolDeStaff[]) => seccionesVisibles(roles).map((s) => s.id);
 
 describe("Requirement: Navegación por rol", () => {
-  it("Entrenador: Inicio, Socios, Rutinas y Avisos", () => {
-    expect(ids(["entrenador"])).toEqual(["inicio", "socios", "rutinas", "avisos"]);
+  it("Entrenador: Inicio, Socios y Rutinas (los avisos son de la administración, PA-14)", () => {
+    expect(ids(["entrenador"])).toEqual(["inicio", "socios", "rutinas"]);
   });
 
   it("Administradora de sede: todas salvo Marca", () => {
@@ -25,9 +25,9 @@ describe("Requirement: Navegación por rol", () => {
     expect(ids([])).toEqual([]);
   });
 
-  it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36), Rutinas (C-39), Biblioteca (C-38) y Marca (C-37)", () => {
+  it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36), Rutinas (C-39), Biblioteca (C-38), Desafíos (C-41), Métricas (C-42), Avisos (C-43) y Marca (C-37)", () => {
     const disponibles = SECCIONES.filter((s) => s.disponible).map((s) => s.id);
-    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "rutinas", "biblioteca", "desafios", "metricas", "marca"]);
+    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "rutinas", "biblioteca", "desafios", "metricas", "avisos", "marca"]);
   });
 });
 
@@ -35,6 +35,9 @@ describe("Requirement: Guarda por sección", () => {
   it.each<[RolDeStaff, string, boolean]>([
     ["entrenador", "marca", false],
     ["entrenador", "equipo", false],
+    ["entrenador", "avisos", false],
+    ["admin_sede", "avisos", true],
+    ["jefe_admin", "avisos", true],
     ["entrenador", "socios", true],
     ["admin_sede", "marca", false],
     ["admin_sede", "metricas", true],

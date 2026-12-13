@@ -53,7 +53,11 @@ jest.mock("expo-constants", () => {
 // C-16 (D6): el aviso de fin del descanso y la vibración son nativos; los tests miran las llamadas.
 jest.mock("expo-notifications", () => ({
   AndroidImportance: { HIGH: 4 },
-  SchedulableTriggerInputTypes: { TIME_INTERVAL: "timeInterval" },
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: "timeInterval", DATE: "date" },
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: "ExponentPushToken[prueba]" })),
+  getAllScheduledNotificationsAsync: jest.fn(async () => []),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(async () => null),
   getPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),

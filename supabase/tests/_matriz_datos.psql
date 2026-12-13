@@ -60,6 +60,14 @@ values ('f4400000-0000-4000-8000-000000000401', :norte, 'Desafío de prueba', 'c
 insert into public.participacion_desafio (desafio_id, usuario_id, gimnasio_id, alias_publico)
 values ('f4400000-0000-4000-8000-000000000401', :'centro', :norte, 'La Topo');
 insert into public.logro_usuario (usuario_id, gimnasio_id, logro) values (:'centro', :norte, 'primer_entrenamiento');
+-- C-43: un dispositivo, preferencias, un aviso de Norte y su notificación (la del comentario la crea el trigger).
+insert into public.dispositivo_push (usuario_id, gimnasio_id, expo_token, plataforma)
+values (:'centro', :norte, 'ExponentPushToken[matriz-centro-1]', 'ios');
+insert into public.preferencia_notificacion (usuario_id, gimnasio_id, avisos) values (:'centro', :norte, true);
+insert into public.aviso (id, gimnasio_id, titulo, cuerpo, enviado_en, destinatarios)
+values ('f4400000-0000-4000-8000-000000000501', :norte, 'Aviso de prueba', 'Texto', now(), 1);
+insert into public.notificacion (usuario_id, gimnasio_id, tipo, aviso_id)
+values (:'centro', :norte, 'aviso', 'f4400000-0000-4000-8000-000000000501');
 
 -- Nutrición de socio.norte: el seed no la trae (una base recién reseteada no tiene diario).
 insert into public.meta_nutricional (usuario_id, gimnasio_id, vigente_desde, kcal, proteinas_g, carbohidratos_g, grasas_g, objetivo)
@@ -80,6 +88,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('accion_plataforma', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('alimento', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('asignacion_rutina', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{entrenador,admin_sede,jefe_admin}', '{entrenador}'),
+  ('aviso', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('carpeta_rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('comentario', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
      'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{entrenador}'),
@@ -90,6 +99,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('comida_guardada', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('consentimiento', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
   ('desafio', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('dispositivo_push', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('ejercicio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{entrenador}', '{}'),
   ('ejercicio_de_entrenamiento', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
      'entrenamiento_id in (select id from public.entrenamiento where usuario_id = {u})', false, '{entrenador}', '{}'),
@@ -113,12 +123,14 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('membresia_sede', 'membresia_id in (select id from public.membresia where gimnasio_id = {g})',
      'membresia_id in (select id from public.membresia where usuario_id = {u})', false, '{entrenador,admin_sede,jefe_admin,superadmin}', '{}'),
   ('meta_nutricional', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('notificacion', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('participacion_desafio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('perfil', 'id = {u}', 'id = {u}', false, '{superadmin}', '{}'),
   ('perfil_cadena', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
   ('plan', 'id in (select plan_id from public.gimnasio where id = {g})', null, true, '{}', '{}'),
   ('porcion_alimento', 'alimento_id in (select id from public.alimento where gimnasio_id = {g})',
      'alimento_id in (select id from public.alimento where usuario_id = {v})', false, '{}', '{}'),
+  ('preferencia_notificacion', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('receta', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('record_personal', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('registro_agua', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),

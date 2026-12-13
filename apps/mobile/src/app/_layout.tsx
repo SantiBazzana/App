@@ -8,6 +8,7 @@ import { Boton } from "@/componentes/Boton";
 import { EstadoCentrado } from "@/componentes/Ejercicios";
 import { CadenaDeLaAppProvider, useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { ConsentimientosProvider, useConsentimientos } from "@/estado/consentimientos";
+import { useAperturaDePush, useRegistroDePush } from "@/estado/notificaciones";
 import { OfflineProvider } from "@/estado/offline";
 import { PreferenciasProvider, usePreferencias } from "@/estado/preferencias";
 import { pantallaSegun } from "@/estado/reglas-cadena-de-la-app";
@@ -40,6 +41,9 @@ function Navegacion() {
   const { servicio, membresia } = useCadenaDeLaApp();
   const { legal } = useConsentimientos();
   const pantalla = cargando ? "cargando" : pantallaSegun({ servicio, conSesion: !!sesion, membresia, legal });
+  // C-43: con el permiso ya dado, renueva el token y los recordatorios; tocar una push abre su pantalla.
+  useRegistroDePush();
+  useAperturaDePush(pantalla === "pestanas");
   if (pantalla === "cargando") {
     return (
       <View style={{ flex: 1, backgroundColor: tokens.colorBg, justifyContent: "center", padding: tokens.space4 }}>
@@ -72,6 +76,10 @@ function Navegacion() {
           <Stack.Screen name="maquina" />
           <Stack.Screen name="progreso" />
           <Stack.Screen name="comentarios" />
+          <Stack.Screen name="notificaciones" />
+          <Stack.Screen name="notificaciones-preferencias" />
+          <Stack.Screen name="recordatorios" />
+          <Stack.Screen name="resumen-semanal" />
           <Stack.Screen name="desafios/index" />
           <Stack.Screen name="desafios/[id]" />
           <Stack.Screen name="logros" />
