@@ -65,7 +65,7 @@ App → refresh de la sesión → recarga la membresía → pestañas → onboar
 App ──(comprime ≤1024px)──► Storage privado (foto_comida)
 App ──► EF analizar-foto(foto_id)
           ├─ verifica consentimiento fotos_ia y cuota diaria (analisis_ia)
-          ├─ URL firmada corta → modelo de visión con prompt + esquema JSON
+          ├─ foto del bucket (clave de servicio, JPEG ≤ 1024 px) → modelo de visión con prompt + esquema JSON
           ├─ valida JSON; por cada ítem busca coincidencia en alimento
           │     (match → valores de la base; sin match → valores del modelo, marcado)
           └─ devuelve lista + preguntas por lo invisible

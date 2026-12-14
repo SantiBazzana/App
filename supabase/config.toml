@@ -419,8 +419,12 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# C-28 (D10): en local y en CI el análisis de fotos usa el proveedor simulado (sin red ni costo;
+# la función lo rechaza fuera de una Supabase local). Para probar un proveedor real, sobrescribilos
+# con `supabase functions serve --env-file` (VISION_PROVIDER, VISION_MODEL, VISION_API_KEY).
+[edge_runtime.secrets]
+VISION_PROVIDER = "simulado"
+VISION_MODEL = "simulado"
 
 # C-25 (D8): las funciones validan el JWT ellas mismas (getUser) para responder siempre con el
 # contrato de errores de @app/shared; la limpieza la llama pg_cron con su clave, sin JWT.
@@ -439,6 +443,14 @@ verify_jwt = false
 
 # C-43 (D2): entrega de push a Expo, la llama pg_cron cada minuto con la clave de Vault.
 [functions.enviar-push]
+verify_jwt = false
+
+# C-28 (D1): análisis de fotos de comida; valida la sesión ella misma.
+[functions.analizar-foto]
+verify_jwt = false
+
+# C-28 (D8): cola de reintentos del análisis, la llama pg_cron cada minuto con la clave de Vault.
+[functions.reintentar-analisis-ia]
 verify_jwt = false
 
 [analytics]

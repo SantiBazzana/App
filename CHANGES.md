@@ -731,7 +731,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Edge Function `analizar-foto(foto_id)`: verifica consentimiento y cuota, URL firmada corta, llamada al modelo de visión con prompt y esquema JSON, validación y un reintento con prompt de corrección si el JSON es inválido (RN-IA-03).
   - Cruce con la base propia: con coincidencia se usan los valores de la base, sin coincidencia se marcan los del modelo (RN-IA-04); preguntas obligatorias por aceite, salsas, aderezos y bebidas (RN-IA-06).
   - Cola de reintentos con backoff, máximo 3, y push al terminar (RN-IA-09).
-  - Benchmark previo con 50 platos argentinos para decidir proveedor y modelo (PA-05); proveedor detrás de `VISION_PROVIDER`/`VISION_MODEL`.
+  - Proveedor detrás de `VISION_PROVIDER`/`VISION_MODEL` y herramienta de benchmark (`pnpm tools:benchmark-vision`); la corrida y el cierre de PA-05 pasan a C-28b.
   - Tests: JSON inválido, timeout, cuota agotada, foto sin comida, imagen comprimida <= 1024 px.
 - **Dependencias**: `C-27`
 - **Governance**: ALTO
@@ -739,6 +739,19 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/07_flujos_principales.md` §Flujo 4
   - `knowledge-base/05_reglas_de_negocio.md` §IA de fotos (RN-IA-01 a RN-IA-09)
   - `knowledge-base/09_decisiones_y_supuestos.md` DD-08, SU-12
+  - `knowledge-base/10_preguntas_abiertas.md` PA-05
+
+### [C-28b] `benchmark-vision-pa05`
+- **Estado**: `[ ]` pendiente
+- **Scope**:
+  - Pesar, fotografiar y cargar en `docs/benchmark-vision/manifiesto.csv` los 10 platos argentinos y las 2 fotos sin comida (lista en el design de C-28, D11).
+  - `pnpm tools:benchmark-vision nutrition5k` y `correr` con los 4 modelos candidatos; guardar `informe-AAAA-MM-DD.md`.
+  - Con el informe: fijar `VISION_PROVIDER`/`VISION_MODEL` en `.env.example` y en los secretos de producción, cerrar PA-05 y SU-12 y actualizar la estimación de costo por foto.
+- **Dependencias**: `C-28`
+- **Governance**: MEDIO (trabajo manual del equipo; necesita claves de los proveedores)
+- **Leer antes**:
+  - `docs/benchmark-vision/README.md`
+  - `openspec/changes/archive/*-c-28-edge-analizar-foto-ia/design.md` D11
   - `knowledge-base/10_preguntas_abiertas.md` PA-05
 
 ### [C-29] `mobile-foto-plato-ia-confirmacion`

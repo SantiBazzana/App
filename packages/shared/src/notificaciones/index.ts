@@ -26,12 +26,15 @@ export const avisoSchema = z.object({
 });
 export type AvisoEntrada = z.infer<typeof avisoSchema>;
 
-export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen"] as const;
+// "analisis_ia" (C-28): análisis de comida que terminó en la cola de reintentos. Solo sale por push;
+// la bandeja (mis_notificaciones) no lo trae hasta C-29.
+export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia"] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
+export const TIPOS_NOTIFICACION_BANDEJA = ["aviso", "comentario", "resumen"] as const;
 
 const notificacionSchema = z.object({
   id: z.uuid(),
-  tipo: z.enum(TIPOS_NOTIFICACION),
+  tipo: z.enum(TIPOS_NOTIFICACION_BANDEJA),
   titulo: z.string().nullable(),
   cuerpo: z.string().nullable(),
   texto: z.string().nullable(),
@@ -81,6 +84,8 @@ export interface PendienteDePush {
   avisoCuerpo: string | null;
   autorNombre: string | null;
   referenciaId: string;
+  /** Solo en "analisis_ia": si el análisis terminó bien. */
+  analisisListo?: boolean | null;
 }
 
 const pendienteCrudoSchema = z.object({
@@ -91,6 +96,7 @@ const pendienteCrudoSchema = z.object({
   aviso_cuerpo: z.string().nullable(),
   autor_nombre: z.string().nullable(),
   referencia_id: z.uuid(),
+  analisis_ok: z.boolean().nullable().optional(),
 });
 
 export function pendientesDeServidor(crudo: unknown): PendienteDePush[] {
@@ -102,6 +108,7 @@ export function pendientesDeServidor(crudo: unknown): PendienteDePush[] {
     avisoCuerpo: p.aviso_cuerpo,
     autorNombre: p.autor_nombre,
     referenciaId: p.referencia_id,
+    analisisListo: p.analisis_ok ?? null,
   }));
 }
 
@@ -115,7 +122,8 @@ export interface MensajePush {
 
 /**
  * Lo que sale por Expo, Apple y Google. Nunca lleva alimentación, medidas ni contenido de
- * entrenamientos: el comentario va sin su texto y el resumen sin números.
+ * entrenamientos: el comentario va sin su texto, el resumen sin números y el análisis de comida
+ * solo dice si terminó (C-28).
  */
 export function armarMensajePush(p: PendienteDePush): MensajePush {
   const datos = { tipo: p.tipo, id: p.referenciaId } as const;
@@ -124,6 +132,11 @@ export function armarMensajePush(p: PendienteDePush): MensajePush {
   }
   if (p.tipo === "comentario") {
     return { to: p.expoToken, title: "Tu entrenador te comentó", body: p.autorNombre ?? "", sound: "default", data: datos };
+  }
+  if (p.tipo === "analisis_ia") {
+    return p.analisisListo
+      ? { to: p.expoToken, title: "Tu análisis de comida está listo", body: "Revisalo y confirmá la comida.", sound: "default", data: datos }
+      : { to: p.expoToken, title: "No pudimos analizar tu foto", body: "Podés cargar la comida a mano.", sound: "default", data: datos };
   }
   return { to: p.expoToken, title: "Tu semana está lista", body: "Mirá cómo te fue", sound: "default", data: datos };
 }

@@ -346,3 +346,6 @@ export * from "./desafios";
 // Métricas del gimnasio y socios en riesgo (C-42)
 export * from "./metricas";
 export * from "./notificaciones";
+
+// Análisis de fotos de comida con IA (C-28)
+export * from "./ia-fotos";
