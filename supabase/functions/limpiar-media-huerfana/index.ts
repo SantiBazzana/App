@@ -1,4 +1,4 @@
-// C-26 (D3): borra del bucket `ejercicios-media` las fotos que ningún ejercicio no borrado usa y que
+// C-26 (D3) y C-27 (D7): borra del bucket `ejercicios-media` (y las fotos de comida sin confirmar de `fotos-comida`) las fotos que ningún ejercicio no borrado usa y que
 // se subieron hace más de 24 horas (C-11 D6). La llama pg_cron una vez por día con la clave de Vault
 // `clave_limpieza` en el encabezado; sin esa clave rechaza la llamada.
 
@@ -30,7 +30,26 @@ Deno.serve(async (pedido) => {
       borradas += rutas.length;
       if (rutas.length < LOTE) break;
     }
-    return json({ ok: true, borradas });
+    // C-27: fotos de comida que a las 24 horas no quedaron en ninguna comida (el socio no confirmó).
+    // Primero el archivo y después la fila: si Storage falla, la fila sigue y se reintenta mañana.
+    let fotosComidaBorradas = 0;
+    for (let tanda = 0; tanda < MAX_TANDAS; tanda += 1) {
+      const { data: fotos, error: errorFotos } = await servicio.rpc("fotos_comida_huerfanas", { p_limite: LOTE });
+      if (errorFotos) throw errorFotos;
+      if (!fotos || fotos.length === 0) break;
+      const { error: errorArchivos } = await servicio.storage
+        .from("fotos-comida")
+        .remove(fotos.map((f) => f.storage_path));
+      if (errorArchivos) throw errorArchivos;
+      const { error: errorFilas } = await servicio
+        .from("foto_comida")
+        .delete()
+        .in("id", fotos.map((f) => f.id));
+      if (errorFilas) throw errorFilas;
+      fotosComidaBorradas += fotos.length;
+      if (fotos.length < LOTE) break;
+    }
+    return json({ ok: true, borradas, fotosComidaBorradas });
   } catch (causa) {
     console.error("limpiar-media-huerfana", causa);
     return json({ error: { codigo: "ERROR_INTERNO" } }, 500);

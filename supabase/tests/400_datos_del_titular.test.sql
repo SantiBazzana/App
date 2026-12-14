@@ -49,7 +49,9 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.logro_usuario where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.notificacion where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.dispositivo_push where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.preferencia_notificacion where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.preferencia_notificacion where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.foto_comida where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.analisis_ia where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -82,6 +84,10 @@ insert into public.ejercicio (ambito, usuario_id, gimnasio_id, nombre, equipamie
 values ('personal', :'centro', :norte, 'Curl en casa', 'mancuerna', 'biceps', 'peso_reps');
 select id as e_centro from public.entrenamiento where usuario_id = :'centro' order by inicio limit 1 \gset
 update public.entrenamiento set foto_path = :'centro' || '/' || :'e_centro' || '/foto.jpg' where id = :'e_centro';
+-- C-27: una foto de comida con su análisis.
+insert into public.foto_comida (id, usuario_id, gimnasio_id) values ('c2700000-0000-4000-8000-000000000601', :'centro', :norte);
+insert into public.analisis_ia (foto_id, usuario_id, gimnasio_id, estado, dia_cadena)
+values ('c2700000-0000-4000-8000-000000000601', :'centro', :norte, 'ok', current_date);
 insert into public.comentario (entrenamiento_id, autor_id, texto) values (:'e_centro', :'elena', 'Muy bien');
 
 -- socio.dos.cadenas: un entrenamiento y una comida en cada cadena.
@@ -150,8 +156,8 @@ select is(:'exp_centro'::jsonb #>> '{cadena,nombre}', 'Cadena Norte', 'y la cade
 select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
-  array['alimentos', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
-        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion',
+  array['alimentos', 'analisis_ia', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
+        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida',
         'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio',
         'perfil_cadena', 'porciones_alimento', 'preferencias_notificacion', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
   'una clave por tabla del titular');
@@ -182,8 +188,9 @@ select is(
 -- -----------------------------------------------------------------------------
 select is(public.resumen_borrado_titular(:'centro', :norte),
   jsonb_build_object('personal', false, 'tieneDatos', true, 'otrasCadenas', 0,
-                     'fotos', jsonb_build_array(:'centro' || '/' || :'e_centro' || '/foto.jpg')),
-  'Resumen: sin rol de personal, con datos, sin otras cadenas y la ruta de su foto');
+                     'fotos', jsonb_build_array(:'centro' || '/' || :'e_centro' || '/foto.jpg'),
+                     'fotosComida', jsonb_build_array(:'centro' || '/' || :norte || '/' || 'c2700000-0000-4000-8000-000000000601' || '.jpg')),
+  'Resumen: sin rol de personal, con datos, sin otras cadenas y las rutas de sus fotos');
 select is(public.resumen_borrado_titular(:'dos', :norte) ->> 'otrasCadenas', '1', 'la socia de dos cadenas tiene otra');
 select is(public.resumen_borrado_titular(tests.id('entrenador.dos@ejemplo.test'), :norte) ->> 'personal', 'true',
   'Entrenadora que también es socia: personal');
@@ -229,8 +236,8 @@ select is(
            and c.column_name in ('usuario_id', 'socio_id', 'autor_id') order by 1),
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
-  array['alimento', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
-        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'perfil_cadena', 'preferencia_notificacion', 'receta',
+  array['alimento', 'analisis_ia', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
+        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'perfil_cadena', 'preferencia_notificacion', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 

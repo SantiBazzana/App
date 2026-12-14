@@ -5,6 +5,7 @@ import {
   pedidoExportarDatosSchema,
   type RespuestaExportarDatos,
 } from "../../../packages/shared/src/datos-titular/esquemas.ts";
+import { URL_FIRMADA_FOTO_COMIDA_SEGUNDOS } from "../../../packages/shared/src/fotos-comida/esquemas.ts";
 import { clienteServicio, usuarioDelPedido } from "../_compartido/clientes.ts";
 import { error, json, leerJson, opciones } from "../_compartido/respuestas.ts";
 import { aOrigenPublico, origenPublico } from "../_compartido/urls.ts";
@@ -72,10 +73,24 @@ Deno.serve(async (pedido) => {
       );
     }
 
+    // C-27: las fotos de comida son datos de salud; sus enlaces viven 10 minutos, no 15.
+    const filasComida = ((datos as Record<string, unknown>).fotos_comida ?? []) as Array<{ storage_path?: string | null }>;
+    const rutasComida = filasComida.map((f) => f.storage_path).filter((ruta): ruta is string => Boolean(ruta));
+    let fotosComida: Array<{ ruta: string; url: string }> = [];
+    if (rutasComida.length > 0) {
+      const { data: firmadasComida, error: errorComida } = await servicio.storage
+        .from("fotos-comida")
+        .createSignedUrls(rutasComida, URL_FIRMADA_FOTO_COMIDA_SEGUNDOS);
+      if (errorComida) throw errorComida;
+      fotosComida = firmadasComida.flatMap((f) =>
+        f.path && f.signedUrl ? [{ ruta: f.path, url: aOrigenPublico(f.signedUrl, origen) }] : [],
+      );
+    }
+
     const ahora = new Date();
     const nombreArchivo = `mis-datos-${ahora.toISOString().slice(0, 10)}.json`;
     const ruta = `${carpeta}/${ahora.toISOString().replace(/[:.]/g, "-")}.json`;
-    const contenido = JSON.stringify({ ...datos, fotos }, null, 2);
+    const contenido = JSON.stringify({ ...datos, fotos, fotosComida }, null, 2);
     const { error: errorSubida } = await servicio.storage
       .from(BUCKET)
       .upload(ruta, new Blob([contenido], { type: "application/json" }), { contentType: "application/json" });
