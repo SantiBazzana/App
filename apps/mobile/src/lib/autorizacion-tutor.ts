@@ -1,5 +1,6 @@
 import { pedidoTutorSchema } from "@app/shared";
 import { t } from "@/i18n/t";
+import { SITIO } from "@/lib/sitio";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -7,7 +8,6 @@ import { supabase } from "@/lib/supabase";
  * (design D1): la app nunca conoce el token del enlace. El estado y el código de recepción salen de la base.
  */
 
-const SITIO = (process.env.EXPO_PUBLIC_SITIO_URL ?? (__DEV__ ? "http://localhost:3000" : "")).replace(/\/+$/, "");
 
 export type EstadoDelPedido = "sin_pedido" | "pendiente" | "vencida" | "rechazada" | "autorizada";
 

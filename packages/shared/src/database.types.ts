@@ -475,6 +475,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"enlace_compartido": {
+                  Row: {
+                    "accesos": number,"creado_en": string,"desde": string,"gimnasio_id": string,"hasta": string,"id": string,"revocado_en": string | null,"secciones": (string)[],"token_hash": string,"ultimo_acceso_en": string | null,"usuario_id": string,"vence_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accesos"?: number,"creado_en"?: string,"desde": string,"gimnasio_id": string,"hasta": string,"id"?: string,"revocado_en"?: string | null,"secciones": (string)[],"token_hash": string,"ultimo_acceso_en"?: string | null,"usuario_id": string,"vence_en": string
+                  }
+                  Update: {
+                    "accesos"?: number,"creado_en"?: string,"desde"?: string,"gimnasio_id"?: string,"hasta"?: string,"id"?: string,"revocado_en"?: string | null,"secciones"?: (string)[],"token_hash"?: string,"ultimo_acceso_en"?: string | null,"usuario_id"?: string,"vence_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enlace_compartido_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enlace_compartido_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"entrenamiento": {
                   Row: {
                     "actualizado_en": string,"borrado_en": string | null,"creado_en": string,"dispositivo_id": string,"duracion_s": number | null,"fin": string | null,"foto_path": string | null,"gimnasio_id": string,"id": string,"inicio": string,"notas": string | null,"peso_corporal_kg": number | null,"rutina_id": string | null,"sede_id": string | null,"series_total": number,"titulo": string,"usuario_id": string,"version": number,"visible_entrenador": boolean,"volumen_kg": number
@@ -1662,6 +1688,9 @@ isOneToOne: false
 "crear_aviso":
 { Args: { "p_cuerpo"?: string,"p_gimnasio": string,"p_sede"?: string,"p_solo_en_riesgo"?: boolean,"p_titulo"?: string }; Returns: Json
                            },
+"crear_enlace_compartido":
+{ Args: { "p_desde": string,"p_dias": number,"p_gimnasio": string,"p_hasta": string,"p_secciones": (string)[] }; Returns: Json
+                           },
 "crear_invitacion":
 { Args: { "p_email": string,"p_gimnasio": string,"p_nombre"?: string,"p_rol": Database["public"]['Enums']["rol_membresia"],"p_sede": string,"p_usos_max": number,"p_vence_en": string }; Returns: {
               "codigo": string,"id": string
@@ -1822,6 +1851,9 @@ isOneToOne: false
 { Args: { "p_lote": string }; Returns: {
               "codigo": string,"email": string,"enviada_en": string,"envios": number,"error_envio": string,"estado": string,"id": string,"nombre": string,"sede": string,"sede_id": string,"vence_en": string
             }[]
+                           },
+"leer_enlace_compartido":
+{ Args: { "p_origen_hash": string,"p_token_hash": string }; Returns: Json
                            },
 "lotes_de_alta":
 { Args: { "p_gimnasio": string }; Returns: {
@@ -2050,6 +2082,9 @@ isOneToOne: false
                            },
 "revocar_autorizacion_tutor":
 { Args: { "p_gimnasio": string,"p_socio": string }; Returns: undefined
+                           },
+"revocar_enlace_compartido":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "revocar_invitacion":
 { Args: { "p_invitacion": string }; Returns: undefined

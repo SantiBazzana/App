@@ -57,6 +57,9 @@ insert into public.autorizacion_tutor (usuario_id, gimnasio_id, via, tutor_nombr
 values (:'centro', :norte, 'email', 'Tutora de Prueba', 'madre');
 insert into public.intento_codigo_tutor (staff_id, gimnasio_id, exitoso)
 values (tests.id('admin.centro1@ejemplo.test'), :norte, false);
+-- C-31: un enlace compartido, solo del titular.
+insert into public.enlace_compartido (usuario_id, gimnasio_id, token_hash, desde, hasta, secciones, vence_en)
+values (:'centro', :norte, repeat('e', 64), current_date - 1, current_date, '{entrenamientos}', now() + interval '7 days');
 insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_100g, proteinas_100g, carbohidratos_100g, grasas_100g, fuente)
 values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
 insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
@@ -125,6 +128,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('ingrediente_receta', 'receta_id in (select id from public.receta where gimnasio_id = {g})',
      'receta_id in (select id from public.receta where usuario_id = {v})', false, '{}', '{}'),
   ('intento_codigo_tutor', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('enlace_compartido', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',

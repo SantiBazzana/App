@@ -84,8 +84,8 @@ Socio edita / confirma ──► se crean items con origen=ia
 1. El socio elige el rango de fechas y las secciones (comidas, fotos, peso, entrenamientos).
 2. Opción PDF: la Edge Function `generar-informe` arma el PDF (con fotos firmadas), lo guarda temporalmente y devuelve una URL firmada para descargar o compartir.
 3. Opción enlace: RPC `crear_enlace_compartido` → token aleatorio (se guarda solo el hash) con vencimiento de 7, 15 o 30 días. El socio lo comparte por WhatsApp o email desde su teléfono.
-4. El profesional abre `/compartido/[token]` → Next.js valida en el servidor hash, vencimiento y revocación y renderiza solo el alcance concedido.
-5. El socio puede revocar el enlace en cualquier momento → el acceso se corta en la siguiente solicitud.
+4. El profesional abre `/compartido/[token]` → Next.js valida en el servidor hash, vencimiento y revocación y renderiza solo el alcance concedido, con los datos actuales dentro del rango. Las fotos de platos van con URL firmada de 10 minutos. Más de 30 intentos fallidos en 10 minutos desde una IP se frenan.
+5. El socio puede revocar el enlace en cualquier momento → el acceso se corta en la siguiente solicitud. También se corta al vencer, al retirar `compartir_profesional`, si el tutor revoca y al darse de baja.
 6. Opción invitar: se crea `acceso_profesional` + membresía `profesional`; el profesional ve el diario online y, si tiene `puede_editar_metas`, ajusta las metas.
 
 ## Flujo 6: Socios en riesgo y métricas [F3]

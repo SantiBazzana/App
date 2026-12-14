@@ -87,7 +87,7 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-3",
+  version: "2026-12-provisorio-4",
   provisorio: true,
   titulo: "Política de privacidad",
   actualizado: "2026-12-14",
@@ -106,6 +106,13 @@ const privacidad: DocumentoLegal = {
         "La administración del gimnasio ve tu nombre, tu email, tus sedes, tus fechas de alta y baja y la fecha de tu último entrenamiento. La usa para acercarse si dejás de venir.",
         "El gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos. Además recibe números de uso de toda la app, sin nombres.",
         "Un profesional externo ve solo lo que le compartas y por el tiempo que elijas.",
+      ],
+    },
+    {
+      titulo: "Enlaces de solo lectura",
+      parrafos: [
+        "Si activás «Compartir con profesionales» podés crear un enlace con las fechas y las secciones que elijas: comidas y fotos de platos, peso y entrenamientos. Nunca incluye tus notas, comentarios ni fotos de progreso.",
+        "Cualquiera que tenga el enlace puede ver eso, sin cuenta, hasta que venza (7, 15 o 30 días) o lo revoques. Guardamos cuántas veces se abrió y cuándo fue la última, no quién lo abrió.",
       ],
     },
     {

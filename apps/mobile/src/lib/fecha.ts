@@ -59,3 +59,14 @@ export function sumarDias(iso: string, dias: number): string {
   f.setDate(f.getDate() + dias);
   return hoyIso(f);
 }
+
+/** Fecha, o fecha y hora ISO → "21/12" en la zona horaria del teléfono. */
+export function diaMes(iso: string): string {
+  const d = iso.length === 10 ? fechaDeIso(iso) : new Date(iso);
+  return `${d.getDate()}/${d.getMonth() + 1}`;
+}
+
+/** Fecha y hora ISO → "lun 21/12". */
+export function diaSemanaYMes(iso: string): string {
+  return `${fechaYHora(iso).split(" ")[0]} ${diaMes(iso)}`;
+}
