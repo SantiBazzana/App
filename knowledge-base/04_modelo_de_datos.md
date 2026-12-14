@@ -206,8 +206,8 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - La **carga rápida** es un ítem sin alimento ni receta, con `origen = 'rapida'`, nombre y kcal. Los ítems `ia` los crea el servicio de análisis (C-27), no el teléfono.
 
 ### foto_comida / analisis_ia
-- `foto_comida`: `id`, `usuario_id`, `registro_id`, `storage_path`, `tomada_en`.
-- `analisis_ia`: `id`, `foto_id`, `estado` (`pendiente | ok | error | reintentando`), `modelo`, `respuesta_json`, `intentos`, `costo_estimado`, `creado_en`. Sirve para cuota diaria, auditoría y reintentos.
+- `foto_comida` (C-27): `id`, `usuario_id`, `gimnasio_id`, `registro_id` (única por comida; `null` hasta que el socio confirma), `storage_path` (`<usuario_id>/<gimnasio_id>/<id>.jpg`, la arma la base), `tomada_en`, `creado_en`. Solo el titular con `registro_nutricional` la lee; subir exige además `fotos_ia` y la IA encendida en la cadena. Las que a las 24 h no quedaron en ninguna comida se borran con la limpieza diaria.
+- `analisis_ia` (C-27): `id`, `foto_id`, `usuario_id`, `gimnasio_id`, `estado` (`pendiente | reintentando | ok | error`), `modelo`, `respuesta_json`, `intentos` (máx. 3), `tokens_entrada`, `tokens_salida`, `costo_estimado_usd` (acumulado de todos los intentos), `error_codigo`, `dia_cadena`, `creado_en`, `actualizado_en`. Solo el servidor la escribe (`reservar_analisis_ia`, `registrar_resultado_analisis_ia`); el socio no lee modelo, tokens ni costo. Sirve para la cuota diaria, la auditoría, los reintentos y el benchmark de proveedor (PA-05).
 
 ### registro_agua
 - `id`, `usuario_id`, `gimnasio_id`, `fecha_local`, `ml` (1–5 000).

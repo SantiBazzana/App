@@ -8,6 +8,8 @@ const resumenSchema = z.object({
   tieneDatos: z.boolean(),
   otrasCadenas: z.number().int().min(0),
   fotos: z.array(z.string().min(1)),
+  // C-27: rutas de las fotos de comida en el bucket `fotos-comida`.
+  fotosComida: z.array(z.string().min(1)),
 });
 export type ResumenTitular = z.infer<typeof resumenSchema>;
 

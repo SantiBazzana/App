@@ -37,6 +37,11 @@ Deno.serve(async (pedido) => {
       if (errorFotos) throw errorFotos;
     }
 
+    if (resumen.fotosComida.length > 0) {
+      const { error: errorFotosComida } = await servicio.storage.from("fotos-comida").remove(resumen.fotosComida);
+      if (errorFotosComida) throw errorFotosComida;
+    }
+
     const { error: errorBase } = await servicio.rpc("borrar_datos_titular", {
       p_usuario: usuario.id,
       p_gimnasio: gimnasioId,

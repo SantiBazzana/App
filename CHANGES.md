@@ -745,6 +745,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Captura o selección de foto, compresión (lado mayor <= 1024 px, JPEG ~0,7), asignación a una comida (US-060, RN-IA-02).
+  - Vista previa antes de analizar (pedido del usuario, 2026-12-14): después de sacar o elegir la foto, el socio elige "Usar esta foto" o "Sacar otra". Recién al elegir usarla se registra, se sube y se pide el análisis; descartarla no sube nada ni consume cuota.
   - Pantalla de resultado con lista editable (gramos y macros), aviso corto de estimación, preguntas por lo invisible; guardar solo tras confirmar, con `origen = ia` y foto vinculada (RN-IA-05, RN-IA-07).
   - Estados: cuota agotada con acceso a carga manual, reintentando, sin alimentos detectados.
   - Pedido del consentimiento `fotos_ia` antes del primer análisis.

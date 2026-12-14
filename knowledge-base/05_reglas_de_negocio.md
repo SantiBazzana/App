@@ -111,7 +111,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-IA-05**: La confirmación es obligatoria: el resultado es una lista editable y nada se guarda sin que el socio confirme.
 - **RN-IA-06**: Siempre se pregunta por lo que no se ve: aceite, manteca, salsas, aderezos y azúcar en bebidas.
 - **RN-IA-07**: La pantalla de resultado muestra un aviso corto de que es una estimación.
-- **RN-IA-08**: Hay un límite diario de análisis por socio según el plan del gimnasio. Al superarlo se ofrece la carga manual.
+- **RN-IA-08**: Cada socio puede pedir hasta 3 análisis por día en cada cadena que tenga la IA encendida (`gimnasio.ia_habilitada`); el tope es fijo y común (`ANALISIS_IA_POR_SOCIO_DIA`, C-44). El día es el de la zona horaria de la cadena. Un análisis que termina en error no cuenta y los reintentos no consumen. Al superarlo se ofrece la carga manual.
 - **RN-IA-09**: Si la API falla, el análisis queda en cola de reintentos con backoff (máximo 3 intentos) y se avisa al socio.
 
 ## Dominio: Consentimientos y compartir (RN-CO)

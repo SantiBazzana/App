@@ -78,6 +78,10 @@ insert into public.item_registro_comida (registro_id, alimento_id, gramos, nombr
 values ('f4400000-0000-4000-8000-000000000301', 'f4400000-0000-4000-8000-000000000201', 60, 'Budín de prueba', 228);
 insert into public.comida_guardada (usuario_id, gimnasio_id, nombre, items)
 values (:'snorte', :norte, 'Merienda de prueba', '[{"alimentoId": "f4400000-0000-4000-8000-000000000201", "gramos": 60}]');
+-- C-27: una foto de comida de socio.norte con su análisis.
+insert into public.foto_comida (id, usuario_id, gimnasio_id) values ('f4400000-0000-4000-8000-000000000601', :'snorte', :norte);
+insert into public.analisis_ia (foto_id, usuario_id, gimnasio_id, estado, dia_cadena)
+values ('f4400000-0000-4000-8000-000000000601', :'snorte', :norte, 'pendiente', current_date);
 insert into public.favorito_nutricion (usuario_id, gimnasio_id, alimento_id)
 values (:'snorte', :norte, 'f4400000-0000-4000-8000-000000000201');
 
@@ -87,6 +91,8 @@ values (:'snorte', :norte, 'f4400000-0000-4000-8000-000000000201');
 insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('accion_plataforma', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('alimento', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('analisis_ia', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('foto_comida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('asignacion_rutina', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{entrenador,admin_sede,jefe_admin}', '{entrenador}'),
   ('aviso', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('carpeta_rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
