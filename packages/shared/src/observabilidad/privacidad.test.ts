@@ -83,3 +83,8 @@ describe("filtrarMigaja", () => {
     expect(filtrarMigaja({ category: "ui.input", message: "Banana 120 g" })).toBeNull();
   });
 });
+
+it("tapa el token de un enlace compartido (C-31)", () => {
+  const url = "https://panel.ejemplo.test/compartido/abcDEF-123_x?x=1";
+  expect(filtrarEvento({ request: { url } }).request?.url).toBe("https://panel.ejemplo.test/compartido/[token]");
+});

@@ -1,10 +1,11 @@
-import { etiquetas } from "@app/shared";
+import { etiquetas, estadoDeEnlace } from "@app/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { Chip, EtiquetaSeccion, FilaLista, Lista, SelectorSegmentado } from "@/componentes/Basicos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
+import { useEnlaces } from "@/estado/enlaces";
 import { useNoLeidos } from "@/estado/comentarios";
 import { useSinLeer } from "@/estado/notificaciones";
 import { useDesafios, useLogros } from "@/estado/desafios";
@@ -41,6 +42,8 @@ export default function Perfil() {
   const { cadena, servicio } = useCadenaDeLaApp();
   // Cadena suspendida: solo lectura (spec app-de-la-cadena, "Servicio suspendido").
   const soloLectura = servicio === "suspendido";
+  const { resultado: enlaces } = useEnlaces(cadena?.id ?? null);
+  const compartidos = enlaces?.ok ? enlaces.enlaces.filter((e) => estadoDeEnlace(e, new Date()) === "vigente").length : 0;
   const noLeidos = useNoLeidos();
   const notificacionesSinLeer = useSinLeer();
   const desafios = useDesafios().datos;
@@ -261,6 +264,14 @@ export default function Perfil() {
           testID="ir-exportar-historial"
         />
         <FilaLista titulo={t("perfil.privacidad")} onPress={() => router.push("/privacidad")} testID="ir-privacidad" />
+        <FilaLista
+          titulo={t("compartir.fila")}
+          subtitulo={
+            compartidos > 0 ? (compartidos === 1 ? t("compartir.unVigente") : t("compartir.vigentes", { n: compartidos })) : undefined
+          }
+          onPress={() => router.push("/compartir")}
+          testID="ir-compartir"
+        />
         <FilaLista titulo={t("perfil.cerrarSesion")} tono="peligro" onPress={() => void cerrarSesion()} testID="cerrar-sesion" />
       </Lista>
     </Pantalla>

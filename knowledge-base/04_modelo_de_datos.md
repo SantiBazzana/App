@@ -221,7 +221,8 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - Lectura: la propia persona y el superadmin (auditoría). El staff del gimnasio no los lee.
 
 ### enlace_compartido
-- `id`, `usuario_id`, `token_hash` (solo se guarda el hash), `alcance` (jsonb: secciones y rango de fechas), `vence_en` (7, 15 o 30 días), `revocado_en`, `ultimo_acceso_en`, `accesos`.
+- `id`, `usuario_id`, `gimnasio_id`, `token_hash` (solo se guarda el hash), `desde`, `hasta` (hasta 366 días, sin fechas futuras), `secciones` (`comidas`, `fotos`, `peso`, `entrenamientos`; `fotos` son las de platos), `vence_en` (7, 15 o 30 días), `revocado_en`, `ultimo_acceso_en`, `accesos`, `creado_en` (C-31).
+- El titular lee sus filas (sin `token_hash`); se crean y revocan por RPC y los lee el sitio con `leer_enlace_compartido` (solo servidor). Los intentos fallidos van a `privado.intento_enlace` (hash de la IP, se purga al día).
 
 ### acceso_profesional
 - `id`, `socio_id`, `profesional_id`, `alcance` (jsonb), `puede_editar_metas bool`, `vence_en`, `revocado_en`.

@@ -365,3 +365,6 @@ export * from "./notificaciones";
 
 // Análisis de fotos de comida con IA (C-28)
 export * from "./ia-fotos";
+
+// Enlace compartido de solo lectura (C-31)
+export * from "./compartir/enlaces";

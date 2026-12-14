@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-31 · Enlace compartido</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-normal); }
+  button, input, select { font: inherit; color: inherit; }
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  h1 { font-size: var(--text-xl); margin: 0; }
+  .meta { color: var(--color-text-muted); font-size: var(--text-sm); margin: var(--space-1) 0 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .sec { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; width: 358px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-2); }
+  figure.wide { width: 720px; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  .phone, .win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .phone { min-height: 700px; }
+  .win { min-height: 420px; }
+  .nav { padding: var(--space-4) var(--space-4) var(--space-2); font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .body { flex: 1; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .foot { padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); }
+  h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
+  p { margin: 0; }
+  .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  .btn { min-height: var(--touch-min); width: 100%; border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn.sec2 { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+  .btn.ghost { background: none; color: var(--brand-accent-text); }
+  .btn.danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .btn:disabled { opacity: .45; }
+  label.f { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .in { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); width: 100%; }
+  .chk { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+  .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }
+  .note { border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--text-sm); background: var(--color-info-soft); }
+  .note.warn { background: var(--color-warning-soft); }
+  .note.ok { background: var(--color-success-soft); }
+  .note.err { background: var(--color-danger-soft); }
+  .code { font-family: var(--font-mono); font-size: var(--text-3xl); font-weight: 700; letter-spacing: .12em; text-align: center; }
+  .qr { width: 168px; height: 168px; margin: 0 auto; border: 8px solid var(--color-text); background: repeating-conic-gradient(var(--color-text) 0 25%, var(--color-bg) 0 50%) 0 0 / 24px 24px; }
+  .row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
+  .two { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .two > * { flex: 1 1 260px; }
+  .mail { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .gym { font-weight: 700; color: var(--brand-accent-text); }
+
+  .opt { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .opt input { width:20px; height:20px; accent-color:var(--brand-accent); }
+  .seg { display:flex; gap:var(--space-2); }
+  .seg span { flex:1; min-height:var(--touch-min); display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .seg .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .url { font-family:var(--font-mono); font-size:var(--text-sm); word-break:break-all; }
+  .page-web { width:100%; max-width:1120px; }
+  .page-web .win { min-height:0; }
+  .web { padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-4); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--space-4); align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:var(--text-sm); }
+  td,th { text-align:right; padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); font-variant-numeric:tabular-nums; }
+  td:first-child,th:first-child { text-align:left; }
+  .foto { width:64px; height:64px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); flex:none; }
+  .web .row > b:first-child { white-space:nowrap; } .web .card > .row:first-child { flex-wrap:wrap; }
+  .web td + td, .web th + th { padding-left:var(--space-2); }
+  h3 { margin:0; font-size:var(--text-md); }
+</style>
+</head><body><main class="page">
+<h1>C-31 · Enlace compartido de solo lectura</h1>
+<p class="meta">Design system rev. 1 · datos ficticios. Tema: ?theme=light · marca: ?gym=sur</p>
+<div class="grid"><h2 class="sec">App del socio</h2>
+<figure><div class="phone"><div class="nav">Perfil</div><div class="body"><div class="card"><div class="row"><span>Privacidad</span><span>›</span></div></div><div class="card"><div class="row"><span><b>Compartir con un profesional</b></span><span>›</span></div><p class="muted">1 enlace vigente</p></div><div class="card"><div class="row"><span>Exportar mis datos</span><span>›</span></div></div></div></div><figcaption><b>1.</b> Entrada desde Perfil</figcaption></figure>
+<figure><div class="phone"><div class="nav">‹ Perfil</div><div class="body"><h2>Compartir con un profesional</h2><p>Para crear enlaces necesitás activar este permiso. Vale solo en <span class="gym">tu gimnasio</span> y lo podés retirar cuando quieras.</p><p class="muted">El gimnasio no ve lo que compartís.</p></div><div class="foot"><button class="btn">Activar permiso</button></div></div><figcaption><b>2.</b> Sin consentimiento</figcaption></figure>
+<figure><div class="phone"><div class="nav">‹ Perfil</div><div class="body"><h2>Tus enlaces</h2><p>Creá un enlace de solo lectura para tu nutricionista o médico. No necesita cuenta y lo podés cortar cuando quieras.</p><p class="muted">Todavía no creaste ninguno.</p></div><div class="foot"><button class="btn">Crear enlace</button></div></div><figcaption><b>3.</b> Lista vacía</figcaption></figure>
+<figure><div class="phone"><div class="nav">Nuevo enlace</div><div class="body"><h3>Fechas</h3><div class="two" style="gap:var(--space-2)"><label class="f">Desde<input class="in" value="16/11/2026"></label><label class="f">Hasta<input class="in" value="14/12/2026"></label></div><h3>Qué mostrar</h3><div class="card"><label class="opt"><span>Comidas y agua</span><input type="checkbox" checked></label><label class="opt"><span>Fotos de los platos</span><input type="checkbox" checked></label><label class="opt"><span>Peso corporal</span><input type="checkbox"></label><label class="opt"><span>Entrenamientos</span><input type="checkbox" checked></label></div><p class="muted">Tus fotos de progreso y tus notas nunca se comparten.</p><h3>El enlace vence en</h3><div class="seg"><span class="on">7 días</span><span>15 días</span><span>30 días</span></div></div><div class="foot"><button class="btn">Crear enlace</button></div></div><figcaption><b>4.</b> Alcance y vencimiento</figcaption></figure>
+<figure><div class="phone"><div class="nav">Enlace creado</div><div class="body"><div class="note ok">Listo. Vence el lun 21/12.</div><div class="card"><p class="url">https://app.ejemplo.test/compartido/9fQm3s…Xk2b</p></div><div class="note warn">Copialo o compartilo ahora: por seguridad no lo vas a poder ver de nuevo. Quien lo tenga puede ver lo que elegiste.</div></div><div class="foot"><button class="btn">Compartir</button><button class="btn sec2">Copiar enlace</button><button class="btn ghost">Listo</button></div></div><figcaption><b>5.</b> Se muestra una sola vez</figcaption></figure>
+<figure><div class="phone"><div class="nav">‹ Perfil</div><div class="body"><h2>Tus enlaces</h2><div class="card"><div class="row"><b>16/11 – 14/12</b><span class="note ok" style="padding:0 var(--space-2)">Vigente</span></div><p class="muted">Comidas, fotos, entrenamientos</p><p class="muted">Vence el 21/12 · 3 aperturas, la última hoy 10:12</p><button class="btn danger">Revocar</button></div><div class="card"><div class="row"><b>1/11 – 15/11</b><span class="note warn" style="padding:0 var(--space-2)">Vencido</span></div><p class="muted">Comidas</p><p class="muted">Venció el 30/11 · 1 apertura</p></div><div class="card"><div class="row"><b>1/10 – 31/10</b><span class="note err" style="padding:0 var(--space-2)">Revocado</span></div><p class="muted">Peso</p><p class="muted">Lo cortaste el 2/11</p></div></div><div class="foot"><button class="btn">Crear enlace</button></div></div><figcaption><b>6.</b> Vigente, vencido y revocado</figcaption></figure>
+<figure><div class="phone"><div class="nav">Revocar enlace</div><div class="body"><h2>¿Revocar este enlace?</h2><p>Quien lo tenga deja de ver tus datos en cuanto vuelva a cargar la página. No se puede deshacer.</p></div><div class="foot"><button class="btn danger">Revocar enlace</button><button class="btn sec2">Cancelar</button></div></div><figcaption><b>7.</b> Confirmación</figcaption></figure>
+<figure><div class="phone"><div class="nav">Nuevo enlace</div><div class="body"><div class="note warn">Como tenés menos de 18 años, para compartir necesitás la autorización de tu tutor.</div><p class="muted">También se muestran acá los errores: «Ya tenés 5 enlaces vigentes. Revocá uno para crear otro.» y «Sin conexión. Probá de nuevo cuando tengas internet.»</p></div><div class="foot"><button class="btn">Pedir autorización</button></div></div><figcaption><b>8.</b> Menor y errores</figcaption></figure>
+<h2 class="sec">Página web del profesional</h2>
+<figure class="page-web"><div class="win "><div class="web"><div><p class="gym">Cadena Norte · solo lectura</p><h2>Registro de Ana Ejemplo</h2><p class="muted">Del 16/11 al 14/12/2026 · el enlace vence el 21/12</p></div><div class="cols"><div style="display:flex;flex-direction:column;gap:var(--space-4)"><h3>Comidas</h3><div class="card"><div class="row"><b>lun 14/12</b><span>1.840 kcal · P 118 g · C 190 g · G 62 g</span></div><p class="muted">Meta: 2.000 kcal · P 130 g · agua 1.750 ml</p><table><tr><th>Almuerzo</th><th>g</th><th>kcal</th><th>P</th><th>C</th><th>G</th></tr><tr><td>Milanesa de carne</td><td>180</td><td>430</td><td>38</td><td>18</td><td>22</td></tr><tr><td>Puré de papas</td><td>200</td><td>210</td><td>4</td><td>32</td><td>8</td></tr></table><div style="display:flex;gap:var(--space-2)"><div class="foto">foto</div></div></div><h3>Entrenamientos</h3><div class="card"><div class="row"><b>sáb 12/12 · Piernas</b><span>58 min · 6.420 kg</span></div><table><tr><th>Ejercicio</th><th>Series</th><th>Mejor serie</th></tr><tr><td>Sentadilla</td><td>4</td><td>80 kg × 8</td></tr><tr><td>Prensa</td><td>3</td><td>160 kg × 10</td></tr></table></div></div><div style="display:flex;flex-direction:column;gap:var(--space-4)"><div class="card"><h3>Promedio diario</h3><div class="row"><span>Energía</span><b>1.910 kcal</b></div><div class="row"><span>Proteínas</span><b>121 g</b></div><div class="row"><span>Días con registro</span><b>24 de 29</b></div></div><div class="card"><h3>Peso corporal</h3><div class="row"><span>16/11</span><b>68,4 kg</b></div><div class="row"><span>30/11</span><b>67,9 kg</b></div><div class="row"><span>12/12</span><b>67,3 kg</b></div></div></div></div><p class="muted">Compartido por la persona titular de estos datos. No los reenvíes sin su permiso. Los valores son los que la persona registró; algunos son estimaciones.</p></div></div><figcaption><b>9.</b> Página del profesional (responsive)</figcaption></figure>
+<figure class="wide"><div class="win "><div class="web"><div><p class="gym">Cadena Norte · solo lectura</p><h2>Registro de Ana Ejemplo</h2><p class="muted">Del 16/11 al 14/12/2026 · el enlace vence el 21/12</p></div><div class="card"><p>No hay registros en estas fechas.</p></div></div></div><figcaption><b>10.</b> Sin datos en el rango</figcaption></figure>
+<figure class="wide"><div class="win "><div class="web"><h2>Este enlace no está disponible</h2><p>Puede haber vencido o la persona pudo haberlo revocado. Pedile uno nuevo.</p></div></div><figcaption><b>11.</b> Inválido, vencido o revocado (mismo texto)</figcaption></figure>
+<figure class="wide"><div class="win "><div class="web"><h2>Demasiados intentos</h2><p>Esperá unos minutos y volvé a abrir el enlace.</p></div></div><figcaption><b>12.</b> Límite de intentos</figcaption></figure>
+</div></main></body></html>
