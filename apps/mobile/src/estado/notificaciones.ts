@@ -177,8 +177,9 @@ export function useRegistroDePush(): void {
 }
 
 /** Tocar una push abre la pantalla que corresponde (D9). */
-export function irAlDestino(tipo: unknown): void {
-  if (tipo === "comentario") router.push("/comentarios");
+export function irAlDestino(tipo: unknown, id?: unknown): void {
+  if (tipo === "analisis_ia" && typeof id === "string") router.push({ pathname: "/nutricion/foto-resultado", params: { analisisId: id } });
+  else if (tipo === "comentario") router.push("/comentarios");
   else if (tipo === "resumen") router.push("/resumen-semanal");
   else router.push("/notificaciones");
 }
@@ -187,8 +188,8 @@ export function useAperturaDePush(activa: boolean): void {
   useEffect(() => {
     if (!activa) return;
     const suscripcion = Notifications.addNotificationResponseReceivedListener((r) => {
-      const datos = r.notification.request.content.data as { tipo?: unknown } | undefined;
-      if (datos?.tipo) irAlDestino(datos.tipo);
+      const datos = r.notification.request.content.data as { tipo?: unknown; id?: unknown } | undefined;
+      if (datos?.tipo) irAlDestino(datos.tipo, datos.id);
     });
     return () => suscripcion.remove();
   }, [activa]);

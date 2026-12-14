@@ -145,12 +145,12 @@ select is((select push_estado::text from public.notificacion where analisis_id =
 -- -----------------------------------------------------------------------------
 reset role;
 select tests.como('socio.centro@ejemplo.test');
-select is_empty(format($$ select 1 from public.mis_notificaciones(%L) where tipo = 'analisis_ia' $$, :norte),
-  'mis_notificaciones no trae análisis todavía');
+select isnt_empty(format($$ select 1 from public.mis_notificaciones(%L) where tipo = 'analisis_ia' $$, :norte),
+  'mis_notificaciones trae los análisis (C-29)');
 select is((select public.notificaciones_sin_leer(:norte)),
   (select count(*) from public.notificacion where usuario_id = :'centro' and gimnasio_id = :norte
-      and tipo <> 'analisis_ia' and leida_en is null and creada_en >= now() - interval '60 days'),
-  'ni los cuenta como no leídos');
+      and leida_en is null and creada_en >= now() - interval '60 days'),
+  'y los cuenta como no leídos');
 select is_empty(
   format($$ select 1 from public.notificacion where analisis_id is not null and usuario_id <> %L $$, :'centro'),
   'el socio solo ve sus notificaciones');

@@ -150,7 +150,7 @@ export function textoCantidad(item: Pick<ItemDiario, "porcionNombre" | "cantidad
   return textoPorcionNombrada(item.cantidadPorciones, item.porcionNombre, item.gramos);
 }
 
-const ERRORES = ["SIN_CONEXION", "DATOS_INVALIDOS", "SIN_ACCESO_NUTRICION", "ALIMENTO_NO_PERMITIDO", "PORCION_NO_PERMITIDA", "RECETA_NO_PERMITIDA"] as const;
+const ERRORES = ["SIN_CONEXION", "DATOS_INVALIDOS", "SIN_ACCESO_NUTRICION", "ALIMENTO_NO_PERMITIDO", "PORCION_NO_PERMITIDA", "RECETA_NO_PERMITIDA", "FOTO_AJENA", "FOTO_NO_DISPONIBLE", "ANALISIS_NO_LISTO"] as const;
 type ErrorConocido = (typeof ERRORES)[number];
 const esConocido = (v: string): v is ErrorConocido => (ERRORES as readonly string[]).includes(v);
 

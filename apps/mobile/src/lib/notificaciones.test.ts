@@ -97,7 +97,7 @@ describe("recordatorios en el teléfono", () => {
 });
 
 describe("textos", () => {
-  const base = { id: "1", titulo: null, cuerpo: null, texto: null, autor_nombre: null, autor_apellido: null, semana: null, entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null };
+  const base = { id: "1", titulo: null, cuerpo: null, texto: null, autor_nombre: null, autor_apellido: null, semana: null, entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null, analisis_id: null, analisis_ok: null };
   it("cada tipo tiene su título y bajada", () => {
     expect(textoDeNotificacion({ ...base, tipo: "aviso", titulo: "Cerramos", cuerpo: "A las 18" })).toEqual({ titulo: "Cerramos", bajada: "A las 18" });
     expect(textoDeNotificacion({ ...base, tipo: "comentario", autor_nombre: "Diego", autor_apellido: "Esteban", texto: "Ojo con la rodilla" })).toEqual({
@@ -105,6 +105,8 @@ describe("textos", () => {
       bajada: "Diego E.: «Ojo con la rodilla»",
     });
     expect(textoDeNotificacion({ ...base, tipo: "resumen", semana: "2026-12-07" }).titulo).toBe("Tu semana está lista");
+    expect(textoDeNotificacion({ ...base, tipo: "analisis_ia", analisis_ok: true }).titulo).toBe("Tu análisis de comida está listo");
+    expect(textoDeNotificacion({ ...base, tipo: "analisis_ia", analisis_ok: false })).toEqual({ titulo: "No pudimos analizar tu foto", bajada: "Podés cargar la comida a mano" });
   });
   it("dice cuándo llegó", () => {
     const ahora = new Date("2026-12-14T15:00:00Z");

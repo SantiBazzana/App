@@ -37,9 +37,12 @@ describe("respuestas del servidor", () => {
   it("valida la bandeja y el historial", () => {
     const filas = misNotificacionesDesdeServidor([
       { id: uuid(1), tipo: "resumen", titulo: null, cuerpo: null, texto: null, autor_nombre: null, autor_apellido: null,
-        semana: "2026-12-07", entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null },
+        semana: "2026-12-07", entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null, analisis_id: null, analisis_ok: null },
+      { id: uuid(3), tipo: "analisis_ia", titulo: null, cuerpo: null, texto: null, autor_nombre: null, autor_apellido: null,
+        semana: null, entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null, analisis_id: uuid(4), analisis_ok: true },
     ]);
     expect(filas[0]?.tipo).toBe("resumen");
+    expect(filas[1]).toMatchObject({ tipo: "analisis_ia", analisis_id: uuid(4), analisis_ok: true });
     expect(() => misNotificacionesDesdeServidor([{ id: "no" }])).toThrow();
     const avisos = avisoDelPanelDesdeServidor([
       { id: uuid(2), titulo: "A", cuerpo: "B", sede_id: null, sede_nombre: null, solo_en_riesgo: true,

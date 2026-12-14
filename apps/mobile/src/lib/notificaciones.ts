@@ -217,6 +217,11 @@ export function textoDeNotificacion(n: Notificacion): { titulo: string; bajada: 
       bajada: t("notificaciones.comentarioBajada", { autor: nombreDeAutor(n.autor_nombre, n.autor_apellido), texto: n.texto ?? "" }),
     };
   }
+  if (n.tipo === "analisis_ia") {
+    return n.analisis_ok
+      ? { titulo: t("notificaciones.analisisTitulo"), bajada: t("notificaciones.analisisBajada") }
+      : { titulo: t("notificaciones.analisisErrorTitulo"), bajada: t("notificaciones.analisisErrorBajada") };
+  }
   return { titulo: t("notificaciones.resumenTitulo"), bajada: t("notificaciones.resumenBajada") };
 }
 

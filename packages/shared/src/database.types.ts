@@ -515,14 +515,14 @@ isOneToOne: false
                   ]
                 },"foto_comida": {
                   Row: {
-                    "creado_en": string,"gimnasio_id": string,"id": string,"registro_id": string | null,"storage_path": string,"tomada_en": string | null,"usuario_id": string
+                    "creado_en": string,"descartada_en": string | null,"fecha_local": string | null,"gimnasio_id": string,"id": string,"momento": Database["public"]['Enums']["momento_comida"] | null,"registro_id": string | null,"storage_path": string,"tomada_en": string | null,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"gimnasio_id": string,"id"?: string,"registro_id"?: string | null,"storage_path": string,"tomada_en"?: string | null,"usuario_id"?: string
+                    "creado_en"?: string,"descartada_en"?: string | null,"fecha_local"?: string | null,"gimnasio_id": string,"id"?: string,"momento"?: Database["public"]['Enums']["momento_comida"] | null,"registro_id"?: string | null,"storage_path": string,"tomada_en"?: string | null,"usuario_id"?: string
                   }
                   Update: {
-                    "creado_en"?: string,"gimnasio_id"?: string,"id"?: string,"registro_id"?: string | null,"storage_path"?: string,"tomada_en"?: string | null,"usuario_id"?: string
+                    "creado_en"?: string,"descartada_en"?: string | null,"fecha_local"?: string | null,"gimnasio_id"?: string,"id"?: string,"momento"?: Database["public"]['Enums']["momento_comida"] | null,"registro_id"?: string | null,"storage_path"?: string,"tomada_en"?: string | null,"usuario_id"?: string
                   }
                   Relationships: [
                     {
@@ -1543,6 +1543,9 @@ isOneToOne: false
               "id": string,"items": number,"kcal": number,"nombre": string,"nombres": (string)[]
             }[]
                            },
+"confirmar_comida_ia":
+{ Args: { "p_fecha": string,"p_foto": string,"p_items": Json,"p_momento": Database["public"]['Enums']["momento_comida"] }; Returns: Json
+                           },
 "copiar_comida":
 { Args: { "p_desde_fecha": string,"p_desde_momento": Database["public"]['Enums']["momento_comida"],"p_gimnasio": string,"p_hasta_fecha": string,"p_hasta_momento": Database["public"]['Enums']["momento_comida"] }; Returns: Json
                            },
@@ -1582,6 +1585,9 @@ isOneToOne: false
                            },
 "desafios_del_panel":
 { Args: { "p_gimnasio": string }; Returns: Json
+                           },
+"descartar_foto_comida":
+{ Args: { "p_foto": string }; Returns: string
                            },
 "dias_nutricion":
 { Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string }; Returns: {
@@ -1636,6 +1642,11 @@ isOneToOne: false
 "fotos_comida_huerfanas":
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: {
               "id": string,"storage_path": string
+            }[]
+                           },
+"fotos_por_revisar":
+{ Args: { "p_gimnasio": string }; Returns: {
+              "creado_en": string,"estado": string,"fecha_local": string,"foto_id": string,"momento": Database["public"]['Enums']["momento_comida"],"storage_path": string
             }[]
                            },
 "guardar_alimento_personal":
@@ -1753,7 +1764,7 @@ isOneToOne: false
                            },
 "mis_notificaciones":
 { Args: { "p_antes_creado"?: string,"p_antes_id"?: string,"p_gimnasio": string,"p_limite"?: number }; Returns: {
-              "autor_apellido": string,"autor_nombre": string,"creada_en": string,"cuerpo": string,"entrenamiento_id": string,"id": string,"leida_en": string,"semana": string,"texto": string,"tipo": string,"titulo": string
+              "analisis_id": string,"analisis_ok": boolean,"autor_apellido": string,"autor_nombre": string,"creada_en": string,"cuerpo": string,"entrenamiento_id": string,"id": string,"leida_en": string,"semana": string,"texto": string,"tipo": string,"titulo": string
             }[]
                            },
 "notificaciones_sin_leer":

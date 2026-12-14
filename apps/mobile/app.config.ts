@@ -7,7 +7,7 @@ import { CLIENTE_POR_DEFECTO, clientePorId } from "./clientes/index.ts";
  * La URL y la clave pública de Supabase siguen en EXPO_PUBLIC_SUPABASE_* de cada build.
  */
 // Texto del permiso de cámara (iOS tiene uno solo): QR de invitación (C-07) y foto de ejercicios (C-11).
-const CAMARA = "Usamos la cámara para escanear el QR de invitación de tu gimnasio y para sacar la foto de tus ejercicios.";
+const CAMARA = "Usamos la cámara para escanear el QR de invitación de tu gimnasio, sacar la foto de tus ejercicios y, si querés, fotografiar tus platos.";
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const cliente = clientePorId(process.env.APP_CLIENTE ?? CLIENTE_POR_DEFECTO);
@@ -65,7 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-image-picker",
         {
-          photosPermission: "Usamos tus fotos solo para la imagen de los ejercicios que creás.",
+          photosPermission: "Usamos solo las fotos que elegís: la imagen de un ejercicio que creás o el plato que querés analizar.",
           cameraPermission: CAMARA,
           microphonePermission: false,
         },

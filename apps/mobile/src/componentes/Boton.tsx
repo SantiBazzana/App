@@ -1,3 +1,5 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 import { ActivityIndicator, Pressable, View, type PressableProps } from "react-native";
 import { useApariencia } from "@/tema/apariencia";
 import { Texto } from "./Texto";
@@ -11,10 +13,11 @@ export interface BotonProps extends Omit<PressableProps, "children"> {
   /** Muestra un indicador y el texto de carga; mientras tanto no se puede tocar (spec "Error y carga"). */
   cargando?: boolean;
   etiquetaCargando?: string;
+  icono?: ComponentProps<typeof MaterialCommunityIcons>["name"];
 }
 
 /** Botón del design system: alto mínimo 48 (56 en grande), colores de la marca activa. */
-export function Boton({ etiqueta, variante = "primario", grande, disabled, cargando, etiquetaCargando, style, ...props }: BotonProps) {
+export function Boton({ etiqueta, variante = "primario", grande, disabled, cargando, etiquetaCargando, icono, style, ...props }: BotonProps) {
   const { tokens } = useApariencia();
   const fondos: Record<VarianteBoton, string> = {
     primario: tokens.brandAccent,
@@ -54,6 +57,7 @@ export function Boton({ etiqueta, variante = "primario", grande, disabled, carga
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space2 }}>
         {cargando ? <ActivityIndicator size="small" color={colorTexto[variante]} /> : null}
+        {icono && !cargando ? <MaterialCommunityIcons name={icono} size={20} color={colorTexto[variante]} /> : null}
         <Texto tamanio={grande ? "lg" : "md"} peso="semibold" tono={tonos[variante]} centrado>
           {texto}
         </Texto>
