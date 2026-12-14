@@ -26,15 +26,14 @@ export const avisoSchema = z.object({
 });
 export type AvisoEntrada = z.infer<typeof avisoSchema>;
 
-// "analisis_ia" (C-28): análisis de comida que terminó en la cola de reintentos. Solo sale por push;
-// la bandeja (mis_notificaciones) no lo trae hasta C-29.
+// "analisis_ia" (C-28): análisis de comida que terminó en la cola de reintentos. Sale por push y
+// se ve en la bandeja (C-29).
 export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia"] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
-export const TIPOS_NOTIFICACION_BANDEJA = ["aviso", "comentario", "resumen"] as const;
 
 const notificacionSchema = z.object({
   id: z.uuid(),
-  tipo: z.enum(TIPOS_NOTIFICACION_BANDEJA),
+  tipo: z.enum(TIPOS_NOTIFICACION),
   titulo: z.string().nullable(),
   cuerpo: z.string().nullable(),
   texto: z.string().nullable(),
@@ -44,6 +43,9 @@ const notificacionSchema = z.object({
   entrenamiento_id: z.uuid().nullable(),
   creada_en: z.string(),
   leida_en: z.string().nullable(),
+  /** Solo en "analisis_ia": qué análisis abrir y si salió bien. */
+  analisis_id: z.uuid().nullable(),
+  analisis_ok: z.boolean().nullable(),
 });
 export type Notificacion = z.infer<typeof notificacionSchema>;
 

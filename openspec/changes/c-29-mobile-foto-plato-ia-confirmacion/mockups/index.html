@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-29 · Foto del plato</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .alt { font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-info-soft); color: var(--color-info); white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .section-title { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; }
+  .navbar .sp { width: 84px; }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .h2 { margin: 0; font-size: var(--text-xl); font-weight: 700; line-height: var(--leading-tight); }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .foot { padding: var(--space-3) var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .btn-ghost { background: none; color: var(--brand-accent-text); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); background: none; border: 0; padding: 0; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.info { background: var(--color-info-soft); border-left-color: var(--color-info); }
+  .banner.err { background: var(--color-danger-soft); border-left-color: var(--color-danger); }
+  .banner b { display: block; }
+
+  /* Avance del asistente */
+  .steps { display: flex; gap: var(--space-1); flex: none; }
+  .steps i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .steps i.on { background: var(--brand-accent); }
+  .stepl { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+
+  /* Campos */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > label, .field > .lab { font-size: var(--text-sm); font-weight: 600; }
+  .input { display: flex; align-items: center; min-height: var(--touch-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); padding: 0 var(--space-4); gap: var(--space-2); }
+  .input input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .input .u { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+  .input.ro { background: var(--color-surface-2); }
+  .input.ro input { color: var(--color-text-muted); }
+  .input.err { border-color: var(--color-danger); }
+  .help { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .help.err { color: var(--color-danger); font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+  .seg button { flex: 1; min-height: 40px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); padding: 0 var(--space-2); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); }
+
+  /* Opciones */
+  .opts { display: flex; flex-direction: column; gap: var(--space-2); }
+  .opt { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border);
+         border-radius: var(--radius-lg); background: var(--color-surface); text-align: left; width: 100%; }
+  .opt .grow { flex: 1; min-width: 0; }
+  .opt b { display: block; font-weight: 600; }
+  .opt small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .opt .rd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--color-border-strong); flex: none; display: grid; place-items: center; }
+  .opt[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .opt[aria-checked="true"] .rd { border-color: var(--brand-accent); }
+  .opt[aria-checked="true"] .rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); }
+  .opt[aria-disabled="true"] { opacity: .55; background: var(--color-surface-2); cursor: not-allowed; }
+  .opt .lock { color: var(--color-text-subtle); }
+
+  /* Metas */
+  .kcal { display: flex; align-items: baseline; gap: var(--space-2); }
+  .kcal b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kcal span { color: var(--color-text-muted); font-weight: 600; }
+  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .mac { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-2); min-width: 0; }
+  .mac small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mac b { font-size: var(--text-lg); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mac b span { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: 1px; }
+  .mac .bar { height: 4px; border-radius: var(--radius-full); margin-top: 6px; }
+  .p { background: var(--color-info); } .c { background: var(--color-warning); } .g { background: var(--color-success); }
+  .edit { display: grid; grid-template-columns: 1fr 108px; gap: var(--space-2) var(--space-3); align-items: center; }
+  .edit .lbl { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--text-sm); }
+  .edit .lbl i { width: 10px; height: 10px; border-radius: 50%; }
+  .edit .lbl small { color: var(--color-text-muted); font-weight: 400; }
+  .edit .input { min-height: var(--touch-min); padding: 0 var(--space-3); }
+  .edit .input input { font-size: var(--text-md); text-align: right; }
+  .sum { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+  .sum b { color: var(--color-text); }
+  .sw { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); }
+  .sw .grow { flex: 1; font-size: var(--text-sm); font-weight: 600; }
+  .sw .grow small { display: block; font-weight: 400; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .toggle { width: 48px; height: 28px; border-radius: var(--radius-full); background: var(--color-surface-3); position: relative; flex: none; border: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-text); transition: transform var(--duration-fast) var(--ease-out); }
+  .toggle[aria-checked="true"] { background: var(--brand-accent); }
+  .toggle[aria-checked="true"]::after { transform: translateX(20px); background: var(--brand-on-accent); }
+  .pill { font-size: var(--text-xs); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: var(--brand-accent-soft); color: var(--brand-accent-text); white-space: nowrap; }
+  .pill.n { background: var(--color-surface-2); color: var(--color-text-muted); }
+
+  /* Vacío */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-2); }
+  .empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .card .empty h3 { margin: 0; font-size: var(--text-lg); color: var(--color-text); text-transform: none; letter-spacing: 0; font-weight: 700; display: block; }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Pestañas */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-width: 0; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+  /* C-23: diario de comidas */
+  .dia { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: none; }
+  .dia .flecha { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); display: grid; place-items: center; color: var(--color-text); }
+  .dia .flecha[disabled] { opacity: .3; cursor: not-allowed; }
+  .dia .centro { text-align: center; }
+  .dia .centro b { display: block; font-size: var(--text-lg); }
+  .dia .centro small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .resto { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .resto b { font-size: var(--text-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .resto span { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .resto.pasado b { color: var(--color-warning); }
+  .barra { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-3); overflow: hidden; }
+  .barra i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--brand-accent); }
+  .barra.pasada i { background: var(--color-warning); }
+  .mac .barra { height: 4px; margin-top: 6px; }
+  .mac .barra i.p { background: var(--color-info); } .mac .barra i.c { background: var(--color-warning); } .mac .barra i.g { background: var(--color-success); }
+  .mac b small { display: inline; font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; }
+  .momento { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); flex: none; }
+  .momento header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .momento header b { font-size: var(--text-md); }
+  .momento header span { color: var(--color-text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .it { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); }
+  .it .grow { flex: 1; min-width: 0; }
+  .it .grow b { display: block; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it .grow small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .it .k { font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .agregar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-4); border-top: 1px solid var(--color-border); color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; }
+  .momento.vacio header { padding-bottom: 0; }
+  .momento.vacio .agregar { border-top: 0; }
+  .agua { display: flex; align-items: center; gap: var(--space-3); }
+  .agua .grow { flex: 1; }
+  .agua .grow b { display: block; font-variant-numeric: tabular-nums; }
+  .agua .grow small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .redondo { width: var(--touch-min); height: var(--touch-min); border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface-2); display: grid; place-items: center; flex: none; }
+  .redondo.acc { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-on-accent); }
+  .vasos { display: flex; gap: 4px; }
+  .vasos i { width: 14px; height: 20px; border-radius: 3px 3px 5px 5px; border: 1.5px solid var(--color-info); }
+  .vasos i.on { background: var(--color-info); }
+  .buscar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-primary); padding: 0 var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); flex: none; }
+  .buscar.foco { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
+  .buscar span { flex: 1; font-size: var(--text-md); }
+  .buscar span.ph { color: var(--color-text-subtle); }
+  .lista { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); flex: none; overflow: hidden; }
+  .lista .it:first-child { border-top: 0; }
+  .lista .it mark { background: var(--brand-accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .etq { font-size: var(--text-xs); color: var(--color-text-subtle); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 0 0 calc(-1 * var(--space-2)); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { min-height: 40px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-sm); font-weight: 600; }
+  .chip[aria-pressed="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .stepper { display: flex; align-items: center; gap: var(--space-3); }
+  .stepper b { flex: 1; text-align: center; font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+  .vista { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); text-align: center; }
+  .vista div { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-2) 0; }
+  .vista b { display: block; font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+  .vista small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-height) + var(--space-3)); display: flex; align-items: center; gap: var(--space-3);
+           padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-text); color: var(--color-bg); font-size: var(--text-sm); box-shadow: var(--shadow-lg); }
+  .toast .grow { flex: 1; }
+  .toast button { background: none; border: 0; color: var(--brand-accent); font-weight: 700; min-height: var(--touch-min); }
+  [data-theme="light"] .toast button { color: var(--brand-accent); }
+  .fuente { font-size: var(--text-xs); color: var(--color-text-subtle); }
+
+  .phone .scroll { overflow-y: auto; padding-top: var(--space-1); }
+  .foto { position: relative; flex: none; width: 100%; border-radius: var(--radius-lg); background: var(--color-surface-2); border: 1px solid var(--color-border); overflow: hidden; }
+  .foto i { position: absolute; border-radius: 50%; background: var(--color-surface-3); }
+  .foto i:nth-child(1) { inset: 8% 14%; }
+  .foto i:nth-child(2) { width: 34%; height: 46%; left: 24%; top: 26%; background: var(--color-warning-soft); }
+  .foto i:nth-child(3) { width: 26%; height: 36%; right: 22%; top: 34%; background: var(--color-success-soft); }
+  .foto span { position: absolute; left: var(--space-2); bottom: var(--space-2); font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .velo { position: absolute; inset: 0; background: var(--color-bg); opacity: .65; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-5) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-lg); }
+  .preg { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-weight: 600; font-size: var(--text-sm); }
+  .preg .seg { width: 120px; flex: none; }
+  .giro { width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--color-surface-3); border-top-color: var(--brand-accent); animation: giro 900ms linear infinite; }
+  @keyframes giro { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
+  .lista .redondo { width: 36px; height: 36px; }
+  .pend { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); }
+  .pend .foto { width: 56px; border-radius: var(--radius-md); }
+  .pend .foto span { display: none; }
+  .pend .grow { flex: 1; } .pend .grow b { display: block; } .pend .grow small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); flex: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-donut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M18.5 16.5 14.6 14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h0"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10M10 5.5A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2 8.3M3 3l18 18"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<div class="page">
+<header class="top"><div><h1>C-29 · Foto del plato con IA</h1><p class="meta">Mockup para aprobar · design system rev. 1 · Sacar la foto, analizarla, revisar y guardar. Datos ficticios; la foto es un dibujo de ejemplo.</p></div>
+<div class="controls">
+<label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+<label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+<label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+</div></header>
+<div class="grid">
+<h2 class="section-title">Tomar y analizar</h2>
+<figure data-pantalla="1"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Almuerzo</span><span style="width:46px"></span></div><div class="scroll">
+  <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscar alimento</span></div>
+  <div><button class="btn btn-primary btn-lg" ><svg class="i sm"><use href="#i-food"/></svg>Foto del plato</button><p class="help" style="text-align:center;margin:6px 0 0">Te quedan 2 análisis hoy</p></div>
+  <div class="row2"><button class="btn btn-secondary" >Crear alimento</button><button class="btn btn-secondary" >Crear receta</button></div>
+  <button class="btn btn-secondary" ><svg class="i sm"><use href="#i-bolt"/></svg>Carga rápida</button>
+  <p class="etq">Recientes</p>
+  <div class="lista"><div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>1 unidad · 150 g · 461 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Ensalada mixta</b><small>1 plato · 200 g · 103 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div></div></div></div><figcaption><b>1. Agregar</b> · el acceso nuevo, solo si la cadena tiene IA. Muestra cuántos análisis quedan hoy</figcaption></figure>
+<figure data-pantalla="2"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Almuerzo</span><span style="width:46px"></span></div><div class="scroll">
+  <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscar alimento</span></div>
+  <div><button class="btn btn-primary btn-lg" ><svg class="i sm"><use href="#i-food"/></svg>Foto del plato</button><p class="help" style="text-align:center;margin:6px 0 0">Te quedan 3 análisis hoy</p></div>
+  <div class="row2"><button class="btn btn-secondary" >Crear alimento</button><button class="btn btn-secondary" >Crear receta</button></div>
+  <button class="btn btn-secondary" ><svg class="i sm"><use href="#i-bolt"/></svg>Carga rápida</button>
+  <p class="etq">Recientes</p>
+  <div class="lista"><div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>1 unidad · 150 g · 461 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Ensalada mixta</b><small>1 plato · 200 g · 103 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div></div></div><div class="velo"></div><div class="hoja"><h2 class="h2">Analizar fotos de tus platos</h2><p class="sub">Analizar con inteligencia artificial las fotos de tus platos. La foto se envía a un servicio de análisis para estimar alimentos y porciones. Siempre podés corregir el resultado.</p><p class="help">Lo podés desactivar en Perfil → Privacidad.</p><button class="btn btn-primary btn-lg" >Aceptar y seguir</button><button class="btn btn-ghost" >Ahora no</button></div></div><figcaption><b>2. Consentimiento</b> · solo la primera vez, antes de abrir la cámara</figcaption></figure>
+<figure data-pantalla="3"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Almuerzo</span><span style="width:46px"></span></div><div class="scroll">
+  <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscar alimento</span></div>
+  <div><button class="btn btn-primary btn-lg" ><svg class="i sm"><use href="#i-food"/></svg>Foto del plato</button><p class="help" style="text-align:center;margin:6px 0 0">Te quedan 2 análisis hoy</p></div>
+  <div class="row2"><button class="btn btn-secondary" >Crear alimento</button><button class="btn btn-secondary" >Crear receta</button></div>
+  <button class="btn btn-secondary" ><svg class="i sm"><use href="#i-bolt"/></svg>Carga rápida</button>
+  <p class="etq">Recientes</p>
+  <div class="lista"><div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>1 unidad · 150 g · 461 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Ensalada mixta</b><small>1 plato · 200 g · 103 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div></div></div><div class="velo"></div><div class="hoja"><h2 class="h2">Foto del plato</h2><button class="btn btn-primary btn-lg" >Sacar una foto</button><button class="btn btn-secondary" >Elegir de mis fotos</button><button class="btn btn-ghost" >Cancelar</button></div></div><figcaption><b>3. Elegir</b> · cámara o una foto que ya tenés</figcaption></figure>
+<figure data-pantalla="4"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Tu foto</span><span style="width:46px"></span></div><div class="scroll"><div class="foto" style="height:470px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><p class="sub" style="text-align:center">Que se vea todo el plato, desde arriba.</p></div><div class="foot"><button class="btn btn-primary btn-lg" >Usar esta foto</button><button class="btn btn-secondary" >Sacar otra</button></div></div><figcaption><b>4. Vista previa</b> · nada se sube hasta tocar “Usar esta foto”</figcaption></figure>
+<figure data-pantalla="5"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Almuerzo</span><span style="width:46px"></span></div><div class="scroll"><div class="foto" style="height:300px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="empty" aria-live="polite"><div class="giro"></div><h2 class="h2">Analizando tu plato</h2><p>Suele tardar unos segundos.</p></div></div></div><figcaption><b>5. Analizando</b> · unos segundos, con la foto a la vista</figcaption></figure>
+<h2 class="section-title">Revisar y confirmar</h2>
+<figure data-pantalla="6"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Revisá tu plato</span><span style="width:46px"></span></div><div class="scroll"><div class="foto" style="height:110px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span><b>Es una estimación</b>Revisá los gramos antes de guardar.</span></div><div class="card"><h3>Total estimado</h3><div class="kcal"><b class="num">712</b><span>kcal</span></div><div class="macros"><div class="mac"><small>Proteínas</small><b>46<small> g</small></b></div><div class="mac"><small>Carbohidratos</small><b>58<small> g</small></b></div><div class="mac"><small>Grasas</small><b>33<small> g</small></b></div></div></div><div class="lista">
+  <div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>180 g </small></div><span class="k">553</span><button class="redondo" aria-label="Quitar Milanesa de carne frita"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Puré de papas</b><small>150 g </small></div><span class="k">137</span><button class="redondo" aria-label="Quitar Puré de papas"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Salsa de la casa</b><small>30 g <span class="pill n">Estimado por la IA</span></small></div><span class="k">22</span><button class="redondo" aria-label="Quitar Salsa de la casa"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar alimento</button></div></div><div class="foot"><button class="btn btn-primary btn-lg" disabled>Faltan responder 3 preguntas</button></div></div><figcaption><b>6. Resultado</b> · lista editable, lo estimado marcado y aviso</figcaption></figure>
+<figure data-pantalla="7"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Revisá tu plato</span><span style="width:46px"></span></div><div class="scroll"><div class="card"><h3>Lo que no se ve en la foto</h3><div class="preg"><span>¿Aceite o manteca? <span class="pill">Probable</span></span><div class="seg"><button aria-pressed="false">No</button><button aria-pressed="true">Sí</button></div></div><div class="preg"><span>¿Salsas o aderezos?</span><div class="seg"><button aria-pressed="true">No</button><button aria-pressed="false">Sí</button></div></div><div class="preg"><span>¿Azúcar en la bebida?</span><div class="seg"><button aria-pressed="true">No</button><button aria-pressed="false">Sí</button></div></div></div><div class="field"><span class="lab">Guardar en</span><div class="chips"><button class="chip">Desayuno</button><button class="chip" aria-pressed="true">Almuerzo</button><button class="chip">Merienda</button><button class="chip">Cena</button><button class="chip">Colaciones</button></div></div><button class="btn btn-ghost" style="color:var(--color-danger)">Descartar foto</button></div><div class="foot"><button class="btn btn-primary btn-lg" >Guardar en Almuerzo</button></div></div><figcaption><b>7. Más abajo</b> · las tres preguntas son obligatorias; el momento se puede cambiar</figcaption></figure>
+<figure data-pantalla="8"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Revisá tu plato</span><span style="width:46px"></span></div><div class="scroll"><div class="foto" style="height:110px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="banner info"><svg class="i sm"><use href="#i-info"/></svg><span><b>Es una estimación</b>Revisá los gramos antes de guardar.</span></div><div class="card"><h3>Total estimado</h3><div class="kcal"><b class="num">712</b><span>kcal</span></div><div class="macros"><div class="mac"><small>Proteínas</small><b>46<small> g</small></b></div><div class="mac"><small>Carbohidratos</small><b>58<small> g</small></b></div><div class="mac"><small>Grasas</small><b>33<small> g</small></b></div></div></div><div class="lista">
+  <div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>180 g </small></div><span class="k">553</span><button class="redondo" aria-label="Quitar Milanesa de carne frita"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Puré de papas</b><small>150 g </small></div><span class="k">137</span><button class="redondo" aria-label="Quitar Puré de papas"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Salsa de la casa</b><small>30 g <span class="pill n">Estimado por la IA</span></small></div><span class="k">22</span><button class="redondo" aria-label="Quitar Salsa de la casa"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+  <button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar alimento</button></div></div><div class="velo"></div><div class="hoja"><h2 class="h2">Puré de papas</h2><div class="field"><span class="lab">Cantidad</span><div class="input"><input value="200" inputmode="decimal" aria-label="Gramos"><span class="u">g</span></div></div><div class="vista"><div><b>183</b><small>kcal</small></div><div><b>3,8</b><small>prot. g</small></div><div><b>33</b><small>carb. g</small></div><div><b>4,2</b><small>grasas g</small></div></div><button class="btn btn-primary btn-lg" >Listo</button></div></div><figcaption><b>8. Cambiar gramos</b> · tocar un alimento; kcal y macros se recalculan</figcaption></figure>
+<figure data-pantalla="9"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Sumar al plato</span><span style="width:46px"></span></div><div class="scroll"><div class="buscar foco"><svg class="i sm"><use href="#i-search"/></svg><span>aceite</span></div><div class="lista"><div class="it"><div class="grow"><b>Aceite de girasol</b><small>1 cucharada · 10 g · 88 kcal</small></div><svg class="i sm"><use href="#i-chev"/></svg></div><div class="it"><div class="grow"><b>Aceite de oliva</b><small>1 cucharada · 10 g · 88 kcal</small></div><svg class="i sm"><use href="#i-chev"/></svg></div><div class="it"><div class="grow"><b>Aceite de maíz</b><small>1 cucharada · 10 g · 88 kcal</small></div><svg class="i sm"><use href="#i-chev"/></svg></div></div></div></div><figcaption><b>9. “Sí” al aceite</b> · abre el buscador con “aceite” ya escrito</figcaption></figure>
+<figure data-pantalla="10"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Revisá tu plato</span><span style="width:46px"></span></div><div class="scroll"><div class="card"><h3>Lo que no se ve en la foto</h3><div class="preg"><span>¿Aceite o manteca? <span class="pill">Probable</span></span><div class="seg"><button aria-pressed="true">No</button><button aria-pressed="false">Sí</button></div></div><div class="preg"><span>¿Salsas o aderezos?</span><div class="seg"><button aria-pressed="true">No</button><button aria-pressed="false">Sí</button></div></div><div class="preg"><span>¿Azúcar en la bebida?</span><div class="seg"><button aria-pressed="true">No</button><button aria-pressed="false">Sí</button></div></div></div><div class="field"><span class="lab">Guardar en</span><div class="chips"><button class="chip">Desayuno</button><button class="chip" aria-pressed="true">Almuerzo</button><button class="chip">Merienda</button><button class="chip">Cena</button><button class="chip">Colaciones</button></div></div><div class="banner "><svg class="i sm"><use href="#i-alert"/></svg><span><b>El almuerzo ya tiene una foto</b>Los alimentos se suman, pero esta foto no se guarda.</span></div></div><div class="foot"><button class="btn btn-primary btn-lg" >Guardar en Almuerzo</button></div></div><figcaption><b>10. El momento ya tiene foto</b> · se suman los alimentos; queda la primera foto</figcaption></figure>
+<h2 class="section-title">Cuando algo no sale</h2>
+<figure data-pantalla="11"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Almuerzo</span><span style="width:46px"></span></div><div class="scroll"><div class="empty" style="margin:auto 0"><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><h2 class="h2">Está tardando más de lo normal</h2><p>Seguimos intentando y te avisamos cuando esté. No gasta otro análisis.</p></div></div><div class="foot"><button class="btn btn-primary btn-lg" >Entendido</button><button class="btn btn-ghost" >Cargar a mano</button></div></div><figcaption><b>11. Reintentando</b> · se puede salir; llega un aviso</figcaption></figure>
+<figure data-pantalla="12"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Almuerzo</span><span style="width:46px"></span></div><div class="scroll"><div class="foto" style="height:220px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="empty" style="margin:auto 0"><div class="ic"><svg class="i"><use href="#i-search"/></svg></div><h2 class="h2">No detectamos alimentos</h2><p>Probá con otra foto, más cerca y con buena luz.</p></div></div><div class="foot"><button class="btn btn-primary btn-lg" >Sacar otra</button><button class="btn btn-ghost" >Cargar a mano</button></div></div><figcaption><b>12. Sin alimentos</b> · cuenta como un análisis</figcaption></figure>
+<figure data-pantalla="13"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Almuerzo</span><span style="width:46px"></span></div><div class="scroll"><div class="empty" style="margin:auto 0"><div class="ic"><svg class="i"><use href="#i-alert"/></svg></div><h2 class="h2">No pudimos analizar tu foto</h2><p>No te descontamos el análisis. Podés cargar la comida a mano.</p></div></div><div class="foot"><button class="btn btn-primary btn-lg" >Cargar a mano</button><button class="btn btn-ghost" >Sacar otra</button></div></div><figcaption><b>13. Error</b> · no cuenta para el límite</figcaption></figure>
+<figure data-pantalla="14"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Agregar a Almuerzo</span><span style="width:46px"></span></div><div class="scroll">
+  <div class="buscar"><svg class="i sm"><use href="#i-search"/></svg><span class="ph">Buscar alimento</span></div>
+  <div><button class="btn btn-primary btn-lg" ><svg class="i sm"><use href="#i-food"/></svg>Foto del plato</button><p class="help" style="text-align:center;margin:6px 0 0">Te quedan 0 análisis hoy</p></div>
+  <div class="row2"><button class="btn btn-secondary" >Crear alimento</button><button class="btn btn-secondary" >Crear receta</button></div>
+  <button class="btn btn-secondary" ><svg class="i sm"><use href="#i-bolt"/></svg>Carga rápida</button>
+  <p class="etq">Recientes</p>
+  <div class="lista"><div class="it"><div class="grow"><b>Milanesa de carne frita</b><small>1 unidad · 150 g · 461 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
+  <div class="it"><div class="grow"><b>Ensalada mixta</b><small>1 plato · 200 g · 103 kcal</small></div><button class="redondo" aria-label="Agregar"><svg class="i sm"><use href="#i-plus"/></svg></button></div></div></div><div class="velo"></div><div class="hoja"><h2 class="h2">Llegaste al límite de hoy</h2><p class="sub">Podés analizar hasta 3 fotos por día. Mañana tenés otras 3.</p><button class="btn btn-primary btn-lg" >Buscar el alimento</button><button class="btn btn-secondary" >Carga rápida</button></div></div><figcaption><b>14. Límite del día</b> · no se abre la cámara</figcaption></figure>
+<figure data-pantalla="15"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button><span class="t">Tu foto</span><span style="width:46px"></span></div><div class="scroll"><div class="banner "><svg class="i sm"><use href="#i-cloudoff"/></svg><span><b>Sin conexión</b>Para analizar la foto hace falta internet.</span></div><div class="foto" style="height:430px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div></div><div class="foot"><button class="btn btn-primary btn-lg" disabled>Usar esta foto</button><button class="btn btn-ghost" >Cargar a mano</button></div></div><figcaption><b>15. Sin conexión</b> · la foto necesita internet</figcaption></figure>
+<h2 class="section-title">Retomar</h2>
+<figure data-pantalla="16"><div class="phone"><div class="status"></div><div class="scroll"><h2 class="bigtitle">Nutrición</h2><div class="card"><h3>Fotos por revisar</h3><div class="pend"><div class="foto" style="height:56px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="grow"><b>Almuerzo</b><small>Lista para revisar</small></div><svg class="i sm"><use href="#i-chev"/></svg></div><div class="pend"><div class="foto" style="height:56px" role="img" aria-label="Foto del plato (imagen de ejemplo)"><i></i><i></i><i></i><span>foto de ejemplo</span></div><div class="grow"><b>Merienda</b><small>Analizando…</small></div><svg class="i sm"><use href="#i-chev"/></svg></div></div><div class="card"><h3>Te quedan</h3><div class="resto"><b class="num">1.478</b><span>de 1.850 kcal · comiste 372</span></div><div class="barra"><i style="width:20%"></i></div></div><section class="momento"><header><b>Desayuno</b><span>372 kcal</span></header><button class="agregar"><svg class="i sm"><use href="#i-plus"/></svg>Agregar</button></section></div></div><figcaption><b>16. Fotos por revisar</b> · en el diario, arriba, mientras haya fotos sin confirmar (24 h)</figcaption></figure>
+<figure data-pantalla="17"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn" aria-label="Volver"><svg class="i"><use href="#i-back"/></svg></button><span class="t">Notificaciones</span><span style="width:46px"></span></div><div class="scroll"><div class="lista"><div class="it"><span class="punto" aria-label="Sin leer"></span><div class="grow"><b>Tu análisis de comida está listo</b><small>Hace 4 minutos</small></div><svg class="i sm"><use href="#i-chev"/></svg></div><div class="it"><div class="grow"><b>No pudimos analizar tu foto</b><small>Ayer · Podés cargar la comida a mano</small></div><svg class="i sm"><use href="#i-chev"/></svg></div></div></div></div><figcaption><b>17. Notificaciones</b> · el aviso aparece en la bandeja y abre el resultado</figcaption></figure>
+</div></div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

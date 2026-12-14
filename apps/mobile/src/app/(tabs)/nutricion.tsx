@@ -18,6 +18,7 @@ import {
   textoDiaEnFrase,
   type OrigenCopia,
 } from "@/componentes/nutricion/Copiar";
+import { FotosPorRevisar } from "@/componentes/nutricion/FotosPorRevisar";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
@@ -134,6 +135,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
 
   return (
     <>
+      <FotosPorRevisar />
       <SelectorDia fecha={fecha} hoy={hoy} onCambio={onFecha} />
       {!resumen.cargando && resumen.items.length > 0 ? (
         <EnlaceCopiarDia deshabilitado={!conectado} onPress={() => setCopia({ tipo: "dia" })} />

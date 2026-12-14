@@ -28,6 +28,8 @@ const fila = (id: string, leida: boolean, cambios: Record<string, unknown> = {})
   entrenamiento_id: null,
   creada_en: "2026-12-10T23:14:00Z",
   leida_en: leida ? "2026-12-11T10:00:00Z" : null,
+  analisis_id: null,
+  analisis_ok: null,
   ...cambios,
 });
 

@@ -6,6 +6,7 @@ import { Aviso, EtiquetaSeccion } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, Dialogo, Hoja, PantallaEjercicios, volver } from "@/componentes/Ejercicios";
 import { avisoDeCopia } from "@/componentes/nutricion/Copiar";
+import { EntradaFoto } from "@/componentes/nutricion/EntradaFoto";
 import { Buscador, FilaLista as Fila, Lista } from "@/componentes/nutricion/Lista";
 import { useTextoGrande } from "@/componentes/nutricion/Piezas";
 import { DialogoTexto, OpcionMenu } from "@/componentes/Rutinas";
@@ -60,7 +61,8 @@ function resumenFavorito(f: Favorito): string {
 export default function Agregar() {
   const { tokens } = useApariencia();
   const grande = useTextoGrande();
-  const { fecha, momento } = paramsDelMomento(useLocalSearchParams<{ fecha?: string; momento?: string }>());
+  const params = useLocalSearchParams<{ fecha?: string; momento?: string; foto?: string }>();
+  const { fecha, momento } = paramsDelMomento(params);
   const nombreMomento = etiquetas.momentoComida[momento];
   const conectado = useHayRed();
   const [texto, setTexto] = useState("");
@@ -192,6 +194,12 @@ export default function Agregar() {
           )
         ) : (
           <>
+            <EntradaFoto
+              fecha={fecha}
+              momento={momento}
+              abrirAlEntrar={params.foto === "1"}
+              onBuscar={() => setTexto("")}
+            />
             <View style={{ flexDirection: grande ? "column" : "row", gap: tokens.space2 }}>
               <View style={{ flex: grande ? undefined : 1 }}>
                 <Boton
