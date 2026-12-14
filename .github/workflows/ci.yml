@@ -45,6 +45,12 @@ jobs:
     # Hoy tarda unos 3 min.
     timeout-minutes: 15
     steps:
+      # Los puertos 543xx de supabase/config.toml caen en el rango efímero de Linux (32768-60999):
+      # una conexión saliente puede quedarse con uno y `supabase start` falla con "address already in
+      # use". Va primero para reservarlos antes de que el job abra conexiones.
+      - name: Reservar los puertos de Supabase
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
@@ -95,6 +101,10 @@ jobs:
     # C-26: levantar la pila local, exportar la web de la app y correr los flujos. Unos 8 min.
     timeout-minutes: 20
     steps:
+      # Ver el job `database`: evita que una conexión saliente ocupe un puerto de Supabase.
+      - name: Reservar los puertos de Supabase
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
