@@ -1438,6 +1438,9 @@ isOneToOne: false
 "alta_masiva":
 { Args: { "p_filas": Json,"p_filas_con_error": number,"p_gimnasio": string,"p_nombre_archivo": string }; Returns: Json
                            },
+"anotar_gasto_ia":
+{ Args: { "p_costo_usd": number,"p_dia": string,"p_gimnasio": string,"p_modelo": string,"p_tokens_entrada": number,"p_tokens_salida": number }; Returns: undefined
+                           },
 "asignaciones_de_mi_alcance":
 { Args: { "p_entrenador"?: string,"p_gimnasio": string,"p_sede"?: string }; Returns: {
               "asignacion_id": string,"asignada_en": string,"entrenador_id": string,"entrenador_nombre": string,"rutina_id": string,"rutina_nombre": string,"sedes": Json,"socio_id": string,"socio_nombre": string
