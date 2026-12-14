@@ -28,7 +28,7 @@
 ## 4. Móvil
 
 - [x] 4.1 Tests y pantalla "Pedir autorización" (email, pendiente, código con QR)
-- [ ] 4.2 Nutrición, Privacidad y carga de la fecha de nacimiento; `EXPO_PUBLIC_SITIO_URL` en `.env.example` y `eas.json` (hecho salvo la línea de `.env.example`, que el agente no puede leer ni editar; en EAS la variable se carga en el entorno, no en `eas.json`)
+- [x] 4.2 Nutrición, Privacidad y carga de la fecha de nacimiento; `EXPO_PUBLIC_SITIO_URL` en `.env.example` (el de la raíz; en EAS la variable se carga en el entorno, no en `eas.json`)
 
 ## 5. Cierre
 
