@@ -964,7 +964,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
 
 ### [C-43] `push-avisos-recordatorios-resumen`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-13, PR #69, archivado en `openspec/changes/archive/2026-12-13-c-43-push-avisos-recordatorios-resumen/`)
 - **Scope**:
   - Migración: `aviso`, `notificacion`, `dispositivo_push`; registro de token Expo en el móvil y preferencias de notificación por socio.
   - Edge Function `enviar-push` (Expo) respetando preferencias (RN-GI-05); avisos segmentados desde el panel, incluyendo el segmento de socios en riesgo (US-076).
