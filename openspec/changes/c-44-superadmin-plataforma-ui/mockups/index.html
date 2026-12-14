@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-44 · Plataforma (superadmin)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); letter-spacing: 0.06em; }
+  .muted { color: var(--color-text-muted); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+  .tbd { font-size: var(--text-xs); font-weight: var(--weight-bold); padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); white-space: nowrap; }
+
+  /* Estructura del panel de plataforma */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .top-marca { display: flex; align-items: center; gap: var(--space-3); }
+  .top-marca img { height: 32px; width: auto; color: var(--color-text); }
+  .logo-prov { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 var(--space-3);
+               border: 2px dashed var(--color-border-strong); border-radius: var(--radius-md); font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-semibold); }
+  .sello { font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px;
+           border-radius: var(--radius-full); background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .top-quien { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  .marco { display: grid; grid-template-columns: 232px 1fr; min-height: calc(100dvh - 120px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+  .lateral a { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+               border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .lateral a[aria-current="page"] { background: var(--color-surface-2); color: var(--color-text); }
+  .lateral a:hover { color: var(--color-text); }
+  .lateral .sep { height: 1px; background: var(--color-border); margin: var(--space-3) 0; }
+  .ico { width: 20px; height: 20px; flex: none; }
+
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+  .cab { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .cab p { margin-top: var(--space-1); }
+  .miga { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+  .miga a { color: inherit; }
+
+  /* Botones y campos */
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap;
+           color: var(--color-text); text-decoration: none;
+           transition: background var(--duration-fast) var(--ease-out); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario:hover { background: var(--brand-accent-hover); }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-peligro { background: transparent; border-color: var(--color-danger); color: var(--color-danger); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .boton[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .grupo-botones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+  .form { display: grid; gap: var(--space-4); }
+  .form-2 { grid-template-columns: 1fr 1fr; }
+  .form-4 { grid-template-columns: repeat(4, 1fr); align-items: end; }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .campo .ayuda { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .campo .error { font-size: var(--text-xs); color: var(--color-danger); }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border);
+             background: var(--color-bg); color: var(--color-text); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .con-prefijo { display: flex; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); overflow: hidden; }
+  .con-prefijo span { padding: 0 var(--space-3); color: var(--color-text-subtle); font-size: var(--text-sm); border-right: 1px solid var(--color-border); align-self: stretch; display: flex; align-items: center; background: var(--color-surface-2); }
+  .con-prefijo .entrada { border: 0; border-radius: 0; }
+
+  /* Tarjetas, insignias, tablas */
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .tarjeta + .tarjeta { margin-top: var(--space-6); }
+  .tarjeta-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .insignia::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .i-ok { background: var(--color-success-soft); color: var(--color-success); }
+  .i-aviso { background: var(--color-warning-soft); color: var(--color-warning); }
+  .i-error { background: var(--color-danger-soft); color: var(--color-danger); }
+  .i-info { background: var(--color-info-soft); color: var(--color-info); }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+
+  .tabla { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .tabla th { text-align: left; font-weight: var(--weight-medium); color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em;
+              padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .tabla td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+  .tabla tr:last-child td { border-bottom: 0; }
+  .tabla .der { text-align: right; }
+  .tabla a.fila-enlace { color: var(--color-text); font-weight: var(--weight-semibold); text-decoration: none; }
+  .tabla tr.sel td { background: var(--color-surface-2); }
+
+  .pestanas { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-6); overflow-x: auto; }
+  .pestanas a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); white-space: nowrap;
+                border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: var(--touch-min); display: flex; align-items: center; }
+  .pestanas a[aria-current="page"] { color: var(--color-text); border-bottom-color: var(--brand-accent); }
+
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso-info { background: var(--color-info-soft); }
+  .aviso-aviso { background: var(--color-warning-soft); }
+  .aviso-error { background: var(--color-danger-soft); }
+  .aviso b { display: block; }
+
+  .dos-col { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+
+  /* Marca: muestra del color y vista previa */
+  .muestra { width: 48px; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--color-border); flex: none; }
+  .zona-logo { border: 2px dashed var(--color-border-strong); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; gap: var(--space-4); align-items: center; }
+  .zona-logo .logo-cadena { width: 64px; height: 64px; border-radius: var(--radius-md); display: grid; place-items: center; font-weight: var(--weight-bold); font-size: var(--text-xl); flex: none; }
+  .previas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .previa { border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); border: 1px solid var(--color-border); }
+  .previa-cab { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); font-size: var(--text-sm); }
+  .previa-cab i { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center; font-style: normal; font-size: var(--text-xs); font-weight: var(--weight-bold); }
+  .previa .boton { min-height: 44px; font-size: var(--text-sm); }
+
+  /* Invitaciones y QR */
+  .qr-caja { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+  .qr { width: 200px; height: 200px; padding: 12px; background: #ffffff; border-radius: var(--radius-md); } /* el QR siempre va sobre blanco para que se pueda escanear */
+  .codigo-grande { font-family: var(--font-mono); font-size: var(--text-2xl); font-weight: var(--weight-bold); letter-spacing: 0.12em; }
+
+  /* Alta masiva */
+  .pasos { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-6); flex-wrap: wrap; }
+  .paso { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .paso b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); font-size: var(--text-xs); }
+  .paso.hecho b { background: var(--color-success-soft); color: var(--color-success); }
+  .paso.actual { color: var(--color-text); font-weight: var(--weight-semibold); }
+  .paso.actual b { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .paso-sep { width: 32px; height: 1px; background: var(--color-border-strong); }
+  .zona-csv { border: 2px dashed var(--color-border-strong); border-radius: var(--radius-lg); padding: var(--space-8); text-align: center; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); margin-bottom: var(--space-6); }
+  .kpis-4 { grid-template-columns: repeat(4, 1fr); }
+  .kpi { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+  .kpi b { display: block; font-size: var(--text-2xl); font-variant-numeric: tabular-nums; line-height: var(--leading-tight); }
+  .kpi span { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .kpi.destacado { border-color: var(--color-success); }
+  .barra { height: 10px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; display: flex; margin-bottom: var(--space-2); }
+  .barra i { display: block; height: 100%; }
+  .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .chip { min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--color-border); background: transparent; font-size: var(--text-sm); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--color-surface-3); border-color: var(--color-border-strong); font-weight: var(--weight-semibold); }
+
+  /* 403 */
+  .prohibido { min-height: calc(100dvh - 140px); display: grid; place-items: center; padding: var(--space-6); text-align: center; }
+  .prohibido .tarjeta { max-width: 440px; display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+  .prohibido .codigo-http { font-family: var(--font-mono); font-size: var(--text-display); font-weight: var(--weight-bold); color: var(--color-text-subtle); line-height: 1; }
+
+  /* Mail (siempre claro, colores de tokens del tema claro) */
+  .mail-fondo { background: var(--color-surface-2); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-4); }
+  .mail { max-width: 560px; margin: 0 auto; background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--color-border); }
+  .mail-cab { padding: var(--space-6); display: flex; align-items: center; gap: var(--space-3); border-bottom: 4px solid var(--brand-accent); }
+  .mail-cuerpo { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+  .mail-codigo { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: 0.14em; padding: var(--space-3); text-align: center; border-radius: var(--radius-md); background: var(--color-surface-2); }
+  .mail-pie { padding: var(--space-4) var(--space-6); font-size: var(--text-xs); color: var(--color-text-subtle); border-top: 1px solid var(--color-border); }
+
+  .pantalla { display: none; }
+  .pantalla.activa { display: block; }
+
+  /* ---------- Móvil ---------- */
+  @media (max-width: 760px) {
+    .top { padding: var(--space-3) var(--space-4); }
+    .top-quien span { display: none; }
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    main { min-width: 0; }
+    .cab .boton, .cab .grupo-botones { width: 100%; }
+    .lateral { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--color-border); padding: var(--space-2) var(--space-3); overflow-x: auto; }
+    .lateral .sep, .lateral .solo-escritorio { display: none; }
+    .lateral a { white-space: nowrap; }
+    main { padding: var(--space-5) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .form-2, .form-4, .dos-col, .previas { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .tarjeta { padding: var(--space-4); }
+    /* Tablas como tarjetas */
+    .tabla thead { display: none; }
+    .tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .tabla tr:last-child { border-bottom: 0; }
+    .tabla td { padding: 0; border: 0; }
+    .tabla td[data-l]::before { content: attr(data-l) ": "; color: var(--color-text-subtle); }
+    .tabla td.principal { grid-column: 1 / -1; font-size: var(--text-md); }
+    .tabla td.der { text-align: left; }
+    .tabla td.acciones { grid-column: 1 / -1; margin-top: var(--space-2); }
+    .grupo-botones .boton { flex: 1; }
+  }
+
+  /* Extra de C-44 */
+  .interruptor { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .sw { position: relative; width: 52px; height: 32px; border-radius: var(--radius-full); border: 1px solid var(--color-border-strong); background: var(--color-surface-3); cursor: pointer; flex: none; padding: 0; transition: background var(--duration-fast) var(--ease-out); }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--color-text); transition: transform var(--duration-fast) var(--ease-out); }
+  .sw[aria-checked="true"] { background: var(--brand-accent); border-color: var(--brand-accent); }
+  .sw[aria-checked="true"]::after { transform: translateX(20px); background: var(--brand-on-accent); }
+  .zona-peligro { border: 1px solid var(--color-danger); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; }
+  .zona-peligro p { max-width: 62ch; }
+  .modal-fondo { background: var(--color-surface-2); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-4); }
+  .modal { max-width: 520px; margin: 0 auto; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+  .barra-filtros { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-4); }
+  .barra-filtros .entrada { max-width: 320px; }
+  .barra-filtros select.entrada { max-width: 220px; }
+  .filtro-check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); min-height: var(--touch-min); }
+  .ej-celda { display: flex; align-items: center; gap: var(--space-3); }
+  .marcador { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--color-surface-3); display: grid; place-items: center; font-weight: var(--weight-bold); color: var(--color-text-muted); flex: none; }
+  .pie-tabla { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); flex-wrap: wrap; }
+  .grilla-macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+  .porcion { display: grid; grid-template-columns: 1fr 140px auto; gap: var(--space-3); align-items: end; }
+  .tabla td.acciones { text-align: right; white-space: nowrap; }
+  .consent-tabla td, .consent-tabla th { white-space: nowrap; }
+  .busqueda { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: end; }
+  textarea.entrada { padding: var(--space-3); }
+  @media (max-width: 760px) {
+    .grilla-macros { grid-template-columns: repeat(2, 1fr); }
+    .porcion { grid-template-columns: 1fr 1fr; }
+    .tabla td.acciones { text-align: left; }
+    .zona-peligro .boton { width: 100%; }
+    .barra-filtros .entrada, .barra-filtros select.entrada { max-width: none; width: 100%; }
+    .consent-tabla td, .consent-tabla th { white-space: normal; }
+    .busqueda { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mock-bar" role="region" aria-label="Controles del mockup">
+  <b>Mockup C-44</b>
+  <label>Pantalla
+    <select id="sel-pantalla">
+      <option value="cadenas">1 · Cadenas</option>
+      <option value="nueva">2 · Nueva cadena</option>
+      <option value="detalle">3 · Cadena: IA y baja</option>
+      <option value="baja">4 · Confirmar la baja</option>
+      <option value="enbaja">5 · Cadena en baja</option>
+      <option value="ejercicios">6 · Ejercicios globales</option>
+      <option value="ejercicio">7 · Editar ejercicio</option>
+      <option value="alimentos">8 · Alimentos globales</option>
+      <option value="alimento">9 · Editar alimento</option>
+      <option value="consentimientos">10 · Consentimientos</option>
+      <option value="registro">11 · Registro de acciones</option>
+      <option value="prohibido">12 · 403 (no superadmin)</option>
+    </select>
+  </label>
+  <label>Tema
+    <select id="sel-tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select>
+  </label>
+  <span class="tbd">Datos ficticios · logo y nombre de la plataforma provisorios</span>
+</div>
+
+<header class="top">
+  <div class="top-marca">
+    <span class="logo-prov" data-brand-name>Nombre provisorio (TBD)</span>
+    <span class="sello">Plataforma</span>
+  </div>
+  <div class="top-quien">
+    <span>superadmin@ejemplo.test</span>
+    <a class="boton boton-secundario boton-chico" href="#">Ir al panel</a>
+  </div>
+</header>
+
+<div class="marco" id="marco">
+  <nav class="lateral" aria-label="Plataforma">
+    <a href="#" data-ir="cadenas" data-grupo="cadenas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Cadenas</a>
+    <a href="#" data-ir="ejercicios" data-grupo="ejercicios"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Ejercicios</a>
+    <a href="#" data-ir="alimentos" data-grupo="alimentos"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 2 5 5 5 9a5 5 0 0 1-10 0c0-4 2-7 5-9zM12 3v4"/></svg>Alimentos</a>
+    <a href="#" data-ir="consentimientos" data-grupo="consentimientos"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Consentimientos</a>
+    <a href="#" data-ir="registro" data-grupo="registro"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Registro</a>
+    <div class="sep"></div>
+    <p class="xs muted solo-escritorio" style="padding: 0 var(--space-3)">Solo superadministradores. Todo lo que hacés acá queda registrado.</p>
+  </nav>
+
+  <main>
+
+    <!-- 1 · Cadenas -->
+    <section class="pantalla" id="p-cadenas" data-grupo="cadenas">
+      <div class="cab">
+        <div><h1>Cadenas</h1><p class="muted">3 cadenas · 2 activas</p></div>
+        <a class="boton boton-primario" href="#" data-ir="nueva">+ Nueva cadena</a>
+      </div>
+      <div class="barra-filtros">
+        <label class="filtro-check"><input type="checkbox"> Mostrar cadenas dadas de baja (1)</label>
+      </div>
+      <div class="tarjeta" style="padding: var(--space-2) var(--space-4)">
+        <table class="tabla">
+          <thead><tr><th>Cadena</th><th>Análisis con IA</th><th>Estado</th><th class="der">Sedes</th><th class="der">Socios</th><th>Jefes</th></tr></thead>
+          <tbody>
+            <tr><td class="principal"><a class="fila-enlace" href="#" data-ir="detalle">Cadena Norte</a><div class="xs muted mono">cadena-norte</div></td>
+                <td data-l="Análisis con IA"><span class="insignia i-info">Con IA</span></td><td><span class="insignia i-ok">Activa</span></td><td class="der num" data-l="Sedes">2</td><td class="der num" data-l="Socios">412</td><td class="sm" data-l="Jefes">Lucía Pereyra (ficticia)</td></tr>
+            <tr><td class="principal"><a class="fila-enlace" href="#">Cadena Sur</a><div class="xs muted mono">cadena-sur</div></td>
+                <td data-l="Análisis con IA"><span class="insignia i-neutra">Sin IA</span></td><td><span class="insignia i-ok">Activa</span></td><td class="der num" data-l="Sedes">1</td><td class="der num" data-l="Socios">96</td><td class="sm" data-l="Jefes">Mateo Ibarra (ficticio)</td></tr>
+            <tr><td class="principal"><a class="fila-enlace" href="#">Cadena Oeste</a><div class="xs muted mono">cadena-oeste</div></td>
+                <td data-l="Análisis con IA"><span class="insignia i-neutra">Sin IA</span></td><td><span class="insignia i-aviso">Suspendida</span></td><td class="der num" data-l="Sedes">1</td><td class="der num" data-l="Socios">0</td><td class="sm" data-l="Jefes"><span class="insignia i-error">Sin Jefe</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 · Nueva cadena -->
+    <section class="pantalla" id="p-nueva" data-grupo="cadenas">
+      <div class="miga"><a href="#" data-ir="cadenas">Cadenas</a> / Nueva</div>
+      <div class="cab"><div><h1>Nueva cadena</h1><p class="muted">Después vas a poder cargar la marca, las sedes, el Jefe de Administradores y las invitaciones.</p></div></div>
+      <div class="tarjeta" style="max-width: 640px">
+        <form class="form" onsubmit="return false">
+          <div class="campo"><label for="n-nombre">Nombre de la cadena</label><input class="entrada" id="n-nombre" value="Cadena Centro"></div>
+          <div class="campo">
+            <label for="n-slug">Identificador</label>
+            <div class="con-prefijo"><span>slug</span><input class="entrada mono" id="n-slug" value="cadena-centro"></div>
+            <span class="ayuda">Minúsculas, números y guiones. Va en la configuración de la app de la cadena y no se puede cambiar.</span>
+          </div>
+          <div class="interruptor">
+            <div><b id="n-ia-t">Análisis de comidas con IA</b><p class="xs muted">Los socios sacan una foto del plato y la app estima las calorías. Hasta 3 fotos por socio y por día. Lo podés cambiar después.</p></div>
+            <button type="button" class="sw" role="switch" aria-checked="true" aria-labelledby="n-ia-t"></button>
+          </div>
+          <div class="grupo-botones"><button class="boton boton-primario" type="submit">Crear cadena</button><a class="boton boton-secundario" href="#" data-ir="cadenas">Cancelar</a></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Cabecera común del detalle -->
+    <template id="cab-cadena">
+      <div class="miga"><a href="#" data-ir="cadenas">Cadenas</a> / Cadena Norte</div>
+      <div class="cab">
+        <div><h1>Cadena Norte <span class="insignia i-ok" style="vertical-align: middle">Activa</span></h1><p class="muted mono sm">cadena-norte · 412 socios</p></div>
+        <button class="boton boton-peligro">Suspender cadena</button>
+      </div>
+      <nav class="pestanas" aria-label="Secciones de la cadena">
+        <a href="#" data-ir="detalle" aria-current="page">Datos y marca</a><a href="#">Sedes y Jefes</a><a href="#">Invitaciones</a><a href="#">Alta masiva</a>
+      </nav>
+    </template>
+
+    <!-- 3 · Detalle: IA y baja -->
+    <section class="pantalla" id="p-detalle" data-grupo="cadenas">
+      <div data-cab="detalle"></div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Datos y marca</h2><span class="xs muted">Igual que hoy, sin el selector de plan</span></div>
+        <p class="sm muted">Nombre de la cadena, nombre de la app, color de acento y logo, con su vista previa.</p>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Análisis de comidas con IA</h2><span class="insignia i-info">Encendido</span></div>
+        <div class="interruptor">
+          <div>
+            <b id="d-ia-t">Los socios pueden analizar fotos de sus comidas</b>
+            <p class="sm muted">Hasta 3 fotos por socio y por día, igual para todas las cadenas. Si lo apagás no se borra ningún análisis hecho: los socios cargan sus comidas a mano.</p>
+          </div>
+          <button type="button" class="sw" role="switch" aria-checked="true" aria-labelledby="d-ia-t"></button>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Módulo de máquinas con QR</h2><span class="xs muted">Sin cambios</span></div>
+        <p class="sm muted">El interruptor que ya existe.</p>
+      </div>
+      <div class="zona-peligro" style="margin-top: var(--space-6)">
+        <div>
+          <h3>Dar de baja la cadena</h3>
+          <p class="sm muted">La cadena queda en solo lectura, como cuando se suspende. No se borra ningún dato y la podés reactivar. El borrado definitivo es un paso aparte.</p>
+        </div>
+        <button class="boton boton-peligro" data-ir="baja">Dar de baja…</button>
+      </div>
+    </section>
+
+    <!-- 4 · Confirmar la baja -->
+    <section class="pantalla" id="p-baja" data-grupo="cadenas">
+      <div class="modal-fondo">
+        <div class="modal" role="dialog" aria-labelledby="b-t">
+          <h2 id="b-t">¿Dar de baja a Cadena Norte?</h2>
+          <div class="aviso aviso-aviso"><div><b>Qué pasa</b>Sus 412 socios y su personal pasan a solo lectura y pueden exportar sus datos. No se borra nada. Las invitaciones pendientes dejan de funcionar.</div></div>
+          <div class="campo">
+            <label for="b-slug">Para confirmar, escribí el identificador: <b class="mono">cadena-norte</b></label>
+            <input class="entrada mono" id="b-slug" value="cadena-nor" aria-invalid="true">
+            <span class="error">No coincide con el identificador de la cadena.</span>
+          </div>
+          <div class="grupo-botones"><button class="boton boton-peligro" disabled>Dar de baja la cadena</button><button class="boton boton-secundario" data-ir="detalle">Cancelar</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Cadena en baja -->
+    <section class="pantalla" id="p-enbaja" data-grupo="cadenas">
+      <div class="miga"><a href="#" data-ir="cadenas">Cadenas</a> / Cadena Este</div>
+      <div class="cab">
+        <div><h1>Cadena Este <span class="insignia i-neutra" style="vertical-align: middle">En baja</span></h1><p class="muted mono sm">cadena-este · 58 socios</p></div>
+        <button class="boton boton-primario">Reactivar cadena</button>
+      </div>
+      <div class="aviso aviso-info" style="margin-bottom: var(--space-6)"><div><b>Esta cadena está dada de baja desde el 9 de diciembre</b>Todo está en solo lectura y no se borró nada. Si la reactivás, vuelve a estar activa tal como estaba.</div></div>
+      <div class="tarjeta"><p class="sm muted">Los datos, las sedes y las invitaciones se ven, pero no se pueden cambiar mientras la cadena esté en baja.</p></div>
+    </section>
+
+    <!-- 6 · Ejercicios globales -->
+    <section class="pantalla" id="p-ejercicios" data-grupo="ejercicios">
+      <div class="cab">
+        <div><h1>Ejercicios globales</h1><p class="muted">300 ejercicios · los ven todas las cadenas</p></div>
+        <a class="boton boton-primario" href="#" data-ir="ejercicio">+ Nuevo ejercicio</a>
+      </div>
+      <div class="barra-filtros">
+        <input class="entrada" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" value="press">
+        <select class="entrada" aria-label="Equipamiento"><option>Todo el equipamiento</option></select>
+        <select class="entrada" aria-label="Músculo"><option>Todos los músculos</option></select>
+        <label class="filtro-check"><input type="checkbox"> Mostrar borrados</label>
+      </div>
+      <div class="tarjeta" style="padding: var(--space-2) var(--space-4)">
+        <table class="tabla">
+          <thead><tr><th>Ejercicio</th><th>Equipamiento</th><th>Tipo</th><th>Origen</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="principal"><span class="ej-celda"><span class="marcador">P</span><span><b>Press de banca</b><div class="xs muted">Pecho · Tríceps, Hombros</div></span></span></td><td data-l="Equipamiento">Barra</td><td data-l="Tipo">Peso y repeticiones</td><td data-l="Origen"><span class="insignia i-neutra">Biblioteca base</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="ejercicio">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+            <tr><td class="principal"><span class="ej-celda"><span class="marcador">P</span><span><b>Press inclinado con mancuernas</b><div class="xs muted">Pecho · Hombros</div></span></span></td><td data-l="Equipamiento">Mancuerna</td><td data-l="Tipo">Peso y repeticiones</td><td data-l="Origen"><span class="insignia i-info">Editado acá</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="ejercicio">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+            <tr><td class="principal"><span class="ej-celda"><span class="marcador">P</span><span><b>Press militar</b><div class="xs muted">Hombros · Tríceps</div></span></span></td><td data-l="Equipamiento">Barra</td><td data-l="Tipo">Peso y repeticiones</td><td data-l="Origen"><span class="insignia i-neutra">Biblioteca base</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="ejercicio">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+          </tbody>
+        </table>
+        <div class="pie-tabla"><span>3 de 300</span><span>Lo que editás acá no lo pisa la importación de la biblioteca base.</span></div>
+      </div>
+    </section>
+
+    <!-- 7 · Editar ejercicio -->
+    <section class="pantalla" id="p-ejercicio" data-grupo="ejercicios">
+      <div class="miga"><a href="#" data-ir="ejercicios">Ejercicios</a> / Press inclinado con mancuernas</div>
+      <div class="cab"><div><h1>Editar ejercicio</h1><p class="muted">Lo ven todas las cadenas. Los cambios no alteran el historial de los socios.</p></div></div>
+      <div class="tarjeta" style="max-width: 760px">
+        <form class="form" onsubmit="return false">
+          <div class="campo"><label for="e-n">Nombre</label><input class="entrada" id="e-n" value="Press inclinado con mancuernas" maxlength="80"></div>
+          <div class="form form-2">
+            <div class="campo"><label for="e-q">Equipamiento</label><select class="entrada" id="e-q"><option>Mancuerna</option></select></div>
+            <div class="campo"><label for="e-t">Cómo se registra</label><select class="entrada" id="e-t"><option>Peso y repeticiones</option></select><span class="ayuda">Si ya hay entrenamientos con este ejercicio, el tipo no se puede cambiar.</span></div>
+          </div>
+          <div class="form form-2">
+            <div class="campo"><label for="e-m">Músculo primario</label><select class="entrada" id="e-m"><option>Pecho</option></select></div>
+            <div class="campo"><label>Músculos secundarios</label><div class="chips"><button class="chip" aria-pressed="true" type="button">Hombros</button><button class="chip" aria-pressed="false" type="button">Tríceps</button><button class="chip" aria-pressed="false" type="button">Abdominales</button></div></div>
+          </div>
+          <div class="campo"><label for="e-i">Instrucciones <span class="muted">(opcional)</span></label><textarea class="entrada" id="e-i" rows="3">Banco a 30°. Bajá las mancuernas hasta la altura del pecho y empujá sin trabar los codos.</textarea></div>
+          <p class="xs muted">Sin imagen por ahora: la app muestra la inicial del músculo.</p>
+          <div class="grupo-botones"><button class="boton boton-primario">Guardar</button><button class="boton boton-secundario" data-ir="ejercicios">Cancelar</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 8 · Alimentos globales -->
+    <section class="pantalla" id="p-alimentos" data-grupo="alimentos">
+      <div class="cab">
+        <div><h1>Alimentos globales</h1><p class="muted">1.240 alimentos · los ven todas las cadenas</p></div>
+        <a class="boton boton-primario" href="#" data-ir="alimento">+ Nuevo alimento</a>
+      </div>
+      <div class="barra-filtros">
+        <input class="entrada" placeholder="Buscar alimento" aria-label="Buscar alimento" value="milanesa">
+        <select class="entrada" aria-label="Fuente"><option>Todas las fuentes</option></select>
+        <select class="entrada" aria-label="Verificación"><option>Verificados y no</option></select>
+        <label class="filtro-check"><input type="checkbox"> Mostrar borrados</label>
+      </div>
+      <div class="tarjeta" style="padding: var(--space-2) var(--space-4)">
+        <table class="tabla">
+          <thead><tr><th>Alimento</th><th class="der">kcal</th><th class="der">Prot.</th><th class="der">Carb.</th><th class="der">Grasas</th><th>Fuente</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="principal"><b>Milanesa de ternera, al horno</b><div class="xs muted">por 100 g</div></td><td class="der num" data-l="kcal">214</td><td class="der num" data-l="Prot.">22</td><td class="der num" data-l="Carb.">12</td><td class="der num" data-l="Grasas">8,5</td><td data-l="Fuente">Plataforma</td><td><span class="insignia i-ok">Verificado</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="alimento">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+            <tr><td class="principal"><b>Milanesa de pollo, frita</b><div class="xs muted">por 100 g</div></td><td class="der num" data-l="kcal">262</td><td class="der num" data-l="Prot.">19</td><td class="der num" data-l="Carb.">14</td><td class="der num" data-l="Grasas">15</td><td data-l="Fuente">Plataforma</td><td><span class="insignia i-aviso">Sin verificar</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="alimento">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+            <tr><td class="principal"><b>Milanesa de soja</b><div class="xs muted">por 100 g</div></td><td class="der num" data-l="kcal">190</td><td class="der num" data-l="Prot.">17</td><td class="der num" data-l="Carb.">15</td><td class="der num" data-l="Grasas">7</td><td data-l="Fuente">USDA</td><td><span class="insignia i-ok">Verificado</span></td><td class="acciones"><button class="boton boton-secundario boton-chico" data-ir="alimento">Editar</button> <button class="boton boton-secundario boton-chico">Borrar</button></td></tr>
+          </tbody>
+        </table>
+        <div class="pie-tabla"><span>3 de 1.240</span><span>Lo que editás acá no lo pisa la importación.</span></div>
+      </div>
+    </section>
+
+    <!-- 9 · Editar alimento -->
+    <section class="pantalla" id="p-alimento" data-grupo="alimentos">
+      <div class="miga"><a href="#" data-ir="alimentos">Alimentos</a> / Milanesa de pollo, frita</div>
+      <div class="cab"><div><h1>Editar alimento</h1><p class="muted">Los registros de comida que ya hicieron los socios conservan lo que registraron.</p></div></div>
+      <div class="tarjeta" style="max-width: 760px">
+        <form class="form" onsubmit="return false">
+          <div class="form form-2">
+            <div class="campo"><label for="a-n">Nombre</label><input class="entrada" id="a-n" value="Milanesa de pollo, frita"></div>
+            <div class="campo"><label for="a-c">Categoría</label><select class="entrada" id="a-c"><option>Carnes y huevos</option></select></div>
+          </div>
+          <div>
+            <b class="sm">Valores por 100 g</b>
+            <div class="grilla-macros" style="margin-top: var(--space-2)">
+              <div class="campo"><label for="a-k">kcal</label><input class="entrada num" id="a-k" value="262"></div>
+              <div class="campo"><label for="a-p">Proteínas (g)</label><input class="entrada num" id="a-p" value="19"></div>
+              <div class="campo"><label for="a-h">Carbohidratos (g)</label><input class="entrada num" id="a-h" value="14"></div>
+              <div class="campo"><label for="a-g">Grasas (g)</label><input class="entrada num" id="a-g" value="150" aria-invalid="true"><span class="error">Tiene que estar entre 0 y 100.</span></div>
+            </div>
+          </div>
+          <div>
+            <b class="sm">Porciones</b>
+            <div class="porcion" style="margin-top: var(--space-2)">
+              <div class="campo"><label for="a-po1">Nombre</label><input class="entrada" id="a-po1" value="1 milanesa mediana"></div>
+              <div class="campo"><label for="a-g1">Gramos</label><input class="entrada num" id="a-g1" value="120"></div>
+              <button class="boton boton-secundario boton-chico" type="button">Quitar</button>
+            </div>
+            <button class="boton boton-secundario boton-chico" type="button" style="margin-top: var(--space-3)">+ Agregar porción</button>
+          </div>
+          <div class="interruptor"><div><b id="a-v-t">Verificado</b><p class="xs muted">Los socios ven la insignia de verificado.</p></div><button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="a-v-t"></button></div>
+          <div class="grupo-botones"><button class="boton boton-primario">Guardar</button><button class="boton boton-secundario" data-ir="alimentos">Cancelar</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 10 · Consentimientos -->
+    <section class="pantalla" id="p-consentimientos" data-grupo="consentimientos">
+      <div class="cab"><div><h1>Consentimientos</h1><p class="muted">Solo lectura. Cada búsqueda de una persona queda en el registro.</p></div></div>
+      <h2 style="margin-bottom: var(--space-3)">En todas las cadenas</h2>
+      <div class="kpis kpis-4">
+        <div class="kpi"><b>508</b><span>Con términos vigentes</span></div>
+        <div class="kpi"><b>96</b><span>Con registro nutricional</span></div>
+        <div class="kpi"><b>41</b><span>Con fotos para IA</span></div>
+        <div class="kpi"><b>7</b><span>Retirados en total</span></div>
+      </div>
+      <div class="tarjeta" style="padding: var(--space-2) var(--space-4)">
+        <div class="tarjeta-cab" style="padding-top: var(--space-3)"><h2>Por cadena</h2><select class="entrada" aria-label="Cadena" style="max-width: 220px"><option>Cadena Norte</option></select></div>
+        <table class="tabla">
+          <thead><tr><th>Consentimiento</th><th>Versión del texto</th><th class="der">Vigentes</th><th class="der">Retirados</th></tr></thead>
+          <tbody>
+            <tr><td class="principal">Términos y condiciones</td><td data-l="Versión">2</td><td class="der num" data-l="Vigentes">412</td><td class="der num" data-l="Retirados">0</td></tr>
+            <tr><td class="principal">Registro nutricional</td><td data-l="Versión">1</td><td class="der num" data-l="Vigentes">96</td><td class="der num" data-l="Retirados">4</td></tr>
+            <tr><td class="principal">Fotos para análisis con IA</td><td data-l="Versión">1</td><td class="der num" data-l="Vigentes">41</td><td class="der num" data-l="Retirados">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Buscar a una persona</h2><span class="xs muted">Email exacto</span></div>
+        <form class="busqueda" onsubmit="return false">
+          <div class="campo"><label for="c-e">Email</label><input class="entrada" id="c-e" value="socia.demo@ejemplo.test"></div>
+          <button class="boton boton-primario">Buscar</button>
+        </form>
+        <div class="aviso aviso-info" style="margin-top: var(--space-4)"><div><b>Esta búsqueda queda registrada</b>El registro guarda cuántos resultados hubo, no el email.</div></div>
+        <div style="overflow-x: auto; margin-top: var(--space-4)">
+          <table class="tabla consent-tabla">
+            <thead><tr><th>Cadena</th><th>Consentimiento</th><th>Versión</th><th>Otorgado</th><th>Retirado</th><th>IP</th><th>Navegador</th></tr></thead>
+            <tbody>
+              <tr><td class="principal">Cadena Norte</td><td data-l="Consentimiento">Términos y condiciones</td><td data-l="Versión">2</td><td data-l="Otorgado">3 dic 2026, 10:12</td><td data-l="Retirado">—</td><td class="mono" data-l="IP">192.0.2.14</td><td data-l="Navegador">App Android 1.4</td></tr>
+              <tr><td class="principal">Cadena Norte</td><td data-l="Consentimiento">Fotos para análisis con IA</td><td data-l="Versión">1</td><td data-l="Otorgado">4 dic 2026, 18:40</td><td data-l="Retirado">9 dic 2026, 08:05</td><td class="mono" data-l="IP">192.0.2.14</td><td data-l="Navegador">App Android 1.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · Registro -->
+    <section class="pantalla" id="p-registro" data-grupo="registro">
+      <div class="cab"><div><h1>Registro de acciones</h1><p class="muted">Solo se agrega: nadie lo puede modificar ni borrar.</p></div></div>
+      <div class="tarjeta" style="padding: var(--space-2) var(--space-4)">
+        <table class="tabla">
+          <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Cadena</th><th>Detalle</th></tr></thead>
+          <tbody>
+            <tr><td class="principal">13 dic, 21:40</td><td data-l="Quién">Superadmin</td><td data-l="Acción">Consultó consentimientos</td><td data-l="Cadena">—</td><td class="sm muted" data-l="Detalle">2 resultados</td></tr>
+            <tr><td class="principal">13 dic, 21:12</td><td data-l="Quién">Superadmin</td><td data-l="Acción">Encendió el análisis con IA</td><td data-l="Cadena">Cadena Norte</td><td class="sm muted" data-l="Detalle">de apagado a encendido</td></tr>
+            <tr><td class="principal">13 dic, 20:55</td><td data-l="Quién">Superadmin</td><td data-l="Acción">Editó un ejercicio global</td><td data-l="Cadena">—</td><td class="sm muted mono" data-l="Detalle">press-inclinado-mancuernas</td></tr>
+            <tr><td class="principal">13 dic, 20:30</td><td data-l="Quién">Superadmin</td><td data-l="Acción">Dio de baja la cadena</td><td data-l="Cadena">Cadena Este</td><td class="sm muted" data-l="Detalle">de activa a baja</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 12 · 403 -->
+    <section class="pantalla" id="p-prohibido">
+      <div class="prohibido"><div class="tarjeta"><span class="codigo-http">403</span><h1>No tenés acceso</h1><p class="muted">Esta sección es solo para el equipo de la plataforma.</p><a class="boton boton-secundario" href="#">Volver al panel</a></div></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function setTema(t) {
+    if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    if (window.applyGymBrand) applyGymBrand("plataforma");
+  }
+  function ir(p) {
+    document.querySelectorAll(".pantalla").forEach(function (s) { s.classList.remove("activa"); });
+    var sec = document.getElementById("p-" + p);
+    sec.classList.add("activa");
+    document.getElementById("marco").style.display = p === "prohibido" ? "none" : "";
+    document.querySelectorAll(".lateral a").forEach(function (a) {
+      if (a.dataset.grupo === sec.dataset.grupo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("[data-cab]").forEach(function (c) {
+      if (!c.firstChild) c.appendChild(document.getElementById("cab-cadena").content.cloneNode(true));
+    });
+    document.getElementById("sel-pantalla").value = p;
+    enlazar();
+  }
+  function enlazar() {
+    document.querySelectorAll("[data-ir]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); ir(a.dataset.ir); }; });
+    document.querySelectorAll(".sw").forEach(function (b) { b.onclick = function () { b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true"); }; });
+  }
+  var q = new URLSearchParams(location.search);
+  document.getElementById("sel-tema").value = q.get("theme") === "light" ? "light" : "dark";
+  document.getElementById("sel-tema").onchange = function (e) { setTema(e.target.value); };
+  document.getElementById("sel-pantalla").onchange = function (e) { ir(e.target.value); };
+  setTema(document.getElementById("sel-tema").value);
+  ir(q.get("p") || "cadenas");
+</script>
+</body>
+</html>

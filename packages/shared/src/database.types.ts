@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"alimento": {
                   Row: {
-                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_alimento"],"azucares_100g": number | null,"borrado_en": string | null,"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras": string | null,"creado_en": string,"fibra_100g": number | null,"fuente": Database["public"]['Enums']["fuente_alimento"],"fuente_ref": string | null,"gimnasio_id": string | null,"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string | null,"nombre": string,"proteinas_100g": number,"sinonimos": (string)[],"sodio_mg_100g": number | null,"usuario_id": string | null,"verificado": boolean
+                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_alimento"],"azucares_100g": number | null,"borrado_en": string | null,"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras": string | null,"creado_en": string,"editado_en_plataforma": boolean,"fibra_100g": number | null,"fuente": Database["public"]['Enums']["fuente_alimento"],"fuente_ref": string | null,"gimnasio_id": string | null,"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string | null,"nombre": string,"proteinas_100g": number,"sinonimos": (string)[],"sodio_mg_100g": number | null,"usuario_id": string | null,"verificado": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g": number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g": number,"id"?: string,"kcal_100g": number,"marca"?: string | null,"nombre": string,"proteinas_100g": number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g": number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"editado_en_plataforma"?: boolean,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g": number,"id"?: string,"kcal_100g": number,"marca"?: string | null,"nombre": string,"proteinas_100g": number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
                   }
                   Update: {
-                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g"?: number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g"?: number,"id"?: string,"kcal_100g"?: number,"marca"?: string | null,"nombre"?: string,"proteinas_100g"?: number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_alimento"],"azucares_100g"?: number | null,"borrado_en"?: string | null,"carbohidratos_100g"?: number,"categoria"?: Database["public"]['Enums']["categoria_alimento"] | null,"codigo_barras"?: string | null,"creado_en"?: string,"editado_en_plataforma"?: boolean,"fibra_100g"?: number | null,"fuente"?: Database["public"]['Enums']["fuente_alimento"],"fuente_ref"?: string | null,"gimnasio_id"?: string | null,"grasas_100g"?: number,"id"?: string,"kcal_100g"?: number,"marca"?: string | null,"nombre"?: string,"proteinas_100g"?: number,"sinonimos"?: (string)[],"sodio_mg_100g"?: number | null,"usuario_id"?: string | null,"verificado"?: boolean
                   }
                   Relationships: [
                     {
@@ -323,14 +323,14 @@ isOneToOne: false
                   ]
                 },"ejercicio": {
                   Row: {
-                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en": string | null,"clave": string | null,"creado_en": string,"duplicado_de": string | null,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes": string | null,"gimnasio_id": string | null,"id": string,"instrucciones": string | null,"media_path": string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios": (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id": string | null
+                    "actualizado_en": string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en": string | null,"clave": string | null,"creado_en": string,"duplicado_de": string | null,"editado_en_plataforma": boolean,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes": string | null,"gimnasio_id": string | null,"id": string,"instrucciones": string | null,"media_path": string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios": (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
+                    "actualizado_en"?: string,"ambito": Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"editado_en_plataforma"?: boolean,"equipamiento": Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario": Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre": string,"tipo": Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
                   }
                   Update: {
-                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"equipamiento"?: Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario"?: Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre"?: string,"tipo"?: Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
+                    "actualizado_en"?: string,"ambito"?: Database["public"]['Enums']["ambito_ejercicio"],"borrado_en"?: string | null,"clave"?: string | null,"creado_en"?: string,"duplicado_de"?: string | null,"editado_en_plataforma"?: boolean,"equipamiento"?: Database["public"]['Enums']["equipamiento"],"errores_comunes"?: string | null,"gimnasio_id"?: string | null,"id"?: string,"instrucciones"?: string | null,"media_path"?: string | null,"musculo_primario"?: Database["public"]['Enums']["musculo"],"musculos_secundarios"?: (Database["public"]['Enums']["musculo"])[],"nombre"?: string,"tipo"?: Database["public"]['Enums']["tipo_ejercicio"],"usuario_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -483,14 +483,14 @@ isOneToOne: false
                   ]
                 },"gimnasio": {
                   Row: {
-                    "actualizado_en": string,"color_acento": string | null,"creado_en": string,"dias_riesgo": number,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"limite_ia_diario": number | null,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"suspendida_en": string | null,"zona_horaria": string
+                    "actualizado_en": string,"color_acento": string | null,"creado_en": string,"dias_riesgo": number,"estado": Database["public"]['Enums']["estado_gimnasio"],"ia_habilitada": boolean,"id": string,"logo_path": string | null,"modulo_qr_maquinas": boolean,"nombre": string,"nombre_app": string | null,"plan_id": string | null,"slug": string,"suspendida_en": string | null,"zona_horaria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre": string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug": string,"suspendida_en"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"ia_habilitada"?: boolean,"id"?: string,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre": string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug": string,"suspendida_en"?: string | null,"zona_horaria"?: string
                   }
                   Update: {
-                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"id"?: string,"limite_ia_diario"?: number | null,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre"?: string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug"?: string,"suspendida_en"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"color_acento"?: string | null,"creado_en"?: string,"dias_riesgo"?: number,"estado"?: Database["public"]['Enums']["estado_gimnasio"],"ia_habilitada"?: boolean,"id"?: string,"logo_path"?: string | null,"modulo_qr_maquinas"?: boolean,"nombre"?: string,"nombre_app"?: string | null,"plan_id"?: string | null,"slug"?: string,"suspendida_en"?: string | null,"zona_horaria"?: string
                   }
                   Relationships: [
                     {
@@ -1230,19 +1230,44 @@ isOneToOne: false
 "admin_plataforma_alta_masiva":
 { Args: { "p_filas": Json,"p_filas_con_error": number,"p_gimnasio": string,"p_nombre_archivo": string }; Returns: Json
                            },
+"admin_plataforma_borrar_alimento":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_plataforma_borrar_ejercicio":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "admin_plataforma_cadenas":
 { Args: Record<PropertyKey, never>; Returns: {
-              "creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"id": string,"jefes": (string)[],"nombre": string,"plan_id": string,"plan_nombre": string,"sedes": number,"slug": string,"socios": number
+              "creado_en": string,"estado": Database["public"]['Enums']["estado_gimnasio"],"ia_habilitada": boolean,"id": string,"jefes": (string)[],"nombre": string,"sedes": number,"slug": string,"socios": number
             }[]
                            },
 "admin_plataforma_cambiar_estado_cadena":
 { Args: { "p_estado": Database["public"]['Enums']["estado_gimnasio"],"p_gimnasio": string }; Returns: undefined
                            },
-"admin_plataforma_cambiar_plan":
-{ Args: { "p_gimnasio": string,"p_plan": string }; Returns: undefined
+"admin_plataforma_cambiar_ia":
+{ Args: { "p_activo": boolean,"p_gimnasio": string }; Returns: undefined
+                           },
+"admin_plataforma_consentimientos_de":
+{ Args: { "p_email": string }; Returns: {
+              "cadena": string,"ip": string,"otorgado_en": string,"retirado_en": string,"tipo": Database["public"]['Enums']["tipo_consentimiento"],"user_agent": string,"version_texto": string
+            }[]
+                           },
+"admin_plataforma_consentimientos_resumen":
+{ Args: { "p_gimnasio"?: string }; Returns: {
+              "cadena": string,"gimnasio_id": string,"retirados": number,"tipo": Database["public"]['Enums']["tipo_consentimiento"],"version_texto": string,"vigentes": number
+            }[]
                            },
 "admin_plataforma_crear_cadena":
-{ Args: { "p_nombre": string,"p_plan": string,"p_slug": string }; Returns: string
+{ Args: { "p_ia"?: boolean,"p_nombre": string,"p_slug": string }; Returns: string
+                           },
+"admin_plataforma_dar_de_baja_cadena":
+{ Args: { "p_gimnasio": string,"p_slug": string }; Returns: undefined
+                           },
+"admin_plataforma_guardar_alimento":
+{ Args: { "p_datos": Json,"p_id": string }; Returns: string
+                           },
+"admin_plataforma_guardar_ejercicio":
+{ Args: { "p_datos": Json,"p_id": string }; Returns: string
                            },
 "admin_plataforma_invitaciones_lote":
 { Args: { "p_lote": string }; Returns: {
@@ -1270,6 +1295,9 @@ isOneToOne: false
 "admin_plataforma_reabrir_sede":
 { Args: { "p_sede": string }; Returns: undefined
                            },
+"admin_plataforma_reactivar_cadena":
+{ Args: { "p_gimnasio": string }; Returns: undefined
+                           },
 "admin_plataforma_registrar_envios":
 { Args: { "p_error": string,"p_ids": (string)[] }; Returns: undefined
                            },
@@ -1288,6 +1316,9 @@ isOneToOne: false
                            },
 "admin_plataforma_usuario_por_email":
 { Args: { "p_email": string }; Returns: string
+                           },
+"admin_plataforma_verificar_alimento":
+{ Args: { "p_id": string,"p_verificado": boolean }; Returns: undefined
                            },
 "agregar_a_comida":
 { Args: { "p_fecha": string,"p_gimnasio": string,"p_item": Json,"p_momento": Database["public"]['Enums']["momento_comida"] }; Returns: {
@@ -1383,6 +1414,7 @@ isOneToOne: false
 "clave": string | null,
 "creado_en": string,
 "duplicado_de": string | null,
+"editado_en_plataforma": boolean,
 "equipamiento": Database["public"]['Enums']["equipamiento"],
 "errores_comunes": string | null,
 "gimnasio_id": string | null,

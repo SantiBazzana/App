@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { categoriaAlimentoSchema, equipamientoSchema, musculoSchema, tipoEjercicioSchema } from "../dominio/enums";
 
 /** Esquemas de las acciones de la plataforma (C-08). La base vuelve a validar todo (D2). */
 
@@ -25,11 +26,76 @@ export function sugerirSlug(nombre: string): string {
 
 export const slugSchema = z.string().trim().max(60).regex(SLUG);
 
+/** Tope fijo de análisis de comidas con IA por socio y por día, igual para todas las cadenas (C-44, D1). */
+export const ANALISIS_IA_POR_SOCIO_DIA = 3;
+
 export const cadenaNuevaSchema = z.object({
   nombre: texto(120),
   slug: slugSchema,
-  planId: z.uuid(),
+  ia: z.boolean().default(false),
 });
+
+/** Confirmación de la baja de una cadena: hay que escribir su identificador (C-44, D2). */
+export function confirmaBaja(slug: string, escrito: string): boolean {
+  return slug !== "" && escrito.trim() === slug;
+}
+
+// Catálogo global (C-44, D3). Mismos límites que las tablas `ejercicio` y `alimento`.
+const textoLibre = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => (v === "" ? null : v));
+
+export const ejercicioGlobalSchema = z
+  .object({
+    nombre: texto(80),
+    equipamiento: equipamientoSchema,
+    musculoPrimario: musculoSchema,
+    musculosSecundarios: z.array(musculoSchema).default([]),
+    tipo: tipoEjercicioSchema,
+    instrucciones: textoLibre(4000).default(null),
+    erroresComunes: textoLibre(4000).default(null),
+  })
+  .refine((e) => !e.musculosSecundarios.includes(e.musculoPrimario), { path: ["musculosSecundarios"] })
+  .refine((e) => new Set(e.musculosSecundarios).size === e.musculosSecundarios.length, { path: ["musculosSecundarios"] });
+
+const sinAcentos = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+const macro = (max: number) => z.coerce.number().min(0).max(max);
+const macroOpcional = (max: number) =>
+  z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : v), z.coerce.number().min(0).max(max).optional());
+
+export const porcionGlobalSchema = z.object({
+  nombre: texto(40),
+  gramos: z.coerce.number().gt(0).max(5000),
+});
+
+export const alimentoGlobalSchema = z
+  .object({
+    nombre: texto(120),
+    marca: textoLibre(80).default(null),
+    categoria: categoriaAlimentoSchema,
+    kcal: macro(900),
+    proteinas: macro(100),
+    carbohidratos: macro(100),
+    grasas: macro(100),
+    fibra: macroOpcional(100),
+    azucares: macroOpcional(100),
+    sodioMg: macroOpcional(100000),
+    sinonimos: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
+    porciones: z.array(porcionGlobalSchema).max(20).default([]),
+  })
+  .refine((a) => new Set(a.porciones.map((p) => sinAcentos(p.nombre))).size === a.porciones.length, { path: ["porciones"] });
+
+/** Email exacto para buscar el historial de consentimientos de una persona (C-44, D4). */
+export const emailDeConsentimientoSchema = z.string().trim().toLowerCase().pipe(z.email());
 
 export const marcaSchema = z.object({
   nombre: texto(120),

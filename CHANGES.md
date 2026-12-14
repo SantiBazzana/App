@@ -716,7 +716,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Scope**:
   - Migración 006: `foto_comida`, `analisis_ia` (estado, modelo, `respuesta_json`, intentos, costo, `creado_en`), bucket privado `fotos-comida` con rutas `usuario_id/...` y URLs firmadas <= 10 min.
   - RLS y políticas de Storage: solo el titular; nunca admin ni superadmin; acceso condicionado a `fotos_ia` y `registro_nutricional`.
-  - Cuota diaria por socio derivada de `plan.analisis_ia_por_socio_dia` y override `limite_ia_diario` del gimnasio.
+  - Cuota diaria por socio: tope fijo `ANALISIS_IA_POR_SOCIO_DIA` (3, en `packages/shared`) y solo si `gimnasio.ia_habilitada` (C-44; `limite_ia_diario` y el plan ya no intervienen).
   - Tests pgTAP y de Storage: acceso cruzado, URL vencida, retiro de consentimiento.
 - **Dependencias**: `C-20`, `C-21`
 - **Governance**: CRITICO
@@ -980,7 +980,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/09_decisiones_y_supuestos.md` SU-13
 
 ### [C-44] `superadmin-plataforma-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-13; sin planes seleccionables ni límite de socios: IA por cadena con interruptor y tope fijo de 3 fotos por socio y día; PA-18 resuelta)
 - **Scope**:
   - Sección `(plataforma)` completa: alta, baja y suspensión de gimnasios con interfaz, planes y límites (`max_socios`, análisis IA por socio y día), reemplazando el flujo mínimo de C-08 (US-090).
   - ABM de la base global de ejercicios y alimentos (US-091), con auditoría de consentimientos solo lectura.

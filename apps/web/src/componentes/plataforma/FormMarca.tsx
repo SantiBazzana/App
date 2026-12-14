@@ -17,7 +17,6 @@ export interface DatosMarca {
   colorAcento: string;
   logoUrl: string | null;
   logoNombre: string | null;
-  planId: string;
 }
 
 const iniciales = (s: string) =>
@@ -32,7 +31,7 @@ const iniciales = (s: string) =>
  * Datos y marca de la cadena (mockup 3). La vista previa usa los tokens de los dos temas con el acento
  * aplicado por `aplicarMarca`, igual que la app; el aviso de contraste sale del mismo cálculo (D6).
  */
-export function FormMarca({ datos, planes }: { datos: DatosMarca; planes: { id: string; texto: string }[] }) {
+export function FormMarca({ datos }: { datos: DatosMarca }) {
   const [estado, enviar] = useActionState<EstadoAccion, FormData>(guardarMarcaAccion, { ok: null, mensaje: null });
   const [nombreApp, setNombreApp] = useState(datos.nombreApp);
   const [color, setColor] = useState(datos.colorAcento);
@@ -71,7 +70,6 @@ export function FormMarca({ datos, planes }: { datos: DatosMarca; planes: { id: 
       <div className="caja">
         <form className="form" action={enviar} noValidate>
           <input type="hidden" name="gimnasioId" value={datos.gimnasioId} />
-          <input type="hidden" name="planActual" value={datos.planId} />
           <input type="hidden" name="quitarLogo" value={quitar ? "1" : "0"} />
           <div className="form form-2">
             <div className="campo-p">
@@ -151,16 +149,6 @@ export function FormMarca({ datos, planes }: { datos: DatosMarca; planes: { id: 
                 </div>
               </div>
             </div>
-          </div>
-          <div className="campo-p">
-            <label htmlFor="m-plan">{t.plan}</label>
-            <select className="control" id="m-plan" name="planId" defaultValue={datos.planId}>
-              {planes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.texto}
-                </option>
-              ))}
-            </select>
           </div>
           <Resultado estado={estado} />
           <div className="grupo-botones">

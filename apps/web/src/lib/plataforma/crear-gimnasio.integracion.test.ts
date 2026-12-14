@@ -34,14 +34,14 @@ const codigoDe = async (p: Promise<unknown>) =>
 
 describe("Script tools:crear-gimnasio", () => {
   it("con credenciales de Jefe responde SIN_PERMISO y no crea nada", async () => {
-    const args = ["--nombre", "No va", "--slug", `no-va-${corrida}`, "--plan", "Demo"];
+    const args = ["--nombre", "No va", "--slug", `no-va-${corrida}`];
     expect(await codigoDe(crearGimnasio(args, entorno("jefe.norte@ejemplo.test")))).toBe("SIN_PERMISO");
   });
 
   it("como superadmin crea la cadena, las sedes, el Jefe y la invitación de socios", async () => {
     const r = await crearGimnasio(
       [
-        ...["--nombre", `Cadena CLI ${corrida}`, "--slug", `cli-${corrida}`, "--plan", "demo"],
+        ...["--nombre", `Cadena CLI ${corrida}`, "--slug", `cli-${corrida}`, "--ia"],
         ...["--sede", "Centro", "--sede", "Norte"],
         ...["--jefe-email", `jefe.cli.${corrida}@ejemplo.test`, "--jefe-nombre", "Teo", "--jefe-apellido", "Prueba"],
         ...["--invitacion-socios", "50"],
@@ -49,6 +49,7 @@ describe("Script tools:crear-gimnasio", () => {
       entorno("superadmin@ejemplo.test"),
     );
     expect(r.sedes.map((s) => s.nombre)).toEqual(["Centro", "Norte"]);
+    expect(r.ia).toBe(true);
     expect(r.jefe).toEqual({ email: `jefe.cli.${corrida}@ejemplo.test`, cuentaNueva: true, mailEnviado: true });
     expect(r.invitacion?.url).toBe(`http://sitio.ejemplo.test/invitacion/${r.invitacion?.codigo}`);
   });
@@ -57,7 +58,7 @@ describe("Script tools:crear-gimnasio", () => {
     const ejecutar = promisify(execFile);
     const salida = await ejecutar(
       process.execPath,
-      ["--no-warnings", "--import", "./tools/cargador.ts", "tools/crear-gimnasio.ts", "--nombre", "X", "--slug", `x-${corrida}`, "--plan", "Demo"],
+      ["--no-warnings", "--import", "./tools/cargador.ts", "tools/crear-gimnasio.ts", "--nombre", "X", "--slug", `x-${corrida}`],
       { cwd: RAIZ, env: { ...process.env, ...entorno("jefe.norte@ejemplo.test") } },
     ).then(
       () => ({ codigo: 0, stderr: "" }),

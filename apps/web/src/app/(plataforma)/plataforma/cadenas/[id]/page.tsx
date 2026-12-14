@@ -1,19 +1,20 @@
 import { Suspense } from "react";
 import { Cargando } from "@/componentes/plataforma/Cargando";
 import { tokensOscuro } from "@app/ui-tokens";
-import { CabeceraCadena, opcionesDePlan } from "@/componentes/plataforma/Cadena";
+import { CabeceraCadena } from "@/componentes/plataforma/Cadena";
 import { FormMarca } from "@/componentes/plataforma/FormMarca";
+import { ModuloIa } from "@/componentes/plataforma/ModuloIa";
 import { ModuloMaquinas } from "@/componentes/plataforma/ModuloMaquinas";
+import { ZonaBaja } from "@/componentes/plataforma/ZonaBaja";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
 import { obtener } from "@/lib/plataforma/paginas";
-import { leerCadena, listarPlanes } from "@/lib/plataforma/servicio";
+import { leerCadena } from "@/lib/plataforma/servicio";
 
 /** Detalle de una cadena: datos, marca (mockup 3 de C-08) y módulos (mockup 7 de C-38). */
 async function PaginaMarca({ params }: PageProps<"/plataforma/cadenas/[id]">) {
   const { id } = await params;
   const ctx = await contextoDelPedido();
   const cadena = obtener(await leerCadena(ctx, id));
-  const planes = obtener(await listarPlanes(ctx));
   const g = cadena.gimnasio;
   return (
     <>
@@ -26,11 +27,11 @@ async function PaginaMarca({ params }: PageProps<"/plataforma/cadenas/[id]">) {
           colorAcento: g.color_acento ?? tokensOscuro.brandAccent,
           logoUrl: cadena.logoUrl,
           logoNombre: g.logo_path ? (g.logo_path.split("/").pop() ?? null) : null,
-          planId: g.plan_id ?? "",
         }}
-        planes={opcionesDePlan(planes)}
       />
+      <ModuloIa gimnasioId={g.id} cadena={g.nombre} activo={g.ia_habilitada} editable={g.estado !== "baja"} />
       <ModuloMaquinas gimnasioId={g.id} cadena={g.nombre} activo={g.modulo_qr_maquinas} />
+      {g.estado !== "baja" ? <ZonaBaja gimnasioId={g.id} cadena={g.nombre} slug={g.slug} /> : null}
     </>
   );
 }

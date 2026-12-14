@@ -3,11 +3,10 @@
 begin;
 \ir _helpers.psql
 
-select plan(51);
+select plan(48);
 
 \set norte '''b0000000-0000-4000-8000-000000000001'''
 \set sur   '''b0000000-0000-4000-8000-000000000002'''
-\set plan_demo '''d0000000-0000-4000-8000-000000000001'''
 \set centro '''c0000000-0000-4000-8000-000000000001'''
 \set vieja  '''c0000000-0000-4000-8000-000000000004'''
 \set inv_centro '''e0000000-0000-4000-8000-000000000001'''
@@ -17,9 +16,8 @@ select plan(51);
 -- -----------------------------------------------------------------------------
 create temporary table llamadas (descripcion text, sql text) on commit drop;
 insert into llamadas values
-  ('crear cadena',        format($$ select public.admin_plataforma_crear_cadena('X', 'cadena-x', %L) $$, :plan_demo)),
+  ('crear cadena',        $$ select public.admin_plataforma_crear_cadena('X', 'cadena-x') $$),
   ('cambiar estado',      format($$ select public.admin_plataforma_cambiar_estado_cadena(%L, 'suspendido') $$, :norte)),
-  ('cambiar plan',        format($$ select public.admin_plataforma_cambiar_plan(%L, %L) $$, :norte, :plan_demo)),
   ('actualizar marca',    format($$ select public.admin_plataforma_actualizar_marca(%L, 'N', 'App', '#112233', null) $$, :norte)),
   ('reabrir sede',        format($$ select public.admin_plataforma_reabrir_sede(%L) $$, :vieja)),
   ('revocar invitación',  format($$ select public.admin_plataforma_revocar_invitacion(%L) $$, :inv_centro)),
@@ -76,34 +74,22 @@ select is((select count(*)::int from public.accion_plataforma), 0,
 -- Requirement: Alta y estado de cadenas
 -- -----------------------------------------------------------------------------
 select tests.como('superadmin@ejemplo.test');
-select public.admin_plataforma_crear_cadena('Cadena Oeste', 'cadena-oeste', :plan_demo) as oeste \gset
+select public.admin_plataforma_crear_cadena('Cadena Oeste', 'cadena-oeste') as oeste \gset
 select results_eq(
-  format($$ select nombre, slug, estado::text, plan_id from public.gimnasio where id = %L $$, :'oeste'),
-  format($$ values ('Cadena Oeste'::text, 'cadena-oeste'::text, 'activo'::text, %L::uuid) $$, :plan_demo),
-  'Nueva cadena: activa con su plan');
+  format($$ select nombre, slug, estado::text, ia_habilitada from public.gimnasio where id = %L $$, :'oeste'),
+  $$ values ('Cadena Oeste'::text, 'cadena-oeste'::text, 'activo'::text, false) $$,
+  'Nueva cadena: activa y sin IA');
 select throws_ok(
-  format($$ select public.admin_plataforma_crear_cadena('Otra', 'cadena-norte', %L) $$, :plan_demo),
+  $$ select public.admin_plataforma_crear_cadena('Otra', 'cadena-norte') $$,
   'P0001', 'SLUG_EN_USO', 'Slug repetido');
 select throws_ok(
-  format($$ select public.admin_plataforma_crear_cadena('Otra', 'Cadena Mal', %L) $$, :plan_demo),
+  $$ select public.admin_plataforma_crear_cadena('Otra', 'Cadena Mal') $$,
   'P0001', 'SLUG_INVALIDO', 'Slug con formato inválido');
-select throws_ok(
-  $$ select public.admin_plataforma_crear_cadena('Otra', 'cadena-otra', gen_random_uuid()) $$,
-  'P0001', 'PLAN_INEXISTENTE', 'Plan inexistente');
 
 select lives_ok(
   format($$ select public.admin_plataforma_cambiar_estado_cadena(%L, 'suspendido') $$, :'oeste'),
   'Suspender una cadena');
 select is((select estado::text from public.gimnasio where id = :'oeste'), 'suspendido', 'La cadena queda suspendida');
-
-reset role;
-insert into public.plan (id, nombre) values ('d0000000-0000-4000-8000-000000000099', 'Prueba C-08');
-select tests.como('superadmin@ejemplo.test');
-select lives_ok(
-  format($$ select public.admin_plataforma_cambiar_plan(%L, 'd0000000-0000-4000-8000-000000000099') $$, :'oeste'),
-  'Cambiar el plan');
-select is((select plan_id from public.gimnasio where id = :'oeste'), 'd0000000-0000-4000-8000-000000000099'::uuid,
-  'La cadena tiene el plan nuevo');
 
 -- Listado
 select results_eq(
@@ -227,7 +213,7 @@ select tests.como('superadmin@ejemplo.test');
 select tests.como('superadmin@ejemplo.test');
 select results_eq(
   format($$ select accion from public.accion_plataforma where gimnasio_id = %L order by id $$, :'oeste'),
-  $$ values ('crear_cadena'::text), ('cambiar_estado_cadena'), ('cambiar_plan'), ('actualizar_marca'),
+  $$ values ('crear_cadena'::text), ('cambiar_estado_cadena'), ('actualizar_marca'),
             ('crear_sede'), ('cerrar_sede'), ('reabrir_sede'), ('alta_jefe_admin'), ('alta_jefe_admin'), ('cambiar_estado_cadena'),
             ('crear_invitacion'), ('revocar_invitacion') $$,
   'Cada acción del superadmin queda registrada, en orden');
@@ -249,7 +235,7 @@ select results_eq(
   $$ values ('superadmin@ejemplo.test'::text, 'revocar_invitacion'::text, 'Cadena Oeste'::text),
             ('superadmin@ejemplo.test', 'crear_invitacion', 'Cadena Oeste') $$,
   'La pantalla del registro: más nuevo primero, con el email de quien actuó y la cadena');
-select ok((select count(*) from public.admin_plataforma_registro()) >= 12, 'Sin filtro: todas las cadenas');
+select ok((select count(*) from public.admin_plataforma_registro()) >= 11, 'Sin filtro: todas las cadenas');
 
 select tests.como('jefe.norte@ejemplo.test');
 select is_empty($$ select 1 from public.accion_plataforma $$, 'Jefe consulta el registro: ninguna fila');

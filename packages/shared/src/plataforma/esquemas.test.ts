@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  alimentoGlobalSchema,
+  ANALISIS_IA_POR_SOCIO_DIA,
   cadenaNuevaSchema,
+  confirmaBaja,
+  ejercicioGlobalSchema,
+  emailDeConsentimientoSchema,
   invitacionPlataformaSchema,
   jefeInicialSchema,
   marcaSchema,
@@ -17,11 +22,54 @@ describe("sugerirSlug", () => {
 });
 
 describe("esquemas de la plataforma", () => {
-  it("cadena nueva: slug con el formato de la base", () => {
-    const plan = "d0000000-0000-4000-8000-000000000001";
-    expect(cadenaNuevaSchema.safeParse({ nombre: "Cadena Oeste", slug: "cadena-oeste", planId: plan }).success).toBe(true);
-    expect(cadenaNuevaSchema.safeParse({ nombre: "Cadena Oeste", slug: "Cadena Oeste", planId: plan }).success).toBe(false);
-    expect(cadenaNuevaSchema.safeParse({ nombre: " ", slug: "x", planId: plan }).success).toBe(false);
+  it("cadena nueva: slug con el formato de la base y la IA apagada por defecto", () => {
+    expect(cadenaNuevaSchema.parse({ nombre: "Cadena Oeste", slug: "cadena-oeste" }).ia).toBe(false);
+    expect(cadenaNuevaSchema.parse({ nombre: "Cadena Oeste", slug: "cadena-oeste", ia: true }).ia).toBe(true);
+    expect(cadenaNuevaSchema.safeParse({ nombre: "Cadena Oeste", slug: "Cadena Oeste" }).success).toBe(false);
+    expect(cadenaNuevaSchema.safeParse({ nombre: " ", slug: "x" }).success).toBe(false);
+  });
+
+  it("la baja se confirma escribiendo el identificador exacto", () => {
+    expect(confirmaBaja("cadena-norte", " cadena-norte ")).toBe(true);
+    expect(confirmaBaja("cadena-norte", "cadena-nor")).toBe(false);
+    expect(confirmaBaja("", "")).toBe(false);
+  });
+
+  it("el tope de análisis con IA es de 3 por socio y por día", () => {
+    expect(ANALISIS_IA_POR_SOCIO_DIA).toBe(3);
+  });
+
+  it("ejercicio global: lo mismo que acepta la base", () => {
+    const base = { nombre: "Remo con barra T", equipamiento: "barra", musculoPrimario: "dorsales", tipo: "peso_reps" };
+    expect(ejercicioGlobalSchema.safeParse(base).success).toBe(true);
+    expect(ejercicioGlobalSchema.parse({ ...base, instrucciones: "  ", erroresComunes: "" })).toMatchObject({
+      instrucciones: null,
+      erroresComunes: null,
+      musculosSecundarios: [],
+    });
+    expect(ejercicioGlobalSchema.safeParse({ ...base, nombre: "x".repeat(81) }).success).toBe(false);
+    expect(ejercicioGlobalSchema.safeParse({ ...base, equipamiento: "nave" }).success).toBe(false);
+    expect(ejercicioGlobalSchema.safeParse({ ...base, musculosSecundarios: ["dorsales"] }).success).toBe(false);
+    expect(ejercicioGlobalSchema.safeParse({ ...base, musculosSecundarios: ["biceps", "biceps"] }).success).toBe(false);
+  });
+
+  it("alimento global: rangos por 100 g y porciones sin repetir", () => {
+    const base = { nombre: "Milanesa", categoria: "carnes", kcal: 262, proteinas: 19, carbohidratos: 14, grasas: 15 };
+    expect(alimentoGlobalSchema.safeParse(base).success).toBe(true);
+    expect(alimentoGlobalSchema.safeParse({ ...base, kcal: 901 }).success).toBe(false);
+    expect(alimentoGlobalSchema.safeParse({ ...base, grasas: 150 }).success).toBe(false);
+    expect(alimentoGlobalSchema.safeParse({ ...base, categoria: "inexistente" }).success).toBe(false);
+    const dos = [
+      { nombre: "1 Milanesa", gramos: 120 },
+      { nombre: "1 milanesa", gramos: 130 },
+    ];
+    expect(alimentoGlobalSchema.safeParse({ ...base, porciones: dos }).success).toBe(false);
+    expect(alimentoGlobalSchema.safeParse({ ...base, porciones: [{ nombre: "Plato", gramos: 0 }] }).success).toBe(false);
+  });
+
+  it("búsqueda de consentimientos: email válido, sin distinguir mayúsculas", () => {
+    expect(emailDeConsentimientoSchema.parse("  SOCIA.Demo@Ejemplo.test ")).toBe("socia.demo@ejemplo.test");
+    expect(emailDeConsentimientoSchema.safeParse("no-es-un-email").success).toBe(false);
   });
 
   it("marca: color hex de 6 dígitos y nombre de la app de hasta 30", () => {

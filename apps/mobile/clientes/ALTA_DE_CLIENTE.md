@@ -10,7 +10,7 @@ Hay dos formas. Las dos pasan por el mismo control de superadmin y dejan el mism
 - **Script**: desde la raíz del repo, con `SUPERADMIN_EMAIL`, `SUPERADMIN_CLAVE` y `SUPABASE_SERVICE_ROLE_KEY` en el entorno (ver `.env.example`):
 
   ```bash
-  pnpm tools:crear-gimnasio --nombre "Cadena Ejemplo" --slug cadena-ejemplo --plan Demo \
+  pnpm tools:crear-gimnasio --nombre "Cadena Ejemplo" --slug cadena-ejemplo --ia \
     --sede Centro --sede Norte \
     --jefe-email jefe@ejemplo.test --jefe-nombre Ana --jefe-apellido Ejemplo \
     --invitacion-socios 100
