@@ -19,6 +19,7 @@ import {
   type OrigenCopia,
 } from "@/componentes/nutricion/Copiar";
 import { FotosPorRevisar } from "@/componentes/nutricion/FotosPorRevisar";
+import { AccesoMisComidas } from "@/componentes/nutricion/Galeria";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
@@ -181,6 +182,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
             onSumar={() => sumar.mutate()}
             onQuitar={() => quitar.mutate()}
           />
+          <AccesoMisComidas />
           <AccesoHistorial />
           <AccesoMisAlimentos />
           <Aviso texto={t("diario.avisoEstimado")} />

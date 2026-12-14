@@ -31,6 +31,8 @@ function invalidarDiario(cliente: QueryClient) {
   void cliente.invalidateQueries({ queryKey: ["diario"] });
   void cliente.invalidateQueries({ queryKey: ["recientes"] });
   void cliente.invalidateQueries({ queryKey: ["dias-nutricion"] });
+  void cliente.invalidateQueries({ queryKey: ["galeria-comidas"] });
+  void cliente.invalidateQueries({ queryKey: ["comida-galeria"] });
 }
 
 // ---------------------------------------------------------------- favoritos

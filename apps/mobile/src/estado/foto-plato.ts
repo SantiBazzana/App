@@ -70,7 +70,7 @@ export function useFotoDeAnalisis(analisisId: string | null) {
 export function useRefrescarFotos() {
   const cliente = useQueryClient();
   return useCallback(() => {
-    for (const clave of ["acceso-ia", "fotos-por-revisar", "foto-analizada", "momento-con-foto", "diario", "recientes"]) {
+    for (const clave of ["acceso-ia", "fotos-por-revisar", "foto-analizada", "momento-con-foto", "diario", "recientes", "galeria-comidas", "comida-galeria"]) {
       void cliente.invalidateQueries({ queryKey: [clave] });
     }
   }, [cliente]);

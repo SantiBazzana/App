@@ -142,6 +142,7 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 
 ### US-061 — Galería "Mis comidas"
 - [ ] Grilla por día con fecha, hora, comida, alimentos, kcal, macros y nota; filtros por fechas y por comida.
+- C-30: la hora y la nota se cargan o corrigen desde el detalle de la comida. Sin hora cargada se muestra la de registro, solo si se registró ese mismo día. Desde el detalle se puede borrar la foto; la comida queda. Las comidas sin foto también aparecen.
 
 ### US-062 — Informe PDF y enlace para el profesional
 - [ ] Generar el PDF de un rango de fechas.

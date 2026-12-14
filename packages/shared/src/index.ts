@@ -138,6 +138,16 @@ export {
   type PromedioHistorialNutricion,
   type ResumenHistorialNutricion,
 } from "./nutricion/historial";
+export {
+  edicionComidaSchema,
+  errorDeRango,
+  NOTA_COMIDA_MAXIMO,
+  rangoDeFiltro,
+  type EdicionComida,
+  type ErrorDeRango,
+  type FiltroFechas,
+  type RangoFechas,
+} from "./nutricion/galeria";
 
 // Validación
 export { camposConError } from "./validacion/errores";

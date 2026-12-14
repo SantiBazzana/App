@@ -46,7 +46,7 @@ export function OpcionTarjeta({
   testID,
 }: {
   titulo: string;
-  detalle: string;
+  detalle?: string;
   elegida: boolean;
   deshabilitada?: boolean;
   onPress: () => void;
@@ -56,7 +56,7 @@ export function OpcionTarjeta({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={`${titulo}, ${detalle}`}
+      accessibilityLabel={detalle ? `${titulo}, ${detalle}` : titulo}
       accessibilityState={{ checked: elegida, disabled: deshabilitada }}
       disabled={deshabilitada}
       onPress={onPress}
@@ -76,7 +76,7 @@ export function OpcionTarjeta({
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Texto peso="semibold">{titulo}</Texto>
-        <Texto tamanio="sm" tono="muted">{detalle}</Texto>
+        {detalle ? <Texto tamanio="sm" tono="muted">{detalle}</Texto> : null}
       </View>
       {deshabilitada ? (
         <MaterialCommunityIcons name="lock-outline" size={22} color={tokens.colorTextMuted} />

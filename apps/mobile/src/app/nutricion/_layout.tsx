@@ -19,6 +19,8 @@ export default function LayoutNutricion() {
       <Stack.Screen name="historial" />
       <Stack.Screen name="foto" />
       <Stack.Screen name="foto-resultado" />
+      <Stack.Screen name="mis-comidas" />
+      <Stack.Screen name="comida" />
     </Stack>
   );
 }
