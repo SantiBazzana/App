@@ -197,7 +197,7 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `id`, `usuario_id`, `gimnasio_id`, `alimento_id` o `receta_id` (exactamente uno, con borrado en cascada), `creado_en`. Única por persona, cadena y alimento o receta. Solo la ve y la cambia su titular (C-53); entra en la exportación y el borrado de datos del titular.
 
 ### registro_comida
-- `id`, `usuario_id`, `gimnasio_id`, `fecha_local` (date, entre 2000-01-01 y mañana), `momento` (`desayuno | almuerzo | merienda | cena | colacion`), `momento_nombre` (nombre propio opcional), `hora_local`, `nota`, `borrado_en`.
+- `id`, `usuario_id`, `gimnasio_id`, `fecha_local` (date, entre 2000-01-01 y mañana), `momento` (`desayuno | almuerzo | merienda | cena | colacion`), `momento_nombre` (nombre propio opcional), `hora_local`, `nota`, `borrado_en`. `hora_local` y `nota` (hasta 500 caracteres) las carga el titular desde la galería (C-30); si `hora_local` es nula, la galería muestra la hora de `creado_en` cuando cae el mismo día que `fecha_local`, sin guardarla.
 
 ### item_registro_comida
 - `id`, `registro_id`, `alimento_id` o `receta_id` (o ninguno), `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `nombre`, `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `origen` (`manual | ia | rapida | copia`), `confianza_ia` (nullable).

@@ -124,9 +124,11 @@ export function useResumenDelDia(fecha: FechaISO, ocultos: readonly string[] = [
   }, [dia, metas, fecha, huboEntreno, ocultos]);
 }
 
-function invalidarDia(cliente: QueryClient, g: string | null, u: string | null, fecha: FechaISO) {
+export function invalidarDia(cliente: QueryClient, g: string | null, u: string | null, fecha: FechaISO) {
   void cliente.invalidateQueries({ queryKey: claveDia(g, u, fecha) });
   void cliente.invalidateQueries({ queryKey: claveRecientes(g, u) });
+  void cliente.invalidateQueries({ queryKey: ["galeria-comidas"] });
+  void cliente.invalidateQueries({ queryKey: ["comida-galeria"] });
 }
 
 export function useAgregar(fecha: FechaISO, momento: MomentoComida) {
