@@ -50,6 +50,11 @@ create function tests.lunes9() returns timestamptz language sql stable as $$
 $$;
 grant execute on function tests.lunes9() to anon, authenticated;
 
+-- El seed trae entrenamientos y comidas con fechas relativas a hoy: según el día de la semana caen o no en
+-- la semana anterior y suman resúmenes de las cadenas del seed. Se las deja afuera para contar solo lo del test.
+update public.entrenamiento set borrado_en = now() where gimnasio_id not in (:cadena, :nueva);
+update public.registro_comida set borrado_en = now() where gimnasio_id not in (:cadena, :nueva);
+
 select is(privado.crear_resumenes(tests.lunes9() - interval '1 hour') , 0, 'A las 8:00 no crea ninguno');
 select is(privado.crear_resumenes(tests.lunes9() + interval '1 hour'), 0, 'A las 10:00 tampoco');
 select is(privado.crear_resumenes(tests.lunes9() + interval '1 day'), 0, 'El martes a las 9:00 tampoco');
