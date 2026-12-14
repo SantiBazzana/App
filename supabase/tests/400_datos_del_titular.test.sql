@@ -51,7 +51,9 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.dispositivo_push where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.preferencia_notificacion where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.foto_comida where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.analisis_ia where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.analisis_ia where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.pedido_autorizacion_tutor where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.autorizacion_tutor where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -75,6 +77,10 @@ select public.agregar_a_comida(:norte, current_date, 'merienda', '{"nombre": "Al
 reset role;
 
 insert into public.registro_agua (usuario_id, gimnasio_id, fecha_local, ml) values (:'centro', :norte, current_date, 500);
+insert into public.pedido_autorizacion_tutor (usuario_id, gimnasio_id, via, email, token_hash, vence_en)
+values (:'centro', :norte, 'email', 'tutora@ejemplo.test', repeat('b', 64), now() + interval '1 day');
+insert into public.autorizacion_tutor (usuario_id, gimnasio_id, via, tutor_nombre, vinculo)
+values (:'centro', :norte, 'email', 'Tutora de Prueba', 'madre');
 insert into public.meta_nutricional (usuario_id, gimnasio_id, vigente_desde, kcal, proteinas_g, carbohidratos_g, grasas_g, objetivo)
 values (:'centro', :norte, current_date, 2200, 150, 250, 70, 'mantener');
 insert into public.comida_guardada (usuario_id, gimnasio_id, nombre, items) values (:'centro', :norte, 'Desayuno de siempre', jsonb_build_array(jsonb_build_object('alimentoId', :arroz, 'gramos', 100)));
@@ -156,9 +162,9 @@ select is(:'exp_centro'::jsonb #>> '{cadena,nombre}', 'Cadena Norte', 'y la cade
 select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
-  array['alimentos', 'analisis_ia', 'asignaciones_rutina', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
+  array['alimentos', 'analisis_ia', 'asignaciones_rutina', 'autorizaciones_tutor', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
         'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida',
-        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio',
+        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio', 'pedidos_autorizacion_tutor',
         'perfil_cadena', 'porciones_alimento', 'preferencias_notificacion', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
   'una clave por tabla del titular');
 select is(
@@ -236,8 +242,8 @@ select is(
            and c.column_name in ('usuario_id', 'socio_id', 'autor_id') order by 1),
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
-  array['alimento', 'analisis_ia', 'asignacion_rutina', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
-        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'perfil_cadena', 'preferencia_notificacion', 'receta',
+  array['alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
+        'ejercicio', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'pedido_autorizacion_tutor', 'perfil_cadena', 'preferencia_notificacion', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 

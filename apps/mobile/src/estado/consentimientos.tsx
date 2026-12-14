@@ -21,6 +21,12 @@ interface EstadoConsentimientos {
   vigentes: readonly ConsentimientoVigente[];
   /** Menor sin autorización del tutor (RN-AU-04): no puede activar el registro nutricional. */
   nutricionBloqueada: boolean;
+  /** Sin fecha de nacimiento no se activa el registro nutricional (C-52, D2). */
+  faltaFechaNacimiento: boolean;
+  /** Menor con la autorización de su tutor: falta que active, o ya activó (C-52). */
+  autorizadoPorTutor: boolean;
+  /** Vuelve a leer: el tutor autoriza o revoca fuera de la app. */
+  recargar: () => void;
   vigente: (tipo: ConsentimientoVigente["tipo"]) => ConsentimientoVigente | undefined;
   otorgar: (tipos: readonly TipoOtorgable[]) => Promise<ResultadoConsentimiento>;
   retirar: (tipo: TipoOtorgable) => Promise<ResultadoConsentimiento>;
@@ -32,6 +38,9 @@ const ConsentimientosContexto = createContext<EstadoConsentimientos>({
   legal: "cargando",
   vigentes: [],
   nutricionBloqueada: false,
+  faltaFechaNacimiento: false,
+  autorizadoPorTutor: false,
+  recargar: () => {},
   vigente: () => undefined,
   otorgar: sinCambios,
   retirar: sinCambios,
@@ -72,6 +81,7 @@ export function ConsentimientosProvider({ children }: { children: ReactNode }) {
     };
   }, [usuarioId, gimnasioId, clave, version]);
 
+  const recargar = useCallback(() => setVersion((v) => v + 1), []);
   const recargarSiOk = useCallback(async (resultado: Promise<ResultadoConsentimiento>) => {
     const r = await resultado;
     if (r.ok) setVersion((v) => v + 1);
@@ -95,11 +105,14 @@ export function ConsentimientosProvider({ children }: { children: ReactNode }) {
       legal: actuales ? estadoLegal(vigentes) : "cargando",
       vigentes,
       nutricionBloqueada: actuales ? nutricionBloqueada(actuales.edad, hoyIso()) : false,
+      faltaFechaNacimiento: actuales ? !actuales.edad.fechaNacimiento : false,
+      autorizadoPorTutor: !!actuales?.edad.tutorAutorizadoEn,
+      recargar,
       vigente: (tipo) => vigentes.find((c) => c.tipo === tipo),
       otorgar,
       retirar,
     };
-  }, [cargados, clave, otorgar, retirar]);
+  }, [cargados, clave, otorgar, retirar, recargar]);
 
   return <ConsentimientosContexto.Provider value={valor}>{children}</ConsentimientosContexto.Provider>;
 }

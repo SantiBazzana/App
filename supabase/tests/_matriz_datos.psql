@@ -50,6 +50,13 @@ values (:norte, 'socios.csv', 1, 0, tests.id('superadmin@ejemplo.test'));
 insert into public.accion_plataforma (actor_id, accion, gimnasio_id)
 values (tests.id('superadmin@ejemplo.test'), 'crear_sede', :norte);
 insert into public.intento_canje (usuario_id, exitoso) values (:'centro', false);
+-- C-52: datos del tutor. Nadie los lee directo, ni el titular ni el staff.
+insert into public.pedido_autorizacion_tutor (usuario_id, gimnasio_id, via, email, token_hash, vence_en)
+values (:'centro', :norte, 'email', 'tutora@ejemplo.test', repeat('a', 64), now() + interval '1 day');
+insert into public.autorizacion_tutor (usuario_id, gimnasio_id, via, tutor_nombre, vinculo)
+values (:'centro', :norte, 'email', 'Tutora de Prueba', 'madre');
+insert into public.intento_codigo_tutor (staff_id, gimnasio_id, exitoso)
+values (tests.id('admin.centro1@ejemplo.test'), :norte, false);
 insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_100g, proteinas_100g, carbohidratos_100g, grasas_100g, fuente)
 values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
 insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
@@ -94,6 +101,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('analisis_ia', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('foto_comida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('asignacion_rutina', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{entrenador,admin_sede,jefe_admin}', '{entrenador}'),
+  ('autorizacion_tutor', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('aviso', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('carpeta_rutina', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('comentario', 'entrenamiento_id in (select id from public.entrenamiento where gimnasio_id = {g})',
@@ -116,6 +124,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('gimnasio', 'id = {g}', null, false, '{}', '{}'),
   ('ingrediente_receta', 'receta_id in (select id from public.receta where gimnasio_id = {g})',
      'receta_id in (select id from public.receta where usuario_id = {v})', false, '{}', '{}'),
+  ('intento_codigo_tutor', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',
@@ -131,6 +140,7 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('meta_nutricional', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('notificacion', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('participacion_desafio', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('pedido_autorizacion_tutor', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('perfil', 'id = {u}', 'id = {u}', false, '{superadmin}', '{}'),
   ('perfil_cadena', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{superadmin}', '{}'),
   ('plan', 'id in (select plan_id from public.gimnasio where id = {g})', null, true, '{}', '{}'),

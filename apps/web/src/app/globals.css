@@ -388,3 +388,71 @@ input {
 .maquina-publica { text-align: center; align-items: center; }
 .maquina-publica .qr-grande { width: 56px; height: 56px; color: var(--brand-accent-text); }
 .maquina-publica .chico { font-size: var(--text-xs); }
+
+/* Autorización del tutor (C-52): página pública, sin sesión */
+.tutor-gimnasio {
+  font-weight: var(--weight-bold);
+  color: var(--brand-accent-text);
+}
+
+.tutor-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tutor-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--text-sm);
+}
+
+.tutor-texto p {
+  margin: 0;
+}
+
+.entrada select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+
+.declaracion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.declaracion input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--brand-accent);
+}
+
+.declaracion a {
+  color: var(--brand-accent-text);
+}
+
+.boton-peligro {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.tutor-enlace {
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--brand-accent-text);
+}

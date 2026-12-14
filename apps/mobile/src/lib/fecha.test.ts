@@ -1,4 +1,4 @@
-import { enmascararFecha, fechaCorta, fechaDeIso, fechaLarga, fechaTipeadaAIso, hoyIso, sumarDias } from "./fecha";
+import { enmascararFecha, fechaCorta, fechaDeIso, fechaLarga, fechaTipeadaAIso, hoyIso, sumarDias, fechaYHora } from "./fecha";
 
 describe("fecha de nacimiento tipeada", () => {
   it("convierte DD/MM/AAAA a ISO", () => {
@@ -44,4 +44,8 @@ describe("días del diario", () => {
   it("lee una fecha ISO como fecha local", () => {
     expect(hoyIso(fechaDeIso("2026-12-07"))).toBe("2026-12-07");
   });
+});
+
+it("fechaYHora: día corto, fecha y hora del teléfono (vencimiento del pedido al tutor, C-52)", () => {
+  expect(fechaYHora(new Date(2026, 11, 17, 14, 5).toISOString())).toBe("jue 17/12, 14:05");
 });

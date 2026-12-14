@@ -1,6 +1,6 @@
 "use server";
 
-import { equipamientoSchema, tipoDesafioSchema, type ErroresDesafio } from "@app/shared";
+import { calcularEdad, equipamientoSchema, tipoDesafioSchema, type ErroresDesafio } from "@app/shared";
 import { redirect } from "next/navigation";
 import { textos } from "@/i18n/es-AR";
 import type { EstadoAccion, EstadoRevision } from "@/lib/invitaciones/estado";
@@ -16,6 +16,7 @@ import * as metricas from "@/lib/panel/metricas";
 import * as rutinas from "@/lib/panel/rutinas";
 import * as sedes from "@/lib/panel/sedes";
 import * as socios from "@/lib/panel/socios";
+import * as tutor from "@/lib/panel/tutor";
 import { conVariables, fechaCorta } from "@/lib/plataforma/formato";
 import { mensajeDeError } from "@/lib/plataforma/errores";
 import { qrSvg } from "@/lib/plataforma/qr";
@@ -64,6 +65,51 @@ export async function crearEnlaceAccion(_: EstadoEnlace, fd: FormData): Promise<
     mensaje: null,
     enlace: { url: r.valor.url, codigo: r.valor.codigo, vence: fechaCorta(r.valor.venceEn), sede, qr: await qrSvg(r.valor.url) },
   };
+}
+
+// Autorización del tutor (C-52) -----------------------------------------------
+
+export interface EstadoCodigoTutor extends EstadoAccion {
+  /** Lo que ve la recepción: solo lo necesario para saber a quién está autorizando el tutor. */
+  socio: { nombre: string; nacimiento: string; edad: number; sedes: string } | null;
+  codigo: string;
+}
+
+const hoyEnArgentina = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+
+export async function verCodigoTutorAccion(_: EstadoCodigoTutor, fd: FormData): Promise<EstadoCodigoTutor> {
+  const codigo = texto(fd, "codigo").replace(/[\s-]/g, "").toUpperCase();
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return { ...p.estado, socio: null, codigo };
+  const r = await tutor.verCodigo(p.base.supabase, p.ctx.cadena.id, codigo);
+  if (!r.ok) return { ...fallo(r), socio: null, codigo };
+  const s = r.valor;
+  return {
+    ok: null,
+    mensaje: null,
+    codigo,
+    socio: {
+      nombre: socios.nombreCompleto(s.nombre, s.apellido, s.nombre),
+      nacimiento: s.fechaNacimiento.split("-").reverse().join("/"),
+      edad: calcularEdad(s.fechaNacimiento, hoyEnArgentina()),
+      sedes: s.sedes.join(", "),
+    },
+  };
+}
+
+export async function confirmarCodigoTutorAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  const firma = { nombre: texto(fd, "nombre"), vinculo: texto(fd, "vinculo"), declara: texto(fd, "declara") === "on" };
+  const r = await tutor.confirmarCodigo(p.base.supabase, p.ctx.cadena.id, texto(fd, "codigo"), firma);
+  return responder(r, textos.panel.socios.tutor.registrada, EN_DIALOGO);
+}
+
+export async function revocarTutorAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "socios");
+  if (!p.ok) return p.estado;
+  const r = await tutor.revocarDesdeElPanel(p.base.supabase, p.ctx.cadena.id, texto(fd, "usuarioId"));
+  return responder(r, textos.panel.socios.tutor.revocada, EN_DIALOGO);
 }
 
 export async function darDeBajaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {

@@ -124,6 +124,10 @@ update public.perfil_cadena set fecha_nacimiento = '2010-05-01', sexo = 'masculi
  where usuario_id = 'a0000000-0000-4000-8000-000000000011';
 update public.perfil_cadena set fecha_nacimiento = '1996-01-15', sexo = 'masculino', altura_cm = 180
  where usuario_id = 'a0000000-0000-4000-8000-000000000009';
+-- Desde C-52 hace falta la fecha de nacimiento para activar el registro nutricional.
+update public.perfil_cadena set fecha_nacimiento = '1993-08-20'
+ where usuario_id in ('a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000012',
+                      'a0000000-0000-4000-8000-000000000013');
 -- La misma persona con datos distintos en cada cadena: cada app ve solo los suyos.
 update public.perfil_cadena set nombre = 'Lola', tema = 'claro'
  where usuario_id = 'a0000000-0000-4000-8000-000000000012'

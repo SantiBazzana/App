@@ -158,3 +158,41 @@ export function mailSumadoAlEquipo(datos: {
     texto: [x.saludo(datos.nombre), "", intro, "", paso, "", `${textoBoton}: ${datos.url}`, "", x.pie].join("\n"),
   };
 }
+
+/** C-52: pedido al tutor de un menor. Lleva solo el nombre del menor y la cadena. */
+export function mailPedidoTutor(datos: { marca: MarcaDeMail; nombre: string; url: string }): ContenidoMail {
+  const x = textosMail.pedidoTutor;
+  const { marca } = datos;
+  const e = escaparHtml;
+  const intro = x.intro(datos.nombre, marca.nombreCadena);
+  const cuerpo = [
+    `<p style="margin:0 0 16px;font-size:18px;font-weight:700">${e(x.titulo(datos.nombre))}</p>`,
+    `<p style="margin:0">${e(intro)}</p>`,
+    boton(marca, datos.url, x.boton),
+    `<p style="margin:0;font-size:14px;color:${t.colorTextMuted}">${e(x.vence)}</p>`,
+  ].join("\n");
+  return {
+    asunto: x.asunto(datos.nombre, nombreApp(marca)),
+    html: armar(marca, cuerpo, x.pie(datos.nombre)),
+    texto: [x.titulo(datos.nombre), "", intro, "", `${x.boton}: ${datos.url}`, "", x.vence, "", x.pie(datos.nombre)].join("\n"),
+  };
+}
+
+/** C-52: confirmación al tutor, con el enlace para revocar. */
+export function mailTutorAutorizado(datos: { marca: MarcaDeMail; nombre: string; urlRevocar: string }): ContenidoMail {
+  const x = textosMail.tutorAutorizado;
+  const { marca } = datos;
+  const e = escaparHtml;
+  const intro = x.intro(datos.nombre, marca.nombreCadena);
+  const cuerpo = [
+    `<p style="margin:0 0 16px;font-size:18px;font-weight:700">${e(x.titulo)}</p>`,
+    `<p style="margin:0 0 16px">${e(intro)}</p>`,
+    `<p style="margin:0">${e(x.revocar)}</p>`,
+    boton(marca, datos.urlRevocar, x.boton),
+  ].join("\n");
+  return {
+    asunto: x.asunto(datos.nombre),
+    html: armar(marca, cuerpo, x.pie),
+    texto: [x.titulo, "", intro, "", x.revocar, "", `${x.boton}: ${datos.urlRevocar}`, "", x.pie].join("\n"),
+  };
+}

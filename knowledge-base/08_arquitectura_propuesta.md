@@ -69,9 +69,10 @@ App/
 | `APP_CLIENTE` | Qué cliente (cadena) se compila: nombre, identificadores, cadena y color (DD-13) | `desarrollo-norte` | N |
 | `EXPO_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (por cliente: hoy todos apuntan a la misma base) | `https://xyz.supabase.co` | N |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clave pública anon | `eyJ...` | N (pública, protegida por RLS) |
+| `EXPO_PUBLIC_SITIO_URL` | URL pública del panel: la app manda ahí el pedido de autorización al tutor (C-52). En desarrollo, `http://localhost:3000` | `https://panel.ejemplo.com` | N |
 | `NEXT_PUBLIC_SUPABASE_URL` | Ídem, para la web | | N |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Ídem, para la web | | N |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role (solo servidor: Next.js server y Edge Functions). En el panel, solo para crear la cuenta del Jefe inicial (C-08) | | **Y** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role (solo servidor: Next.js server y Edge Functions). En el panel, solo para crear cuentas del equipo (C-08, C-36) y para el pedido y la respuesta del tutor de un menor (C-52) | | **Y** |
 | `MAIL_PROVEEDOR` | Proveedor de mails transaccionales: `resend` o `mailpit` (default en desarrollo; en producción solo `resend`, si falta no se manda nada) | `resend` | N |
 | `RESEND_API_KEY` | API key de Resend (solo servidor) | | **Y** |
 | `MAIL_REMITENTE` | Remitente de los mails (TBD hasta tener dominio) | `Plataforma <no-responder@ejemplo.com>` | N |

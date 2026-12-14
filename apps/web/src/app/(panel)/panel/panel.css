@@ -819,3 +819,6 @@
 .pan .avi-restan { display: flex; gap: var(--space-2); align-items: center; }
 .pan .avi-limite { margin-bottom: var(--space-6); }
 @media (max-width: 1023px) { .pan .avi-dos { grid-template-columns: minmax(0, 1fr); } }
+
+.pan .declaracion { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-sm); }
+.pan .declaracion input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }

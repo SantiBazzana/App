@@ -224,6 +224,7 @@ export {
   CONSENTIMIENTOS_OPCIONALES,
   DOCUMENTOS_LEGALES,
   textoDeConsentimiento,
+  TEXTO_AUTORIZACION_TUTOR,
   versionVigente,
   type DocumentoLegal,
   type SeccionLegal,
@@ -296,10 +297,15 @@ export {
   escaparHtml,
   mailBienvenidaJefe,
   mailInvitacionSocio,
+  mailPedidoTutor,
+  mailTutorAutorizado,
   mailSumadoAlEquipo,
   type ContenidoMail,
   type MarcaDeMail,
 } from "./mails/plantillas";
+
+// Autorización del tutor (C-52)
+export * from "./tutor/esquemas";
 
 // Importación de alimentos (C-21)
 export {

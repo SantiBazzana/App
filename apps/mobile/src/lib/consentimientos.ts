@@ -27,13 +27,13 @@ export function estadoLegal(vigentes: readonly ConsentimientoVigente[]): Exclude
   return aceptado("terminos") && aceptado("privacidad") ? "al-dia" : "pendiente";
 }
 
-/** RN-AU-04: menor de 18 sin autorización del tutor. Sin fecha de nacimiento se trata como adulto (D5). */
+/** RN-AU-04: menor de 18 sin autorización del tutor. Sin fecha, `faltaFechaNacimiento` la pide antes (C-52). */
 export function nutricionBloqueada({ fechaNacimiento, tutorAutorizadoEn }: DatosEdad, hoy: string): boolean {
   if (!fechaNacimiento || tutorAutorizadoEn) return false;
   return calcularEdad(fechaNacimiento, hoy) < MAYORIA_DE_EDAD;
 }
 
-const ERRORES = ["REQUIERE_AUTORIZACION_TUTOR", "CADENA_SUSPENDIDA", "NO_ES_MIEMBRO"] as const;
+const ERRORES = ["REQUIERE_AUTORIZACION_TUTOR", "FALTA_FECHA_NACIMIENTO", "CADENA_SUSPENDIDA", "NO_ES_MIEMBRO"] as const;
 type ErrorConocido = (typeof ERRORES)[number];
 const esConocido = (v: string): v is ErrorConocido => (ERRORES as readonly string[]).includes(v);
 
@@ -59,7 +59,8 @@ export async function cargarConsentimientos(
       .eq("gimnasio_id", gimnasioId)
       .maybeSingle(),
   ]);
-  if (consentimientos.error) return null;
+  // Sin el perfil no se sabe la edad: vale lo último guardado.
+  if (consentimientos.error || perfil.error) return null;
   return {
     vigentes: (consentimientos.data ?? []).map((c) => ({ tipo: c.tipo, version: c.version_texto, otorgadoEn: c.otorgado_en })),
     edad: {

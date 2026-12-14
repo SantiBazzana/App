@@ -32,6 +32,13 @@ export function fechaCorta(iso: string): string {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
+/** Fecha y hora ISO → "jue 17/12, 14:30" en la zona horaria del teléfono (vencimientos, C-52). */
+export function fechaYHora(iso: string): string {
+  const d = new Date(iso);
+  const dia = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][d.getDay()];
+  return `${dia} ${d.getDate()}/${d.getMonth() + 1}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 const LARGA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" });
 
 /** Fecha del teléfono → "Domingo, 6 de diciembre" (Inicio y Nutrición). */

@@ -17,7 +17,7 @@ import { fechaCorta } from "@/lib/fecha";
  */
 export default function Privacidad() {
   const { nombre, servicio } = useCadenaDeLaApp();
-  const { vigente, otorgar, retirar, nutricionBloqueada } = useConsentimientos();
+  const { vigente, otorgar, retirar, nutricionBloqueada, faltaFechaNacimiento } = useConsentimientos();
   const { preferencias, cambiar: cambiarPreferencias } = usePreferencias();
   const comparte = !!vigente("compartir_entrenador");
   const [aRetirar, setARetirar] = useState<TipoConsentimientoOpcional | null>(null);
@@ -58,9 +58,10 @@ export default function Privacidad() {
       <Lista>
         {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
           const actual = vigente(c.tipo);
-          const bloqueado = c.tipo === "registro_nutricional" && nutricionBloqueada;
+          const sinFecha = c.tipo === "registro_nutricional" && !actual && faltaFechaNacimiento;
+          const bloqueado = sinFecha || (c.tipo === "registro_nutricional" && nutricionBloqueada);
           const estado = bloqueado
-            ? t("legal.necesitaTutor")
+            ? t(sinFecha ? "legal.necesitaFecha" : "legal.necesitaTutor")
             : actual
               ? t("privacidad.activadoEl", { fecha: fechaCorta(actual.otorgadoEn) }) +
                 (c.tipo === "compartir_entrenador" ? t("privacidad.soloEntrenamientos") : "")

@@ -23,6 +23,24 @@ export const textosMail = {
     yaTenes: "Si ya tenés contraseña, ingresá al panel con este email.",
     pie: "Si no esperabas este mail, podés ignorarlo.",
   },
+  // C-52: autorización del tutor de un menor. Sin datos de salud en el asunto.
+  pedidoTutor: {
+    asunto: (nombre: string, app: string) => `${nombre} te pide una autorización en ${app}`,
+    titulo: (nombre: string) => `${nombre} te pide una autorización`,
+    intro: (nombre: string, cadena: string) =>
+      `${nombre} quiere registrar sus comidas en la app de ${cadena} y, como es menor de 18 años, necesita que lo autorices. No hace falta que seas socio ni que crees una cuenta.`,
+    boton: "Ver el pedido",
+    vence: "El enlace vence en 72 horas y sirve una sola vez.",
+    pie: (nombre: string) => `Si no conocés a ${nombre} o no sos responsable de esa persona, ignorá este mail.`,
+  },
+  tutorAutorizado: {
+    asunto: (nombre: string) => `Autorizaste a ${nombre}`,
+    titulo: "Quedó autorizado",
+    intro: (nombre: string, cadena: string) => `Autorizaste a ${nombre} a registrar sus comidas en la app de ${cadena}.`,
+    revocar: "Si cambiás de idea, podés revocar la autorización cuando quieras.",
+    boton: "Revocar la autorización",
+    pie: "Guardá este mail: el enlace de arriba es el que sirve para revocar.",
+  },
   // C-36: alta de staff desde el panel del gimnasio.
   sumadoAlEquipo: {
     asunto: (cadena: string) => `Te sumaron al equipo de ${cadena}`,

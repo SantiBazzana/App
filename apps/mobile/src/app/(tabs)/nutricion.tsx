@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { etiquetas, MOMENTOS_COMIDA, type FechaISO, type MomentoComida } from "@app/shared";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
@@ -19,6 +19,7 @@ import {
   type OrigenCopia,
 } from "@/componentes/nutricion/Copiar";
 import { FotosPorRevisar } from "@/componentes/nutricion/FotosPorRevisar";
+import { PedirFecha } from "@/componentes/nutricion/PedirFecha";
 import { AccesoMisComidas } from "@/componentes/nutricion/Galeria";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
@@ -231,7 +232,7 @@ const fechaDeParametro = (valor: string | string[] | undefined): FechaISO | null
 
 export default function Nutricion() {
   const { servicio } = useCadenaDeLaApp();
-  const { vigente, otorgar, nutricionBloqueada } = useConsentimientos();
+  const { vigente, otorgar, nutricionBloqueada, faltaFechaNacimiento, autorizadoPorTutor, recargar } = useConsentimientos();
   const [activando, setActivando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const parametro = fechaDeParametro(useLocalSearchParams<{ fecha?: string }>().fecha);
@@ -245,6 +246,14 @@ export default function Nutricion() {
   const borrado = useBorradoPendiente();
   const aviso = useAvisoNutricion();
   const conConsentimiento = !!vigente("registro_nutricional");
+
+  // Un menor: el tutor autoriza o revoca fuera de la app, así que al volver se lee de nuevo (C-52).
+  const esMenor = nutricionBloqueada || autorizadoPorTutor;
+  useFocusEffect(
+    useCallback(() => {
+      if (esMenor) recargar?.();
+    }, [esMenor, recargar]),
+  );
 
   const activar = async () => {
     setActivando(true);
@@ -269,10 +278,24 @@ export default function Nutricion() {
         <ConConsentimiento fecha={fecha} onFecha={setFecha} />
       ) : nutricionBloqueada ? (
         <EstadoNutricion bloqueada>
-          <Boton etiqueta={t("nutricionConsentimiento.pedirAutorizacion")} variante="secundario" grande disabled />
+          <Boton etiqueta={t("nutricionConsentimiento.pedirPorEmail")} grande onPress={() => router.push("/tutor-email")} />
+          <Boton
+            etiqueta={t("nutricionConsentimiento.firmarEnElGimnasio")}
+            variante="secundario"
+            grande
+            onPress={() => router.push("/tutor-codigo")}
+          />
         </EstadoNutricion>
+      ) : faltaFechaNacimiento ? (
+        <PedirFecha />
       ) : (
         <EstadoNutricion bloqueada={false}>
+          {autorizadoPorTutor ? (
+            <>
+              <Aviso texto={t("autorizacionTutor.autorizado")} />
+              <Texto tamanio="sm" tono="muted" centrado>{t("autorizacionTutor.sinBajarGrasa")}</Texto>
+            </>
+          ) : null}
           {error ? <Aviso tono="error" texto={error} testID="error-nutricion" /> : null}
           <Boton
             etiqueta={t("nutricionConsentimiento.activar")}
