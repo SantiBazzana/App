@@ -28,7 +28,7 @@ El sistema SHALL crear la cuenta de una persona automáticamente cuando se regis
 - **THEN** su perfil se crea igual, con esos dos datos vacíos
 
 ### Requirement: Perfil propio
-El sistema SHALL permitir que cada persona lea y edite su propio perfil en cada cadena donde tiene membresía (nombre, apellido, fecha de nacimiento, sexo, altura y preferencias). MUST impedir que cambie campos reservados: la condición de superadministrador, la autorización del tutor y las fechas de alta.
+El sistema SHALL permitir que cada persona lea y edite su propio perfil en cada cadena donde tiene membresía (nombre, apellido, fecha de nacimiento, sexo, altura y preferencias). La fecha de nacimiento SHALL poder cargarse solo si está vacía. MUST impedir que cambie campos reservados: la fecha de nacimiento ya cargada, la condición de superadministrador, la autorización del tutor y las fechas de alta.
 
 #### Scenario: Edición de preferencias
 - **WHEN** un socio cambia su unidad de peso a libras en su perfil de "Cadena Norte"
@@ -37,6 +37,11 @@ El sistema SHALL permitir que cada persona lea y edite su propio perfil en cada 
 #### Scenario: Campo reservado
 - **WHEN** un socio intenta cargar en su perfil la fecha de autorización del tutor
 - **THEN** la operación no tiene efecto
+
+#### Scenario: Cambiar la fecha de nacimiento
+- **GIVEN** un socio de 16 años con su fecha cargada
+- **WHEN** intenta cambiarla para figurar como adulto
+- **THEN** la base lo rechaza
 
 ### Requirement: Perfil ajeno restringido
 El sistema MUST impedir que una persona lea el perfil completo de otra. El personal de una cadena (Jefe de Administradores, administrador de sede o entrenador) SHALL poder obtener solo el nombre y el apellido de las personas de su alcance, tomados del perfil de esa cadena, nunca fecha de nacimiento, sexo, altura ni preferencias.

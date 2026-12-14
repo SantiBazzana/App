@@ -369,7 +369,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (secretos)
 
 ### [C-52] `autorizacion-tutor`
-- **Estado**: `[ ]` pendiente. Separado de C-06 el 2026-12-01 (decisión del usuario).
+- **Estado**: `[x]` hecho (2026-12-14, PR #88, archivado en `openspec/changes/archive/2026-12-14-c-52-autorizacion-tutor/`). Separado de C-06 el 2026-12-01 (decisión del usuario). Pendiente: `EXPO_PUBLIC_SITIO_URL` en `apps/mobile/.env.example` y en EAS, prueba en teléfono y revisión legal (C-49).
 - **Scope**:
   - Pedido de autorización del tutor para el registro nutricional de un socio menor (PA-09 = c, RN-AU-04), por dos vías:
     - **email**: el socio escribe el email del tutor; se manda un enlace de un solo uso, con vencimiento, a una página web pública donde el tutor autoriza;
