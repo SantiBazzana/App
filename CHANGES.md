@@ -772,7 +772,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-IA-02, RN-IA-05 a RN-IA-08
 
 ### [C-30] `galeria-mis-comidas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-14, PR #86)
 - **Scope**:
   - Grilla por día con fecha, hora, comida, alimentos, kcal, macros y nota; filtros por rango de fechas y por comida (US-061); fotos servidas con URL firmada.
   - Tests: filtros combinados, comida sin foto, URL firmada renovada.
