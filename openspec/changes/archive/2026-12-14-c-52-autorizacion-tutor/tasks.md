@@ -33,4 +33,4 @@
 ## 5. Cierre
 
 - [x] 5.1 `pnpm test`, `test:db`, lint y typecheck; comparar con los mockups
-- [ ] 5.2 Actualizar KB (modelo, RN-AU-04, PA-09) y marcar en `CHANGES.md` (KB hecha; `CHANGES.md` se marca al archivar)
+- [x] 5.2 Actualizar KB (modelo, RN-AU-04, PA-09) y marcar en `CHANGES.md`
