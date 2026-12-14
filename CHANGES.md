@@ -785,7 +785,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/04_modelo_de_datos.md` §foto_comida
 
 ### [C-31] `compartir-enlace-solo-lectura`
-- **Estado**: `[ ]` implementado (2026-12-14, `openspec/changes/c-31-compartir-enlace-solo-lectura/`); falta prueba en teléfono y archivar. Difiere del scope: `desde`/`hasta`/`secciones` en columnas en lugar de `alcance` jsonb. Pendiente (C-49): `EXPO_PUBLIC_SITIO_URL` en EAS y revisión legal de la política de privacidad nueva.
+- **Estado**: `[x]` hecho (2026-12-14, PR #92, archivado en `openspec/changes/archive/2026-12-14-c-31-compartir-enlace-solo-lectura/`). Probado en teléfono (2026-12-14). Difiere del scope: `desde`/`hasta`/`secciones` en columnas en lugar de `alcance` jsonb. Pendiente (C-49): `EXPO_PUBLIC_SITIO_URL` en EAS, revisión legal de la política de privacidad nueva y comprobar que WhatsApp convierta el enlace en clicable con el dominio real (con la IP local llega como texto).
 - **Scope**:
   - Migración 007: `enlace_compartido` (solo `token_hash` SHA-256, `alcance` jsonb, `vence_en` de 7, 15 o 30 días, `revocado_en`, `accesos`) y RPC `crear_enlace_compartido` con token de 32 bytes aleatorios.
   - Web `/compartido/[token]` en Next.js: valida hash, vencimiento y revocación en el servidor y renderiza solo el alcance concedido, sin cuenta; rate limit en la verificación; el enlace es siempre solo lectura (IN-01).
