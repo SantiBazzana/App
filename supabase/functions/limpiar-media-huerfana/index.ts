@@ -1,6 +1,7 @@
-// C-26 (D3) y C-27 (D7): borra del bucket `ejercicios-media` (y las fotos de comida sin confirmar de `fotos-comida`) las fotos que ningún ejercicio no borrado usa y que
-// se subieron hace más de 24 horas (C-11 D6). La llama pg_cron una vez por día con la clave de Vault
-// `clave_limpieza` en el encabezado; sin esa clave rechaza la llamada.
+// C-26 (D3) y C-27 (D7): borra del bucket `ejercicios-media` las fotos que ningún ejercicio no borrado usa y que
+// se subieron hace más de 24 horas (C-11 D6), y de `fotos-comida` las fotos sin confirmar (24 horas desde que
+// se crearon) o de comidas borradas (24 horas desde el borrado). La llama pg_cron una vez por día con la clave
+// de Vault `clave_limpieza` en el encabezado; sin esa clave rechaza la llamada.
 
 import { clienteServicio } from "../_compartido/clientes.ts";
 import { json } from "../_compartido/respuestas.ts";
@@ -30,7 +31,8 @@ Deno.serve(async (pedido) => {
       borradas += rutas.length;
       if (rutas.length < LOTE) break;
     }
-    // C-27: fotos de comida que a las 24 horas no quedaron en ninguna comida (el socio no confirmó).
+    // C-27: fotos de comida que a las 24 horas no quedaron en ninguna comida (el socio no confirmó),
+    // y las de comidas borradas hace más de 24 horas.
     // Primero el archivo y después la fila: si Storage falla, la fila sigue y se reintenta mañana.
     let fotosComidaBorradas = 0;
     for (let tanda = 0; tanda < MAX_TANDAS; tanda += 1) {

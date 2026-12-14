@@ -256,4 +256,29 @@ describe("limpiar-media-huerfana con fotos de comida", () => {
     expect(await existeArchivo(reciente.ruta)).toBe(true);
     expect(filasFoto(reciente.id)).toBe(1);
   });
+
+  it("borra la foto de una comida borrada hace más de 24 horas y deja la recién borrada", async () => {
+    sql("delete from vault.secrets where name = 'clave_limpieza'");
+    sql(`select vault.create_secret('${CLAVE_LIMPIEZA}', 'clave_limpieza')`);
+    const socio = await crearSocio();
+    const borrada = await fotoDelSocio(socio);
+    const recienBorrada = await fotoDelSocio(socio);
+    const comidaBorrada = randomUUID();
+    const comidaReciente = randomUUID();
+    sql(`insert into public.registro_comida (id, usuario_id, gimnasio_id, fecha_local, momento)
+         values ('${comidaBorrada}', '${socio.id}', '${NORTE}', current_date, 'cena'),
+                ('${comidaReciente}', '${socio.id}', '${NORTE}', current_date, 'almuerzo')`);
+    sql(`update public.foto_comida set registro_id = '${comidaBorrada}' where id = '${borrada.id}'`);
+    sql(`update public.foto_comida set registro_id = '${comidaReciente}' where id = '${recienBorrada.id}'`);
+    sql(`update public.registro_comida set borrado_en = now() - interval '25 hours' where id = '${comidaBorrada}'`);
+    sql(`update public.registro_comida set borrado_en = now() where id = '${comidaReciente}'`);
+
+    const r = await llamar("limpiar-media-huerfana", null, {}, { "x-clave-limpieza": CLAVE_LIMPIEZA });
+    expect(r.estado).toBe(200);
+
+    expect(await existeArchivo(borrada.ruta)).toBe(false);
+    expect(filasFoto(borrada.id)).toBe(0);
+    expect(await existeArchivo(recienBorrada.ruta)).toBe(true);
+    expect(filasFoto(recienBorrada.id)).toBe(1);
+  });
 });
