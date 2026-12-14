@@ -22,7 +22,6 @@ const CLAVE_SERVICIO = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERV
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 const CONTRASENA_SEED = "Desarrollo123!";
 const NORTE = "b0000000-0000-4000-8000-000000000001";
-const PLAN_DEMO = "d0000000-0000-4000-8000-000000000001";
 const SEDE_CENTRO = "c0000000-0000-4000-8000-000000000001";
 const INVITACION_CENTRO = "e0000000-0000-4000-8000-000000000001";
 const SITIO = "http://sitio.ejemplo.test";
@@ -82,11 +81,23 @@ describe("Requirement: Acceso exclusivo del superadministrador — cada acción 
   const archivo = { nombre: "x.csv", texto: csv([`Ana;ana.${corrida}@ejemplo.test;Centro`]) };
   const acciones: [string, (c: Contexto) => Promise<Respuesta<unknown>>][] = [
     ["listar cadenas", (c) => plataforma.listarCadenas(c)],
-    ["listar planes", (c) => plataforma.listarPlanes(c)],
     ["leer cadena", (c) => plataforma.leerCadena(c, NORTE)],
-    ["crear cadena", (c) => plataforma.crearCadena(c, { nombre: "X", slug: `x-${corrida}`, planId: PLAN_DEMO })],
+    ["crear cadena", (c) => plataforma.crearCadena(c, { nombre: "X", slug: `x-${corrida}` })],
     ["suspender", (c) => plataforma.cambiarEstadoCadena(c, NORTE, "suspendido")],
-    ["cambiar plan", (c) => plataforma.cambiarPlan(c, NORTE, PLAN_DEMO)],
+    ["cambiar IA", (c) => plataforma.cambiarIa(c, NORTE, true)],
+    ["dar de baja", (c) => plataforma.darDeBajaCadena(c, NORTE, "cadena-norte")],
+    ["reactivar", (c) => plataforma.reactivarCadena(c, NORTE)],
+    ["listar ejercicios globales", (c) => plataforma.listarEjerciciosGlobales(c)],
+    ["leer ejercicio global", (c) => plataforma.leerEjercicioGlobal(c, "00000000-0000-4000-8000-000000000000")],
+    ["guardar ejercicio global", (c) => plataforma.guardarEjercicioGlobal(c, null, { nombre: "X", equipamiento: "barra", musculoPrimario: "pecho", tipo: "peso_reps" })],
+    ["borrar ejercicio global", (c) => plataforma.borrarEjercicioGlobal(c, "00000000-0000-4000-8000-000000000000")],
+    ["listar alimentos globales", (c) => plataforma.listarAlimentosGlobales(c)],
+    ["leer alimento global", (c) => plataforma.leerAlimentoGlobal(c, "00000000-0000-4000-8000-000000000000")],
+    ["guardar alimento global", (c) => plataforma.guardarAlimentoGlobal(c, null, { nombre: "X", categoria: "otros", kcal: 1, proteinas: 1, carbohidratos: 1, grasas: 1 })],
+    ["verificar alimento global", (c) => plataforma.verificarAlimentoGlobal(c, "00000000-0000-4000-8000-000000000000", true)],
+    ["borrar alimento global", (c) => plataforma.borrarAlimentoGlobal(c, "00000000-0000-4000-8000-000000000000")],
+    ["totales de consentimientos", (c) => plataforma.resumenDeConsentimientos(c, null)],
+    ["consentimientos de una persona", (c) => plataforma.consentimientosDe(c, "socio.centro@ejemplo.test")],
     ["módulo de máquinas", (c) => plataforma.cambiarModuloMaquinas(c, NORTE, false)],
     ["actualizar marca", (c) => plataforma.actualizarMarca(c, NORTE, { nombre: "N", nombreApp: "", colorAcento: "#112233" }, { archivo: null, quitar: false })],
     ["listar sedes", (c) => plataforma.listarSedes(c, NORTE)],
@@ -150,16 +161,16 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
     await c.supabase.auth.signOut();
   });
 
-  it("crea la cadena con su plan; el slug repetido da 409", async () => {
-    cadenaId = valor(await plataforma.crearCadena(c, { nombre: `Cadena Prueba ${corrida}`, slug, planId: PLAN_DEMO }));
-    expect(await plataforma.crearCadena(c, { nombre: "Otra", slug, planId: PLAN_DEMO })).toEqual({ ok: false, estado: 409, error: "SLUG_EN_USO" });
-    expect(await plataforma.crearCadena(c, { nombre: "Otra", slug: "Con Espacios", planId: PLAN_DEMO })).toEqual({
+  it("crea la cadena (sin IA por defecto); el slug repetido da 409", async () => {
+    cadenaId = valor(await plataforma.crearCadena(c, { nombre: `Cadena Prueba ${corrida}`, slug }));
+    expect(await plataforma.crearCadena(c, { nombre: "Otra", slug })).toEqual({ ok: false, estado: 409, error: "SLUG_EN_USO" });
+    expect(await plataforma.crearCadena(c, { nombre: "Otra", slug: "Con Espacios" })).toEqual({
       ok: false,
       estado: 400,
       error: "SLUG_INVALIDO",
     });
     const cadenas = valor(await plataforma.listarCadenas(c));
-    expect(cadenas.find((x) => x.id === cadenaId)).toMatchObject({ slug, estado: "activo", sedes: 0, jefes: [] });
+    expect(cadenas.find((x) => x.id === cadenaId)).toMatchObject({ slug, estado: "activo", ia_habilitada: false, sedes: 0, jefes: [] });
   });
 
   it("carga la marca con un logo PNG; un SVG se rechaza", async () => {
@@ -263,6 +274,71 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
     expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.modulo_qr_maquinas).toBe(false);
     const registro = valor(await plataforma.leerRegistro(c, cadenaId));
     expect(registro.slice(0, 2).map((a) => a.accion)).toEqual(["modulo_maquinas", "modulo_maquinas"]);
+  });
+
+  it("C-44: enciende y apaga la IA; queda en el registro", async () => {
+    valor(await plataforma.cambiarIa(c, cadenaId, true));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.ia_habilitada).toBe(true);
+    valor(await plataforma.cambiarIa(c, cadenaId, false));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.ia_habilitada).toBe(false);
+    expect(valor(await plataforma.leerRegistro(c, cadenaId)).slice(0, 2).map((a) => a.accion)).toEqual(["cambiar_ia", "cambiar_ia"]);
+  });
+
+  it("C-44: la baja pide el identificador, no borra nada y se revierte", async () => {
+    expect(await plataforma.darDeBajaCadena(c, cadenaId, "otra-cosa")).toEqual({ ok: false, estado: 400, error: "CONFIRMACION_INVALIDA" });
+    valor(await plataforma.darDeBajaCadena(c, cadenaId, slug));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.estado).toBe("baja");
+    expect(valor(await plataforma.listarSedes(c, cadenaId))).toHaveLength(1);
+    expect(await plataforma.cambiarEstadoCadena(c, cadenaId, "activo")).toEqual({ ok: false, estado: 400, error: "ESTADO_INVALIDO" });
+    valor(await plataforma.reactivarCadena(c, cadenaId));
+    expect(valor(await plataforma.leerCadena(c, cadenaId)).gimnasio.estado).toBe("activo");
+    expect(await plataforma.reactivarCadena(c, cadenaId)).toEqual({ ok: false, estado: 400, error: "ESTADO_INVALIDO" });
+  });
+
+  it("C-44: crea, edita y borra un ejercicio global", async () => {
+    const datos = { nombre: `Remo de prueba ${corrida}`, equipamiento: "barra", musculoPrimario: "dorsales", musculosSecundarios: ["biceps"], tipo: "peso_reps" };
+    const id = valor(await plataforma.guardarEjercicioGlobal(c, null, datos));
+    expect(await plataforma.guardarEjercicioGlobal(c, null, datos)).toEqual({ ok: false, estado: 409, error: "NOMBRE_EN_USO" });
+    const lista = valor(await plataforma.listarEjerciciosGlobales(c, { busqueda: `remo de prueba ${corrida}` }));
+    expect(lista.filas).toEqual([expect.objectContaining({ id, ambito: "global", editado_en_plataforma: true })]);
+    valor(await plataforma.guardarEjercicioGlobal(c, id, { ...datos, nombre: `Remo en T de prueba ${corrida}`, instrucciones: "Torso inclinado." }));
+    expect(valor(await plataforma.leerEjercicioGlobal(c, id))).toMatchObject({ nombre: `Remo en T de prueba ${corrida}`, instrucciones: "Torso inclinado." });
+    valor(await plataforma.borrarEjercicioGlobal(c, id));
+    expect(valor(await plataforma.listarEjerciciosGlobales(c, { busqueda: `de prueba ${corrida}` })).filas).toEqual([]);
+    expect(valor(await plataforma.listarEjerciciosGlobales(c, { busqueda: `de prueba ${corrida}`, conBorrados: true })).filas).toHaveLength(1);
+    expect(await plataforma.guardarEjercicioGlobal(c, null, { ...datos, nombre: "Raro", musculosSecundarios: ["dorsales"] })).toEqual({
+      ok: false,
+      estado: 400,
+      error: "DATOS_INVALIDOS",
+    });
+  });
+
+  it("C-44: crea, verifica y borra un alimento global con sus porciones", async () => {
+    const nombre = `Milanesa de prueba ${corrida}`;
+    const datos = { nombre, categoria: "carnes", kcal: 262, proteinas: 19, carbohidratos: 14, grasas: 15, porciones: [{ nombre: "1 milanesa", gramos: 120 }] };
+    const id = valor(await plataforma.guardarAlimentoGlobal(c, null, datos));
+    let leido = valor(await plataforma.leerAlimentoGlobal(c, id));
+    expect(leido.alimento).toMatchObject({ fuente: "plataforma", verificado: false, editado_en_plataforma: true });
+    expect(leido.porciones.map((p) => [p.nombre, p.gramos])).toEqual([["1 milanesa", 120]]);
+    expect(await plataforma.guardarAlimentoGlobal(c, id, { ...datos, kcal: 1200 })).toEqual({ ok: false, estado: 400, error: "DATOS_INVALIDOS" });
+    valor(await plataforma.guardarAlimentoGlobal(c, id, { ...datos, kcal: 270, porciones: [...datos.porciones, { nombre: "1 grande", gramos: 180 }] }));
+    valor(await plataforma.verificarAlimentoGlobal(c, id, true));
+    leido = valor(await plataforma.leerAlimentoGlobal(c, id));
+    expect(leido.alimento).toMatchObject({ kcal_100g: 270, verificado: true });
+    expect(leido.porciones).toHaveLength(2);
+    expect(valor(await plataforma.listarAlimentosGlobales(c, { busqueda: nombre, verificado: true })).filas).toHaveLength(1);
+    valor(await plataforma.borrarAlimentoGlobal(c, id));
+    expect(valor(await plataforma.listarAlimentosGlobales(c, { busqueda: nombre })).filas).toEqual([]);
+  });
+
+  it("C-44: consentimientos: totales y búsqueda por email, que se registra sin el email", async () => {
+    expect(valor(await plataforma.resumenDeConsentimientos(c, null))).toBeInstanceOf(Array);
+    expect(await plataforma.consentimientosDe(c, "no-es-un-email")).toEqual({ ok: false, estado: 400, error: "DATOS_INVALIDOS" });
+    const sinCuenta = valor(await plataforma.consentimientosDe(c, `nadie.${corrida}@ejemplo.test`));
+    expect(sinCuenta).toEqual([]);
+    const registro = valor(await plataforma.leerRegistro(c));
+    expect(registro[0]).toMatchObject({ accion: "consultar_consentimientos" });
+    expect(JSON.stringify(registro[0])).not.toContain("nadie");
   });
 
   describe("Alta masiva por CSV", () => {

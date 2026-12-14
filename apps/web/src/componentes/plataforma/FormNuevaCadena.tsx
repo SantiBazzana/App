@@ -1,25 +1,22 @@
 "use client";
 
-import { slugSchema, sugerirSlug } from "@app/shared";
+import { ANALISIS_IA_POR_SOCIO_DIA, slugSchema, sugerirSlug } from "@app/shared";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { crearCadenaAccion, type EstadoAccion } from "@/app/(plataforma)/plataforma/acciones";
 import { textos } from "@/i18n/es-AR";
+import { conVariables } from "@/lib/plataforma/formato";
 import { BotonEnviar } from "./FormularioAccion";
 
 const t = textos.plataforma.nueva;
 
-export interface OpcionPlan {
-  id: string;
-  texto: string;
-}
-
 /** Alta de una cadena (mockup 2): el identificador se sugiere del nombre hasta que lo editen. */
-export function FormNuevaCadena({ planes }: { planes: OpcionPlan[] }) {
+export function FormNuevaCadena() {
   const [estado, enviar] = useActionState<EstadoAccion, FormData>(crearCadenaAccion, { ok: null, mensaje: null });
   const [nombre, setNombre] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTocado, setSlugTocado] = useState(false);
+  const [ia, setIa] = useState(false);
   const slugVisible = slugTocado ? slug : sugerirSlug(nombre);
   const slugMal = slugVisible !== "" && !slugSchema.safeParse(slugVisible).success;
   const errorSlug = slugMal ? textos.plataforma.errores.SLUG_INVALIDO : estado.ok === false ? estado.mensaje : null;
@@ -58,15 +55,13 @@ export function FormNuevaCadena({ planes }: { planes: OpcionPlan[] }) {
           {t.slugAyuda}
         </span>
       </div>
-      <div className="campo-p">
-        <label htmlFor="n-plan">{t.plan}</label>
-        <select className="control" id="n-plan" name="planId" defaultValue={planes[0]?.id}>
-          {planes.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.texto}
-            </option>
-          ))}
-        </select>
+      <div className="interruptor">
+        <div>
+          <b id="n-ia-t">{t.ia}</b>
+          <p className="xs muted">{conVariables(t.iaTexto, { tope: ANALISIS_IA_POR_SOCIO_DIA })}</p>
+        </div>
+        <input type="hidden" name="ia" value={ia ? "1" : "0"} />
+        <button type="button" className="switch" role="switch" aria-checked={ia} aria-labelledby="n-ia-t" onClick={() => setIa(!ia)} />
       </div>
       <div className="grupo-botones">
         <BotonEnviar enviando={t.creando} disabled={!nombre.trim() || !slugVisible || slugMal}>

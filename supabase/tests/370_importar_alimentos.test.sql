@@ -62,7 +62,7 @@ select throws_ok(format('select public.importar_alimentos(%L::jsonb)', :lote), '
 -- -----------------------------------------------------------------------------
 select tests.como_servicio();
 select is(public.importar_alimentos(:lote::jsonb) - 'porcionesAusentes',
-  '{"insertados": 2, "actualizados": 0, "sinCambios": 0, "porcionesNuevas": 3, "porcionesActualizadas": 0}'::jsonb,
+  '{"insertados": 2, "actualizados": 0, "sinCambios": 0, "porcionesNuevas": 3, "porcionesActualizadas": 0, "omitidos": []}'::jsonb,
   'primera carga: 2 alimentos y 3 porciones nuevos');
 reset role;
 select is((select (ambito, fuente, verificado, nombre, sinonimos, proteinas_100g) from public.alimento
@@ -83,7 +83,7 @@ select count(*) as alimentos_antes from public.alimento \gset
 select count(*) as porciones_antes from public.porcion_alimento \gset
 select tests.como_servicio();
 select is(public.importar_alimentos(:lote::jsonb) - 'porcionesAusentes',
-  '{"insertados": 0, "actualizados": 0, "sinCambios": 2, "porcionesNuevas": 0, "porcionesActualizadas": 0}'::jsonb,
+  '{"insertados": 0, "actualizados": 0, "sinCambios": 2, "porcionesNuevas": 0, "porcionesActualizadas": 0, "omitidos": []}'::jsonb,
   'segunda carga sin cambios: no inserta nada');
 reset role;
 select is((select count(*) from public.alimento), :alimentos_antes::bigint, 'misma cantidad de alimentos');
@@ -103,7 +103,7 @@ select tests.como_servicio();
 select is(public.importar_alimentos(jsonb_build_array(
             tests.imp('usda', '9001', 'Arroz importado', 3.1,
                       '[{"nombre":"taza","gramos":160},{"nombre":"plato","gramos":250}]', '["arroz cocido"]'))) - 'porcionesAusentes',
-  '{"insertados": 0, "actualizados": 1, "sinCambios": 0, "porcionesNuevas": 0, "porcionesActualizadas": 0}'::jsonb,
+  '{"insertados": 0, "actualizados": 1, "sinCambios": 0, "porcionesNuevas": 0, "porcionesActualizadas": 0, "omitidos": []}'::jsonb,
   'valor corregido: actualiza el alimento');
 reset role;
 select is((select proteinas_100g from public.alimento where id = :'a_imp'), 3.10::numeric(5, 2), 'queda el valor nuevo');
@@ -127,7 +127,7 @@ select tests.como_servicio();
 select is(public.importar_alimentos(jsonb_build_array(
             tests.imp('usda', '9001', 'Arroz importado', 2.7,
                       '[{"nombre":"Taza","gramos":170},{"nombre":"cucharada","gramos":15}]', '["arroz cocido"]'))),
-  '{"insertados": 0, "actualizados": 0, "sinCambios": 1, "porcionesNuevas": 1, "porcionesActualizadas": 1,
+  '{"insertados": 0, "actualizados": 0, "sinCambios": 1, "porcionesNuevas": 1, "porcionesActualizadas": 1, "omitidos": [],
     "porcionesAusentes": [{"fuenteRef": "9001", "porcion": "plato"}]}'::jsonb,
   'agrega cucharada, actualiza taza e informa plato como ausente');
 reset role;

@@ -14,6 +14,10 @@ const esAccion = (a: string): a is Accion => Object.hasOwn(t.acciones, a);
 const CLASE: Partial<Record<Accion, string>> = {
   alta_masiva: "i-info",
   cambiar_estado_cadena: "i-aviso",
+  dar_de_baja_cadena: "i-error",
+  borrar_ejercicio_global: "i-error",
+  borrar_alimento_global: "i-error",
+  consultar_consentimientos: "i-info",
   revocar_invitacion: "i-error",
   baja_jefe_admin: "i-error",
 };
@@ -56,6 +60,23 @@ function detalleLegible(a: AccionRegistrada): string {
       const nombreRol = Object.hasOwn(roles, rol) ? roles[rol as keyof typeof roles] : rol;
       return conVariables(d.invitacion, { rol: nombreRol, usos: campo(a.detalle, "usosMax") || "∞" });
     }
+    case "cambiar_ia": {
+      const enc = campo(a.detalle, "a") === "true";
+      return conVariables(d.ia, { de: enc ? d.apagado : d.encendido, a: enc ? d.encendido : d.apagado });
+    }
+    case "dar_de_baja_cadena":
+    case "reactivar_cadena": {
+      const nombre = (x: string) => (Object.hasOwn(e, x) ? e[x as keyof typeof e] : x);
+      return conVariables(d.estado, { de: nombre(campo(a.detalle, "de")), a: nombre(campo(a.detalle, "a")) });
+    }
+    case "consultar_consentimientos":
+      return conVariables(d.resultados, { n: campo(a.detalle, "resultados") });
+    case "verificar_alimento_global":
+      return conVariables(d.verificado, { valor: campo(a.detalle, "verificado") === "true" ? d.si : d.no });
+    case "crear_ejercicio_global":
+    case "editar_ejercicio_global":
+    case "borrar_ejercicio_global":
+      return campo(a.detalle, "clave");
     case "crear_cadena":
       return conVariables(d.slug, { slug: campo(a.detalle, "slug") });
     default:

@@ -9,16 +9,35 @@ const t = textos.plataforma;
 /** Navegación lateral (en el teléfono, una fila arriba) del panel de plataforma. */
 export function NavegacionPlataforma() {
   const ruta = usePathname();
-  const enRegistro = ruta.startsWith("/plataforma/registro");
+  const activa = (base: string) => ruta.startsWith(base);
+  const enSeccion = ["registro", "ejercicios", "alimentos", "consentimientos"].some((s) => activa(`/plataforma/${s}`));
   return (
     <nav className="lateral" aria-label={t.navegacion}>
-      <Link href="/plataforma" aria-current={enRegistro ? undefined : "page"}>
+      <Link href="/plataforma" aria-current={enSeccion ? undefined : "page"}>
         <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
         </svg>
         {t.nav.cadenas}
       </Link>
-      <Link href="/plataforma/registro" aria-current={enRegistro ? "page" : undefined}>
+      <Link href="/plataforma/ejercicios" aria-current={activa("/plataforma/ejercicios") ? "page" : undefined}>
+        <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+        </svg>
+        {t.nav.ejercicios}
+      </Link>
+      <Link href="/plataforma/alimentos" aria-current={activa("/plataforma/alimentos") ? "page" : undefined}>
+        <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M5 11h14a7 7 0 0 1-14 0ZM8 11a4 4 0 0 1 8 0M12 4v3" />
+        </svg>
+        {t.nav.alimentos}
+      </Link>
+      <Link href="/plataforma/consentimientos" aria-current={activa("/plataforma/consentimientos") ? "page" : undefined}>
+        <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM9 12l2 2 4-4" />
+        </svg>
+        {t.nav.consentimientos}
+      </Link>
+      <Link href="/plataforma/registro" aria-current={activa("/plataforma/registro") ? "page" : undefined}>
         <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
         </svg>

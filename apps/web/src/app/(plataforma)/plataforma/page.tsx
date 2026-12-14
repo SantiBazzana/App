@@ -11,8 +11,12 @@ import { InsigniaEstadoCadena } from "@/componentes/plataforma/Cadena";
 const t = textos.plataforma.cadenas;
 
 /** Lista de cadenas (mockup 1). */
-async function PaginaCadenas() {
-  const cadenas = obtener(await listarCadenas(await contextoDelPedido()));
+async function PaginaCadenas({ searchParams }: PageProps<"/plataforma">) {
+  const { bajas } = await searchParams;
+  const conBajas = bajas === "1";
+  const todas = obtener(await listarCadenas(await contextoDelPedido()));
+  const deBaja = todas.filter((c) => c.estado === "baja").length;
+  const cadenas = conBajas ? todas : todas.filter((c) => c.estado !== "baja");
   const activas = cadenas.filter((c) => c.estado === "activo").length;
   const col = t.columnas;
   return (
@@ -26,6 +30,17 @@ async function PaginaCadenas() {
           {t.nueva}
         </Link>
       </div>
+      {deBaja > 0 ? (
+        <form className="barra-filtros" action="/plataforma">
+          <label className="filtro-check">
+            <input type="checkbox" name="bajas" value="1" defaultChecked={conBajas} />
+            {conVariables(t.mostrarBajas, { n: deBaja })}
+          </label>
+          <button className="btn btn-secundario btn-chico" type="submit">
+            {textos.plataforma.catalogo.filtrar}
+          </button>
+        </form>
+      ) : null}
       <div className="caja caja-tabla">
         {cadenas.length === 0 ? (
           <p className="muted nota-tabla">{t.vacio}</p>
@@ -34,7 +49,7 @@ async function PaginaCadenas() {
             <thead>
               <tr>
                 <th>{col.cadena}</th>
-                <th>{col.plan}</th>
+                <th>{col.ia}</th>
                 <th>{col.estado}</th>
                 <th className="der">{col.sedes}</th>
                 <th className="der">{col.socios}</th>
@@ -50,7 +65,9 @@ async function PaginaCadenas() {
                     </Link>
                     <div className="xs muted mono">{c.slug}</div>
                   </td>
-                  <td data-l={col.plan}>{c.plan_nombre ?? t.sinPlan}</td>
+                  <td data-l={col.ia}>
+                    <span className={`insignia ${c.ia_habilitada ? "i-info" : "i-neutra"}`}>{c.ia_habilitada ? t.conIa : t.sinIa}</span>
+                  </td>
                   <td>
                     <InsigniaEstadoCadena estado={c.estado} />
                   </td>
@@ -74,10 +91,10 @@ async function PaginaCadenas() {
 }
 
 /** Lee la sesión por pedido: va dentro de Suspense (cacheComponents). */
-export default function Pagina() {
+export default function Pagina(props: PageProps<"/plataforma">) {
   return (
     <Suspense fallback={<Cargando />}>
-      <PaginaCadenas />
+      <PaginaCadenas {...props} />
     </Suspense>
   );
 }

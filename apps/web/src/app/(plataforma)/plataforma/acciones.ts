@@ -38,7 +38,7 @@ export async function crearCadenaAccion(_: EstadoAccion, fd: FormData): Promise<
   const r = await plataforma.crearCadena(await contextoDelPedido(), {
     nombre: texto(fd, "nombre"),
     slug: texto(fd, "slug"),
-    planId: texto(fd, "planId"),
+    ia: texto(fd, "ia") === "1",
   });
   if (!r.ok) return responder(r);
   redirect(`/plataforma/cadenas/${r.valor}`);
@@ -55,6 +55,21 @@ export async function cambiarModuloMaquinasAccion(_: EstadoAccion, fd: FormData)
   return responder(r, activo ? textos.plataforma.modulos.encendido : textos.plataforma.modulos.apagado);
 }
 
+export async function cambiarIaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const activo = texto(fd, "activo") === "1";
+  const r = await plataforma.cambiarIa(await contextoDelPedido(), texto(fd, "gimnasioId"), activo);
+  return responder(r, activo ? textos.plataforma.ia.encendida : textos.plataforma.ia.apagada);
+}
+
+export async function darDeBajaCadenaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const r = await plataforma.darDeBajaCadena(await contextoDelPedido(), texto(fd, "gimnasioId"), texto(fd, "confirmacion"));
+  return responder(r, textos.plataforma.baja.hecha);
+}
+
+export async function reactivarCadenaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  return responder(await plataforma.reactivarCadena(await contextoDelPedido(), texto(fd, "gimnasioId")), textos.plataforma.baja.reactivada);
+}
+
 export async function guardarMarcaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
   const ctx = await contextoDelPedido();
   const gimnasioId = texto(fd, "gimnasioId");
@@ -66,11 +81,6 @@ export async function guardarMarcaAccion(_: EstadoAccion, fd: FormData): Promise
     { archivo: logo instanceof Blob ? logo : null, quitar: texto(fd, "quitarLogo") === "1" },
   );
   if (!r.ok) return responder(r);
-  const planId = texto(fd, "planId");
-  if (planId && planId !== texto(fd, "planActual")) {
-    const plan = await plataforma.cambiarPlan(ctx, gimnasioId, planId);
-    if (!plan.ok) return responder(plan);
-  }
   return responder(r, textos.plataforma.guardado);
 }
 
@@ -168,4 +178,75 @@ export async function reenviarAccion(_: EstadoAccion, fd: FormData): Promise<Est
   const r = await plataforma.reenviarInvitaciones(await contextoDelPedido(), texto(fd, "gimnasioId"), ids);
   if (!r.ok) return responder(r);
   return responder(r, conVariables(textos.plataforma.lote.enviados, { n: r.valor.enviados }));
+}
+
+// Catálogo global (C-44) ------------------------------------------------------
+
+const lista = (fd: FormData, campo: string) => fd.getAll(campo).filter((v): v is string => typeof v === "string" && v !== "");
+
+export async function guardarEjercicioGlobalAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const id = texto(fd, "id") || null;
+  const r = await plataforma.guardarEjercicioGlobal(await contextoDelPedido(), id, {
+    nombre: texto(fd, "nombre"),
+    equipamiento: texto(fd, "equipamiento"),
+    musculoPrimario: texto(fd, "musculoPrimario"),
+    musculosSecundarios: lista(fd, "musculosSecundarios"),
+    tipo: texto(fd, "tipo"),
+    instrucciones: texto(fd, "instrucciones"),
+    erroresComunes: texto(fd, "erroresComunes"),
+  });
+  if (!r.ok) return responder(r);
+  redirect("/plataforma/ejercicios");
+}
+
+export async function borrarEjercicioGlobalAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const r = await plataforma.borrarEjercicioGlobal(await contextoDelPedido(), texto(fd, "id"));
+  if (!r.ok) return responder(r);
+  redirect("/plataforma/ejercicios");
+}
+
+/** Las porciones llegan como pares `porcionNombre` / `porcionGramos` en el mismo orden. */
+function porciones(fd: FormData) {
+  const nombres = fd.getAll("porcionNombre");
+  const gramos = fd.getAll("porcionGramos");
+  return nombres
+    .map((n, i) => ({ nombre: typeof n === "string" ? n : "", gramos: typeof gramos[i] === "string" ? gramos[i] : "" }))
+    .filter((p) => p.nombre.trim() !== "" || String(p.gramos).trim() !== "");
+}
+
+export async function guardarAlimentoGlobalAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const id = texto(fd, "id") || null;
+  const ctx = await contextoDelPedido();
+  const r = await plataforma.guardarAlimentoGlobal(ctx, id, {
+    nombre: texto(fd, "nombre"),
+    marca: texto(fd, "marca"),
+    categoria: texto(fd, "categoria"),
+    kcal: texto(fd, "kcal"),
+    proteinas: texto(fd, "proteinas"),
+    carbohidratos: texto(fd, "carbohidratos"),
+    grasas: texto(fd, "grasas"),
+    fibra: texto(fd, "fibra"),
+    azucares: texto(fd, "azucares"),
+    sodioMg: texto(fd, "sodioMg"),
+    sinonimos: texto(fd, "sinonimos")
+      .split(",")
+      .map((v) => v.trim())
+      .filter((v) => v !== ""),
+    porciones: porciones(fd),
+  });
+  if (!r.ok) return responder(r);
+  if (texto(fd, "verificado") === "1") {
+    const v = await plataforma.verificarAlimentoGlobal(ctx, r.valor, true);
+    if (!v.ok) return responder(v);
+  } else if (id && texto(fd, "verificadoActual") === "1") {
+    const v = await plataforma.verificarAlimentoGlobal(ctx, id, false);
+    if (!v.ok) return responder(v);
+  }
+  redirect("/plataforma/alimentos");
+}
+
+export async function borrarAlimentoGlobalAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const r = await plataforma.borrarAlimentoGlobal(await contextoDelPedido(), texto(fd, "id"));
+  if (!r.ok) return responder(r);
+  redirect("/plataforma/alimentos");
 }

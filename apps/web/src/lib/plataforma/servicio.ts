@@ -1,5 +1,9 @@
 import {
+  alimentoGlobalSchema,
   cadenaNuevaSchema,
+  confirmaBaja,
+  ejercicioGlobalSchema,
+  emailDeConsentimientoSchema,
   invitacionPlataformaSchema,
   jefeInicialSchema,
   mailBienvenidaJefe,
@@ -93,15 +97,8 @@ export function listarCadenas(ctx: Contexto): Promise<Respuesta<CadenaListada[]>
   return protegida(ctx, async () => sinError(await ctx.supabase.rpc("admin_plataforma_cadenas")));
 }
 
-export function listarPlanes(ctx: Contexto): Promise<Respuesta<Tabla<"plan">[]>> {
-  return protegida(ctx, async () =>
-    sinError(await ctx.supabase.from("plan").select("*").eq("activo", true).order("nombre")),
-  );
-}
-
 export interface Cadena {
   gimnasio: Tabla<"gimnasio">;
-  plan: string | null;
   logoUrl: string | null;
 }
 
@@ -110,13 +107,7 @@ async function cargarCadena(supabase: Supabase, id: string): Promise<Cadena> {
   if (lectura.error) throw lectura.error;
   const gimnasio: Tabla<"gimnasio"> | null = lectura.data;
   if (!gimnasio) throw error("CADENA_INEXISTENTE");
-  let plan: string | null = null;
-  if (gimnasio.plan_id) {
-    const p = await supabase.from("plan").select("nombre").eq("id", gimnasio.plan_id).maybeSingle();
-    if (p.error) throw p.error;
-    plan = p.data?.nombre ?? null;
-  }
-  return { gimnasio, plan, logoUrl: urlDeLogo(supabase, gimnasio.logo_path) };
+  return { gimnasio, logoUrl: urlDeLogo(supabase, gimnasio.logo_path) };
 }
 
 export function leerCadena(ctx: Contexto, id: string): Promise<Respuesta<Cadena>> {
@@ -125,8 +116,8 @@ export function leerCadena(ctx: Contexto, id: string): Promise<Respuesta<Cadena>
 
 export function crearCadena(ctx: Contexto, datos: unknown): Promise<Respuesta<string>> {
   return protegida(ctx, async () => {
-    const d = validar(cadenaNuevaSchema, datos, { nombre: "NOMBRE_INVALIDO", slug: "SLUG_INVALIDO", planId: "PLAN_INEXISTENTE" });
-    return sinError(await ctx.supabase.rpc("admin_plataforma_crear_cadena", { p_nombre: d.nombre, p_slug: d.slug, p_plan: d.planId }));
+    const d = validar(cadenaNuevaSchema, datos, { nombre: "NOMBRE_INVALIDO", slug: "SLUG_INVALIDO" });
+    return sinError(await ctx.supabase.rpc("admin_plataforma_crear_cadena", { p_nombre: d.nombre, p_slug: d.slug, p_ia: d.ia }));
   });
 }
 
@@ -136,9 +127,158 @@ export function cambiarEstadoCadena(ctx: Contexto, id: string, estado: "activo" 
   });
 }
 
-export function cambiarPlan(ctx: Contexto, id: string, planId: string): Promise<Respuesta<void>> {
+/** Enciende o apaga el análisis de comidas con IA de la cadena (C-44, D1). Apagado no borra nada. */
+export function cambiarIa(ctx: Contexto, id: string, activo: boolean): Promise<Respuesta<void>> {
   return protegida(ctx, async () => {
-    sinError(await ctx.supabase.rpc("admin_plataforma_cambiar_plan", { p_gimnasio: id, p_plan: planId }));
+    sinError(await ctx.supabase.rpc("admin_plataforma_cambiar_ia", { p_gimnasio: id, p_activo: activo }));
+  });
+}
+
+/** Baja reversible: solo lectura y nada se borra. Hay que escribir el identificador de la cadena (C-44, D2). */
+export function darDeBajaCadena(ctx: Contexto, id: string, slugEscrito: string): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    const lectura = await ctx.supabase.from("gimnasio").select("slug").eq("id", id).maybeSingle();
+    if (lectura.error) throw lectura.error;
+    if (!lectura.data) throw error("CADENA_INEXISTENTE");
+    if (!confirmaBaja(lectura.data.slug, slugEscrito)) throw error("CONFIRMACION_INVALIDA");
+    sinError(await ctx.supabase.rpc("admin_plataforma_dar_de_baja_cadena", { p_gimnasio: id, p_slug: slugEscrito.trim() }));
+  });
+}
+
+export function reactivarCadena(ctx: Contexto, id: string): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_reactivar_cadena", { p_gimnasio: id }));
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Catálogo global (C-44, D3): se lee con la RLS del superadmin y se escribe por RPC
+// -----------------------------------------------------------------------------
+
+export const POR_PAGINA = 25;
+
+export interface FiltroCatalogo {
+  busqueda?: string;
+  conBorrados?: boolean;
+  /** Desde 1. */
+  pagina?: number;
+}
+
+/** Escapa lo que PostgREST toma como sintaxis del filtro `or`/`ilike`. */
+const patron = (texto: string) => `%${texto.replace(/[%_\\,()]/g, " ").trim()}%`;
+
+export type EjercicioGlobal = Tabla<"ejercicio">;
+
+export function listarEjerciciosGlobales(
+  ctx: Contexto,
+  filtro: FiltroCatalogo & { equipamiento?: string; musculo?: string } = {},
+): Promise<Respuesta<{ filas: EjercicioGlobal[]; total: number }>> {
+  return protegida(ctx, async () => {
+    const pagina = Math.max(1, filtro.pagina ?? 1);
+    let consulta = ctx.supabase.from("ejercicio").select("*", { count: "exact" }).eq("ambito", "global");
+    if (!filtro.conBorrados) consulta = consulta.is("borrado_en", null);
+    if (filtro.busqueda?.trim()) consulta = consulta.ilike("nombre", patron(filtro.busqueda));
+    if (filtro.equipamiento) consulta = consulta.eq("equipamiento", filtro.equipamiento as Database["public"]["Enums"]["equipamiento"]);
+    if (filtro.musculo) consulta = consulta.eq("musculo_primario", filtro.musculo as Database["public"]["Enums"]["musculo"]);
+    const r = await consulta.order("nombre").range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
+    if (r.error) throw r.error;
+    return { filas: r.data, total: r.count ?? r.data.length };
+  });
+}
+
+export function leerEjercicioGlobal(ctx: Contexto, id: string): Promise<Respuesta<EjercicioGlobal>> {
+  return protegida(ctx, async () => {
+    const r = await ctx.supabase.from("ejercicio").select("*").eq("id", id).eq("ambito", "global").maybeSingle();
+    if (r.error) throw r.error;
+    if (!r.data) throw error("EJERCICIO_INEXISTENTE");
+    return r.data;
+  });
+}
+
+/** Crea (id nulo) o edita un ejercicio global. Devuelve su id. */
+export function guardarEjercicioGlobal(ctx: Contexto, id: string | null, datos: unknown): Promise<Respuesta<string>> {
+  return protegida(ctx, async () => {
+    const d = validar(ejercicioGlobalSchema, datos);
+    return sinError(
+      await ctx.supabase.rpc("admin_plataforma_guardar_ejercicio", { p_id: id as string, p_datos: d }),
+    );
+  });
+}
+
+export function borrarEjercicioGlobal(ctx: Contexto, id: string): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_borrar_ejercicio", { p_id: id }));
+  });
+}
+
+export type AlimentoGlobal = Tabla<"alimento">;
+export type PorcionGlobal = Tabla<"porcion_alimento">;
+
+export function listarAlimentosGlobales(
+  ctx: Contexto,
+  filtro: FiltroCatalogo & { fuente?: string; verificado?: boolean } = {},
+): Promise<Respuesta<{ filas: AlimentoGlobal[]; total: number }>> {
+  return protegida(ctx, async () => {
+    const pagina = Math.max(1, filtro.pagina ?? 1);
+    let consulta = ctx.supabase.from("alimento").select("*", { count: "exact" }).eq("ambito", "global");
+    if (!filtro.conBorrados) consulta = consulta.is("borrado_en", null);
+    if (filtro.busqueda?.trim()) consulta = consulta.ilike("nombre", patron(filtro.busqueda));
+    if (filtro.fuente) consulta = consulta.eq("fuente", filtro.fuente as Database["public"]["Enums"]["fuente_alimento"]);
+    if (filtro.verificado !== undefined) consulta = consulta.eq("verificado", filtro.verificado);
+    const r = await consulta.order("nombre").range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
+    if (r.error) throw r.error;
+    return { filas: r.data, total: r.count ?? r.data.length };
+  });
+}
+
+export function leerAlimentoGlobal(ctx: Contexto, id: string): Promise<Respuesta<{ alimento: AlimentoGlobal; porciones: PorcionGlobal[] }>> {
+  return protegida(ctx, async () => {
+    const a = await ctx.supabase.from("alimento").select("*").eq("id", id).eq("ambito", "global").maybeSingle();
+    if (a.error) throw a.error;
+    if (!a.data) throw error("ALIMENTO_INEXISTENTE");
+    const p = await ctx.supabase.from("porcion_alimento").select("*").eq("alimento_id", id).order("nombre");
+    if (p.error) throw p.error;
+    return { alimento: a.data, porciones: p.data };
+  });
+}
+
+export function guardarAlimentoGlobal(ctx: Contexto, id: string | null, datos: unknown): Promise<Respuesta<string>> {
+  return protegida(ctx, async () => {
+    const d = validar(alimentoGlobalSchema, datos);
+    return sinError(await ctx.supabase.rpc("admin_plataforma_guardar_alimento", { p_id: id as string, p_datos: d }));
+  });
+}
+
+export function verificarAlimentoGlobal(ctx: Contexto, id: string, verificado: boolean): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_verificar_alimento", { p_id: id, p_verificado: verificado }));
+  });
+}
+
+export function borrarAlimentoGlobal(ctx: Contexto, id: string): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_borrar_alimento", { p_id: id }));
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Auditoría de consentimientos (C-44, D4): solo lectura
+// -----------------------------------------------------------------------------
+
+export type TotalConsentimiento = Database["public"]["Functions"]["admin_plataforma_consentimientos_resumen"]["Returns"][number];
+export type ConsentimientoDePersona = Database["public"]["Functions"]["admin_plataforma_consentimientos_de"]["Returns"][number];
+
+export function resumenDeConsentimientos(ctx: Contexto, gimnasioId: string | null): Promise<Respuesta<TotalConsentimiento[]>> {
+  return protegida(ctx, async () =>
+    sinError(await ctx.supabase.rpc("admin_plataforma_consentimientos_resumen", { p_gimnasio: gimnasioId ?? undefined })),
+  );
+}
+
+/** Historial de una persona por email exacto. La búsqueda queda registrada sin el email. */
+export function consentimientosDe(ctx: Contexto, email: unknown): Promise<Respuesta<ConsentimientoDePersona[]>> {
+  return protegida(ctx, async () => {
+    const e = validar(emailDeConsentimientoSchema, email);
+    return sinError(await ctx.supabase.rpc("admin_plataforma_consentimientos_de", { p_email: e }));
   });
 }
 

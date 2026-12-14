@@ -5,7 +5,7 @@
 // (SUPABASE_SERVICE_ROLE_KEY) se usa solo para crear la cuenta de un Jefe que todavía no existe.
 //
 // Ejemplo:
-//   pnpm tools:crear-gimnasio --nombre "Cadena Ejemplo" --slug cadena-ejemplo --plan Demo \
+//   pnpm tools:crear-gimnasio --nombre "Cadena Ejemplo" --slug cadena-ejemplo --ia \
 //     --sede Centro --sede Norte --jefe-email jefe@ejemplo.test --jefe-nombre Ana --jefe-apellido Ejemplo \
 //     --invitacion-socios 100
 import { parseArgs } from "node:util";
@@ -20,6 +20,7 @@ const CLAVE_PUBLICA_LOCAL = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 export interface Resumen {
   cadenaId: string;
+  ia: boolean;
   sedes: { nombre: string; id: string }[];
   jefe: { email: string; cuentaNueva: boolean; mailEnviado: boolean; errorMail?: string } | null;
   invitacion: { codigo: string; url: string } | null;
@@ -45,7 +46,7 @@ export async function crearGimnasio(argumentos: string[], entorno: Entorno): Pro
     options: {
       nombre: { type: "string" },
       slug: { type: "string" },
-      plan: { type: "string" },
+      ia: { type: "boolean", default: false },
       sede: { type: "string", multiple: true },
       "jefe-email": { type: "string" },
       "jefe-nombre": { type: "string" },
@@ -54,7 +55,7 @@ export async function crearGimnasio(argumentos: string[], entorno: Entorno): Pro
     },
     strict: true,
   });
-  if (!a.nombre || !a.slug || !a.plan) throw new ErrorDeAlta("FALTAN_ARGUMENTOS", "argumentos (--nombre, --slug y --plan)");
+  if (!a.nombre || !a.slug) throw new ErrorDeAlta("FALTAN_ARGUMENTOS", "argumentos (--nombre y --slug)");
   if (!entorno.SUPERADMIN_EMAIL || !entorno.SUPERADMIN_CLAVE) throw new ErrorDeAlta("FALTAN_CREDENCIALES", "entorno (SUPERADMIN_EMAIL y SUPERADMIN_CLAVE)");
 
   const url = entorno.NEXT_PUBLIC_SUPABASE_URL ?? URL_LOCAL;
@@ -75,12 +76,7 @@ export async function crearGimnasio(argumentos: string[], entorno: Entorno): Pro
     sitioUrl: urlDelSitio(entorno),
   };
 
-  const planes = valor(await plataforma.listarPlanes(ctx), "planes");
-  const buscado = a.plan.trim().toLowerCase();
-  const plan = planes.find((p) => p.id === a.plan || p.nombre.toLowerCase() === buscado);
-  if (!plan) throw new ErrorDeAlta("PLAN_INEXISTENTE", `plan "${a.plan}" (hay: ${planes.map((p) => p.nombre).join(", ")})`);
-
-  const cadenaId = valor(await plataforma.crearCadena(ctx, { nombre: a.nombre, slug: a.slug, planId: plan.id }), "cadena");
+  const cadenaId = valor(await plataforma.crearCadena(ctx, { nombre: a.nombre, slug: a.slug, ia: a.ia }), "cadena");
 
   const sedes: Resumen["sedes"] = [];
   for (const nombre of a.sede ?? []) {
@@ -106,7 +102,7 @@ export async function crearGimnasio(argumentos: string[], entorno: Entorno): Pro
   }
 
   await supabase.auth.signOut();
-  return { cadenaId, sedes, jefe, invitacion };
+  return { cadenaId, ia: a.ia, sedes, jefe, invitacion };
 }
 
 if (import.meta.main) {

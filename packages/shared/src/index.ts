@@ -246,7 +246,13 @@ export {
   type MotivoFilaCsv,
 } from "./plataforma/csv-socios";
 export {
+  alimentoGlobalSchema,
+  ANALISIS_IA_POR_SOCIO_DIA,
   cadenaNuevaSchema,
+  confirmaBaja,
+  ejercicioGlobalSchema,
+  emailDeConsentimientoSchema,
+  porcionGlobalSchema,
   ESTADOS_INVITACION_LOTE,
   invitacionPlataformaSchema,
   jefeInicialSchema,
