@@ -6,6 +6,7 @@ import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { useNoLeidos } from "@/estado/comentarios";
+import { useSinLeer } from "@/estado/notificaciones";
 import { useDesafios, useLogros } from "@/estado/desafios";
 import { logrosSinVer } from "@/lib/desafios";
 import { puedeInvitar, sedesParaInvitar } from "@/lib/invitaciones";
@@ -41,6 +42,7 @@ export default function Perfil() {
   // Cadena suspendida: solo lectura (spec app-de-la-cadena, "Servicio suspendido").
   const soloLectura = servicio === "suspendido";
   const noLeidos = useNoLeidos();
+  const notificacionesSinLeer = useSinLeer();
   const desafios = useDesafios().datos;
   const logros = useLogros().datos;
   const enCurso = desafios?.desafios.filter((d) => d.estado === "en_curso").length;
@@ -178,6 +180,30 @@ export default function Perfil() {
         </>
       ) : null}
 
+      <EtiquetaSeccion>{t("notificaciones.perfilSeccion")}</EtiquetaSeccion>
+      <Lista>
+        <FilaLista
+          primera
+          titulo={t("notificaciones.perfilFila")}
+          subtitulo={t("notificaciones.perfilSubtitulo")}
+          derecha={
+            notificacionesSinLeer > 0 ? (
+              <View
+                accessible
+                accessibilityLabel={t("notificaciones.perfilNoLeidas", { n: notificacionesSinLeer })}
+                style={{ minWidth: 24, paddingHorizontal: tokens.space2, paddingVertical: 2, borderRadius: tokens.radiusFull, backgroundColor: tokens.brandAccent, alignItems: "center" }}
+                testID="notificaciones-sin-leer"
+              >
+                <Texto tamanio="xs" peso="bold" tono="sobreAcento">{String(notificacionesSinLeer)}</Texto>
+              </View>
+            ) : undefined
+          }
+          onPress={() => router.push("/notificaciones")}
+          testID="ir-notificaciones"
+        />
+        <FilaLista titulo={t("notificaciones.perfilResumen")} onPress={() => router.push("/resumen-semanal")} testID="ir-resumen-semanal" />
+        <FilaLista titulo={t("notificaciones.perfilPreferencias")} onPress={() => router.push("/notificaciones-preferencias")} testID="ir-preferencias-notificaciones" />
+      </Lista>
       <EtiquetaSeccion>{t("perfil.preferencias")}</EtiquetaSeccion>
       <Lista>
         <FilaLista

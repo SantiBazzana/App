@@ -797,3 +797,25 @@
 .pan .caja.met-caja-lista { padding: 0; overflow: hidden; }
 .pan .met-lista thead th { background: var(--color-surface-2); }
 .pan .met-caja-lista .pie-tabla { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
+
+/* C-43: Avisos a los socios (mockups aprobados el 2026-12-13). */
+.pan .avi-dos { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; margin-bottom: var(--space-6); }
+.pan .avi-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.pan .avi-grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.pan .avi-grupo legend { font-size: var(--text-sm); font-weight: var(--weight-semibold); padding: 0; margin-bottom: var(--space-2); }
+.pan .avi-radios { display: flex; flex-direction: column; gap: var(--space-2); }
+.pan .avi-radio { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); cursor: pointer; min-height: var(--touch-min); }
+.pan .avi-radio[data-marcado="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.pan .avi-radio input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--brand-accent); }
+.pan .avi-radio b { display: block; font-size: var(--text-sm); }
+.pan .avi-radio small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+.pan .avi-contador { display: flex; justify-content: space-between; gap: var(--space-3); }
+.pan .avi-push { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: flex; gap: var(--space-3); max-width: 420px; margin-top: var(--space-3); }
+.pan .avi-push b { display: block; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.pan .avi-push span { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; min-width: 0; }
+.pan .avi-app { width: 36px; height: 36px; flex: none; border-radius: var(--radius-md); background: var(--brand-accent); color: var(--brand-on-accent) !important; display: grid; place-items: center; font-weight: var(--weight-bold); }
+.pan .avi-lado { display: flex; flex-direction: column; gap: var(--space-4); }
+.pan .avi-destinatarios { font-size: var(--text-2xl); font-weight: var(--weight-bold); margin: 0 0 var(--space-1); }
+.pan .avi-restan { display: flex; gap: var(--space-2); align-items: center; }
+.pan .avi-limite { margin-bottom: var(--space-6); }
+@media (max-width: 1023px) { .pan .avi-dos { grid-template-columns: minmax(0, 1fr); } }

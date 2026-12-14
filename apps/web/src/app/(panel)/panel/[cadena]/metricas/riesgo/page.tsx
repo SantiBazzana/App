@@ -15,6 +15,10 @@ import { iniciales } from "@/lib/panel/seguimiento";
 
 const t = textos.panel.metricas;
 
+/** C-43: Avisos con el segmento ya elegido: la misma sede y "solo los que están en riesgo". */
+const urlDeAviso = (slug: string, sedeId: string | null) =>
+  `/panel/${slug}/avisos?segmento=riesgo${sedeId ? `&sede=${sedeId}` : ""}`;
+
 const nombreDe = (s: SocioEnRiesgo) => [s.nombre, s.apellido].filter(Boolean).join(" ") || s.email;
 
 function Lista({ filas }: { filas: SocioEnRiesgo[] }) {
@@ -90,6 +94,12 @@ async function Riesgo({ params, searchParams }: PageProps<"/panel/[cadena]/metri
           </span>
           {p.esJefe ? <DialogoUmbral slug={slug} dias={umbral} /> : null}
         </div>
+        {total > 0 ? (
+          <Link className="btn btn-secundario" href={urlDeAviso(slug, (p.elegida ?? p.unica)?.id ?? null)} data-testid="mandar-aviso">
+            <Icono nombre="avisos" />
+            {t.mandarAviso}
+          </Link>
+        ) : null}
       </Cabecera>
       <Pestanas
         etiqueta={t.titulo}

@@ -71,3 +71,7 @@ Para cambiar la clave, actualizá el secreto con `vault.update_secret`. No hay q
 2. Poné el contrato (Zod) en `@app/shared` si lo usa la app.
 3. Si valida el JWT ella misma, sumá `[functions.<nombre>] verify_jwt = false` a `config.toml`.
 4. Escribí primero el test en `supabase/functions/_tests/` (regla dura 8).
+
+## `enviar-push` (C-43)
+
+Mandar las notificaciones push a Expo. La llama `pg_cron` cada minuto con la misma clave de Vault (`clave_limpieza`) en el encabezado `x-clave-limpieza`; sin ella responde 401. Lee `push_pendientes`, manda a Expo de a 100 y registra el resultado con `push_registrar_resultado` (borra los tokens que Expo da por muertos). Secreto opcional: `EXPO_ACCESS_TOKEN` (`supabase secrets set EXPO_ACCESS_TOKEN=...`); sin él Expo acepta igual pero con límites más bajos. Despliegue: `supabase functions deploy enviar-push --no-verify-jwt`.

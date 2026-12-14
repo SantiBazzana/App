@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-43 · Notificaciones (app)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.sm { width: 18px; height: 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Página */
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .top { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); }
+  .top h1 { margin: 0; font-size: var(--text-xl); }
+  .meta { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); max-width: 760px; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--color-text-muted); }
+  select { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--text-sm); }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 375px; max-width: 100%; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  figcaption b { color: var(--color-text); }
+
+  /* Teléfono */
+  .phone { position: relative; width: 375px; height: 760px; max-width: 100%; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+           border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .status { height: 36px; flex: none; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .navbar { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-2); flex: none; }
+  .navbar .t { flex: 1; font-weight: 700; font-size: var(--text-md); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .navbar .txtbtn { min-height: var(--touch-min); padding: 0 var(--space-2); border: 0; background: none; font-weight: 600; color: var(--brand-accent-text); display: flex; align-items: center; gap: 2px; width: 84px; }
+  .navbar .sp { width: 84px; }
+  .bigtitle { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: var(--leading-tight); }
+  .sub { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+         border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; font-size: var(--text-md); width: 100%; }
+  .btn-lg { min-height: var(--touch-primary); font-size: var(--text-lg); }
+  .btn-primary { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); }
+  .link { color: var(--brand-accent-text); font-weight: 600; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch-min); background: none; border: 0; padding: 0; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: none; }
+  .card h3 { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .trio { display: flex; gap: var(--space-2); }
+  .trio > div { flex: 1; min-width: 0; }
+  .trio b { display: block; font-size: var(--text-xl); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .trio small { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+            font-size: var(--text-sm); background: var(--color-warning-soft); border-left: 3px solid var(--color-warning); flex: none; }
+  .banner.err { background: var(--color-danger-soft); border-left-color: var(--color-danger); }
+  .banner b { display: block; }
+  .banner .btn { margin-top: var(--space-2); width: auto; }
+
+  /* Tarjeta de comentarios en Inicio */
+  .aviso-com { display: flex; gap: var(--space-3); align-items: flex-start; text-align: left; width: 100%; background: var(--brand-accent-soft); border: 1px solid var(--brand-accent);
+               border-radius: var(--radius-lg); padding: var(--space-4); flex: none; }
+  .aviso-com .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent); color: var(--brand-on-accent); flex: none; position: relative; }
+  .aviso-com .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .aviso-com .txt b { font-size: var(--text-md); }
+  .aviso-com .txt .cuenta { font-size: var(--text-xs); font-weight: 700; color: var(--brand-accent-text); text-transform: uppercase; letter-spacing: .06em; }
+  .aviso-com .txt .extracto { font-size: var(--text-sm); color: var(--color-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .aviso-com .chev { color: var(--brand-accent-text); align-self: center; }
+
+  /* Lista de comentarios */
+  .seclabel { margin: 0; font-size: var(--text-xs); color: var(--color-text-subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 0 var(--space-1); }
+  .com { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
+  .com.nuevo { border-color: var(--brand-accent); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .com .cab { display: flex; gap: var(--space-3); align-items: center; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface-2); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: var(--text-xs); font-weight: 700; flex: none; }
+  .com .quien { flex: 1; min-width: 0; }
+  .com .quien b { display: block; font-size: var(--text-sm); }
+  .com .quien small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .punto { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 700; color: var(--brand-accent-text); white-space: nowrap; }
+  .punto::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-accent); }
+  .com p { margin: 0; font-size: var(--text-md); }
+  .entreno { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+  .entreno svg { width: 16px; height: 16px; }
+  .editado { font-size: var(--text-xs); color: var(--color-text-subtle); }
+
+  /* Perfil */
+  .list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; flex: none; }
+  .lrow { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
+  .lrow:first-child { border-top: 0; }
+  .lrow .grow { flex: 1; min-width: 0; }
+  .lrow b { display: block; font-weight: 600; }
+  .lrow small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .lrow .danger { color: var(--color-danger); }
+  .chev { color: var(--color-text-subtle); }
+  .contador { min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--radius-full); background: var(--brand-accent); color: var(--brand-on-accent); font-size: var(--text-xs); font-weight: 700; display: inline-grid; place-items: center; }
+  .chip { min-height: 28px; display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--color-border); font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+
+  /* Vacío y esqueleto */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); }
+  .empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-accent-soft); color: var(--brand-accent-text); display: grid; place-items: center; }
+  .empty h3 { margin: 0; font-size: var(--text-lg); }
+  .empty p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .sk { background: var(--color-surface-2); border-radius: var(--radius-md); }
+
+  /* Pestañas */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-height); flex: none; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--color-text-subtle); font-size: var(--text-xs); min-width: 0; position: relative; }
+  .tab[aria-current="page"] { color: var(--brand-accent-text); font-weight: 600; }
+
+  /* C-41 */
+  .barra { height: 10px; border-radius: var(--radius-full); background: var(--color-surface-3); overflow: hidden; }
+  .barra i { display: block; height: 100%; border-radius: inherit; background: var(--brand-accent); }
+  .fila-esp { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .card p { margin: 0; }
+  .card h4 { margin: 0; font-size: var(--text-lg); line-height: var(--leading-tight); }
+  .mut { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .grande { font-size: var(--text-3xl); font-weight: 700; line-height: 1; }
+  .grande.med-g { font-size: var(--text-2xl); }
+  .grande small { font-size: var(--text-md); color: var(--color-text-muted); font-weight: 600; }
+  .rk { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--space-2); align-items: center; min-height: 44px; padding: 0 var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-sm); }
+  .rk:first-child { border-top: 0; }
+  .rk b { font-variant-numeric: tabular-nums; }
+  .rk.yo { background: var(--brand-accent-soft); box-shadow: inset 3px 0 0 var(--brand-accent); font-weight: 600; }
+  .rk .ocu { font-style: italic; color: var(--color-text-subtle); }
+  .rk.corte { min-height: 28px; color: var(--color-text-subtle); }
+  .cump { color: var(--color-success); font-weight: 600; font-size: var(--text-sm); display: flex; gap: 6px; align-items: center; }
+  .velo { position: absolute; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; }
+  .hoja { width: 100%; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: var(--space-6) var(--space-4) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+  .hoja h4 { margin: 0; font-size: var(--text-xl); }
+  .campo { display: flex; flex-direction: column; gap: var(--space-2); }
+  .campo label { font-weight: 600; font-size: var(--text-sm); }
+  .campo input { min-height: var(--touch-primary); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-text); font: inherit; padding: 0 var(--space-4); width: 100%; }
+  .campo input[aria-invalid="true"] { border-color: var(--color-danger); }
+  .campo .e { color: var(--color-danger); font-size: var(--text-sm); }
+  .med { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .med.no { background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .lrow .barra { height: 6px; margin-top: 6px; }
+  .btn { flex: none; }
+  .btn[disabled] { opacity: .5; }
+  .btn-danger { background: none; color: var(--color-danger); }
+  #f6 .phone, #f13 .phone { height: 800px; }
+  .trio.chico b { font-size: var(--text-lg); }
+
+  /* C-43 */
+  .campana { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); border: 1px solid var(--color-border); flex: none; }
+  .campana .contador { position: absolute; top: -4px; right: -4px; }
+  .cab-inicio { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .sw { width: 52px; height: 32px; border-radius: var(--radius-full); background: var(--color-surface-3); border: 1px solid var(--color-border-strong); position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--color-text-muted); }
+  .sw[aria-checked="true"] { background: var(--brand-accent); border-color: var(--brand-accent); }
+  .sw[aria-checked="true"]::after { left: 23px; background: var(--brand-on-accent); }
+  .notif { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
+  .notif:first-child { border-top: 0; }
+  button.notif { background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--color-border); }
+  button.notif:first-child { border-top-width: 0; }
+  .notif.nueva { background: var(--brand-accent-soft); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .notif .med { width: 40px; height: 40px; }
+  .notif .tx { flex: 1; min-width: 0; }
+  .notif .tx b { display: block; font-size: var(--text-sm); }
+  .notif .tx span { display: block; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .notif .tx small { font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .dias { display: flex; gap: 6px; }
+  .dias span { flex: 1; min-height: 40px; display: grid; place-items: center; border-radius: var(--radius-md); border: 1px solid var(--color-border); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
+  .dias span.on { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-on-accent); }
+  .hora { min-height: var(--touch-min); display: inline-flex; align-items: center; padding: 0 var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .par > div b { display: block; font-size: var(--text-2xl); line-height: 1.1; }
+  .par > div small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .cmp { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
+  .cmp.ok { color: var(--color-success); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h0"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 8 7 8 6-3 7-8-3-8-7-5zM12 7c0-2 1-3 3-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6L7 10zM18 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>C-43 · Notificaciones, recordatorios y resumen (app)</h1>
+      <p class="meta">Mockup para aprobar · design system rev. 1 · Datos ficticios. Hoy: domingo 13/12/2026.</p>
+    </div>
+    <div class="controls">
+      <label>Tema <select id="theme"><option value="dark">Oscuro (por defecto)</option><option value="light">Claro</option></select></label>
+      <label>App de <select id="gym"><option value="norte">Cadena Norte (naranja)</option><option value="sur">Cadena Sur (celeste)</option></select></label>
+      <label>Tamaño de texto <select id="scale"><option value="0.9">Chico</option><option value="1" selected>Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option></select></label>
+    </div>
+  </header>
+  <div class="grid">
+
+<figure id="f1"><div class="phone"><div class="status"></div><div class="scroll"><div class="cab-inicio"><div><h2 class="bigtitle">Hola, Martina</h2><p class="sub">Domingo 13 de diciembre</p></div><button class="campana" aria-label="Notificaciones, 3 sin leer"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="contador">3</span></button></div>
+<button class="aviso-com"><span class="ic"><svg class="i sm" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="txt"><span class="cuenta">Tu semana está lista</span><b>Mirá cómo te fue</b></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+<div class="card"><h3>Esta semana</h3><div class="trio chico"><div><b class="num">1</b><small>Entrenamientos</small></div><div><b class="num">12</b><small>Semanas de racha</small></div><div><b class="num">4.320 kg</b><small>Volumen</small></div></div></div></div>
+<nav class="tabbar"><button class="tab" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Inicio</button><button class="tab"><svg class="i"><use href="#i-dumbbell"/></svg>Entrenamiento</button><button class="tab"><svg class="i"><use href="#i-food"/></svg>Nutrición</button><button class="tab"><svg class="i"><use href="#i-user"/></svg>Perfil</button></nav></div><figcaption><b>1. Inicio</b> · campana con las no leídas; el resumen se anuncia hasta que se abre</figcaption></figure>
+
+<figure id="f2"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Notificaciones</span><button class="txtbtn sp" style="width:84px;justify-content:flex-end">Ajustes</button></div><div class="scroll">
+<p class="seclabel">Nuevas</p><div class="list">
+<button class="notif nueva" style="text-align:left;width:100%;border-left:0;border-right:0;border-bottom:0;background-clip:padding-box"><span class="med"><svg class="i sm" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="tx"><b>Tu semana está lista</b><span>Mirá cómo te fue</span><small>Hoy, 9:00</small></span></button>
+<button class="notif nueva" style="text-align:left;width:100%;border-left:0;border-right:0;border-bottom:0"><span class="med"><svg class="i sm" aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="tx"><b>Clases de movilidad en Centro</b><span>Este sábado hay clase abierta a las 10. Sumate sin reservar.</span><small>Vie 11/12, 10:12 · Cadena Norte</small></span></button>
+<button class="notif nueva" style="text-align:left;width:100%;border-left:0;border-right:0;border-bottom:0"><span class="med"><svg class="i sm" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="tx"><b>Tu entrenador te comentó</b><span>Camila Coach</span><small>Jue 10/12, 19:20</small></span></button></div>
+<p class="seclabel">Anteriores</p><div class="list">
+<button class="notif" style="text-align:left;width:100%;border:0"><span class="med no"><svg class="i sm" aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="tx"><b>Horarios de fin de año</b><span>El 24 y el 31 cerramos a las 18.</span><small>Lun 7/12, 9:03</small></span></button>
+<button class="notif" style="text-align:left;width:100%;border-left:0;border-right:0;border-bottom:0"><span class="med no"><svg class="i sm" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="tx"><b>Tu semana está lista</b><span>Mirá cómo te fue</span><small>Lun 7/12, 9:00</small></span></button></div>
+</div></div><figcaption><b>2. Notificaciones</b> · todo lo recibido, aunque la push esté apagada; los avisos llevan el nombre del gimnasio</figcaption></figure>
+
+<figure id="f3"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Perfil</button><span class="t">Notificaciones</span><span class="sp"></span></div><div class="scroll">
+<p class="sub">Elegí qué te llega como notificación. Lo que apagues lo seguís viendo dentro de la app.</p>
+<div class="list"><div class="lrow"><span class="grow"><b>Avisos del gimnasio</b><small>Novedades y avisos de Cadena Norte</small></span><span class="sw" role="switch" aria-checked="true" aria-label="Avisos del gimnasio"></span></div>
+<div class="lrow"><span class="grow"><b>Comentarios de tu entrenador</b><small>Te avisamos sin mostrar el comentario</small></span><span class="sw" role="switch" aria-checked="true" aria-label="Comentarios"></span></div>
+<div class="lrow"><span class="grow"><b>Resumen de la semana</b><small>Los lunes a las 9:00</small></span><span class="sw" role="switch" aria-checked="false" aria-label="Resumen"></span></div></div>
+<div class="list"><button class="lrow" style="width:100%;background:none;border:0;border-top:0;text-align:left"><span class="grow"><b>Recordatorios</b><small>Entrenar y registrar comidas</small></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+<p class="mut">Las notificaciones no llevan nada de lo que comés ni de lo que entrenás.</p></div></div><figcaption><b>3. Preferencias</b> · tres interruptores; el resumen apagado en este ejemplo</figcaption></figure>
+
+<figure id="f4"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Perfil</button><span class="t">Notificaciones</span><span class="sp"></span></div><div class="scroll">
+<div class="banner"><svg class="i sm" aria-hidden="true"><use href="#i-alert"/></svg><div><b>Las notificaciones están desactivadas en tu teléfono</b>Por eso no te llegan avisos ni recordatorios. Igual los ves dentro de la app.<button class="btn btn-secondary">Abrir los ajustes del teléfono</button></div></div>
+<div class="list"><div class="lrow"><span class="grow"><b>Avisos del gimnasio</b></span><span class="sw" role="switch" aria-checked="true" aria-label="Avisos"></span></div>
+<div class="lrow"><span class="grow"><b>Comentarios de tu entrenador</b></span><span class="sw" role="switch" aria-checked="true" aria-label="Comentarios"></span></div>
+<div class="lrow"><span class="grow"><b>Resumen de la semana</b></span><span class="sw" role="switch" aria-checked="true" aria-label="Resumen"></span></div></div></div></div><figcaption><b>4. Permiso denegado</b> · se explica y se ofrece ir a los ajustes</figcaption></figure>
+
+<figure id="f5"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Atrás</button><span class="t">Recordatorios</span><span class="sp"></span></div><div class="scroll">
+<p class="sub">Se programan en tu teléfono y suenan aunque no tengas conexión.</p>
+<div class="card"><div class="fila-esp"><b>Entrenar</b><span class="sw" role="switch" aria-checked="true" aria-label="Recordatorio de entrenar"></span></div>
+<div class="dias" aria-label="Días"><span class="on">L</span><span>M</span><span class="on">X</span><span>J</span><span class="on">V</span><span>S</span><span>D</span></div>
+<div class="fila-esp"><span class="mut">A las</span><span class="hora">18:00</span></div><p class="mut">Si ya entrenaste ese día, no suena.</p></div>
+<div class="card"><div class="fila-esp"><b>Registrar comidas</b><span class="sw" role="switch" aria-checked="true" aria-label="Recordatorio de comidas"></span></div>
+<div class="fila-esp"><span class="hora">09:00</span><button class="link">Quitar</button></div><div class="fila-esp"><span class="hora">13:30</span><button class="link">Quitar</button></div><div class="fila-esp"><span class="hora">21:00</span><button class="link">Quitar</button></div>
+<button class="btn btn-secondary" disabled><svg class="i sm" aria-hidden="true"><use href="#i-plus"/></svg>Agregar horario</button><p class="mut">Hasta 3 horarios por día.</p></div></div></div><figcaption><b>5. Recordatorios</b> · apagados por defecto; con 3 horarios el botón se deshabilita</figcaption></figure>
+
+<figure id="f6"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Resumen de la semana</span><span class="sp"></span></div><div class="scroll">
+<div class="fila-esp"><button class="link"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>Anterior</button><b class="num">30/11 al 6/12</b><button class="link" disabled style="opacity:.4">Siguiente<svg class="i sm" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+<div class="card"><h3>Entrenamiento</h3><div class="par"><div><b class="num">4</b><small>entrenamientos</small><div class="cmp ok">1 más que la semana anterior</div></div><div><b class="num">18.240 kg</b><small>volumen</small><div class="cmp ok">+8 %</div></div></div></div>
+<div class="card"><h3>Alimentación</h3><div class="par"><div><b class="num">2.050</b><small>kcal por día</small><div class="cmp">Meta 2.200 · 150 menos</div></div><div><b class="num">118 g</b><small>proteínas por día</small><div class="cmp ok">Meta 110 · cumplida</div></div></div><p class="mut">Promedio de los 5 días en que registraste comidas.</p></div>
+<p class="mut" style="display:flex;gap:6px;align-items:center"><svg class="i sm" aria-hidden="true"><use href="#i-lock"/></svg>Solo lo ves vos. El gimnasio no ve tu alimentación.</p></div></div><figcaption><b>6. Resumen de la semana</b> · números calculados al abrir; promedio sobre días registrados</figcaption></figure>
+
+<figure id="f7"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Resumen de la semana</span><span class="sp"></span></div><div class="scroll">
+<div class="fila-esp"><button class="link"><svg class="i sm" aria-hidden="true"><use href="#i-back"/></svg>Anterior</button><b class="num">30/11 al 6/12</b><button class="link" disabled style="opacity:.4">Siguiente<svg class="i sm" aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+<div class="card"><h3>Entrenamiento</h3><div class="par"><div><b class="num">3</b><small>entrenamientos</small></div><div><b class="num">12.600 kg</b><small>volumen</small></div></div></div>
+<div class="card"><h3>Alimentación</h3><p class="mut">No tenés activado el registro de comidas. Podés activarlo desde Nutrición.</p><button class="btn btn-secondary">Ir a Nutrición</button></div></div></div><figcaption><b>7. Resumen sin nutrición</b> · sin el consentimiento, nada de alimentación</figcaption></figure>
+
+<figure id="f8"><div class="phone"><div class="status"></div><div class="navbar"><button class="txtbtn"><svg class="i"><use href="#i-back"/></svg>Inicio</button><span class="t">Notificaciones</span><button class="txtbtn sp" style="width:84px;justify-content:flex-end">Ajustes</button></div><div class="scroll">
+<div class="empty"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><h3>No tenés notificaciones</h3><p>Acá vas a ver los avisos de tu gimnasio, los comentarios de tu entrenador y el resumen de cada semana.</p></div></div></div><figcaption><b>8. Sin notificaciones</b></figcaption></figure>
+
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var nombres = { norte: "Cadena Norte", sur: "Cadena Sur" };
+    function aplicar() {
+      var gym = document.getElementById("gym").value;
+      root.setAttribute("data-theme", document.getElementById("theme").value);
+      applyGymBrand(gym);
+      root.style.setProperty("--text-scale", document.getElementById("scale").value);
+      document.querySelectorAll("[data-gym-name]").forEach(function (el) { el.textContent = nombres[gym]; });
+    }
+    ["theme", "gym", "scale"].forEach(function (id) { document.getElementById(id).addEventListener("change", aplicar); });
+    var p = new URLSearchParams(location.search);
+    if (p.get("theme")) document.getElementById("theme").value = p.get("theme");
+    if (p.get("gym")) document.getElementById("gym").value = p.get("gym");
+    if (p.get("scale")) document.getElementById("scale").value = p.get("scale");
+    aplicar();
+  })();
+</script>
+</body>
+</html>

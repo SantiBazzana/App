@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>C-43 · Avisos (panel)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+         font-size: var(--text-md); line-height: var(--leading-normal); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--color-text-muted); }
+  .subtle { color: var(--color-text-subtle); }
+  .sm { font-size: var(--text-sm); }
+  .xs { font-size: var(--text-xs); }
+  h1, h2, h3 { margin: 0; line-height: var(--leading-tight); }
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  h3 { font-size: var(--text-md); }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  /* Controles del mockup (no son parte del producto) */
+  .mock-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-4);
+              background: var(--color-surface-2); border-bottom: 1px dashed var(--color-border-strong); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .mock-bar select { min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--text-xs); }
+
+  /* Marco del panel (C-35) */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+         border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .marca-cadena { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .logo-cadena { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
+                 background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-bold); }
+  .marca-cadena b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .persona { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--leading-tight); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .persona b { color: var(--color-text); }
+  .boton.boton-menu { display: none; }
+  .marco { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 104px); }
+  .lateral { border-right: 1px solid var(--color-border); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3);
+              border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-medium); }
+  .nav-item[aria-current="page"] { background: var(--brand-accent-soft); color: var(--color-text); box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .nav-item[aria-current="page"] .ico { color: var(--brand-accent-text); }
+  .nav-item.pronto { color: var(--color-text-subtle); }
+  .nav-item .pill { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-subtle); }
+  .ico { width: 20px; height: 20px; flex: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); max-width: var(--content-max); width: 100%; }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--touch-min); padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--color-text); }
+  .boton-primario { background: var(--brand-accent); color: var(--brand-on-accent); }
+  .boton-primario[disabled] { opacity: .5; cursor: not-allowed; }
+  .boton-secundario { background: var(--color-surface-2); border-color: var(--color-border); }
+  .boton-fantasma { background: transparent; color: var(--color-text-muted); }
+  .boton-chico { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+  .tarjeta { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .aviso { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); }
+  .aviso .ico { margin-top: 1px; }
+  .aviso b { display: block; }
+  .aviso-info { background: var(--color-info-soft); } .aviso-info .ico { color: var(--color-info); }
+  .aviso-alerta { background: var(--color-warning-soft); } .aviso-alerta .ico { color: var(--color-warning); }
+  .aviso-error { background: var(--color-danger-soft); } .aviso-error .ico { color: var(--color-danger); }
+  .insignia { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .i-neutra { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .i-acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-5); overflow-x: auto; scrollbar-width: none; }
+  .tabs a { padding: var(--space-3) var(--space-4); color: var(--color-text-muted); text-decoration: none; font-weight: var(--weight-semibold); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current="page"] { color: var(--color-text); border-color: var(--brand-accent); }
+  .cab-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  .cab-fila p { margin-top: var(--space-1); }
+  .migas { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .migas a { color: inherit; }
+  .filtros { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .entrada { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg); width: 100%; }
+  .entrada[aria-invalid="true"] { border-color: var(--color-danger); }
+  .filtros .entrada { width: auto; min-width: 180px; }
+  .filtros .buscar { flex: 1; min-width: 220px; }
+  select.entrada { appearance: auto; }
+  textarea.entrada { min-height: 96px; padding: var(--space-2) var(--space-3); resize: vertical; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .tabla { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+  td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: var(--text-sm); }
+  tr:last-child td { border-bottom: 0; }
+  td:not(:first-child) { white-space: nowrap; }
+  tr.enlace { cursor: pointer; }
+  tr.enlace:hover td { background: var(--color-surface-2); }
+  .der { text-align: right; }
+  .avatar { width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--weight-semibold); flex: none; }
+  .avatar.grande { width: 56px; height: 56px; font-size: var(--text-lg); background: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: transparent; }
+  .quien { display: flex; gap: var(--space-3); align-items: center; }
+  .quien b { display: block; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pie-tabla { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .chev { color: var(--color-text-subtle); width: 18px; height: 18px; }
+
+  /* C-42 */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+  .kpi { display: block; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); min-width: 0; color: inherit; text-decoration: none; }
+  .kpi small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+  .kpi b { display: block; font-size: var(--text-2xl); line-height: var(--leading-tight); margin: var(--space-1) 0; }
+  .kpi b.vacio { font-size: var(--text-md); color: var(--color-text-muted); padding: 6px 0; }
+  a.kpi:hover { border-color: var(--color-border-strong); }
+  .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .graf h2 { font-size: var(--text-md); }
+  .graf > p { margin: 2px 0 var(--space-4); }
+  .chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid-l { stroke: var(--color-border); stroke-width: 1; }
+  .chart .axis { fill: var(--color-text-muted); font-size: 11px; font-family: var(--font-sans); }
+  .chart .bar { fill: var(--brand-accent); }
+  .chart .bar.curso { fill: var(--brand-accent); opacity: .35; }
+  .chart .tip { fill: var(--color-text); font-size: 12px; font-weight: var(--weight-bold); font-family: var(--font-sans); stroke: var(--color-surface); stroke-width: 4px; paint-order: stroke; }
+  .clave { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
+  .clave i { width: 10px; height: 10px; border-radius: 2px; background: var(--brand-accent); opacity: .35; }
+  details { margin-top: var(--space-3); font-size: var(--text-sm); }
+  summary { cursor: pointer; color: var(--color-text-muted); min-height: 32px; display: flex; align-items: center; gap: 6px; width: fit-content; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .chev { transition: transform var(--duration-fast) var(--ease-out); }
+  details[open] summary .chev { transform: rotate(90deg); }
+  details td, details th { padding: var(--space-2) var(--space-3); }
+  .calor { table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
+  .calor th { background: transparent; border: 0; padding: var(--space-1); text-align: center; font-size: var(--text-xs); }
+  .calor th[scope="row"] { text-align: right; font-weight: var(--weight-medium); white-space: nowrap; width: 64px; padding-right: var(--space-2); }
+  .calor thead th:first-child { width: 64px; }
+  .calor td { border: 0; border-radius: var(--radius-sm); height: 34px; padding: 0; text-align: center; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+  .calor .c0 { background: var(--color-surface-2); color: var(--color-text-muted); }
+  .calor .c1 { background: color-mix(in srgb, var(--brand-accent) 12%, var(--color-surface)); }
+  .calor .c2 { background: color-mix(in srgb, var(--brand-accent) 24%, var(--color-surface)); }
+  .calor .c3 { background: color-mix(in srgb, var(--brand-accent) 38%, var(--color-surface)); }
+  .calor .c4 { background: var(--brand-accent); color: var(--brand-on-accent); font-weight: var(--weight-semibold); }
+  .ret { display: flex; flex-direction: column; gap: var(--space-6); margin: 0; }
+  .ret .fila { display: grid; grid-template-columns: 72px 1fr; gap: var(--space-1) var(--space-4); align-items: center; }
+  .ret .pista { background: var(--color-surface-2); border-radius: 4px; height: 16px; }
+  .ret .pista i { display: block; height: 100%; background: var(--brand-accent); border-radius: 0 4px 4px 0; }
+  .ret dt { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .ret dd { margin: 0; }
+  .ret .det { grid-column: 2; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .ret .det b { color: var(--color-text); font-size: var(--text-md); }
+  .nota { margin-bottom: var(--space-5); }
+  .umbral { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .ult b { display: block; }
+  .ult small, .quien small { color: var(--color-text-muted); display: block; }
+  .quien > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .campo { display: flex; flex-direction: column; gap: var(--space-2); }
+  .campo label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+  .ayuda { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .con-unidad { display: flex; align-items: center; gap: var(--space-3); }
+  .con-unidad .entrada { width: 96px; }
+  .error-campo { font-size: var(--text-xs); color: var(--color-danger); display: flex; gap: 6px; align-items: center; }
+  .error-campo .ico { width: 16px; height: 16px; }
+  .acciones { display: flex; gap: var(--space-3); }
+  .quien small.solo-movil { display: none; }
+
+  /* Estados */
+  .estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); }
+  .estado .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--color-surface-2); color: var(--color-text-muted); display: grid; place-items: center; }
+  .estado .ic.acento { background: var(--brand-accent-soft); color: var(--brand-accent-text); }
+  .estado .ic .ico { width: 28px; height: 28px; }
+  .estado p { max-width: 460px; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  /* Diálogo */
+  .velo { position: fixed; inset: 0; background: var(--color-overlay); display: grid; place-items: center; padding: var(--space-4); z-index: 10; }
+  .dialogo { width: 100%; max-width: 480px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .dialogo header { padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border); }
+  .dialogo .cuerpo { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+  .dialogo footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .boton-peligro { background: var(--color-danger); color: var(--color-bg); }
+
+  @media (max-width: 1023px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lateral, .persona { display: none; }
+    .boton.boton-menu { display: inline-flex; }
+  }
+  @media (max-width: 1023px) { .graficos { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) {
+    html { scrollbar-width: none; }
+    .top { padding: var(--space-3) var(--space-4); }
+    main { padding: var(--space-6) var(--space-4) var(--space-10); }
+    h1 { font-size: var(--text-xl); }
+    .tarjeta { padding: var(--space-4); }
+    .kpis { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .kpi { padding: var(--space-3) var(--space-4); }
+    .kpi b { font-size: var(--text-xl); }
+    .col-op { display: none; }
+    .quien small.solo-movil { display: block; }
+    .chart .axis { font-size: 16px; }
+    .chart .tip { font-size: 17px; }
+    td:not(:first-child) { white-space: normal; }
+    td, th { padding: var(--space-3); }
+    .calor thead th:first-child { width: 56px; }
+    .calor th[scope="row"] { padding-right: 4px; }
+    .filtros .entrada { flex: 1 1 140px; min-width: 0; }
+    .cab-fila .entrada { width: 100%; }
+    .cab-fila > .campo { width: 100%; }
+    .velo { padding: 0; align-items: end; }
+    .dialogo { border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-width: none; }
+    .dialogo footer .boton { flex: 1; }
+  }
+  /* C-43 */
+  .dos { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; margin-bottom: var(--space-6); }
+  .form { display: flex; flex-direction: column; gap: var(--space-4); }
+  .radios { display: flex; flex-direction: column; gap: var(--space-2); }
+  .radio { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+  .radio[aria-checked="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+  .radio .pt { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--color-border-strong); flex: none; margin-top: 2px; }
+  .radio[aria-checked="true"] .pt { border-color: var(--brand-accent); box-shadow: inset 0 0 0 4px var(--brand-accent); }
+  .radio small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+  .contador { display: flex; justify-content: space-between; }
+  .push { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: flex; gap: var(--space-3); max-width: 360px; }
+  .push .app { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--brand-accent); color: var(--brand-on-accent); display: grid; place-items: center; font-weight: var(--weight-bold); flex: none; }
+  .push b { display: block; font-size: var(--text-sm); } .push span { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .dest { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+  .restan { display: flex; gap: var(--space-2); align-items: center; }
+  @media (max-width: 1023px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-socios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.6 3.1 2.3 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 9 6 9 6a17 17 0 01-2.6 3.2M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2M9.9 10a3 3 0 004.1 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pesa" viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trofeo" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-recarga" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-metricas" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="mock-bar" role="region" aria-label="Controles del mockup"><b>Mockup C-43 · Panel</b>
+<label>Pantalla <select id="pantalla"><option value="1">1 · Avisos (Jefe)</option><option value="2">2 · Confirmar el envío</option><option value="3">3 · Avisos (admin de sede)</option><option value="4">4 · Límite del día</option><option value="5">5 · Sin historial</option><option value="6">6 · Socios en riesgo con el botón</option><option value="7">7 · Segmento vacío</option></select></label>
+<label>Tema <select id="tema"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+<span>Datos ficticios. Hoy: domingo 13/12/2026.</span></div>
+<header class="top"><div class="marca-cadena"><button class="boton boton-secundario boton-chico boton-menu" aria-label="Abrir menú"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button><span class="logo-cadena">C</span><b>Cadena Norte (ficticia)</b></div>
+<div class="acciones"><span class="persona"><b id="quien"></b><span id="rol"></span></span><button class="boton boton-fantasma boton-chico" aria-label="Salir"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg></button></div></header>
+<div class="marco"><nav class="lateral" aria-label="Secciones">
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-inicio"/></svg>Inicio</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-socios"/></svg>Socios</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Equipo</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Sedes</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-rutina"/></svg>Rutinas</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-pesa"/></svg>Biblioteca</a>
+<a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-trofeo"/></svg>Desafíos</a>
+<a class="nav-item" href="#" id="nav-met"><svg class="ico" aria-hidden="true"><use href="#i-metricas"/></svg>Métricas</a>
+<a class="nav-item" href="#" id="nav-av" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg>Avisos</a>
+<a class="nav-item" href="#" id="nav-marca"><svg class="ico" aria-hidden="true"><use href="#i-otra"/></svg>Marca</a>
+</nav><main>
+
+<!-- 1 · Avisos (Jefe) -->
+<section data-p="1" hidden>
+<div class="cab-fila"><div><h1>Avisos</h1><p class="muted">Mandá un aviso a tus socios. Les llega como notificación y queda en la app.</p></div><span class="insignia i-neutra restan">Hoy quedan 4 de 5</span></div>
+<div class="dos">
+<form class="tarjeta form" onsubmit="return false">
+<div class="campo"><label>¿A quién?</label><div class="radios" role="radiogroup" aria-label="Destino">
+<div class="radio" role="radio" aria-checked="true"><span class="pt"></span><span><b>Toda la cadena</b><small>Los socios activos de todas las sedes</small></span></div>
+<div class="radio" role="radio" aria-checked="false"><span class="pt"></span><span><b>Una sede</b><small>Los socios que entrenan habitualmente ahí</small></span></div></div></div>
+<div class="campo"><label>Socios</label><div class="radios" role="radiogroup" aria-label="Segmento">
+<div class="radio" role="radio" aria-checked="false"><span class="pt"></span><span><b>Todos</b></span></div>
+<div class="radio" role="radio" aria-checked="true"><span class="pt"></span><span><b>Solo los que están en riesgo</b><small>Llevan 10 días o más sin entrenar. Se calcula al enviar.</small></span></div></div></div>
+<div class="campo"><label for="t1">Título</label><input id="t1" class="entrada" value="Te extrañamos en el gimnasio"><span class="ayuda contador"><span>Es lo primero que se ve en la notificación.</span><span class="num">28 / 60</span></span></div>
+<div class="campo"><label for="c1">Texto</label><textarea id="c1" class="entrada">Hace unos días que no pasás. Volvé cuando puedas: esta semana hay clases de movilidad en la sede Centro.</textarea><span class="ayuda contador"><span>Sin datos de nadie: les llega a todos igual.</span><span class="num">104 / 300</span></span></div>
+<div class="acciones"><button class="boton boton-primario">Revisar y enviar</button></div>
+</form>
+<div style="display:flex;flex-direction:column;gap:var(--space-4)">
+<section class="tarjeta"><h2>Así se ve</h2><p class="muted sm" style="margin:var(--space-1) 0 var(--space-4)">Vista previa de la notificación en el teléfono.</p>
+<div class="push"><span class="app">C</span><span><b>Te extrañamos en el gimnasio</b><span>Hace unos días que no pasás. Volvé cuando puedas: esta semana hay clases de movilidad en la sede Centro.</span></span></div></section>
+<section class="tarjeta"><small class="muted">Lo recibirían</small><div class="dest num">23 socios</div><p class="muted sm">Solo el número: el panel no muestra quiénes son. Quienes apagaron las notificaciones lo ven igual en la app.</p></section>
+</div></div>
+<h2 style="margin-bottom:var(--space-3)">Avisos enviados</h2>
+<div class="tabla"><table><thead><tr><th>Aviso</th><th>Destino</th><th class="col-op">Enviado por</th><th class="der">Destinatarios</th></tr></thead><tbody>
+<tr><td><b>Clases de movilidad en Centro</b><br><small class="muted">viernes 11/12, 10:12</small></td><td>Centro · todos</td><td class="col-op">Julián Jefe</td><td class="der num">96</td></tr>
+<tr><td><b>Horarios de fin de año</b><br><small class="muted">lunes 7/12, 9:03</small></td><td>Toda la cadena · todos</td><td class="col-op">Julián Jefe</td><td class="der num">168</td></tr>
+<tr><td><b>Volvé a entrenar</b><br><small class="muted">miércoles 2/12, 18:40</small></td><td>Norte · en riesgo</td><td class="col-op">Andrea Admin</td><td class="der num">11</td></tr>
+</tbody></table></div></section>
+
+<!-- 3 · Admin de sede -->
+<section data-p="3" hidden>
+<div class="cab-fila"><div><h1>Avisos</h1><p class="muted">Tus avisos llegan a los socios de Centro.</p></div><span class="insignia i-neutra restan">Hoy quedan 5 de 5</span></div>
+<div class="dos">
+<form class="tarjeta form" onsubmit="return false">
+<div class="campo"><label>¿A quién?</label><div class="radios"><div class="radio" role="radio" aria-checked="true"><span class="pt"></span><span><b>Centro</b><small>Los socios que entrenan habitualmente ahí</small></span></div></div><span class="ayuda">Mandar a toda la cadena lo hace el Jefe de Administradores.</span></div>
+<div class="campo"><label>Socios</label><div class="radios"><div class="radio" role="radio" aria-checked="true"><span class="pt"></span><span><b>Todos</b></span></div><div class="radio" role="radio" aria-checked="false"><span class="pt"></span><span><b>Solo los que están en riesgo</b></span></div></div></div>
+<div class="campo"><label for="t3">Título</label><input id="t3" class="entrada" placeholder="Por ejemplo: Clase especial el sábado"><span class="ayuda contador"><span></span><span class="num">0 / 60</span></span></div>
+<div class="campo"><label for="c3">Texto</label><textarea id="c3" class="entrada"></textarea><span class="ayuda contador"><span></span><span class="num">0 / 300</span></span></div>
+<div class="acciones"><button class="boton boton-primario" disabled>Revisar y enviar</button></div></form>
+<section class="tarjeta"><small class="muted">Lo recibirían</small><div class="dest num">96 socios</div></section></div>
+<h2 style="margin-bottom:var(--space-3)">Avisos enviados</h2>
+<div class="tabla"><table><thead><tr><th>Aviso</th><th>Destino</th><th class="col-op">Enviado por</th><th class="der">Destinatarios</th></tr></thead><tbody>
+<tr><td><b>Clases de movilidad en Centro</b><br><small class="muted">viernes 11/12, 10:12</small></td><td>Centro · todos</td><td class="col-op">Julián Jefe</td><td class="der num">96</td></tr>
+<tr><td><b>Horarios de fin de año</b><br><small class="muted">lunes 7/12, 9:03</small></td><td>Toda la cadena · todos</td><td class="col-op">Julián Jefe</td><td class="der num">168</td></tr></tbody></table></div></section>
+
+<!-- 4 · Límite -->
+<section data-p="4" hidden>
+<div class="cab-fila"><div><h1>Avisos</h1><p class="muted">Mandá un aviso a tus socios.</p></div><span class="insignia i-neutra restan">Hoy quedan 0 de 5</span></div>
+<div class="aviso aviso-alerta nota"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><div><b>Llegaste al límite de hoy</b>Una cadena puede mandar 5 avisos por día para que los socios no apaguen las notificaciones. Mañana podés mandar de nuevo.</div></div>
+<div class="tarjeta" style="opacity:.6"><p class="muted">El formulario vuelve a estar disponible mañana a las 0:00.</p></div></section>
+
+<!-- 5 · Sin historial -->
+<section data-p="5" hidden>
+<div class="cab-fila"><div><h1>Avisos</h1><p class="muted">Mandá un aviso a tus socios.</p></div><span class="insignia i-neutra restan">Hoy quedan 5 de 5</span></div>
+<div class="tarjeta"><div class="estado"><div class="ic acento"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg></div><h2>Todavía no mandaste avisos</h2><p>Los avisos llegan como notificación y quedan guardados en la app de cada socio.</p><button class="boton boton-primario">Escribir un aviso</button></div></div></section>
+
+<!-- 6 · Socios en riesgo con botón -->
+<section data-p="6" hidden>
+<div class="migas"><a href="#">Métricas</a><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Socios en riesgo</span></div>
+<div class="cab-fila"><div><h1>Socios en riesgo</h1><p class="muted">23 socios llevan 10 días o más sin entrenar.</p></div><div class="acciones"><button class="boton boton-secundario"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg>Mandar un aviso a estos socios</button></div></div>
+<div class="tabla"><table><thead><tr><th>Socio</th><th>Sedes</th><th class="der">Último entrenamiento</th></tr></thead><tbody>
+<tr><td><div class="quien"><span class="avatar">LF</span><span><b>Lucía Fernández (ficticia)</b><small>lucia@ejemplo.test</small></span></div></td><td>Centro</td><td class="der num">hace 14 días</td></tr>
+<tr><td><div class="quien"><span class="avatar">MP</span><span><b>Mateo Paz (ficticio)</b><small>mateo@ejemplo.test</small></span></div></td><td>Norte</td><td class="der num">hace 12 días</td></tr></tbody></table></div>
+<p class="muted sm" style="margin-top:var(--space-3)">El botón abre Avisos con el segmento ya elegido: la misma sede y "solo los que están en riesgo".</p></section>
+
+<!-- 7 · Segmento vacío -->
+<section data-p="7" hidden>
+<div class="cab-fila"><div><h1>Avisos</h1><p class="muted">Mandá un aviso a tus socios.</p></div><span class="insignia i-neutra restan">Hoy quedan 5 de 5</span></div>
+<div class="aviso aviso-info nota"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div><b>Nadie en riesgo en Norte</b>Con ese segmento no hay a quién mandarle el aviso. Elegí otra sede o a todos los socios.</div></div>
+<div class="tarjeta"><small class="muted">Lo recibirían</small><div class="dest num">0 socios</div><button class="boton boton-primario" disabled style="margin-top:var(--space-3)">Revisar y enviar</button></div></section>
+
+</main></div>
+
+<!-- 2 · Confirmar -->
+<div class="velo" id="dlg-2" hidden><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-2-t"><header><h2 id="dlg-2-t">¿Mandar este aviso a 23 socios?</h2></header><div class="cuerpo"><div class="push"><span class="app">C</span><span><b>Te extrañamos en el gimnasio</b><span>Hace unos días que no pasás. Volvé cuando puedas…</span></span></div><p class="muted sm">Toda la cadena · solo los que están en riesgo. Una vez enviado no se puede editar ni borrar. Hoy te quedarían 3 avisos.</p></div><footer><button class="boton boton-secundario">Volver</button><button class="boton boton-primario">Enviar a 23 socios</button></footer></div></div>
+<script>
+  var $ = function (i) { return document.getElementById(i); };
+  function mostrar() {
+    var p = $("pantalla").value, sede = p === "3";
+    document.documentElement.setAttribute("data-theme", $("tema").value);
+    applyGymBrand("norte");
+    document.querySelectorAll("[data-p]").forEach(function (s) { s.hidden = s.dataset.p !== (p === "2" ? "1" : p); });
+    $("dlg-2").hidden = p !== "2";
+    $("quien").textContent = sede ? "Andrea Admin" : "Julián Jefe";
+    $("rol").textContent = sede ? "Admin de sede · Centro" : "Jefe de Administradores";
+    $("nav-marca").hidden = sede;
+    $("nav-av").setAttribute("aria-current", p === "6" ? "false" : "page");
+    $("nav-met").setAttribute("aria-current", p === "6" ? "page" : "false");
+  }
+  ["pantalla", "tema"].forEach(function (i) { $(i).addEventListener("change", mostrar); });
+  var q = new URLSearchParams(location.search);
+  if (q.get("p")) $("pantalla").value = q.get("p");
+  if (q.get("tema")) $("tema").value = q.get("tema");
+  mostrar();
+</script>
+</body>
+</html>

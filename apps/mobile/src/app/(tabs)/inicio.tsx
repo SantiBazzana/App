@@ -8,6 +8,7 @@ import { TarjetaDesafioInicio, TarjetaLogroNuevo } from "@/componentes/Desafios"
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { useNoLeidos } from "@/estado/comentarios";
+import { useSinLeer } from "@/estado/notificaciones";
 import { useDesafios, useLogros } from "@/estado/desafios";
 import { usePreferencias } from "@/estado/preferencias";
 import { extracto, nombreDeAutor } from "@/lib/comentarios";
@@ -54,9 +55,32 @@ function TarjetaComentarios({ cantidad, autor, texto }: { cantidad: number; auto
   );
 }
 
+/** C-43: la campana lleva a la bandeja y muestra cuántas notificaciones hay sin leer (mockup 1 de la app). */
+function Campana({ sinLeer }: { sinLeer: number }) {
+  const { tokens } = useApariencia();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={sinLeer > 0 ? t("notificaciones.campanaConNuevas", { n: sinLeer }) : t("notificaciones.campana")}
+      onPress={() => router.push("/notificaciones")}
+      hitSlop={8}
+      testID="campana"
+      style={{ width: tokens.touchMin, height: tokens.touchMin, alignItems: "center", justifyContent: "center" }}
+    >
+      <MaterialCommunityIcons name="bell-outline" size={24} color={tokens.colorText} />
+      {sinLeer > 0 ? (
+        <View style={{ position: "absolute", top: 4, right: 2, minWidth: 18, paddingHorizontal: 4, borderRadius: tokens.radiusFull, backgroundColor: tokens.brandAccent, alignItems: "center" }}>
+          <Texto tamanio="xs" peso="bold" tono="sobreAcento" testID="campana-cantidad">{sinLeer > 9 ? "9+" : String(sinLeer)}</Texto>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 export default function Inicio() {
   const { tokens } = useApariencia();
   const noLeidos = useNoLeidos();
+  const sinLeer = useSinLeer();
   const { perfil, preferencias } = usePreferencias();
   const sesionNueva = useEmpezarSesion();
   const { entrenamientos, origen } = useProgreso();
@@ -66,11 +90,14 @@ export default function Inicio() {
   const semana = useMemo(() => estaSemana(entrenamientos, new Date(), zonaDelTelefono()), [entrenamientos]);
   return (
     <Pantalla>
-      <View>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flex: 1 }}>
         <Texto tamanio="2xl" peso="bold">
           {perfil.nombre ? t("inicio.saludo", { nombre: perfil.nombre }) : t("inicio.saludoSinNombre")}
         </Texto>
         <Texto tamanio="sm" tono="muted">{fechaLarga()}</Texto>
+        </View>
+        <Campana sinLeer={sinLeer} />
       </View>
       {noLeidos && noLeidos.cantidad > 0 ? (
         <TarjetaComentarios

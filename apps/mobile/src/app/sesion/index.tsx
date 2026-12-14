@@ -14,10 +14,12 @@ import { TarjetaEjercicio, type AccionesTarjeta } from "@/componentes/sesion/Tab
 import { Texto } from "@/componentes/Texto";
 import { useAccionesOffline, useCatalogoSinConexion, useSesionEnCurso } from "@/estado/offline";
 import { useConsentimientos } from "@/estado/consentimientos";
+import { useContextoEjercicios } from "@/estado/ejercicios";
 import { usePreferencias } from "@/estado/preferencias";
 import { useDescanso } from "@/estado/sesion-en-vivo";
 import { t } from "@/i18n/t";
 import { descansoAlMarcar } from "@/lib/descanso";
+import { reprogramarRecordatorios } from "@/lib/notificaciones";
 import { visibilidadInicial } from "@/lib/resumen";
 import { conteoDeSeries } from "@/lib/sesion";
 import type { EjercicioLocal, SerieLocal } from "@/offline/tipos";
@@ -53,6 +55,7 @@ const mover = <T,>(xs: readonly T[], desde: number, hasta: number): T[] => {
 export default function PantallaSesion() {
   const { tokens } = useApariencia();
   const { preferencias } = usePreferencias();
+  const { gimnasioId, usuarioId } = useContextoEjercicios();
   const consentimientos = useConsentimientos();
   const enCurso = useSesionEnCurso();
   const catalogo = useCatalogoSinConexion();
@@ -144,6 +147,8 @@ export default function PantallaSesion() {
           preferencia: preferencias.entrenosVisibles,
         }),
       });
+      // C-43: si ya entrenó hoy, el recordatorio de hoy no suena (mejor esfuerzo).
+      if (gimnasioId && usuarioId) void reprogramarRecordatorios(usuarioId, gimnasioId, { entrenoHoy: true }).catch(() => undefined);
       setDialogo(null);
       router.replace({ pathname: "/sesion/resumen", params: { id: sesion.id } });
     } catch {
