@@ -8,6 +8,7 @@ import {
   MAX_HORARIOS_COMIDA,
   mensajesDeExpo,
   misNotificacionesDesdeServidor,
+  pendientesDeServidor,
   presentarResumen,
   procesarEnvio,
   resumenSemanalDesdeServidor,
@@ -64,6 +65,25 @@ describe("armarMensajePush (D3: sin datos sensibles)", () => {
     const m = armarMensajePush({ ...base, tipo: "resumen" });
     expect(m.title).toBe("Tu semana está lista");
     expect(m.body).not.toMatch(/\d/);
+  });
+  it("el análisis de comida listo no lleva datos de la comida (C-28)", () => {
+    const m = armarMensajePush({ ...base, tipo: "analisis_ia", analisisListo: true });
+    expect(m.title).toBe("Tu análisis de comida está listo");
+    expect(m.body).not.toMatch(/\d|kcal|gramos/i);
+    expect(m.data).toEqual({ tipo: "analisis_ia", id: uuid(9) });
+  });
+  it("el análisis que falló ofrece la carga manual (C-28)", () => {
+    const m = armarMensajePush({ ...base, tipo: "analisis_ia", analisisListo: false });
+    expect(m.title).toBe("No pudimos analizar tu foto");
+    expect(m.body).toBe("Podés cargar la comida a mano.");
+  });
+  it("lee el estado del análisis que manda la base (C-28)", () => {
+    const [p] = pendientesDeServidor([
+      { notificacion_id: uuid(1), expo_token: "ExponentPushToken[a]", tipo: "analisis_ia", aviso_titulo: null,
+        aviso_cuerpo: null, autor_nombre: null, referencia_id: uuid(9), analisis_ok: false },
+    ]);
+    expect(p?.tipo).toBe("analisis_ia");
+    expect(p?.analisisListo).toBe(false);
   });
 });
 

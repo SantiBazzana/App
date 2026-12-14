@@ -54,11 +54,11 @@ select is(privado.dia_cadena(:norte, timestamptz '2026-12-14 02:30:00+00'), date
 update public.gimnasio set zona_horaria = 'America/Argentina/Buenos_Aires' where id = :norte;
 
 select ok(has_function_privilege('service_role', 'public.reservar_analisis_ia(uuid, uuid)', 'execute')
-      and has_function_privilege('service_role', 'public.registrar_resultado_analisis_ia(uuid, public.estado_analisis_ia, text, jsonb, integer, integer, numeric, text)', 'execute'),
+      and has_function_privilege('service_role', 'public.registrar_resultado_analisis_ia(uuid, public.estado_analisis_ia, text, jsonb, integer, integer, numeric, text, timestamptz)', 'execute'),
   'el servidor puede reservar y registrar');
 select ok(not has_function_privilege('authenticated', 'public.reservar_analisis_ia(uuid, uuid)', 'execute')
       and not has_function_privilege('anon', 'public.reservar_analisis_ia(uuid, uuid)', 'execute')
-      and not has_function_privilege('authenticated', 'public.registrar_resultado_analisis_ia(uuid, public.estado_analisis_ia, text, jsonb, integer, integer, numeric, text)', 'execute'),
+      and not has_function_privilege('authenticated', 'public.registrar_resultado_analisis_ia(uuid, public.estado_analisis_ia, text, jsonb, integer, integer, numeric, text, timestamptz)', 'execute'),
   'el teléfono no puede reservar ni registrar');
 
 -- -----------------------------------------------------------------------------
@@ -78,7 +78,7 @@ select throws_ok(format($$ select public.reservar_analisis_ia(%L, %L) $$, :'cent
   'P0001', 'CUOTA_AGOTADA', 'el cuarto análisis del día se rechaza');
 
 -- Un error devuelve el lugar.
-select public.registrar_resultado_analisis_ia(:'a2', 'error', 'modelo-de-prueba', null, 1300, 0, 0.0002, 'MODELO_NO_RESPONDE');
+select public.registrar_resultado_analisis_ia(:'a2', 'error', 'modelo-de-prueba', null, 1300, 0, 0.0002, 'MODELO_NO_RESPONDE', null);
 select lives_ok(format($$ select public.reservar_analisis_ia(%L, %L) $$, :'centro', :f4),
   'un análisis terminado en error no cuenta para la cuota');
 select throws_ok(format($$ select public.reservar_analisis_ia(%L, %L) $$, :'centro', :f5),
@@ -130,24 +130,24 @@ select throws_ok(format($$ select public.reservar_analisis_ia(%L, %L) $$, :'sabr
 -- -----------------------------------------------------------------------------
 -- Registro del resultado: transiciones, intentos y costo acumulado
 -- -----------------------------------------------------------------------------
-select public.registrar_resultado_analisis_ia(:'a3', 'reintentando', 'modelo-de-prueba', null, 1300, 0, 0.0002, 'TIMEOUT');
+select public.registrar_resultado_analisis_ia(:'a3', 'reintentando', 'modelo-de-prueba', null, 1300, 0, 0.0002, 'TIMEOUT', now());
 select is((select estado::text || '/' || intentos || '/' || tokens_entrada || '/' || costo_estimado_usd from public.analisis_ia where id = :'a3'),
   'reintentando/1/1300/0.000200', 'el primer intento fallido deja reintentando con sus tokens y costo');
-select public.registrar_resultado_analisis_ia(:'a3', 'ok', 'modelo-de-prueba', '{"items": []}', 1300, 500, 0.0004, null);
+select public.registrar_resultado_analisis_ia(:'a3', 'ok', 'modelo-de-prueba', '{"items": []}', 1300, 500, 0.0004, null, null);
 select is((select estado::text || '/' || intentos || '/' || tokens_entrada || '/' || tokens_salida || '/' || costo_estimado_usd
            from public.analisis_ia where id = :'a3'),
   'ok/2/2600/500/0.000600', 'el segundo intento suma intentos, tokens y costo');
 select is((select respuesta_json from public.analisis_ia where id = :'a3'), '{"items": []}'::jsonb, 'guarda la respuesta');
-select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'error', 'm', null, 0, 0, 0, 'X') $$, :'a3'),
+select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'error', 'm', null, 0, 0, 0, 'X', null) $$, :'a3'),
   'P0001', 'ANALISIS_FINAL', 'un análisis terminado no cambia');
-select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'pendiente', 'm', null, 0, 0, 0, null) $$, :'a1'),
+select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'pendiente', 'm', null, 0, 0, 0, null, null) $$, :'a1'),
   'P0001', 'ESTADO_INVALIDO', 'el resultado no puede ser pendiente');
 
 -- Máximo 3 intentos.
-select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT');
-select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT');
-select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT');
-select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'ok', 'm', null, 100, 0, 0.0001, null) $$, :'a1'),
+select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT', now());
+select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT', now());
+select public.registrar_resultado_analisis_ia(:'a1', 'reintentando', 'm', null, 100, 0, 0.0001, 'TIMEOUT', now());
+select throws_ok(format($$ select public.registrar_resultado_analisis_ia(%L, 'ok', 'm', null, 100, 0, 0.0001, null, null) $$, :'a1'),
   'P0001', 'INTENTOS_AGOTADOS', 'no hay un cuarto intento');
 
 -- -----------------------------------------------------------------------------
