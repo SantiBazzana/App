@@ -726,7 +726,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (buckets)
 
 ### [C-28] `edge-analizar-foto-ia`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-14; `analizar-foto` con cruce con la base propia y preguntas por ocultos, cola de reintentos con push al terminar, proveedores intercambiables y herramienta de benchmark; la corrida del benchmark pasa a C-28b)
 - **Scope**:
   - Edge Function `analizar-foto(foto_id)`: verifica consentimiento y cuota, URL firmada corta, llamada al modelo de visión con prompt y esquema JSON, validación y un reintento con prompt de corrección si el JSON es inválido (RN-IA-03).
   - Cruce con la base propia: con coincidencia se usan los valores de la base, sin coincidencia se marcan los del modelo (RN-IA-04); preguntas obligatorias por aceite, salsas, aderezos y bebidas (RN-IA-06).
@@ -751,7 +751,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Governance**: MEDIO (trabajo manual del equipo; necesita claves de los proveedores)
 - **Leer antes**:
   - `docs/benchmark-vision/README.md`
-  - `openspec/changes/archive/*-c-28-edge-analizar-foto-ia/design.md` D11
+  - `openspec/changes/archive/2026-12-14-c-28-edge-analizar-foto-ia/design.md` D11
   - `knowledge-base/10_preguntas_abiertas.md` PA-05
 
 ### [C-29] `mobile-foto-plato-ia-confirmacion`
