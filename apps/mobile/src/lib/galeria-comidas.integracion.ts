@@ -1,4 +1,5 @@
 import type { Database, MomentoComida } from "@app/shared";
+import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { borrarFotoDeComida, guardarHoraYNota, traerComida, traerComidas, urlsDeFotos } from "./galeria-comidas";
 import { supabase } from "@/lib/supabase";
@@ -31,6 +32,18 @@ const TODO = { rango: { desde: PRIMERO, hasta: SEGUNDO }, momento: null };
 
 jest.setTimeout(30_000);
 
+// La plataforma, para prender la IA de la cadena: sin eso la base no deja registrar fotos (C-29).
+const plataforma = createClient<Database>(
+  process.env.SUPABASE_URL_LOCAL ?? "http://127.0.0.1:54321",
+  process.env.SUPABASE_CLAVE_PUBLICA_LOCAL ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH",
+  { auth: { persistSession: false, autoRefreshToken: false } },
+);
+
+async function cambiarIa(activo: boolean): Promise<void> {
+  const { error } = await plataforma.rpc("admin_plataforma_cambiar_ia", { p_gimnasio: CADENA_NORTE, p_activo: activo });
+  if (error) throw new Error(error.message);
+}
+
 describe("Galería contra la Supabase local", () => {
   let usuarioId = "";
   const otorgados: ("registro_nutricional" | "fotos_ia")[] = [];
@@ -39,11 +52,21 @@ describe("Galería contra la Supabase local", () => {
   const desayuno = randomUUID();
   const fotoId = randomUUID();
   let ruta = "";
+  let iaPrendidaPorElTest = false;
 
   beforeAll(async () => {
     const { data, error } = await supabase.auth.signInWithPassword({ email: EMAIL_SEED, password: CONTRASENIA_SEED });
     if (error || !data.user) throw error ?? new Error("Sin usuario");
     usuarioId = data.user.id;
+
+    const admin = await plataforma.auth.signInWithPassword({ email: "superadmin@ejemplo.test", password: CONTRASENIA_SEED });
+    if (admin.error) throw admin.error;
+    const cadena = await supabase.from("gimnasio").select("ia_habilitada").eq("id", CADENA_NORTE).single();
+    if (cadena.error) throw new Error(cadena.error.message);
+    if (!cadena.data.ia_habilitada) {
+      await cambiarIa(true);
+      iaPrendidaPorElTest = true;
+    }
 
     for (const tipo of ["registro_nutricional", "fotos_ia"] as const) {
       const vigentes = await supabase.from("consentimiento").select("id").eq("tipo", tipo).eq("gimnasio_id", CADENA_NORTE).is("retirado_en", null);
@@ -75,7 +98,9 @@ describe("Galería contra la Supabase local", () => {
     await supabase.from("foto_comida").delete().eq("id", fotoId);
     await supabase.from("registro_comida").update({ borrado_en: new Date().toISOString() }).in("id", [almuerzo, cena, desayuno]);
     for (const tipo of otorgados) await supabase.rpc("retirar_consentimiento", { p_gimnasio: CADENA_NORTE, p_tipo: tipo });
+    if (iaPrendidaPorElTest) await cambiarIa(false);
     await supabase.auth.signOut();
+    await plataforma.auth.signOut();
   });
 
   it("trae las comidas del rango, por fecha descendente y por momento, con ítems y foto", async () => {
