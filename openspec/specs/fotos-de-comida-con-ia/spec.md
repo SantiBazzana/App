@@ -104,7 +104,7 @@ Una foto SHALL poder vincularse a una sola comida del titular, de la misma caden
 - **THEN** se rechaza
 
 ### Requirement: Cuota diaria de análisis
-Cada socio SHALL poder pedir hasta 3 análisis por día en cada cadena con IA encendida. El día MUST ser el de la zona horaria de la cadena, calculado por el servidor. La reserva MUST ser atómica: pedidos simultáneos no pueden superar el tope. Un análisis que terminó en `error` MUST NO contar; los reintentos de un mismo análisis MUST NO consumir cuota; pedir de nuevo el análisis de una foto que ya tiene uno vigente MUST devolver ese mismo análisis.
+Cada socio SHALL poder pedir hasta 3 análisis por día en cada cadena con IA encendida. El día MUST ser el de la zona horaria de la cadena, calculado por el servidor. La reserva MUST ser atómica: pedidos simultáneos no pueden superar el tope. Un análisis que terminó en `error` MUST NO contar; los reintentos de un mismo análisis MUST NO consumir cuota; pedir de nuevo el análisis de una foto que ya tiene uno vigente MUST devolver ese mismo análisis. Un lugar consumido MUST seguir contando aunque después se borre la foto o su análisis, sea por el titular o por la limpieza diaria.
 
 #### Scenario: Cuarto análisis del día
 - **GIVEN** un socio con 3 análisis reservados hoy en su cadena
@@ -134,6 +134,16 @@ Cada socio SHALL poder pedir hasta 3 análisis por día en cada cadena con IA en
 #### Scenario: Cuota visible
 - **WHEN** el socio consulta su cuota del día
 - **THEN** ve el tope, cuántos usó y cuántos le quedan; con la IA apagada o sin consentimiento ve que no tiene análisis disponibles
+
+#### Scenario: Borrar una foto no devuelve el lugar
+- **GIVEN** un socio con 3 análisis hoy
+- **WHEN** borra una de esas fotos y pide analizar otra
+- **THEN** sigue viendo 3 usados y se rechaza con `CUOTA_AGOTADA`
+
+#### Scenario: La limpieza diaria no devuelve el lugar
+- **GIVEN** un análisis hecho hoy sobre una foto que nunca se confirmó
+- **WHEN** la limpieza diaria borra la foto
+- **THEN** ese análisis sigue contando para la cuota de hoy
 
 ### Requirement: Registro de cada análisis y su costo
 Cada análisis SHALL registrar su estado (`pendiente`, `reintentando`, `ok`, `error`), el modelo, la respuesta JSON, los intentos (como máximo 3), los tokens de entrada y salida y el costo estimado en USD acumulados de todos los intentos, y su fecha de creación. Solo el servidor MUST poder crear y actualizar análisis. Los estados `ok` y `error` MUST ser finales. El socio MUST NO ver el modelo, los tokens ni el costo.
