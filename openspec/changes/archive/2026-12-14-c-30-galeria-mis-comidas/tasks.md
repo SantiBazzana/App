@@ -22,8 +22,9 @@ Requisito previo: mockups aprobados (`design.md`, UI Mockups). Criterio de acept
 
 ## 4. Cierre
 
-- [ ] 4.1 `pnpm lint`, `pnpm typecheck` y todos los tests en verde; `openspec validate c-30-galeria-mis-comidas --strict` sin errores.
+- [x] 4.1 `pnpm lint`, `pnpm typecheck` y todos los tests en verde; `openspec validate c-30-galeria-mis-comidas --strict` sin errores.
   - 2026-12-14: lint, typecheck, unit tests, integración y validate en verde. `test:db`: 610 pasa; 340, 350, 440, 470, 485 y 540 fallan en la base local por datos de corridas anteriores (no hay migraciones en este change). Falta correrlo sobre una base limpia (CI).
+  - 2026-12-14: en CI (PR #86, base limpia) los tests pgTAP pasaron. El test de integración de la galería falló porque la IA de la cadena estaba apagada; corregido en `919c63d` y verificado en local con la IA apagada.
 - [x] 4.2 Comparar cada pantalla con su mockup a 390×844 y 1440×900, guardar capturas en `mockups/verify/` y completar `Visual verify` en `design.md`.
 - [x] 4.3 Actualizar `knowledge-base/06_funcionalidades.md` (US-061) y la descripción de `registro_comida` en `04_modelo_de_datos.md`; verificar que coinciden con lo implementado.
 
