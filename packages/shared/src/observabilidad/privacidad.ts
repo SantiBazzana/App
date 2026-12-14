@@ -34,7 +34,8 @@ function taparEmails(texto: string): string {
 
 function sinParametros(url: string): string {
   const corte = url.search(/[?#]/);
-  return corte === -1 ? url : url.slice(0, corte);
+  // C-52: el token de los enlaces del tutor va en la ruta y sirve para autorizar o revocar.
+  return (corte === -1 ? url : url.slice(0, corte)).replace(/(\/autorizar\/(?:revocar\/)?)(?!revocar(?:\/|$))[^/]+/, "$1[token]");
 }
 
 export function filtrarMigaja<M extends MigajaObservable>(migaja: M): M | null {

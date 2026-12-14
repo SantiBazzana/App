@@ -3,6 +3,13 @@ import { filtrarEvento, filtrarMigaja } from "./privacidad";
 
 // C-26 (D5, spec observabilidad-de-errores): qué sale de la app y del panel hacia Sentry.
 describe("filtrarEvento", () => {
+  it("tapa el token de los enlaces del tutor, que va en la ruta (C-52)", () => {
+    const url = (u: string) => filtrarEvento({ request: { url: u } }).request?.url;
+    expect(url("https://sitio.test/autorizar/AbC-123_x?y=1")).toBe("https://sitio.test/autorizar/[token]");
+    expect(url("/autorizar/revocar/AbC-123_x")).toBe("/autorizar/revocar/[token]");
+    expect(url("https://sitio.test/terminos")).toBe("https://sitio.test/terminos");
+  });
+
   it("deja a la persona solo con su id", () => {
     const evento = filtrarEvento({
       user: { id: "u-1", email: "socio@ejemplo.test", username: "Socio", ip_address: "10.0.0.1" },

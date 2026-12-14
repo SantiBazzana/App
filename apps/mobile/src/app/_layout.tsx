@@ -70,6 +70,8 @@ function Navegacion() {
           />
           <Stack.Screen name="codigo-mostrador" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="privacidad" />
+          <Stack.Screen name="tutor-email" />
+          <Stack.Screen name="tutor-codigo" />
           <Stack.Screen name="exportar-datos" />
           <Stack.Screen name="borrar-cuenta" />
           <Stack.Screen name="ejercicios" />

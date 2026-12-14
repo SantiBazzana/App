@@ -23,7 +23,7 @@ const NINGUNO: Elegidos = { registro_nutricional: false, fotos_ia: false, compar
 export default function AntesDeEmpezar() {
   const { tokens } = useApariencia();
   const { nombre } = useCadenaDeLaApp();
-  const { otorgar, nutricionBloqueada } = useConsentimientos();
+  const { otorgar, nutricionBloqueada, faltaFechaNacimiento } = useConsentimientos();
   const [acepto, setAcepto] = useState(false);
   const [elegidos, setElegidos] = useState<Elegidos>(NINGUNO);
   const [guardando, setGuardando] = useState(false);
@@ -101,14 +101,14 @@ export default function AntesDeEmpezar() {
         <EtiquetaSeccion>{t("legal.opcional")}</EtiquetaSeccion>
         <Lista>
           {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
-            const bloqueado = c.tipo === "registro_nutricional" && nutricionBloqueada;
+            const bloqueado = c.tipo === "registro_nutricional" && (nutricionBloqueada || faltaFechaNacimiento);
             return (
               <FilaConsentimiento
                 key={c.tipo}
                 primera={i === 0}
                 titulo={etiquetas.tipoConsentimiento[c.tipo]}
                 // El de compartir con el entrenador aclara qué no ve (PA-03), como en el mockup.
-                texto={bloqueado ? t("legal.necesitaTutor") : c.tipo === "compartir_entrenador" ? `${c.resumen} ${c.detalle.at(-1) ?? ""}` : c.resumen}
+                texto={bloqueado ? t(nutricionBloqueada ? "legal.necesitaTutor" : "legal.necesitaFecha") : c.tipo === "compartir_entrenador" ? `${c.resumen} ${c.detalle.at(-1) ?? ""}` : c.resumen}
                 valor={!bloqueado && elegidos[c.tipo]}
                 deshabilitado={bloqueado}
                 onCambio={(v) => setElegidos((e) => ({ ...e, [c.tipo]: v }))}

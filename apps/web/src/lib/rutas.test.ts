@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { abreLaPagina, destinoSeguro, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "./rutas";
 
+describe("Requirement: El tutor de un menor responde sin cuenta (C-52)", () => {
+  it.each(["/autorizar/abc", "/autorizar/revocar/abc", "/api/tutor/pedido"])("%s es pública", (ruta) => {
+    expect(esRutaPublica(ruta)).toBe(true);
+  });
+  it.each(["/autorizar", "/api/tutor", "/api/tutor/pedido/x"])("%s no", (ruta) => expect(esRutaPublica(ruta)).toBe(false));
+});
+
 describe("Requirement: Acceso al panel de una cadena (C-35)", () => {
   it.each([
     ["/panel/norte", "norte"],

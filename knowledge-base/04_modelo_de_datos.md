@@ -73,6 +73,7 @@ Datos personales y preferencias de una persona **en una cadena** (C-51, DD-13). 
 - Datos personales: `nombre`, `apellido` (hasta 80 caracteres), `fecha_nacimiento`, `sexo` (`femenino | masculino | otro`; ver PA-08), `altura_cm` (100–250).
 - Preferencias: `unidad_peso` (`kg | lb`, default `kg`), `tema` (`oscuro | claro`, default `oscuro`), `tamano_texto` (`0.9 | 1 | 1.15 | 1.3`), `entrenos_visibles_entrenador bool` (default `false`; con qué visibilidad empieza cada entrenamiento nuevo si el consentimiento `compartir_entrenador` está vigente, RN-EN-10, C-17).
 - `tutor_autorizado_en`: autorización del tutor de un menor ante esa cadena.
+- C-52: `fecha_nacimiento` no se puede cambiar desde la app una vez cargada. Los pedidos al tutor viven en `pedido_autorizacion_tutor` (email o recepción; solo hashes de enlaces y códigos; el email se borra 30 días después de vencer), las autorizaciones en `autorizacion_tutor` (tutor, vínculo, vía, quién validó y en qué sede, revocación) y los códigos fallidos en `intento_codigo_tutor`. Ninguna es legible de forma directa: todo pasa por RPC.
 - Se crea al activarse la primera membresía en la cadena, con los valores por defecto y el nombre y apellido del registro si son válidos.
 - RLS: el socio ve su propia fila mientras tenga o haya tenido membresía en esa cadena (con la baja la sigue viendo para exportar sus datos, C-25); el superadmin las ve todas. Solo edita la suya, con membresía activa y la cadena activa, y solo las columnas de datos personales y preferencias. El staff no lee la tabla: usa funciones de alcance.
 

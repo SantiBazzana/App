@@ -87,10 +87,10 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-2",
+  version: "2026-12-provisorio-3",
   provisorio: true,
   titulo: "Política de privacidad",
-  actualizado: "2026-12-12",
+  actualizado: "2026-12-14",
   secciones: [
     {
       titulo: "Qué datos guardamos",
@@ -118,7 +118,9 @@ const privacidad: DocumentoLegal = {
     {
       titulo: "Menores de edad",
       parrafos: [
-        "Si tenés menos de 18 años, el registro de comidas necesita la autorización de tu madre, padre o tutor.",
+        "Si tenés menos de 18 años, el registro de comidas necesita la autorización de tu madre, padre o tutor. La puede dar por email, sin ser socio del gimnasio, o firmando en la recepción.",
+        "De quien autoriza guardamos su nombre, su vínculo con vos y, si fue por email, su dirección, además de la fecha y el dispositivo desde el que respondió. Sirve solo para probar la autorización y para que la pueda revocar.",
+        "Si firma en el gimnasio, la persona de administración en la recepción ve tu nombre y tu fecha de nacimiento. El gimnasio guarda el papel firmado.",
       ],
     },
   ],
@@ -168,6 +170,15 @@ export function textoDeConsentimiento(tipo: TipoConsentimientoOpcional): TextoCo
   if (!texto) throw new Error(`Falta el texto del consentimiento ${tipo}`);
   return texto;
 }
+
+/** Lo que acepta el tutor, en la página pública (C-52). `nombre` es el del menor. */
+export const TEXTO_AUTORIZACION_TUTOR = {
+  version: "2026-12-provisorio-1",
+  parrafos: (nombre: string): readonly string[] => [
+    `Autorizás que ${nombre} registre sus comidas, calorías y peso, y que se analicen fotos de sus platos con inteligencia artificial.`,
+    "No vas a ver sus datos, y el gimnasio tampoco ve lo que come. No habilita dietas para bajar grasa.",
+  ],
+} as const;
 
 /** Versión vigente del texto que se registra al otorgar ese consentimiento. */
 export function versionVigente(tipo: Exclude<TipoConsentimiento, "autorizacion_tutor">): string {

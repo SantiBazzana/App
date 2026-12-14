@@ -29,7 +29,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
   - el panel muestra quién ya se sumó y quién no, y permite reenviar.
 - **RN-AU-07**: Para socios nuevos del día a día se usa el **código de mostrador** (RN-AU-03): lo abre en el momento la persona de turno (Jefe o admin de esa sede), desde la app o desde el panel, y vence a los 15 minutos. **No hay un QR fijo por sede**: un cartel impreso con un código de usos ilimitados lo podría usar cualquiera (decisión del usuario, 2026-12-01, confirmada el 2026-12-09).
 - **RN-AU-08**: El listado de socios que entrega una cadena es dato personal de la cadena; la plataforma lo procesa solo para invitarlos, según los términos con cada cadena (Ley 25.326).
-- **RN-AU-04**: Si la fecha de nacimiento indica menos de 18 años, hace falta la autorización de madre, padre o tutor antes de habilitar el registro nutricional (ver PA-09).
+- **RN-AU-04**: Si la fecha de nacimiento indica menos de 18 años, hace falta la autorización de madre, padre o tutor antes de habilitar el registro nutricional (ver PA-09). Desde C-52: el tutor la da por email (sin ser socio ni crear cuenta, enlace de un solo uso de 72 horas, hasta 3 envíos por día) o firmando en la recepción (código de 30 minutos que valida el Jefe o un admin de una sede del socio); la puede revocar el tutor desde su mail o el gimnasio a pedido suyo, sin borrar lo registrado. La fecha de nacimiento es obligatoria para activar el registro y queda fija una vez cargada.
 
 ## Dominio: Ejercicios (RN-EJ)
 - **RN-EJ-01**: La biblioteca global trae al menos 300 ejercicios: todos los grupos musculares, todos los tipos de equipamiento y cardio.

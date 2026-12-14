@@ -7,6 +7,7 @@ import {
   volverAInvitarAccion,
 } from "@/app/(panel)/panel/[cadena]/acciones";
 import { EstadoVacio, Insignia, Nota, type TipoInsignia } from "@/componentes/panel/Base";
+import { AutorizacionDelTutor, AutorizarMenor } from "@/componentes/panel/AutorizarMenor";
 import { BotonAccion, BotonCopiar, Dialogo, FormDialogo } from "@/componentes/panel/Dialogo";
 import { Filtros } from "@/componentes/panel/Filtros";
 import { Icono } from "@/componentes/panel/Icono";
@@ -19,6 +20,7 @@ import type { ContextoOk } from "@/lib/panel/accion";
 import { exigirSeccion } from "@/lib/panel/guardas";
 import { listarSedes } from "@/lib/panel/sedes";
 import { rolPrincipal } from "@/lib/panel/secciones";
+import { autorizacionesPorTutor } from "@/lib/panel/tutor";
 import { contextoDelPanel } from "@/lib/panel/servidor";
 import {
   POR_PAGINA,
@@ -57,6 +59,8 @@ const nombresDeSedes = (ctx: ContextoOk) => (ctx.sedes === "todas" ? [] : ctx.se
 
 async function VistaSocios({ b, f }: { b: Base; f: FiltrosDeSocios }) {
   const { filas, total } = await listarSocios(b.supabase, b.ctx.cadena.id, f);
+  const conTutor = await autorizacionesPorTutor(b.supabase, b.ctx.cadena.id, filas.map((s) => s.usuarioId));
+  const tt = t.tutor;
   const sedeFiltro = f.sedeId ? (b.gestionables.find((s) => s.id === f.sedeId)?.nombre ?? null) : null;
   const filtros = (
     <Filtros
@@ -133,6 +137,7 @@ async function VistaSocios({ b, f }: { b: Base; f: FiltrosDeSocios }) {
           <tbody>
             {filas.map((s) => {
               const baja = s.estado === "baja";
+              const autorizacion = baja ? undefined : conTutor.get(s.usuarioId);
               return (
                 <tr key={s.membresiaId} className={baja ? "de-baja" : undefined}>
                   <td data-etiqueta={t.columnas.socio}>
@@ -149,6 +154,19 @@ async function VistaSocios({ b, f }: { b: Base; f: FiltrosDeSocios }) {
                   </td>
                   <td className="der">
                     <span className="acciones-fila">
+                      {autorizacion ? (
+                        <AutorizacionDelTutor
+                          cadena={b.slug}
+                          usuarioId={s.usuarioId}
+                          nombre={s.nombre}
+                          datos={{
+                            tutor: autorizacion.tutor,
+                            vinculo: textos.tutor.vinculos[autorizacion.vinculo].toLocaleLowerCase("es-AR"),
+                            como: autorizacion.via === "email" ? tt.porEmail : tt.enRecepcion(autorizacion.sede),
+                            desde: fechaCorta(autorizacion.otorgadaEn),
+                          }}
+                        />
+                      ) : null}
                       {baja ? (
                         <BotonAccion
                           accion={volverAInvitarAccion}
@@ -418,6 +436,7 @@ async function Socios({ params, searchParams }: { params: Promise<{ cadena: stri
     <>
       <Cabecera titulo={t.titulo} bajada={bajada}>
         <div className="grupo-botones">
+          <AutorizarMenor cadena={slug} />
           <Link className="btn btn-secundario" href={`/panel/${slug}/socios/alta`}>
             <Icono nombre="subir" />
             {t.altaMasiva}
