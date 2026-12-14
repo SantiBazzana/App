@@ -755,7 +755,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-05
 
 ### [C-29] `mobile-foto-plato-ia-confirmacion`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-14; foto del plato desde "Agregar" con cuota y consentimiento, vista previa, resultado editable con preguntas por ocultos, "Fotos por revisar" y confirmación antes de guardar; falta la prueba manual en el teléfono)
 - **Scope**:
   - Captura o selección de foto, compresión (lado mayor <= 1024 px, JPEG ~0,7), asignación a una comida (US-060, RN-IA-02).
   - Vista previa antes de analizar (pedido del usuario, 2026-12-14): después de sacar o elegir la foto, el socio elige "Usar esta foto" o "Sacar otra". Recién al elegir usarla se registra, se sube y se pide el análisis; descartarla no sube nada ni consume cuota.
