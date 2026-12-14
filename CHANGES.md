@@ -712,7 +712,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 > Las ramas son independientes: IA (C-27 a C-30), compartir (C-31 a C-33) y medidas (C-34).
 
 ### [C-27] `db-ia-analisis-fotos-bucket`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-14; fotos de comida y análisis con costo por análisis, bucket privado `fotos-comida`, cuota de 3 por socio, cadena y día solo con IA encendida)
 - **Scope**:
   - Migración 006: `foto_comida`, `analisis_ia` (estado, modelo, `respuesta_json`, intentos, costo, `creado_en`), bucket privado `fotos-comida` con rutas `usuario_id/...` y URLs firmadas <= 10 min.
   - RLS y políticas de Storage: solo el titular; nunca admin ni superadmin; acceso condicionado a `fotos_ia` y `registro_nutricional`.

@@ -61,12 +61,12 @@ La app SHALL permitir, desde Perfil > Privacidad, borrar la cuenta del socio en 
 - **THEN** ve qué se va a borrar, que no se puede deshacer y el botón para exportar primero
 
 ### Requirement: Alcance del borrado
-El borrado MUST eliminar, en una sola operación, todos los datos del titular en esa cadena (con la membresía, el perfil de la cadena y los consentimientos) y sus fotos de entrenamiento de esa cadena. MUST NO conservar copias anonimizadas para métricas (PA-15). Los datos de otras cadenas y de otras personas MUST quedar intactos.
+El borrado MUST eliminar, en una sola operación, todos los datos del titular en esa cadena (con la membresía, el perfil de la cadena y los consentimientos), sus fotos de entrenamiento de esa cadena y sus fotos de comida de esa cadena con sus análisis. MUST NO conservar copias anonimizadas para métricas (PA-15). Los datos de otras cadenas y de otras personas MUST quedar intactos.
 
 #### Scenario: Borrado completo
-- **GIVEN** un socio de "Cadena Norte" con entrenamientos con foto, comidas y recetas propias
+- **GIVEN** un socio de "Cadena Norte" con entrenamientos con foto, comidas, fotos de comida analizadas y recetas propias
 - **WHEN** confirma el borrado
-- **THEN** no queda ninguna fila suya de "Cadena Norte" en la base ni ninguna foto suya de esos entrenamientos en el bucket
+- **THEN** no queda ninguna fila suya de "Cadena Norte" en la base ni ninguna foto suya de esos entrenamientos o de sus comidas en los buckets
 
 #### Scenario: Otra cadena intacta
 - **GIVEN** un socio de "Cadena Norte" y "Cadena Sur"
