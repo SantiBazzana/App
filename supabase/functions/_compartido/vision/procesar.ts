@@ -126,14 +126,30 @@ export async function procesarAnalisis(
     },
   });
 
-  return registrar(servicio, analisis, {
-    estado: resultado.estado,
-    modelo: resultado.modelo,
-    respuesta: resultado.respuesta,
-    tokensEntrada: resultado.tokensEntrada,
-    tokensSalida: resultado.tokensSalida,
-    costoUsd: resultado.costoUsd,
-    errorCodigo: resultado.errorCodigo,
-    proximoIntentoEn: resultado.proximoIntentoEn,
-  });
+  try {
+    return await registrar(servicio, analisis, {
+      estado: resultado.estado,
+      modelo: resultado.modelo,
+      respuesta: resultado.respuesta,
+      tokensEntrada: resultado.tokensEntrada,
+      tokensSalida: resultado.tokensSalida,
+      costoUsd: resultado.costoUsd,
+      errorCodigo: resultado.errorCodigo,
+      proximoIntentoEn: resultado.proximoIntentoEn,
+    });
+  } catch (causa) {
+    // La foto se borró mientras el modelo respondía: el análisis ya no está, pero el gasto ocurrió.
+    if ((causa as { message?: string }).message === "ANALISIS_INEXISTENTE") {
+      const { error } = await servicio.rpc("anotar_gasto_ia", {
+        p_gimnasio: analisis.gimnasio_id,
+        p_dia: analisis.dia_cadena,
+        p_modelo: resultado.modelo,
+        p_tokens_entrada: resultado.tokensEntrada,
+        p_tokens_salida: resultado.tokensSalida,
+        p_costo_usd: resultado.costoUsd,
+      });
+      if (error) throw error;
+    }
+    throw causa;
+  }
 }

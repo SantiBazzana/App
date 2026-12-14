@@ -208,6 +208,7 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 ### foto_comida / analisis_ia
 - `foto_comida` (C-27): `id`, `usuario_id`, `gimnasio_id`, `registro_id` (única por comida; `null` hasta que el socio confirma), `storage_path` (`<usuario_id>/<gimnasio_id>/<id>.jpg`, la arma la base), `tomada_en`, `creado_en`. Solo el titular con `registro_nutricional` la lee; subir exige además `fotos_ia` y la IA encendida en la cadena. Las que a las 24 h no quedaron en ninguna comida se borran con la limpieza diaria.
 - `analisis_ia` (C-27): `id`, `foto_id`, `usuario_id`, `gimnasio_id`, `estado` (`pendiente | reintentando | ok | error`), `modelo`, `respuesta_json`, `intentos` (máx. 3), `tokens_entrada`, `tokens_salida`, `costo_estimado_usd` (acumulado de todos los intentos), `error_codigo`, `dia_cadena`, `creado_en`, `actualizado_en`. Solo el servidor la escribe (`reservar_analisis_ia`, `registrar_resultado_analisis_ia`); el socio no lee modelo, tokens ni costo. Sirve para la cuota diaria, la auditoría, los reintentos y el benchmark de proveedor (PA-05).
+- `privado.gasto_ia`: `gimnasio_id`, `dia`, `modelo`, `tokens_entrada`, `tokens_salida`, `costo_usd`. Gasto de IA acumulado; lo suma un trigger sobre `analisis_ia` y no baja al borrar fotos ni cuentas. Sin persona ni datos de la comida; solo el servidor.
 
 ### registro_agua
 - `id`, `usuario_id`, `gimnasio_id`, `fecha_local`, `ml` (1–5 000).
