@@ -1,8 +1,8 @@
-import type { TipoEjercicio } from "../dominio/enums";
-import { fechaLocal, lunesDeSemana, semanaLocal } from "./racha";
-import type { EjercicioParaMetricas, SerieParaMetricas } from "./tipos";
-import { estimar1RM } from "./uno-rm";
-import { kilosEfectivos, serieCuenta, volumenEntrenamiento, volumenSerie } from "./volumen";
+import type { TipoEjercicio } from "../dominio/enums.ts";
+import { fechaLocal, lunesDeSemana, semanaLocal } from "./racha.ts";
+import type { EjercicioParaMetricas, SerieParaMetricas } from "./tipos.ts";
+import { estimar1RM } from "./uno-rm.ts";
+import { kilosEfectivos, serieCuenta, volumenEntrenamiento, volumenSerie } from "./volumen.ts";
 
 /**
  * Cálculos del progreso del socio (C-18, US-040 a US-042). Componen las fórmulas existentes

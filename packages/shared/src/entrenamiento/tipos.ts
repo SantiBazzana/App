@@ -1,4 +1,4 @@
-import type { Musculo, TipoEjercicio, TipoSerie } from "../dominio/enums";
+import type { Musculo, TipoEjercicio, TipoSerie } from "../dominio/enums.ts";
 
 /** Datos mínimos de una serie para calcular métricas. Unidades canónicas: kg, m, s (regla dura 7). */
 export interface SerieParaMetricas {

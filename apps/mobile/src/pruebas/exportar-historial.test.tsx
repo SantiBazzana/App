@@ -141,7 +141,7 @@ describe("Requirement: Compartir el archivo", () => {
     const archivo = archivoCompartido();
     expect(archivo.nombre).toMatch(/^historial-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(archivo.mimeType).toBe("text/csv");
-    const lineas = archivo.contenido.replace("﻿", "").split("\r\n").filter(Boolean);
+    const lineas = String(archivo.contenido).replace("﻿", "").split("\r\n").filter(Boolean);
     expect(lineas).toHaveLength(4);
     expect(lineas[0]).toBe("Fecha;Entrenamiento;Ejercicio;Tipo de ejercicio;Serie;Tipo de serie;Peso (kg);Repeticiones;Duración (s);Distancia (m);RPE;RIR");
     expect(lineas[1]).toMatch(/;Torso;Press de banca;Peso y repeticiones;1;Calentamiento;40;12;;;;$/);
@@ -176,7 +176,7 @@ describe("Requirement: Unidad del peso", () => {
     expect(screen.getByText("Peso (lb)")).toBeTruthy();
     await fireEvent.press(boton("Exportar CSV"));
     await waitFor(() => expect(compartir).toHaveBeenCalledTimes(1));
-    const lineas = archivoCompartido().contenido.split("\r\n");
+    const lineas = String(archivoCompartido().contenido).split("\r\n");
     expect(lineas[0]).toContain(";Peso (lb);");
     expect(lineas[2]).toContain(";Normal;220,46;10;");
   });

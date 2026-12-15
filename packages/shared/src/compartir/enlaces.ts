@@ -1,13 +1,13 @@
 // C-31: enlace de solo lectura. El pedido lo valida la app, la respuesta de `leer_enlace_compartido`
 // la valida la web, y el armado del informe (totales, meta de cada día, mejor serie) sale de acá.
 import { z } from "zod";
-import { MOMENTOS_COMIDA, momentoComidaSchema, tipoDiaSchema, tipoEjercicioSchema, tipoSerieSchema } from "../dominio/enums";
-import { mejorSerie } from "../entrenamiento/progreso";
-import type { SerieParaMetricas } from "../entrenamiento/tipos";
-import { totalesDelDia, type ValoresItem } from "../nutricion/diario";
-import { sumarDias } from "../nutricion/historial";
-import { metaDelDia, type MetaGuardada } from "../nutricion/metas-del-dia";
-import { redondear } from "../util/redondear";
+import { MOMENTOS_COMIDA, momentoComidaSchema, tipoDiaSchema, tipoEjercicioSchema, tipoSerieSchema } from "../dominio/enums.ts";
+import { mejorSerie } from "../entrenamiento/progreso.ts";
+import type { SerieParaMetricas } from "../entrenamiento/tipos.ts";
+import { totalesDelDia, type ValoresItem } from "../nutricion/diario.ts";
+import { sumarDias } from "../nutricion/historial.ts";
+import { metaDelDia, type MetaGuardada } from "../nutricion/metas-del-dia.ts";
+import { redondear } from "../util/redondear.ts";
 
 export const SECCIONES_ENLACE = ["comidas", "fotos", "peso", "entrenamientos"] as const;
 export type SeccionEnlace = (typeof SECCIONES_ENLACE)[number];
@@ -48,7 +48,7 @@ export const urlDeEnlace = (sitio: string, token: string) => `${sitio.replace(/\
 const numero = z.number();
 const numeroONada = z.number().nullable();
 
-const enlaceAbiertoSchema = z.object({
+export const enlaceAbiertoSchema = z.object({
   resultado: z.literal("OK"),
   gimnasioId: z.guid(),
   cadena: z.string(),
@@ -126,7 +126,10 @@ export interface DiaDelInforme {
   fotos: string[];
 }
 
-export function armarInforme(datos: EnlaceAbierto) {
+/** Lo que necesita el armado: lo comparten el enlace y el informe PDF (C-32, D6). */
+export type DatosCompartidos = Omit<EnlaceAbierto, "resultado" | "venceEn">;
+
+export function armarInforme(datos: DatosCompartidos) {
   const comidas = (datos.comidas ?? []).filter((c) => c.items.length > 0);
   const agua = new Map((datos.agua ?? []).map((a) => [a.fecha, a.ml]));
   const conEntreno = new Set(datos.diasConEntreno ?? []);

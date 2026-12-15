@@ -16,7 +16,7 @@ import type {
   TipoEjercicio,
   TipoSerie,
   UnidadPeso,
-} from "./enums";
+} from "./enums.ts";
 
 // Etiquetas visibles de los enums del dominio, en español rioplatense (regla dura 10).
 // Compartidas por la app móvil y el panel web.

@@ -1,6 +1,6 @@
-import { redondear } from "../util/redondear";
-import type { FechaISO } from "./edad";
-import { metaDelDia, type MetaGuardada } from "./metas-del-dia";
+import { redondear } from "../util/redondear.ts";
+import type { FechaISO } from "./edad.ts";
+import { metaDelDia, type MetaGuardada } from "./metas-del-dia.ts";
 
 /** Totales de un día con al menos un ítem registrado (lo que devuelve `dias_nutricion`). */
 export interface DiaNutricion {

@@ -5,7 +5,7 @@ import {
   tokensClaro,
   tokensOscuro,
   type Tokens,
-} from "./tokens.generated";
+} from "./tokens.generated.ts";
 
 export { CLAVES_DERIVADAS_DE_ACENTO, CLAVES_TAMANIO_TEXTO, tokensClaro, tokensOscuro, type Tokens };
 

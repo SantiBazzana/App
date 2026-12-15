@@ -1,7 +1,7 @@
-import type { NivelActividad, Sexo, TipoDia } from "../dominio/enums";
-import { redondear } from "../util/redondear";
-import { calcularEdad, type FechaISO } from "./edad";
-import type { PerfilNutricional } from "./metas";
+import type { NivelActividad, Sexo, TipoDia } from "../dominio/enums.ts";
+import { redondear } from "../util/redondear.ts";
+import { calcularEdad, type FechaISO } from "./edad.ts";
+import type { PerfilNutricional } from "./metas.ts";
 
 /** Una meta guardada (fila de `meta_nutricional`, en términos del dominio). */
 export interface MetaGuardada {

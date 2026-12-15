@@ -805,9 +805,9 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Estado**: `[ ]` pendiente
 - **Scope**:
   - Edge Function `generar-informe`: PDF para un rango de fechas con fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos (RN-CO-05).
-  - Archivo temporal con URL firmada de vida corta y limpieza programada; respeta el alcance y los consentimientos.
+  - El PDF vuelve en la respuesta, sin copia en el servidor (la app lo comparte y lo borra de la caché); respeta el alcance y los consentimientos. Hasta 92 días, 60 fotos y 5 informes por hora.
   - UI móvil para generar y compartir el PDF (US-062).
-  - Tests: PDF contiene solo el rango pedido, URL vencida, sin datos si falta consentimiento.
+  - Tests: PDF contiene solo el rango pedido, sin copia guardada, sin datos si falta consentimiento.
   - **Visual: SI** — requiere mockup aprobado antes de `apply` (plantilla del PDF y pantalla de generación).
 - **Dependencias**: `C-31`
 - **Governance**: ALTO

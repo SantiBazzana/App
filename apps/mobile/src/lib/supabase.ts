@@ -15,6 +15,10 @@ if (!url || !clave) {
   throw new Error("Faltan EXPO_PUBLIC_SUPABASE_URL y EXPO_PUBLIC_SUPABASE_ANON_KEY (ver .env.example).");
 }
 
+// Para pedidos con respuesta binaria (el PDF del informe), que `functions.invoke` no entrega bien.
+export const URL_SUPABASE = url;
+export const CLAVE_PUBLICA = clave;
+
 export const supabase = createClient<Database>(url, clave, {
   auth: {
     storage: almacenamientoSeguro,

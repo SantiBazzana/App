@@ -1,9 +1,9 @@
 import { estadoDeEnlace, MAX_ENLACES_VIGENTES } from "@app/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { PantallaAcceso } from "@/componentes/Acceso";
-import { Aviso } from "@/componentes/Basicos";
+import { Aviso, EtiquetaSeccion, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { HojaRevocar, TarjetaEnlace } from "@/componentes/compartir/Piezas";
 import { Texto } from "@/componentes/Texto";
@@ -14,7 +14,7 @@ import { t } from "@/i18n/t";
 import { revocarEnlace } from "@/lib/enlaces";
 import { useApariencia } from "@/tema/apariencia";
 
-/** C-31 (mockups 2, 3, 6 y 7): permiso para compartir y enlaces creados, con su estado. */
+/** C-31 (mockups 2, 3, 6 y 7): permiso para compartir y enlaces creados. C-32: entrada del informe. */
 export default function CompartirConProfesional() {
   const { tokens } = useApariencia();
   const { cadena, nombre, servicio } = useCadenaDeLaApp();
@@ -54,7 +54,7 @@ export default function CompartirConProfesional() {
   return (
     <PantallaAcceso volver={t("compartir.volverPerfil")}>
       <Texto tamanio="2xl" peso="bold" accessibilityRole="header">
-        {t(sinPermiso ? "compartir.titulo" : "compartir.tusEnlaces")}
+        {t("compartir.titulo")}
       </Texto>
       {error ? <Aviso tono="error" texto={error} /> : null}
       {cargando ? <ActivityIndicator color={tokens.brandAccent} /> : null}
@@ -68,6 +68,16 @@ export default function CompartirConProfesional() {
       ) : null}
       {!cargando && permitido ? (
         <>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("compartir.informe.titulo")} onPress={() => router.push("/compartir/informe")}>
+            <Tarjeta>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: tokens.space3 }}>
+                <Texto peso="semibold">{t("compartir.informe.titulo")}</Texto>
+                <Texto tono="muted">›</Texto>
+              </View>
+              <Texto tamanio="sm" tono="muted">{t("compartir.informe.tarjeta")}</Texto>
+            </Tarjeta>
+          </Pressable>
+          <EtiquetaSeccion>{t("compartir.tusEnlaces")}</EtiquetaSeccion>
           {enlaces.length === 0 ? <Texto>{t("compartir.intro")}</Texto> : null}
           {resultado && !resultado.ok ? <Aviso tono="advertencia" texto={resultado.mensaje} /> : null}
           {resultado?.ok && enlaces.length === 0 ? <Texto tamanio="sm" tono="muted">{t("compartir.vacio")}</Texto> : null}

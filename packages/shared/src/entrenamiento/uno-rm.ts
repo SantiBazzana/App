@@ -1,6 +1,6 @@
-import { redondear } from "../util/redondear";
-import type { EjercicioParaMetricas } from "./tipos";
-import { kilosEfectivos, serieCuenta } from "./volumen";
+import { redondear } from "../util/redondear.ts";
+import type { EjercicioParaMetricas } from "./tipos.ts";
+import { kilosEfectivos, serieCuenta } from "./volumen.ts";
 
 /** SU-08: más allá de 12 repeticiones Epley pierde precisión y no se estima. */
 export const MAX_REPS_1RM = 12;
