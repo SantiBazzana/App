@@ -74,6 +74,7 @@ function Navegacion() {
           <Stack.Screen name="tutor-codigo" />
           <Stack.Screen name="compartir/index" />
           <Stack.Screen name="compartir/nuevo" />
+          <Stack.Screen name="compartir/informe" />
           <Stack.Screen name="exportar-datos" />
           <Stack.Screen name="borrar-cuenta" />
           <Stack.Screen name="ejercicios" />

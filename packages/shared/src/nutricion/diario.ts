@@ -1,5 +1,5 @@
-import { MOMENTOS_COMIDA, type MomentoComida } from "../dominio/enums";
-import { redondear } from "../util/redondear";
+import { MOMENTOS_COMIDA, type MomentoComida } from "../dominio/enums.ts";
+import { redondear } from "../util/redondear.ts";
 
 /**
  * Diario de comidas (C-23, design D4): totales del día, progreso contra la meta y vista previa de

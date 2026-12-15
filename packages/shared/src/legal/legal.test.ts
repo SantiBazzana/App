@@ -65,8 +65,8 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-4");
-    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-14");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-5");
+    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
   });
 
   it("nombra los datos de cada socio que ve la administración y para qué", () => {
@@ -78,5 +78,14 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   it("aclara lo que no ve, y ya no dice que no recibe datos de cada persona", () => {
     expect(texto).toContain("el gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos.");
     expect(texto).not.toContain("sin datos de cada persona");
+  });
+});
+
+describe("Requirement: la privacidad describe el informe PDF (C-32)", () => {
+  const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
+  it("dice qué incluye, que no se guarda copia y que no se puede retirar", () => {
+    expect(texto).toContain("informe pdf");
+    expect(texto).toMatch(/no guardamos una copia/i);
+    expect(texto).toMatch(/no se puede retirar/i);
   });
 });

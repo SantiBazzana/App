@@ -1,4 +1,4 @@
-import type { NivelActividad, Objetivo } from "../dominio/enums";
+import type { NivelActividad, Objetivo } from "../dominio/enums.ts";
 
 export interface ParametrosNutricionales {
   factorActividad: Record<NivelActividad, number>;

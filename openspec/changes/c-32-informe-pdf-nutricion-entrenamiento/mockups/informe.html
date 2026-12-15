@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-AR" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-32 · Informe PDF · páginas</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  /* El PDF es siempre claro (D8): esta página fuerza data-theme="light". Fondo de la mesa = surface-2. */
+  body { margin:0; background:var(--color-surface-2); color:var(--color-text); font-family:Helvetica, Arial, sans-serif; line-height:1.35; }
+  .page-wrap { max-width:1440px; margin:0 auto; padding:var(--space-6) var(--space-4) var(--space-12); }
+  .meta { color:var(--color-text-muted); font-size:var(--text-sm); margin:var(--space-1) 0 var(--space-6); }
+  h1.t { font-size:var(--text-xl); margin:0; }
+  .grid { display:flex; flex-wrap:wrap; gap:var(--space-8) var(--space-6); justify-content:center; }
+  figure { margin:0; display:flex; flex-direction:column; gap:var(--space-2); width:596px; max-width:100%; }
+  figcaption { font-size:var(--text-sm); color:var(--color-text-muted); text-align:center; }
+  /* A4: 210 × 297 */
+  .a4 { width:100%; aspect-ratio:210/297; background:var(--color-surface); box-shadow:var(--shadow-lg); padding:40px 44px 28px; display:flex; flex-direction:column; font-size:10.5px; color:var(--color-text); }
+  .a4 h2 { margin:0 0 6px; font-size:15px; color:var(--brand-accent-text); }
+  .a4 h3 { margin:12px 0 4px; font-size:11.5px; }
+  .a4 p { margin:0; }
+  .mut { color:var(--color-text-muted); }
+  .bar { height:4px; background:var(--brand-accent); margin:0 0 18px; width:56px; border-radius:2px; }
+  .foot { margin-top:auto; border-top:1px solid var(--color-border); padding-top:6px; display:flex; justify-content:space-between; font-size:8.5px; color:var(--color-text-muted); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:3px 0 3px 6px; border-bottom:1px solid var(--color-border); }
+  th { font-size:9px; color:var(--color-text-muted); font-weight:700; }
+  th:first-child, td:first-child { text-align:left; padding-left:0; }
+  tr.tot td { font-weight:700; border-bottom:2px solid var(--color-border-strong); }
+  .day { border-top:2px solid var(--brand-accent); padding-top:6px; margin-top:12px; }
+  .dayhead { display:flex; justify-content:space-between; font-weight:700; }
+  .fotos { display:flex; gap:6px; margin-top:6px; }
+  .ft { width:82px; height:62px; border-radius:3px; background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:8.5px; color:var(--color-text-muted); text-align:center; }
+  .cover { display:flex; flex-direction:column; gap:10px; margin-top:120px; }
+  .cover .gym { font-weight:700; color:var(--brand-accent-text); font-size:12px; letter-spacing:.04em; text-transform:uppercase; }
+  .cover h1 { margin:0; font-size:26px; line-height:1.15; }
+  .cover .big { font-size:14px; }
+  .box { border:1px solid var(--color-border); border-radius:4px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+  .box.warn { background:var(--color-warning-soft); border-color:transparent; }
+  .kv { display:flex; justify-content:space-between; gap:8px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chips span { border:1px solid var(--color-border-strong); border-radius:99px; padding:1px 8px; }
+  .twoc { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pos { color:var(--color-success); } .neg { color:var(--color-danger); }
+</style>
+</head><body><main class="page-wrap">
+<h1 class="t">C-32 · Informe PDF · páginas (A4, siempre en claro)</h1>
+<p class="meta">Design system rev. 1 · acento de la cadena (?gym=sur) · Helvetica del PDF · datos ficticios. Pantallas de la app en <a href="index.html">index.html</a></p>
+<div class="grid">
+
+<figure><div class="a4">
+  <div class="cover">
+    <p class="gym" data-gym-name>Cadena Norte</p>
+    <div class="bar"></div>
+    <h1>Informe de alimentación y entrenamiento</h1>
+    <p class="big">Ana Ejemplo</p>
+    <p class="big">Del miércoles 18/11/2026 al martes 15/12/2026 · 28 días</p>
+    <p class="mut">Generado el 15/12/2026 a las 10:42 desde la app de <span data-gym-name>Cadena Norte</span>.</p>
+    <h3>Incluye</h3>
+    <div class="chips"><span>Comidas y agua</span><span>Fotos de los platos</span><span>Peso corporal</span><span>Entrenamientos</span></div>
+    <div class="box" style="margin-top:14px"><b>Contiene datos de salud.</b><p>Lo compartió la persona titular de estos datos. No lo reenvíes sin su permiso. Los valores son los que la persona registró; algunos son estimaciones.</p></div>
+  </div>
+  <div class="foot"><span>Ana Ejemplo · <span data-gym-name>Cadena Norte</span> · 18/11/2026 – 15/12/2026</span><span>página 1 de 6</span></div>
+</div><figcaption><b>7.</b> Portada</figcaption></figure>
+
+<figure><div class="a4">
+  <h2>Resumen</h2>
+  <p class="mut">Promedios sobre los días con comidas registradas.</p>
+  <table style="margin-top:8px"><tr><th>Semana</th><th>Días</th><th>kcal</th><th>Proteínas</th><th>Carbohidratos</th><th>Grasas</th></tr>
+  <tr><td>16/11 – 22/11</td><td>5 de 5</td><td>1.960</td><td>124 g</td><td>205 g</td><td>66 g</td></tr>
+  <tr><td>23/11 – 29/11</td><td>6 de 7</td><td>1.890</td><td>119 g</td><td>198 g</td><td>63 g</td></tr>
+  <tr><td>30/11 – 6/12</td><td>7 de 7</td><td>1.935</td><td>122 g</td><td>201 g</td><td>64 g</td></tr>
+  <tr><td>7/12 – 13/12</td><td>4 de 7</td><td>1.845</td><td>116 g</td><td>190 g</td><td>61 g</td></tr>
+  <tr><td>14/12 – 15/12</td><td>2 de 2</td><td>1.880</td><td>120 g</td><td>194 g</td><td>62 g</td></tr>
+  <tr class="tot"><td>Rango</td><td>24 de 28</td><td>1.910</td><td>121 g</td><td>199 g</td><td>63 g</td></tr>
+  <tr><td class="mut">Meta (promedio)</td><td></td><td class="mut">2.000</td><td class="mut">130 g</td><td class="mut">210 g</td><td class="mut">65 g</td></tr></table>
+  <p class="mut" style="margin-top:4px">La primera y la última semana están incompletas: solo cuentan los días del rango.</p>
+  <div class="twoc" style="margin-top:14px">
+    <div><h2>Peso corporal</h2><p class="mut">Registrado al entrenar.</p>
+      <table style="margin-top:6px"><tr><th>Fecha</th><th>kg</th></tr><tr><td>19/11</td><td>68,4</td></tr><tr><td>26/11</td><td>68,1</td></tr><tr><td>3/12</td><td>67,9</td></tr><tr><td>10/12</td><td>67,5</td></tr><tr><td>14/12</td><td>67,3</td></tr></table>
+      <p style="margin-top:6px">Variación: <b>−1,1 kg</b> en 25 días.</p></div>
+    <div><h2>Entrenamientos</h2>
+      <div class="box"><div class="kv"><span>Sesiones</span><b>14</b></div><div class="kv"><span>Tiempo total</span><b>13 h 20 min</b></div><div class="kv"><span>Volumen total</span><b>82.640 kg</b></div><div class="kv"><span>Días entrenados</span><b>14 de 28</b></div></div>
+      <p class="mut" style="margin-top:6px">El detalle de cada sesión está al final.</p></div>
+  </div>
+  <div class="foot"><span>Ana Ejemplo · <span data-gym-name>Cadena Norte</span> · 18/11/2026 – 15/12/2026</span><span>página 2 de 6</span></div>
+</div><figcaption><b>8.</b> Resumen: promedios semanales, peso y totales</figcaption></figure>
+
+<figure><div class="a4">
+  <h2>Comidas</h2>
+  <div class="day" style="margin-top:4px"><div class="dayhead"><span>martes 15/12 · día de entreno</span><span>1.840 de 2.100 kcal</span></div>
+    <p class="mut">P 118 de 140 g · C 190 de 220 g · G 62 de 68 g · agua 1.500 de 2.000 ml</p>
+    <table style="margin-top:4px"><tr><th>Desayuno</th><th>g</th><th>kcal</th><th>P</th><th>C</th><th>G</th></tr>
+    <tr><td>Yogur natural</td><td>200</td><td>124</td><td>7</td><td>9</td><td>7</td></tr><tr><td>Avena</td><td>40</td><td>150</td><td>5</td><td>27</td><td>3</td></tr>
+    <tr><th>Almuerzo</th><th></th><th></th><th></th><th></th><th></th></tr>
+    <tr><td>Milanesa de carne al horno</td><td>180</td><td>430</td><td>38</td><td>18</td><td>22</td></tr><tr><td>Puré de papas</td><td>200</td><td>210</td><td>4</td><td>32</td><td>8</td></tr>
+    <tr><th>Cena</th><th></th><th></th><th></th><th></th><th></th></tr>
+    <tr><td>Fideos con salsa de tomate</td><td>250</td><td>395</td><td>13</td><td>74</td><td>5</td></tr></table>
+    <div class="fotos"><div class="ft">foto<br>almuerzo</div><div class="ft">foto<br>cena</div></div></div>
+  <div class="day"><div class="dayhead"><span>lunes 14/12 · día de descanso</span><span>1.720 de 1.850 kcal</span></div>
+    <p class="mut">P 112 de 125 g · C 175 de 190 g · G 60 de 62 g · agua 1.750 de 2.000 ml</p>
+    <table style="margin-top:4px"><tr><th>Almuerzo</th><th>g</th><th>kcal</th><th>P</th><th>C</th><th>G</th></tr>
+    <tr><td>Ensalada de pollo</td><td>320</td><td>410</td><td>42</td><td>12</td><td>20</td></tr></table>
+    <div class="fotos"><div class="ft">foto<br>almuerzo</div></div></div>
+  <div class="day"><div class="dayhead"><span>domingo 13/12</span><span class="mut">sin comidas registradas</span></div></div>
+  <div class="foot"><span>Ana Ejemplo · <span data-gym-name>Cadena Norte</span> · 18/11/2026 – 15/12/2026</span><span>página 3 de 6</span></div>
+</div><figcaption><b>9.</b> Comidas por día, contra la meta del día, con fotos</figcaption></figure>
+
+<figure><div class="a4">
+  <h2>Entrenamientos</h2>
+  <div class="day" style="margin-top:4px"><div class="dayhead"><span>sábado 12/12 · Piernas</span><span>58 min · 6.420 kg</span></div>
+    <table style="margin-top:4px"><tr><th>Ejercicio</th><th>Series</th><th>Mejor serie</th></tr><tr><td>Sentadilla</td><td>4</td><td>80 kg × 8</td></tr><tr><td>Prensa</td><td>3</td><td>160 kg × 10</td></tr><tr><td>Estocadas con mancuernas</td><td>3</td><td>2 × 14 kg × 12</td></tr><tr><td>Plancha</td><td>3</td><td>1 min 10 s</td></tr></table></div>
+  <div class="day"><div class="dayhead"><span>jueves 10/12 · Empuje</span><span>52 min · 5.180 kg</span></div>
+    <table style="margin-top:4px"><tr><th>Ejercicio</th><th>Series</th><th>Mejor serie</th></tr><tr><td>Press de banca</td><td>4</td><td>55 kg × 8</td></tr><tr><td>Press militar</td><td>3</td><td>30 kg × 10</td></tr><tr><td>Fondos</td><td>3</td><td>12 reps</td></tr></table></div>
+  <div class="day"><div class="dayhead"><span>martes 8/12 · Cardio</span><span>35 min</span></div>
+    <table style="margin-top:4px"><tr><th>Ejercicio</th><th>Series</th><th>Mejor serie</th></tr><tr><td>Cinta</td><td>1</td><td>5,2 km · 35 min</td></tr></table></div>
+  <p class="mut" style="margin-top:10px">No se incluyen series de calentamiento ni notas.</p>
+  <div class="foot"><span>Ana Ejemplo · <span data-gym-name>Cadena Norte</span> · 18/11/2026 – 15/12/2026</span><span>página 6 de 6</span></div>
+</div><figcaption><b>10.</b> Detalle de entrenamientos</figcaption></figure>
+
+<figure><div class="a4">
+  <div class="cover">
+    <p class="gym" data-gym-name>Cadena Norte</p>
+    <div class="bar"></div>
+    <h1>Informe de alimentación y entrenamiento</h1>
+    <p class="big">Ana Ejemplo</p>
+    <p class="big">Del 15/9/2026 al 15/12/2026 · 92 días</p>
+    <p class="mut">Generado el 15/12/2026 a las 10:42 desde la app de <span data-gym-name>Cadena Norte</span>.</p>
+    <h3>Incluye</h3>
+    <div class="chips"><span>Comidas y agua</span><span>Fotos de los platos</span><span>Entrenamientos</span></div>
+    <div class="box warn" style="margin-top:14px"><p>Se incluyen las 60 fotos más recientes; quedaron afuera 15.</p></div>
+    <div class="box warn"><p>Las comidas, el agua y las fotos no se incluyen porque la persona no tiene activo el registro nutricional.</p></div>
+    <p class="mut">(Los dos avisos no aparecen juntos: se muestran acá para revisarlos.)</p>
+    <div class="box"><b>Contiene datos de salud.</b><p>Lo compartió la persona titular de estos datos. No lo reenvíes sin su permiso. Los valores son los que la persona registró; algunos son estimaciones.</p></div>
+  </div>
+  <div class="foot"><span>Ana Ejemplo · <span data-gym-name>Cadena Norte</span> · 15/9/2026 – 15/12/2026</span><span>página 1 de 19</span></div>
+</div><figcaption><b>11.</b> Portada con avisos: fotos recortadas y sin registro nutricional</figcaption></figure>
+
+</div></main></body></html>

@@ -1,5 +1,5 @@
-import type { TipoEjercicio } from "../dominio/enums";
-import type { EjercicioParaMetricas, SerieParaMetricas } from "./tipos";
+import type { TipoEjercicio } from "../dominio/enums.ts";
+import type { EjercicioParaMetricas, SerieParaMetricas } from "./tipos.ts";
 
 /** RN-EN-05 / SU-06: solo cuentan series completadas que no sean de calentamiento. */
 export function serieCuenta(serie: SerieParaMetricas): boolean {

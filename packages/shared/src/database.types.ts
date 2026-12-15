@@ -1710,6 +1710,9 @@ isOneToOne: false
 "dar_de_baja_socio":
 { Args: { "p_membresia": string }; Returns: undefined
                            },
+"datos_informe":
+{ Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string,"p_secciones": (string)[],"p_usuario": string }; Returns: Json
+                           },
 "dejar_desafio":
 { Args: { "p_desafio": string }; Returns: undefined
                            },

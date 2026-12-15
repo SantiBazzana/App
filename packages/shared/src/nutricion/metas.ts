@@ -1,9 +1,9 @@
-import type { NivelActividad, Objetivo, Sexo } from "../dominio/enums";
-import { redondear } from "../util/redondear";
-import { exito, fallo, type Resultado } from "../util/resultado";
-import { calcularEdad, MAYORIA_DE_EDAD, type FechaISO } from "./edad";
-import { metabolismoBasal } from "./metabolismo";
-import { PARAMETROS_NUTRICIONALES_POR_DEFECTO, type ParametrosNutricionales } from "./parametros";
+import type { NivelActividad, Objetivo, Sexo } from "../dominio/enums.ts";
+import { redondear } from "../util/redondear.ts";
+import { exito, fallo, type Resultado } from "../util/resultado.ts";
+import { calcularEdad, MAYORIA_DE_EDAD, type FechaISO } from "./edad.ts";
+import { metabolismoBasal } from "./metabolismo.ts";
+import { PARAMETROS_NUTRICIONALES_POR_DEFECTO, type ParametrosNutricionales } from "./parametros.ts";
 
 export interface PerfilNutricional {
   sexo: Sexo;

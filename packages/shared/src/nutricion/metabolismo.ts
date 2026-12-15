@@ -1,4 +1,4 @@
-import type { Sexo } from "../dominio/enums";
+import type { Sexo } from "../dominio/enums.ts";
 
 /**
  * Constante de Mifflin-St Jeor por sexo (RN-NU-01).

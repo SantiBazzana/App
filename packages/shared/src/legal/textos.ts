@@ -87,10 +87,10 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-4",
+  version: "2026-12-provisorio-5",
   provisorio: true,
   titulo: "Política de privacidad",
-  actualizado: "2026-12-14",
+  actualizado: "2026-12-15",
   secciones: [
     {
       titulo: "Qué datos guardamos",
@@ -113,6 +113,13 @@ const privacidad: DocumentoLegal = {
       parrafos: [
         "Si activás «Compartir con profesionales» podés crear un enlace con las fechas y las secciones que elijas: comidas y fotos de platos, peso y entrenamientos. Nunca incluye tus notas, comentarios ni fotos de progreso.",
         "Cualquiera que tenga el enlace puede ver eso, sin cuenta, hasta que venza (7, 15 o 30 días) o lo revoques. Guardamos cuántas veces se abrió y cuándo fue la última, no quién lo abrió.",
+      ],
+    },
+    {
+      titulo: "Informe PDF",
+      parrafos: [
+        "Con «Compartir con profesionales» activo también podés generar un informe PDF de hasta 3 meses con las secciones que elijas, para mandarlo por donde quieras. Nunca incluye tus notas, comentarios, medidas ni fotos de progreso.",
+        "Se arma en el momento y no guardamos una copia. Una vez que lo mandás, queda en manos de quien lo recibe y no se puede retirar.",
       ],
     },
     {

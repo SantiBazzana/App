@@ -82,7 +82,7 @@ Socio edita / confirma ──► se crean items con origen=ia
 ## Flujo 5: Compartir con un profesional [F2]
 
 1. El socio elige el rango de fechas y las secciones (comidas, fotos, peso, entrenamientos).
-2. Opción PDF: la Edge Function `generar-informe` arma el PDF (con fotos firmadas), lo guarda temporalmente y devuelve una URL firmada para descargar o compartir.
+2. Opción PDF (C-32): la Edge Function `generar-informe` arma el PDF con las fotos adentro y lo devuelve en la respuesta, sin guardar copia en el servidor; la app lo deja en la caché, abre la hoja de compartir y lo borra. Rango de hasta 92 días, hasta 60 fotos (y 20 MB de fotos) y 5 informes por hora. Sin `registro_nutricional` vigente no lleva comidas, agua ni fotos.
 3. Opción enlace: RPC `crear_enlace_compartido` → token aleatorio (se guarda solo el hash) con vencimiento de 7, 15 o 30 días. El socio lo comparte por WhatsApp o email desde su teléfono.
 4. El profesional abre `/compartido/[token]` → Next.js valida en el servidor hash, vencimiento y revocación y renderiza solo el alcance concedido, con los datos actuales dentro del rango. Las fotos de platos van con URL firmada de 10 minutos. Más de 30 intentos fallidos en 10 minutos desde una IP se frenan.
 5. El socio puede revocar el enlace en cualquier momento → el acceso se corta en la siguiente solicitud. También se corta al vencer, al retirar `compartir_profesional`, si el tutor revoca y al darse de baja.

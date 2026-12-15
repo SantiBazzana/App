@@ -453,6 +453,10 @@ verify_jwt = false
 [functions.reintentar-analisis-ia]
 verify_jwt = false
 
+# C-32 (D1): arma el informe PDF del socio; valida la sesión ella misma.
+[functions.generar-informe]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

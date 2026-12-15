@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-32 · Informe PDF · app</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-normal); }
+  button, input, select { font: inherit; color: inherit; }
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  h1 { font-size: var(--text-xl); margin: 0; }
+  .meta { color: var(--color-text-muted); font-size: var(--text-sm); margin: var(--space-1) 0 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .sec { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; width: 358px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-2); }
+  figure.wide { width: 720px; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  .phone, .win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .phone { min-height: 700px; }
+  .win { min-height: 420px; }
+  .nav { padding: var(--space-4) var(--space-4) var(--space-2); font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .body { flex: 1; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .foot { padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); }
+  h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
+  p { margin: 0; }
+  .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  .btn { min-height: var(--touch-min); width: 100%; border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn.sec2 { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+  .btn.ghost { background: none; color: var(--brand-accent-text); }
+  .btn.danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .btn:disabled { opacity: .45; }
+  label.f { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .in { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); width: 100%; }
+  .chk { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+  .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }
+  .note { border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--text-sm); background: var(--color-info-soft); }
+  .note.warn { background: var(--color-warning-soft); }
+  .note.ok { background: var(--color-success-soft); }
+  .note.err { background: var(--color-danger-soft); }
+  .code { font-family: var(--font-mono); font-size: var(--text-3xl); font-weight: 700; letter-spacing: .12em; text-align: center; }
+  .qr { width: 168px; height: 168px; margin: 0 auto; border: 8px solid var(--color-text); background: repeating-conic-gradient(var(--color-text) 0 25%, var(--color-bg) 0 50%) 0 0 / 24px 24px; }
+  .row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
+  .two { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .two > * { flex: 1 1 260px; }
+  .mail { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .gym { font-weight: 700; color: var(--brand-accent-text); }
+
+  .opt { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .opt input { width:20px; height:20px; accent-color:var(--brand-accent); }
+  .seg { display:flex; gap:var(--space-2); }
+  .seg span { flex:1; min-height:var(--touch-min); display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .seg .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .url { font-family:var(--font-mono); font-size:var(--text-sm); word-break:break-all; }
+  .page-web { width:100%; max-width:1120px; }
+  .page-web .win { min-height:0; }
+  .web { padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-4); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--space-4); align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:var(--text-sm); }
+  td,th { text-align:right; padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); font-variant-numeric:tabular-nums; }
+  td:first-child,th:first-child { text-align:left; }
+  .foto { width:64px; height:64px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); flex:none; }
+  .web .row > b:first-child { white-space:nowrap; } .web .card > .row:first-child { flex-wrap:wrap; }
+  .web td + td, .web th + th { padding-left:var(--space-2); }
+  h3 { margin:0; font-size:var(--text-md); }
+  .share { margin-top:auto; background:var(--color-surface-2); border-top-left-radius:var(--radius-xl); border-top-right-radius:var(--radius-xl); padding:var(--space-4); display:flex; flex-direction:column; gap:var(--space-3); box-shadow:var(--shadow-lg); }
+  .file { display:flex; gap:var(--space-3); align-items:center; }
+  .pdficon { width:40px; height:48px; border-radius:var(--radius-sm); background:var(--color-danger-soft); color:var(--color-danger); font-size:var(--text-xs); font-weight:700; display:flex; align-items:flex-end; justify-content:center; padding-bottom:var(--space-1); flex:none; }
+  .apps { display:flex; gap:var(--space-3); }
+  .apps span { flex:1; display:flex; flex-direction:column; align-items:center; gap:var(--space-1); font-size:var(--text-xs); color:var(--color-text-muted); }
+  .apps i { width:48px; height:48px; border-radius:var(--radius-lg); background:var(--color-surface); border:1px solid var(--color-border); }
+  .dim { position:relative; flex:1; display:flex; flex-direction:column; }
+  .dim::before { content:""; position:absolute; inset:0; background:var(--color-bg); opacity:.6; }
+  .spin { width:40px; height:40px; border-radius:50%; border:4px solid var(--color-border); border-top-color:var(--brand-accent); margin:var(--space-8) auto var(--space-2); }
+  .tag { border-radius:var(--radius-pill, 999px); padding:0 var(--space-2); font-size:var(--text-xs); background:var(--color-info-soft); }
+</style>
+</head><body><main class="page">
+<h1>C-32 · Informe PDF · app del socio</h1>
+<p class="meta">Design system rev. 1 · datos ficticios. Tema: ?theme=light · marca: ?gym=sur · páginas del PDF en <a href="informe.html">informe.html</a></p>
+<div class="grid">
+
+<figure><div class="phone"><div class="nav">‹ Perfil</div><div class="body"><h2>Compartir con un profesional</h2>
+<div class="card"><div class="row"><span><b>Informe PDF</b></span><span>›</span></div><p class="muted">Un archivo con tus comidas, fotos, peso y entrenamientos de las fechas que elijas, para mandar por WhatsApp o mail.</p></div>
+<h3>Tus enlaces</h3>
+<div class="card"><div class="row"><b>16/11 – 14/12</b><span class="note ok" style="padding:0 var(--space-2)">Vigente</span></div><p class="muted">Comidas, fotos, entrenamientos</p><p class="muted">Vence el 21/12 · 3 aperturas</p></div>
+</div><div class="foot"><button class="btn sec2">Crear enlace</button></div></div><figcaption><b>1.</b> Entrada: arriba de los enlaces de C-31</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Compartir</div><div class="body"><h2>Informe PDF</h2>
+<h3>Fechas</h3><div class="two" style="gap:var(--space-2)"><label class="f">Desde<input class="in" value="18/11/2026"></label><label class="f">Hasta<input class="in" value="15/12/2026"></label></div>
+<p class="muted">Hasta 3 meses.</p>
+<h3>Qué incluir</h3><div class="card"><label class="opt"><span>Comidas y agua</span><input type="checkbox" checked></label><label class="opt"><span>Fotos de los platos</span><input type="checkbox" checked></label><label class="opt"><span>Peso corporal</span><input type="checkbox" checked></label><label class="opt"><span>Entrenamientos</span><input type="checkbox" checked></label></div>
+<p class="muted">Tus fotos de progreso, medidas y notas nunca se incluyen.</p>
+<div class="note warn">Una vez que lo mandes, el archivo queda en manos de quien lo reciba: no se puede retirar como un enlace.</div>
+</div><div class="foot"><button class="btn">Generar PDF</button></div></div><figcaption><b>2.</b> Rango y secciones</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Compartir</div><div class="body"><h2>Informe PDF</h2><div class="spin" aria-hidden="true"></div><p style="text-align:center">Armando tu informe…</p><p class="muted" style="text-align:center">Con muchas fotos puede tardar unos segundos.</p></div><div class="foot"><button class="btn" disabled>Generando…</button></div></div><figcaption><b>3.</b> Generando</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Compartir</div><div class="dim"><div class="body"><h2>Informe PDF</h2><p class="muted">18/11 – 15/12</p></div>
+<div class="share" style="position:relative"><div class="file"><div class="pdficon">PDF</div><div><b style="font-size:var(--text-sm)">informe-2026-11-18-a-2026-12-15.pdf</b><p class="muted">Documento PDF · 6,8 MB</p></div></div>
+<div class="apps"><span><i></i>WhatsApp</span><span><i></i>Gmail</span><span><i></i>Archivos</span><span><i></i>Más</span></div>
+<div class="card" style="padding:var(--space-3)"><div class="row"><span>Guardar en Archivos</span></div></div></div></div></div><figcaption><b>4.</b> Hoja de compartir del sistema (iOS/Android dibujan la suya)</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Compartir</div><div class="body"><h2>Informe PDF</h2>
+<div class="note err">No hay comidas, peso ni entrenamientos en esas fechas. Probá con otro rango.</div>
+<p class="muted">Otros errores, en el mismo lugar:</p>
+<div class="note err">Ya generaste 5 informes en la última hora. Probá de nuevo más tarde.</div>
+<div class="note err">Elegí un rango de hasta 3 meses que no termine después de hoy.</div>
+<div class="note err">Sin conexión. Probá de nuevo cuando tengas internet.</div>
+</div><div class="foot"><button class="btn">Generar PDF</button></div></div><figcaption><b>5.</b> Errores (debajo del formulario)</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Compartir</div><div class="body"><h2>Informe PDF</h2><div class="note warn">Como tenés menos de 18 años, para compartir necesitás la autorización de tu tutor.</div><p class="muted">Sin el permiso «Compartir con profesionales» se ve la pantalla de activación de C-31 (mockup 2) antes de llegar acá. Sin fecha de nacimiento se pide cargarla, como en el enlace.</p></div><div class="foot"><button class="btn">Pedir autorización</button></div></div><figcaption><b>6.</b> Menor sin autorización</figcaption></figure>
+
+</div></main></body></html>

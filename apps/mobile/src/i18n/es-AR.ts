@@ -1431,6 +1431,26 @@ export const textos = {
       sinSecciones: "Elegí al menos una cosa para mostrar.",
       generico: "No pudimos hacerlo. Probá de nuevo en un rato.",
     },
+    // C-32: informe PDF.
+    volver: "Compartir",
+    informe: {
+      titulo: "Informe PDF",
+      tarjeta: "Un archivo con tus comidas, fotos, peso y entrenamientos de las fechas que elijas, para mandar por WhatsApp o mail.",
+      rangoMaximo: "Hasta 3 meses.",
+      queIncluir: "Qué incluir",
+      nuncaSeIncluye: "Tus fotos de progreso, medidas y notas nunca se incluyen.",
+      aviso: "Una vez que lo mandes, el archivo queda en manos de quien lo reciba: no se puede retirar como un enlace.",
+      generar: "Generar PDF",
+      generando: "Generando…",
+      armando: "Armando tu informe…",
+      demora: "Con muchas fotos puede tardar unos segundos.",
+      errores: {
+        sinSecciones: "Elegí al menos una cosa para incluir.",
+        SIN_DATOS: "No hay comidas, peso ni entrenamientos en esas fechas. Probá con otro rango.",
+        DEMASIADOS_PEDIDOS: "Ya generaste 5 informes en la última hora. Probá de nuevo más tarde.",
+        RANGO_INVALIDO: "Elegí un rango de hasta 3 meses que no termine después de hoy.",
+      },
+    },
   },
   datosTitular: {
     seccion: "Tus datos",
