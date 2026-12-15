@@ -225,6 +225,7 @@ export {
   DOCUMENTOS_LEGALES,
   textoDeConsentimiento,
   TEXTO_AUTORIZACION_TUTOR,
+  TEXTO_PERFIL_SOCIAL,
   versionVigente,
   type DocumentoLegal,
   type SeccionLegal,
@@ -360,6 +361,9 @@ export { opcionesObservabilidad } from "./observabilidad/opciones";
 
 // Desafíos, ranking y logros (C-41)
 export * from "./desafios";
+
+// Funciones sociales (C-46)
+export * from "./social";
 
 // Métricas del gimnasio y socios en riesgo (C-42)
 export * from "./metricas";

@@ -1028,7 +1028,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-AL-02
 
 ### [C-46] `funciones-sociales`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-15, `openspec/changes/c-46-funciones-sociales/`). Opt-in `perfil_social` por cadena; alias propio; seguir sin aprobación, quitar seguidores y bloquear; se comparten logros y entrenamientos como una vista fija armada por el servidor, sin texto libre, reacciones ni avisos. Los menores necesitan la autorización del tutor. Desactivar borra todo lo social. Solo con conexión
 - **Scope**:
   - Funciones sociales opcionales, solo dentro del mismo gimnasio y privadas por defecto (US-111, RN-MO-03, RN-GL-02): perfil social con alias, seguir a otros socios y compartir logros o entrenamientos de forma explícita.
   - RLS por gimnasio y por opt-in; nada de nutrición ni fotos entra en lo social.

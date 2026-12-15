@@ -222,7 +222,7 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `id`, `usuario_id`, `gimnasio_id`, `fecha_local`, `ml` (1–5 000).
 
 ### consentimiento
-- `id`, `usuario_id`, `gimnasio_id` (cada consentimiento vale solo en su cadena, DD-13; C-06), `tipo` (`registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | terminos | privacidad | autorizacion_tutor`), `version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`.
+- `id`, `usuario_id`, `gimnasio_id` (cada consentimiento vale solo en su cadena, DD-13; C-06), `tipo` (`registro_nutricional | fotos_ia | compartir_entrenador | compartir_profesional | perfil_social | terminos | privacidad | autorizacion_tutor`), `version_texto`, `otorgado_en`, `retirado_en`, `ip`, `user_agent`.
 - Historial inmutable: sin escritura directa; se otorga y se retira por RPC. Retirar solo completa `retirado_en`; volver a otorgar crea una fila nueva; nunca se borra. Una sola fila vigente por persona, cadena y tipo.
 - Lectura: la propia persona y el superadmin (auditoría). El staff del gimnasio no los lee.
 
@@ -243,6 +243,12 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 ### logro / logro_usuario
 - `logro`: catálogo común a todas las cadenas, cargado por migración: `clave` (`primer_entrenamiento`, `sesiones_10|50|100|250`, `nuevo_record`, `racha_4|12|26`, `desafio_cumplido`), `metrica`, `umbral`, `orden`.
 - `logro_usuario`: `usuario_id`, `gimnasio_id`, `logro`, `entrenamiento_id`, `obtenido_en`, `visto_en`. Solo lo lee su dueño.
+
+### perfil_social / seguimiento_social / bloqueo_social / publicacion_social (C-46)
+- `perfil_social`: `usuario_id`, `gimnasio_id`, `id` público, `alias` (único por cadena sin distinguir mayúsculas ni acentos).
+- `seguimiento_social` y `bloqueo_social`: pares de socios dentro de una cadena.
+- `publicacion_social`: vista fija armada por el servidor (logro: clave y fecha; entrenamiento: fecha, duración, ejercicios, series, volumen y récords).
+- Las cuatro tablas no tienen permisos ni políticas: se usan solo por RPC `security definer`. Entran en la exportación y el borrado de cuenta.
 
 ### aviso / notificacion / dispositivo_push
 - `aviso`: `id`, `gimnasio_id`, `titulo`, `cuerpo`, `segmento` (jsonb), `programado_para`, `enviado_en`.

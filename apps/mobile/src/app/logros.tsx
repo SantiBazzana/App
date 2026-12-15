@@ -4,6 +4,8 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Aviso, EtiquetaSeccion } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { Barra, FilaDeLogro } from "@/componentes/Desafios";
+import { HojaCompartir } from "@/componentes/social/HojaCompartir";
+import { useFeedSocial, useMiPerfilSocial } from "@/estado/social";
 import { BarraNavegacion, PantallaEjercicios } from "@/componentes/Ejercicios";
 import { Texto } from "@/componentes/Texto";
 import { useLogros, useMarcarVistos } from "@/estado/desafios";
@@ -19,6 +21,10 @@ export default function PantallaLogros() {
   const { tokens } = useApariencia();
   const { datos, origen, reintentar } = useLogros();
   const [todos, setTodos] = useState(false);
+  const [aCompartir, setACompartir] = useState<string | null>(null);
+  const social = useMiPerfilSocial();
+  const feed = useFeedSocial(!!social.data);
+  const compartidos = new Set(feed.data?.pages.flat().flatMap((p) => (p.mia && p.tipo === "logro" ? [p.datos.clave] : [])));
   useMarcarVistos(origen === "servidor" ? logrosSinVer(datos ?? []).map((l) => l.clave) : []);
 
   const zona = zonaDelTelefono();
@@ -51,7 +57,9 @@ export default function PantallaLogros() {
 
         {datos ? <EtiquetaSeccion>{t("logros.ganados", { n: ganados.length, total: logros.length })}</EtiquetaSeccion> : null}
         {lista(todos ? ganados : ganados.slice(0, GANADOS_A_LA_VISTA), (l, i) => (
-          <FilaDeLogro key={l.clave} logro={l} primera={i === 0} detalle={dia.format(new Date(l.obtenidoEn!))} />
+          <FilaDeLogro key={l.clave} logro={l} primera={i === 0} detalle={dia.format(new Date(l.obtenidoEn!))}>
+            <Boton etiqueta={t(compartidos.has(l.clave) ? "social.compartido" : "social.compartir")} variante="fantasma" onPress={() => setACompartir(l.clave)} testID={`compartir-${l.clave}`} />
+          </FilaDeLogro>
         ))}
         {!todos && ganados.length > GANADOS_A_LA_VISTA ? (
           <Pressable accessibilityRole="button" onPress={() => setTodos(true)} testID="ver-todos" style={{ minHeight: tokens.touchMin, justifyContent: "center" }}>
@@ -66,6 +74,7 @@ export default function PantallaLogros() {
           </FilaDeLogro>
         ))}
       </ScrollView>
+      <HojaCompartir tipo="logro" referencia={aCompartir} onCerrar={() => setACompartir(null)} />
     </PantallaEjercicios>
   );
 }

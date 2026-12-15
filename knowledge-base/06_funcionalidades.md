@@ -214,5 +214,6 @@ Borra la cuenta del socio en la cadena de la app, en tres pasos: qué se borra (
 ### US-110 — Código de barras (Open Food Facts)
 **Implementado en C-45**: «Escanear código» en Agregar (cámara o código escrito, EAN-13, EAN-8 y UPC); primero la base, después Open Food Facts; completo se guarda como global sin verificar, incompleto o inexistente abre «Crear alimento» con el código. Solo con conexión.
 ### US-111 — Funciones sociales dentro del gimnasio
-**Reglas**: RN-MO-03
+**Reglas**: RN-MO-03, RN-GL-02
+**Implementado en C-46**: Perfil → Social: activar con alias, buscar por alias (desde 3 letras), seguir, quitar seguidores, bloquear, compartir un logro o un entrenamiento sincronizado con vista previa, feed y borrado de publicaciones. Sin comentarios, reacciones ni notificaciones. El panel no ve nada.
 ### US-112 — Apple Salud y Google Health Connect

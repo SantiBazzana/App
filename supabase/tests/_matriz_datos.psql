@@ -52,6 +52,13 @@ values (tests.id('superadmin@ejemplo.test'), 'crear_sede', :norte);
 insert into public.intento_canje (usuario_id, exitoso) values (:'centro', false);
 -- C-45: registro del tope de consultas a Open Food Facts (sin código) y métricas anónimas de escaneo.
 insert into public.consulta_codigo_barras (usuario_id) values (:'centro');
+-- C-46: perfiles, seguimientos, bloqueos y publicaciones de socio.centro y socio.norte.
+insert into public.perfil_social (usuario_id, gimnasio_id, alias)
+values (:'centro', :norte, 'Matriz uno'), (:'snorte', :norte, 'Matriz dos');
+insert into public.seguimiento_social (gimnasio_id, seguidor_id, seguido_id) values (:norte, :'centro', :'snorte');
+insert into public.bloqueo_social (gimnasio_id, bloqueador_id, bloqueado_id) values (:norte, :'centro', :'snorte');
+insert into public.publicacion_social (usuario_id, gimnasio_id, tipo, logro, datos)
+values (:'centro', :norte, 'logro', 'primer_entrenamiento', '{}');
 insert into public.metrica_codigo_barras (fecha, origen, resultado, cantidad) values (current_date, 'base', 'completo', 1);
 -- C-52: datos del tutor. Nadie los lee directo, ni el titular ni el staff.
 insert into public.pedido_autorizacion_tutor (usuario_id, gimnasio_id, via, email, token_hash, vence_en)
@@ -156,6 +163,10 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('invitacion_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
   ('consulta_codigo_barras', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('perfil_social', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('seguimiento_social', 'gimnasio_id = {g}', 'seguidor_id = {u}', false, '{}', '{}'),
+  ('bloqueo_social', 'gimnasio_id = {g}', 'bloqueador_id = {u}', false, '{}', '{}'),
+  ('publicacion_social', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('metrica_codigo_barras', 'true', null, false, '{}', '{}'),
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',

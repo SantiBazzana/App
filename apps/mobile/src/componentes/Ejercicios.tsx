@@ -22,6 +22,12 @@ export function volver(respaldo: Href) {
 type NombreIcono = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 /** Botón de ícono con objetivo táctil mínimo y etiqueta accesible (D8). */
+/** Acción principal fija al pie de la pantalla. */
+export function PieDePantalla({ children }: { children: ReactNode }) {
+  const { tokens } = useApariencia();
+  return <View style={{ padding: tokens.space4, gap: tokens.space2, borderTopWidth: 1, borderTopColor: tokens.colorBorder }}>{children}</View>;
+}
+
 export function BotonIcono({
   icono,
   etiqueta,

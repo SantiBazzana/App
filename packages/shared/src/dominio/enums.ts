@@ -118,6 +118,7 @@ export const TIPOS_CONSENTIMIENTO = [
   "terminos",
   "privacidad",
   "autorizacion_tutor",
+  "perfil_social",
 ] as const;
 export type TipoConsentimiento = (typeof TIPOS_CONSENTIMIENTO)[number];
 export const tipoConsentimientoSchema = z.enum(TIPOS_CONSENTIMIENTO);
