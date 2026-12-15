@@ -37,5 +37,5 @@
 
 ## 6. Cierre
 
-- [ ] 6.1 `pnpm test`, `test:db`, lint y typecheck; comparar con los mockups en 390×844 y 1440×900
-- [ ] 6.2 Actualizar KB (modelo de datos, RN-CO-06, RN-PR-06 y nota de C-34, Flujo 5, matriz de roles) y marcar en `CHANGES.md`
+- [x] 6.1 `pnpm test`, `test:db`, lint y typecheck; comparar con los mockups en 390×844 y 1440×900
+- [x] 6.2 Actualizar KB (modelo de datos, RN-CO-06, RN-PR-06 y nota de C-34, Flujo 5, matriz de roles) y marcar en `CHANGES.md`
