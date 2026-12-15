@@ -24,7 +24,7 @@
 ## 4. Móvil
 
 - [x] 4.1 Tests y pantalla «Informe PDF» (rango, secciones, generar, errores, menor) desde «Compartir con un profesional»; caché y hoja de compartir (`pnpm test`)
-- [ ] 4.2 Prueba en el teléfono: generar, compartir por WhatsApp y abrir el PDF
+- [x] 4.2 Prueba en el teléfono: generar, compartir por WhatsApp y abrir el PDF
 
 ## 5. Cierre
 
