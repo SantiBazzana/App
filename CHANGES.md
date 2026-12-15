@@ -802,7 +802,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` IN-01
 
 ### [C-32] `informe-pdf-nutricion-entrenamiento`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-15, PR #94, archivado en `openspec/changes/archive/2026-12-15-c-32-informe-pdf-nutricion-entrenamiento/`). Difiere del scope original: el PDF no se guarda en el servidor y hay un tope de 20 MB de fotos además de las 60. Pendiente: probar en teléfono que el PDF llegue completo por WhatsApp (tarea 4.2, la app borra su copia al cerrar la hoja) y, en C-49, revisión legal de la política de privacidad nueva.
 - **Scope**:
   - Edge Function `generar-informe`: PDF para un rango de fechas con fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos (RN-CO-05).
   - El PDF vuelve en la respuesta, sin copia en el servidor (la app lo comparte y lo borra de la caché); respeta el alcance y los consentimientos. Hasta 92 días, 60 fotos y 5 informes por hora.
