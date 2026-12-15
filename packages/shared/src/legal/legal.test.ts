@@ -67,7 +67,7 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-7");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-8");
     expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
   });
 

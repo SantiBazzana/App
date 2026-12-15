@@ -99,6 +99,7 @@ export const etiquetas = {
     terminos: "Términos y condiciones",
     privacidad: "Política de privacidad",
     autorizacion_tutor: "Autorización del tutor",
+    perfil_social: "Perfil social",
   } satisfies Record<TipoConsentimiento, string>,
   momentoComida: {
     desayuno: "Desayuno",

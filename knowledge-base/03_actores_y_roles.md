@@ -61,6 +61,7 @@ Leyenda: C = crear, R = leer, U = actualizar, D = borrar. "Propio" = solo sus pr
 | Enlaces compartidos | CRUD propio | — | — | Usar | — |
 | Desafíos | R, participar (solo la cadena activa) | — (C-41: el panel no le muestra desafíos) | CRUD; ve alias y progreso, nunca quién es | — | R (de la base, sin panel) |
 | Logros | R propios | — | — | — | — |
+| Social (perfil, seguidos, bloqueos, publicaciones) | CRUD propio con consentimiento; lee lo de quienes sigue (C-46) | — | — | — | — |
 | Avisos / notificaciones | R propias | — (PA-14: no manda avisos) | C segmentadas | — | C globales |
 | Métricas de uso | R propias | — (C-42: el panel no le muestra métricas) | R agregadas (Jefe: la cadena; admin de sede: sus sedes) | — | R globales |
 | Socios en riesgo | — | — | R nombre, email, sedes, alta y fecha del último entrenamiento (C-42); solo el Jefe cambia el umbral | — | — |

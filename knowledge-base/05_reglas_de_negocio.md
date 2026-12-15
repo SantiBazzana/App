@@ -133,7 +133,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 ## Dominio: Motivación (RN-MO)
 - **RN-MO-01**: Logros por hitos: primer entrenamiento; 10, 50, 100 y 250 entrenamientos; récord nuevo (superar una marca propia, no la primera vez); 4, 12 y 26 semanas seguidas; desafío cumplido. Los otorga el servidor al sincronizar, por persona y cadena; no se pierden y solo los ve su dueño (C-41).
 - **RN-MO-02**: El resumen semanal automático (lunes) incluye entrenamientos, volumen y promedio de calorías y proteínas contra la meta.
-- **RN-MO-03**: Las funciones sociales son opcionales, solo dentro del mismo gimnasio y privadas por defecto.
+- **RN-MO-03**: Las funciones sociales son opcionales, solo dentro del mismo gimnasio y privadas por defecto. Se activan con el consentimiento `perfil_social` y un alias; se comparte una publicación por vez, solo logros o el resumen de un entrenamiento, visible para quienes siguen. Bloquear corta en las dos direcciones sin avisar. Retirar el consentimiento (o que el tutor revoque la autorización) borra todo lo social (C-46).
 
 ## Dominio: Privacidad (RN-PV)
 - **RN-PV-01**: Los datos de salud y alimentación son datos sensibles (Ley 25.326).

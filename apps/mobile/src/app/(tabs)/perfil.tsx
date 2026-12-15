@@ -151,6 +151,9 @@ export default function Perfil() {
               testID="ir-logros"
             />
           </Lista>
+          <Lista>
+            <FilaLista primera titulo={t("social.titulo")} subtitulo={t("social.perfilSubtitulo")} onPress={() => router.push("/social")} testID="ir-social" />
+          </Lista>
           <EtiquetaSeccion>{t("comentarios.perfilSeccion")}</EtiquetaSeccion>
           <Lista>
             <FilaLista

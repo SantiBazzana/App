@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Aviso, Interruptor } from "@/componentes/Basicos";
+import { Boton } from "@/componentes/Boton";
+import { HojaCompartir } from "@/componentes/social/HojaCompartir";
 import { TarjetaLogroNuevo } from "@/componentes/Desafios";
 import { Hoja, volver } from "@/componentes/Ejercicios";
 import {
@@ -58,6 +60,7 @@ export default function PantallaResumen() {
 
   const [titulo, setTitulo] = useState<string | null>(null);
   const [hojaFoto, setHojaFoto] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conRed, setConRed] = useState(false);
   const [sinMovimiento, setSinMovimiento] = useState(false);
@@ -260,6 +263,11 @@ export default function PantallaResumen() {
           </TarjetaResumen>
         ) : null}
         {musculos.some((m) => !Number.isInteger(m.series)) ? <NotaConIcono icono="information-outline" texto={t("resumen.notaSecundario")} /> : null}
+
+        {/* C-46: se comparte lo que ya tiene el servidor, así que hace falta que esté sincronizado. */}
+        <Boton etiqueta={t("social.compartir")} variante="secundario" icono="share-variant-outline" disabled={pendiente} onPress={() => setCompartiendo(true)} testID="compartir-entreno" />
+        {pendiente ? <Texto tamanio="xs" tono="muted" style={{ textAlign: "center" }}>{t("social.compartirPendiente")}</Texto> : null}
+        <HojaCompartir tipo="entrenamiento" referencia={compartiendo ? e.id : null} onCerrar={() => setCompartiendo(false)} />
 
         <TarjetaResumen titulo={t("resumen.foto")}>
           <FotoResumen

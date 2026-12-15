@@ -22,8 +22,23 @@ export interface DocumentoLegal {
 
 export type TipoConsentimientoOpcional = Exclude<
   TipoConsentimiento,
-  "terminos" | "privacidad" | "autorizacion_tutor"
+  "terminos" | "privacidad" | "autorizacion_tutor" | "perfil_social"
 >;
+
+/**
+ * El perfil social (C-46) no está entre los opcionales de Privacidad: se activa en Social, junto
+ * con el alias, y se apaga con «Desactivar Social».
+ */
+export const TEXTO_PERFIL_SOCIAL = {
+  tipo: "perfil_social",
+  version: "2026-12-provisorio-1",
+  resumen: "Acepto que otros socios de mi gimnasio vean mi alias y lo que yo comparta. Si desactivo Social, se borra todo.",
+  detalle: [
+    "Los demás socios de este gimnasio pueden encontrarte por tu alias y seguirte. Quienes te siguen ven los logros y entrenamientos que compartas.",
+    "Nunca se comparte tu nombre real, tu edad, tus fotos, tu comida, tu peso ni tus medidas. El gimnasio y tu entrenador no ven nada de esto.",
+    "El alias no puede ser ofensivo. Si desactivás Social se borran tus publicaciones, seguidores, seguidos, bloqueos y tu alias.",
+  ],
+} as const;
 
 export interface TextoConsentimiento {
   readonly tipo: TipoConsentimientoOpcional;
@@ -87,7 +102,7 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-7",
+  version: "2026-12-provisorio-8",
   provisorio: true,
   titulo: "Política de privacidad",
   actualizado: "2026-12-15",
@@ -138,6 +153,14 @@ const privacidad: DocumentoLegal = {
       parrafos: [
         "Con «Compartir con profesionales» activo también podés generar un informe PDF de hasta 3 meses con las secciones que elijas, para mandarlo por donde quieras. Nunca incluye tus notas, comentarios, medidas ni fotos de progreso.",
         "Se arma en el momento y no guardamos una copia. Una vez que lo mandás, queda en manos de quien lo recibe y no se puede retirar.",
+      ],
+    },
+    {
+      titulo: "Funciones sociales",
+      parrafos: [
+        "Están apagadas hasta que las activás. Si las activás, los socios de tu gimnasio pueden encontrarte por el alias que elijas y seguirte, y quienes te siguen ven los logros y entrenamientos que compartas: fecha, duración, cantidad de ejercicios y series, kilos y récords.",
+        "Nunca se comparte tu nombre real, tus fotos, tu comida, tu peso ni tus medidas. Ni el gimnasio ni tu entrenador ven quién sigue a quién ni lo que compartís.",
+        "Si sos menor de 18 necesitás la autorización de tu madre, padre o tutor. Al desactivarlas, o si tu tutor revoca la autorización, se borra todo lo social.",
       ],
     },
     {
@@ -226,5 +249,6 @@ export const TEXTO_AUTORIZACION_TUTOR = {
 /** Versión vigente del texto que se registra al otorgar ese consentimiento. */
 export function versionVigente(tipo: Exclude<TipoConsentimiento, "autorizacion_tutor">): string {
   if (tipo === "terminos" || tipo === "privacidad") return DOCUMENTOS_LEGALES[tipo].version;
+  if (tipo === "perfil_social") return TEXTO_PERFIL_SOCIAL.version;
   return textoDeConsentimiento(tipo).version;
 }

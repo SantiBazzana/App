@@ -90,6 +90,12 @@ function Navegacion() {
           <Stack.Screen name="desafios/index" />
           <Stack.Screen name="desafios/[id]" />
           <Stack.Screen name="logros" />
+          <Stack.Screen name="social/index" />
+          <Stack.Screen name="social/activar" />
+          <Stack.Screen name="social/buscar" />
+          <Stack.Screen name="social/perfil/[id]" />
+          <Stack.Screen name="social/lista" />
+          <Stack.Screen name="social/ajustes" />
           <Stack.Screen name="nutricion" />
           {/* C-16 (D2): la sesión en curso, a pantalla completa fuera de las pestañas. */}
           <Stack.Screen name="sesion" options={{ presentation: "fullScreenModal" }} />
