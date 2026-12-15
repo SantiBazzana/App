@@ -263,6 +263,12 @@ content_path = "./supabase/templates/confirmacion.html"
 subject = "Tu código para cambiar la contraseña"
 content_path = "./supabase/templates/recuperacion.html"
 
+# C-33 (D2): el profesional invitado entra con un código de 6 dígitos por email (signInWithOtp), sin contraseña.
+# En Supabase Cloud, la plantilla «Magic link» del panel de Auth tiene que decir lo mismo (lleva {{ .Token }}).
+[auth.email.template.magic_link]
+subject = "Tu código para ingresar"
+content_path = "./supabase/templates/ingreso-profesional.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

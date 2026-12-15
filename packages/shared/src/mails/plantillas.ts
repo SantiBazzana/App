@@ -159,6 +159,53 @@ export function mailSumadoAlEquipo(datos: {
   };
 }
 
+/** C-33: invitación a un profesional. Lleva el nombre del socio, qué verá y hasta cuándo; nada de lo registrado. */
+export function mailInvitacionProfesional(datos: {
+  marca: MarcaDeMail;
+  nombreSocio: string;
+  ve: string;
+  puede: string;
+  dias: number;
+  url: string;
+  venceEn: Date;
+}): ContenidoMail {
+  const x = textosMail.invitacionProfesional;
+  const { marca } = datos;
+  const e = escaparHtml;
+  const intro = x.intro(marca.nombreCadena);
+  const cuerpo = [
+    `<p style="margin:0 0 16px;font-size:18px;font-weight:700">${e(x.titulo(datos.nombreSocio))}</p>`,
+    `<p style="margin:0 0 16px">${e(intro)}</p>`,
+    `<p style="margin:0 0 8px">${e(x.ve(datos.ve))}</p>`,
+    `<p style="margin:0 0 8px">${e(x.puede(datos.puede))}</p>`,
+    `<p style="margin:0 0 16px">${e(x.dias(datos.dias))}</p>`,
+    `<p style="margin:0">${e(x.paso)}</p>`,
+    boton(marca, datos.url, x.boton),
+    `<p style="margin:0;font-size:14px;color:${t.colorTextMuted}">${e(x.vence(fecha(datos.venceEn)))}</p>`,
+  ].join("\n");
+  return {
+    asunto: x.asunto(datos.nombreSocio, nombreApp(marca)),
+    html: armar(marca, cuerpo, x.pie(datos.nombreSocio)),
+    texto: [
+      x.titulo(datos.nombreSocio),
+      "",
+      intro,
+      "",
+      x.ve(datos.ve),
+      x.puede(datos.puede),
+      x.dias(datos.dias),
+      "",
+      x.paso,
+      "",
+      `${x.boton}: ${datos.url}`,
+      "",
+      x.vence(fecha(datos.venceEn)),
+      "",
+      x.pie(datos.nombreSocio),
+    ].join("\n"),
+  };
+}
+
 /** C-52: pedido al tutor de un menor. Lleva solo el nombre del menor y la cadena. */
 export function mailPedidoTutor(datos: { marca: MarcaDeMail; nombre: string; url: string }): ContenidoMail {
   const x = textosMail.pedidoTutor;

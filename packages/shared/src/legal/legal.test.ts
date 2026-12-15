@@ -67,7 +67,7 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-6");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-7");
     expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
   });
 
@@ -115,5 +115,32 @@ describe("Requirement: medidas y fotos con consentimiento propio (C-34)", () => 
   it("la autorización del tutor cubre las medidas corporales y tiene una versión nueva", () => {
     expect(tutor).toContain("medidas corporales");
     expect(TEXTO_AUTORIZACION_TUTOR.version).toBe("2026-12-provisorio-2");
+  });
+});
+
+describe("Requirement: la privacidad describe al profesional invitado (C-33)", () => {
+  const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
+  const medidas = textoDeConsentimiento("medidas_corporales");
+  const profesional = textoDeConsentimiento("compartir_profesional");
+
+  it("explica que un profesional invitado entra con un código al email, sin contraseña, y qué puede ver", () => {
+    expect(texto).toContain("profesional invitado");
+    expect(texto).toMatch(/código[^.]*email/);
+    expect(texto).toMatch(/si las incluís, medidas corporales y fotos de progreso/);
+  });
+
+  it("dice que puede editar las metas solo si el socio lo permite y que el socio puede cortar el acceso", () => {
+    expect(texto).toMatch(/editar[^.]*metas[^.]*solo si/);
+    expect(texto).toMatch(/cortar[^.]*cuando quieras/);
+  });
+
+  it("cuenta que el entrenador y el gimnasio siguen sin ver medidas ni fotos", () => {
+    expect([medidas.resumen, ...medidas.detalle].join(" ").toLowerCase()).toMatch(/ni tu entrenador ni el gimnasio/);
+  });
+
+  it("los consentimientos cambiados tienen versión nueva y el de profesionales menciona la invitación", () => {
+    expect(medidas.version).toBe("2026-12-provisorio-2");
+    expect(profesional.version).toBe("2026-12-provisorio-2");
+    expect([profesional.resumen, ...profesional.detalle].join(" ").toLowerCase()).toContain("invitar");
   });
 });

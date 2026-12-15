@@ -272,6 +272,7 @@ export default function Perfil() {
           onPress={() => router.push("/compartir")}
           testID="ir-compartir"
         />
+        <FilaLista titulo={t("profesionales.fila")} onPress={() => router.push("/profesionales")} testID="ir-profesionales" />
         <FilaLista titulo={t("perfil.cerrarSesion")} tono="peligro" onPress={() => void cerrarSesion()} testID="cerrar-sesion" />
       </Lista>
     </Pantalla>

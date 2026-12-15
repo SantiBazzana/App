@@ -222,6 +222,11 @@ export function textoDeNotificacion(n: Notificacion): { titulo: string; bajada: 
       ? { titulo: t("notificaciones.analisisTitulo"), bajada: t("notificaciones.analisisBajada") }
       : { titulo: t("notificaciones.analisisErrorTitulo"), bajada: t("notificaciones.analisisErrorBajada") };
   }
+  if (n.tipo === "meta_profesional") {
+    const quien = n.autor_nombre ?? t("notificaciones.tuProfesional");
+    const clave = n.cuerpo === "deficit_habilitado" ? "metaProfesionalDeficitHabilitado" : n.cuerpo === "deficit_quitado" ? "metaProfesionalDeficitQuitado" : "metaProfesionalMetas";
+    return { titulo: t("notificaciones.metaProfesionalTitulo"), bajada: t(`notificaciones.${clave}`, { quien }) };
+  }
   return { titulo: t("notificaciones.resumenTitulo"), bajada: t("notificaciones.resumenBajada") };
 }
 

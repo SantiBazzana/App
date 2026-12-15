@@ -31,3 +31,6 @@ export const clienteDeCompartido = clienteDeTutor;
 
 /** Nombre de C-08, se mantiene para el panel de plataforma. */
 export const crearCuentaDeJefe = crearCuentaDeEquipo;
+
+/** C-33: `lib/profesional` firma con él la dirección de las fotos que devolvió la lectura del profesional. */
+export const clienteDeProfesional = clienteDeTutor;

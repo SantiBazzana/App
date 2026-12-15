@@ -23,7 +23,45 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "accion_plataforma": {
+            "acceso_profesional": {
+                  Row: {
+                    "accesos": number,"creado_en": string,"deficit_habilitado_en": string | null,"gimnasio_id": string,"historial_desde": string,"id": string,"invitacion_id": string | null,"profesional_id": string,"puede_editar_metas": boolean,"revocado_en": string | null,"secciones": (string)[],"socio_id": string,"ultimo_acceso_en": string | null,"vence_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accesos"?: number,"creado_en"?: string,"deficit_habilitado_en"?: string | null,"gimnasio_id": string,"historial_desde": string,"id"?: string,"invitacion_id"?: string | null,"profesional_id": string,"puede_editar_metas"?: boolean,"revocado_en"?: string | null,"secciones": (string)[],"socio_id": string,"ultimo_acceso_en"?: string | null,"vence_en": string
+                  }
+                  Update: {
+                    "accesos"?: number,"creado_en"?: string,"deficit_habilitado_en"?: string | null,"gimnasio_id"?: string,"historial_desde"?: string,"id"?: string,"invitacion_id"?: string | null,"profesional_id"?: string,"puede_editar_metas"?: boolean,"revocado_en"?: string | null,"secciones"?: (string)[],"socio_id"?: string,"ultimo_acceso_en"?: string | null,"vence_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "acceso_profesional_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceso_profesional_invitacion_id_fkey"
+      columns: ["invitacion_id"]
+isOneToOne: false
+      referencedRelation: "invitacion_profesional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceso_profesional_profesional_id_fkey"
+      columns: ["profesional_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceso_profesional_socio_id_fkey"
+      columns: ["socio_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"accion_plataforma": {
                   Row: {
                     "accion": string,"actor_id": string,"creado_en": string,"detalle": NonNullable<Json>,"gimnasio_id": string | null,"id": number
                   }
@@ -765,6 +803,32 @@ isOneToOne: false
       referencedColumns: ["id","gimnasio_id"]
     }
                   ]
+                },"invitacion_profesional": {
+                  Row: {
+                    "aceptada_en": string | null,"creada_en": string,"dias": number,"email": string,"enviada_en": string | null,"gimnasio_id": string,"historial_desde": string,"id": string,"puede_editar_metas": boolean,"revocada_en": string | null,"secciones": (string)[],"socio_id": string,"token_hash": string,"vence_en": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aceptada_en"?: string | null,"creada_en"?: string,"dias": number,"email": string,"enviada_en"?: string | null,"gimnasio_id": string,"historial_desde": string,"id"?: string,"puede_editar_metas"?: boolean,"revocada_en"?: string | null,"secciones": (string)[],"socio_id": string,"token_hash": string,"vence_en": string
+                  }
+                  Update: {
+                    "aceptada_en"?: string | null,"creada_en"?: string,"dias"?: number,"email"?: string,"enviada_en"?: string | null,"gimnasio_id"?: string,"historial_desde"?: string,"id"?: string,"puede_editar_metas"?: boolean,"revocada_en"?: string | null,"secciones"?: (string)[],"socio_id"?: string,"token_hash"?: string,"vence_en"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitacion_profesional_gimnasio_id_fkey"
+      columns: ["gimnasio_id"]
+isOneToOne: false
+      referencedRelation: "gimnasio"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitacion_profesional_socio_id_fkey"
+      columns: ["socio_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"item_registro_comida": {
                   Row: {
                     "actualizado_en": string,"alimento_id": string | null,"cantidad_porciones": number | null,"carbohidratos_g": number,"confianza_ia": number | null,"creado_en": string,"gramos": number | null,"grasas_g": number,"id": string,"kcal": number,"nombre": string,"origen": Database["public"]['Enums']["origen_item_comida"],"porcion_id": string | null,"proteinas_g": number,"receta_id": string | null,"registro_id": string
@@ -1051,17 +1115,23 @@ isOneToOne: false
                   ]
                 },"notificacion": {
                   Row: {
-                    "analisis_id": string | null,"aviso_id": string | null,"comentario_id": string | null,"creada_en": string,"gimnasio_id": string,"id": string,"leida_en": string | null,"push_enviada_en": string | null,"push_estado": Database["public"]['Enums']["estado_push"],"push_intentos": number,"push_reclamada_en": string | null,"semana": string | null,"tipo": Database["public"]['Enums']["tipo_notificacion"],"usuario_id": string
+                    "acceso_profesional_id": string | null,"analisis_id": string | null,"aviso_id": string | null,"comentario_id": string | null,"creada_en": string,"gimnasio_id": string,"id": string,"leida_en": string | null,"motivo": string | null,"push_enviada_en": string | null,"push_estado": Database["public"]['Enums']["estado_push"],"push_intentos": number,"push_reclamada_en": string | null,"semana": string | null,"tipo": Database["public"]['Enums']["tipo_notificacion"],"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "analisis_id"?: string | null,"aviso_id"?: string | null,"comentario_id"?: string | null,"creada_en"?: string,"gimnasio_id": string,"id"?: string,"leida_en"?: string | null,"push_enviada_en"?: string | null,"push_estado"?: Database["public"]['Enums']["estado_push"],"push_intentos"?: number,"push_reclamada_en"?: string | null,"semana"?: string | null,"tipo": Database["public"]['Enums']["tipo_notificacion"],"usuario_id": string
+                    "acceso_profesional_id"?: string | null,"analisis_id"?: string | null,"aviso_id"?: string | null,"comentario_id"?: string | null,"creada_en"?: string,"gimnasio_id": string,"id"?: string,"leida_en"?: string | null,"motivo"?: string | null,"push_enviada_en"?: string | null,"push_estado"?: Database["public"]['Enums']["estado_push"],"push_intentos"?: number,"push_reclamada_en"?: string | null,"semana"?: string | null,"tipo": Database["public"]['Enums']["tipo_notificacion"],"usuario_id": string
                   }
                   Update: {
-                    "analisis_id"?: string | null,"aviso_id"?: string | null,"comentario_id"?: string | null,"creada_en"?: string,"gimnasio_id"?: string,"id"?: string,"leida_en"?: string | null,"push_enviada_en"?: string | null,"push_estado"?: Database["public"]['Enums']["estado_push"],"push_intentos"?: number,"push_reclamada_en"?: string | null,"semana"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_notificacion"],"usuario_id"?: string
+                    "acceso_profesional_id"?: string | null,"analisis_id"?: string | null,"aviso_id"?: string | null,"comentario_id"?: string | null,"creada_en"?: string,"gimnasio_id"?: string,"id"?: string,"leida_en"?: string | null,"motivo"?: string | null,"push_enviada_en"?: string | null,"push_estado"?: Database["public"]['Enums']["estado_push"],"push_intentos"?: number,"push_reclamada_en"?: string | null,"semana"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_notificacion"],"usuario_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notificacion_acceso_profesional_id_fkey"
+      columns: ["acceso_profesional_id"]
+isOneToOne: false
+      referencedRelation: "acceso_profesional"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notificacion_analisis_id_fkey"
       columns: ["analisis_id"]
 isOneToOne: false
@@ -1514,6 +1584,12 @@ isOneToOne: false
               "codigo": string,"id": string,"vence_en": string
             }[]
                            },
+"aceptar_invitacion_profesional":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"actualizar_acceso_profesional":
+{ Args: { "p_id": string,"p_puede_editar_metas": boolean,"p_secciones": (string)[] }; Returns: undefined
+                           },
 "admin_plataforma_actualizar_marca":
 { Args: { "p_color_acento": string,"p_gimnasio": string,"p_logo_path": string,"p_nombre": string,"p_nombre_app": string }; Returns: undefined
                            },
@@ -1751,6 +1827,9 @@ isOneToOne: false
 "cambiar_foto_progreso":
 { Args: { "p_fecha": string,"p_id": string,"p_pose"?: Database["public"]['Enums']["pose_foto_progreso"] }; Returns: undefined
                            },
+"cancelar_invitacion_profesional":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "canjear_invitacion":
 { Args: { "p_codigo": string,"p_slug": string }; Returns: {
               "gimnasio_id": string,"resultado": string,"rol": Database["public"]['Enums']["rol_membresia"]
@@ -1834,6 +1913,9 @@ isOneToOne: false
                            },
 "datos_informe":
 { Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string,"p_secciones": (string)[],"p_usuario": string }; Returns: Json
+                           },
+"deficit_menor_habilitado":
+{ Args: { "p_gimnasio": string }; Returns: boolean
                            },
 "dejar_desafio":
 { Args: { "p_desafio": string }; Returns: undefined
@@ -1937,6 +2019,9 @@ isOneToOne: false
 "guardar_medida":
 { Args: { "p_fecha": string,"p_gimnasio": string,"p_nota"?: string,"p_valores": Json }; Returns: string
                            },
+"guardar_meta_profesional":
+{ Args: { "p_acceso": string,"p_config": Json }; Returns: undefined
+                           },
 "guardar_metas_nutricionales":
 { Args: { "p_config": Json,"p_fecha_local": string,"p_gimnasio": string,"p_perfil"?: Json }; Returns: undefined
                            },
@@ -1971,6 +2056,9 @@ isOneToOne: false
 "guardar_rutina_panel":
 { Args: { "p_ejercicios": Json,"p_gimnasio": string,"p_nombre": string,"p_notas": string,"p_rutina": string,"p_tipo": string }; Returns: string
                            },
+"habilitar_deficit_menor":
+{ Args: { "p_acceso": string,"p_habilitado": boolean }; Returns: undefined
+                           },
 "importar_alimentos":
 { Args: { "p_alimentos": Json }; Returns: Json
                            },
@@ -1985,6 +2073,12 @@ isOneToOne: false
               "codigo": string,"email": string,"enviada_en": string,"envios": number,"error_envio": string,"estado": string,"id": string,"nombre": string,"sede": string,"sede_id": string,"vence_en": string
             }[]
                            },
+"invitar_profesional":
+{ Args: { "p_dias": number,"p_email": string,"p_gimnasio": string,"p_historial_desde": string,"p_puede_editar_metas": boolean,"p_secciones": (string)[] }; Returns: Json
+                           },
+"leer_diario_profesional":
+{ Args: { "p_acceso": string,"p_desde": string,"p_hasta": string }; Returns: Json
+                           },
 "leer_enlace_compartido":
 { Args: { "p_origen_hash": string,"p_token_hash": string }; Returns: Json
                            },
@@ -1995,6 +2089,9 @@ isOneToOne: false
                            },
 "marcar_comentarios_leidos":
 { Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"marcar_invitacion_enviada":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "marcar_logros_vistos":
 { Args: { "p_claves": (string)[],"p_gimnasio": string }; Returns: undefined
@@ -2040,6 +2137,12 @@ isOneToOne: false
 { Args: { "p_antes_creado"?: string,"p_antes_id"?: string,"p_gimnasio": string,"p_limite"?: number }; Returns: {
               "analisis_id": string,"analisis_ok": boolean,"autor_apellido": string,"autor_nombre": string,"creada_en": string,"cuerpo": string,"entrenamiento_id": string,"id": string,"leida_en": string,"semana": string,"texto": string,"tipo": string,"titulo": string
             }[]
+                           },
+"mis_profesionales":
+{ Args: { "p_gimnasio": string }; Returns: Json
+                           },
+"mis_socios_profesional":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "notificaciones_sin_leer":
 { Args: { "p_gimnasio": string }; Returns: number
@@ -2133,6 +2236,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"reenviar_invitacion_profesional":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "registrar_dispositivo":
 { Args: { "p_gimnasio": string,"p_plataforma": string,"p_token": string }; Returns: undefined
                            },
@@ -2185,6 +2291,9 @@ isOneToOne: false
 "renombrar_zona_medida":
 { Args: { "p_nombre": string,"p_zona": string }; Returns: undefined
                            },
+"renovar_acceso_profesional":
+{ Args: { "p_dias": number,"p_id": string }; Returns: undefined
+                           },
 "renovar_codigo_mostrador":
 { Args: { "p_id": string }; Returns: string
                            },
@@ -2235,6 +2344,9 @@ isOneToOne: false
 { Args: { "p_emails": (string)[],"p_gimnasio": string }; Returns: {
               "email": string,"motivo": string
             }[]
+                           },
+"revocar_acceso_profesional":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "revocar_autorizacion_tutor":
 { Args: { "p_gimnasio": string,"p_socio": string }; Returns: undefined
@@ -2315,6 +2427,9 @@ isOneToOne: false
 "ver_codigo_tutor":
 { Args: { "p_codigo": string,"p_gimnasio": string }; Returns: Json
                            },
+"ver_invitacion_profesional":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "ver_pedido_tutor":
 { Args: { "p_token_hash": string }; Returns: {
               "gimnasio_id": string,"inicial_apellido": string,"nombre": string
@@ -2322,7 +2437,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ambito_alimento": "global"|"personal","ambito_ejercicio": "global"|"gimnasio"|"personal","categoria_alimento": "lacteos"|"carnes"|"pescados_y_mariscos"|"huevos"|"cereales_y_derivados"|"legumbres"|"verduras"|"frutas"|"frutos_secos_y_semillas"|"grasas_y_aceites"|"azucares_y_dulces"|"bebidas"|"comidas_preparadas"|"snacks"|"suplementos"|"otros","equipamiento": "ninguno"|"banda_resistencia"|"banda_suspension"|"barra"|"disco"|"mancuerna"|"maquina"|"maquina_smith"|"polea"|"pesa_rusa"|"cardio"|"otro","estado_analisis_ia": "pendiente"|"reintentando"|"ok"|"error","estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_push": "pendiente"|"enviada"|"omitida"|"fallida","estado_sede": "activa"|"cerrada","fuente_alimento": "argenfoods"|"usda"|"open_food_facts"|"usuario"|"plataforma","metrica_logro": "entrenamientos"|"records"|"racha"|"desafios","momento_comida": "desayuno"|"almuerzo"|"merienda"|"cena"|"colacion","musculo": "abdominales"|"abductores"|"aductores"|"antebrazos"|"biceps"|"cardio"|"cuadriceps"|"cuello"|"dorsales"|"espalda_superior"|"espalda_baja"|"gemelos"|"gluteos"|"hombros"|"isquiotibiales"|"pecho"|"trapecios"|"triceps"|"cuerpo_completo","objetivo_nutricional": "bajar_grasa"|"mantener"|"ganar_musculo","origen_item_comida": "manual"|"ia"|"rapida"|"copia","origen_meta": "calculada"|"manual"|"profesional","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion"|"maquina","pose_foto_progreso": "frente"|"perfil"|"espalda","propietario_rutina": "socio"|"entrenador"|"gimnasio"|"plataforma","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor"|"medidas_corporales","tipo_desafio": "cantidad_entrenamientos"|"volumen_ejercicio"|"racha","tipo_dia": "entreno"|"descanso"|"todos","tipo_ejercicio": "peso_reps"|"reps_peso_corporal"|"peso_corporal_lastre"|"peso_corporal_asistido"|"duracion"|"duracion_peso"|"distancia_duracion"|"peso_distancia","tipo_notificacion": "aviso"|"comentario"|"resumen"|"analisis_ia","tipo_record": "mayor_peso"|"mejor_1rm"|"mayor_volumen_serie"|"mas_reps"|"mayor_distancia"|"menor_tiempo"|"mayor_duracion","tipo_serie": "calentamiento"|"normal"|"fallo"|"drop","tipo_zona_medida": "perimetro"|"pliegue","unidad_peso": "kg"|"lb","via_autorizacion": "email"|"recepcion","vinculo_tutor": "madre"|"padre"|"tutor"
+            "ambito_alimento": "global"|"personal","ambito_ejercicio": "global"|"gimnasio"|"personal","categoria_alimento": "lacteos"|"carnes"|"pescados_y_mariscos"|"huevos"|"cereales_y_derivados"|"legumbres"|"verduras"|"frutas"|"frutos_secos_y_semillas"|"grasas_y_aceites"|"azucares_y_dulces"|"bebidas"|"comidas_preparadas"|"snacks"|"suplementos"|"otros","equipamiento": "ninguno"|"banda_resistencia"|"banda_suspension"|"barra"|"disco"|"mancuerna"|"maquina"|"maquina_smith"|"polea"|"pesa_rusa"|"cardio"|"otro","estado_analisis_ia": "pendiente"|"reintentando"|"ok"|"error","estado_gimnasio": "activo"|"suspendido"|"baja","estado_membresia": "activa"|"baja","estado_push": "pendiente"|"enviada"|"omitida"|"fallida","estado_sede": "activa"|"cerrada","fuente_alimento": "argenfoods"|"usda"|"open_food_facts"|"usuario"|"plataforma","metrica_logro": "entrenamientos"|"records"|"racha"|"desafios","momento_comida": "desayuno"|"almuerzo"|"merienda"|"cena"|"colacion","musculo": "abdominales"|"abductores"|"aductores"|"antebrazos"|"biceps"|"cardio"|"cuadriceps"|"cuello"|"dorsales"|"espalda_superior"|"espalda_baja"|"gemelos"|"gluteos"|"hombros"|"isquiotibiales"|"pecho"|"trapecios"|"triceps"|"cuerpo_completo","objetivo_nutricional": "bajar_grasa"|"mantener"|"ganar_musculo","origen_item_comida": "manual"|"ia"|"rapida"|"copia","origen_meta": "calculada"|"manual"|"profesional","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion"|"maquina","pose_foto_progreso": "frente"|"perfil"|"espalda","propietario_rutina": "socio"|"entrenador"|"gimnasio"|"plataforma","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor"|"medidas_corporales","tipo_desafio": "cantidad_entrenamientos"|"volumen_ejercicio"|"racha","tipo_dia": "entreno"|"descanso"|"todos","tipo_ejercicio": "peso_reps"|"reps_peso_corporal"|"peso_corporal_lastre"|"peso_corporal_asistido"|"duracion"|"duracion_peso"|"distancia_duracion"|"peso_distancia","tipo_notificacion": "aviso"|"comentario"|"resumen"|"analisis_ia"|"meta_profesional","tipo_record": "mayor_peso"|"mejor_1rm"|"mayor_volumen_serie"|"mas_reps"|"mayor_distancia"|"menor_tiempo"|"mayor_duracion","tipo_serie": "calentamiento"|"normal"|"fallo"|"drop","tipo_zona_medida": "perimetro"|"pliegue","unidad_peso": "kg"|"lb","via_autorizacion": "email"|"recepcion","vinculo_tutor": "madre"|"padre"|"tutor"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2442,7 +2557,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ambito_alimento": ["global", "personal"],"ambito_ejercicio": ["global", "gimnasio", "personal"],"categoria_alimento": ["lacteos", "carnes", "pescados_y_mariscos", "huevos", "cereales_y_derivados", "legumbres", "verduras", "frutas", "frutos_secos_y_semillas", "grasas_y_aceites", "azucares_y_dulces", "bebidas", "comidas_preparadas", "snacks", "suplementos", "otros"],"equipamiento": ["ninguno", "banda_resistencia", "banda_suspension", "barra", "disco", "mancuerna", "maquina", "maquina_smith", "polea", "pesa_rusa", "cardio", "otro"],"estado_analisis_ia": ["pendiente", "reintentando", "ok", "error"],"estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_push": ["pendiente", "enviada", "omitida", "fallida"],"estado_sede": ["activa", "cerrada"],"fuente_alimento": ["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"],"metrica_logro": ["entrenamientos", "records", "racha", "desafios"],"momento_comida": ["desayuno", "almuerzo", "merienda", "cena", "colacion"],"musculo": ["abdominales", "abductores", "aductores", "antebrazos", "biceps", "cardio", "cuadriceps", "cuello", "dorsales", "espalda_superior", "espalda_baja", "gemelos", "gluteos", "hombros", "isquiotibiales", "pecho", "trapecios", "triceps", "cuerpo_completo"],"objetivo_nutricional": ["bajar_grasa", "mantener", "ganar_musculo"],"origen_item_comida": ["manual", "ia", "rapida", "copia"],"origen_meta": ["calculada", "manual", "profesional"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion", "maquina"],"pose_foto_progreso": ["frente", "perfil", "espalda"],"propietario_rutina": ["socio", "entrenador", "gimnasio", "plataforma"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor", "medidas_corporales"],"tipo_desafio": ["cantidad_entrenamientos", "volumen_ejercicio", "racha"],"tipo_dia": ["entreno", "descanso", "todos"],"tipo_ejercicio": ["peso_reps", "reps_peso_corporal", "peso_corporal_lastre", "peso_corporal_asistido", "duracion", "duracion_peso", "distancia_duracion", "peso_distancia"],"tipo_notificacion": ["aviso", "comentario", "resumen", "analisis_ia"],"tipo_record": ["mayor_peso", "mejor_1rm", "mayor_volumen_serie", "mas_reps", "mayor_distancia", "menor_tiempo", "mayor_duracion"],"tipo_serie": ["calentamiento", "normal", "fallo", "drop"],"tipo_zona_medida": ["perimetro", "pliegue"],"unidad_peso": ["kg", "lb"],"via_autorizacion": ["email", "recepcion"],"vinculo_tutor": ["madre", "padre", "tutor"]
+            "ambito_alimento": ["global", "personal"],"ambito_ejercicio": ["global", "gimnasio", "personal"],"categoria_alimento": ["lacteos", "carnes", "pescados_y_mariscos", "huevos", "cereales_y_derivados", "legumbres", "verduras", "frutas", "frutos_secos_y_semillas", "grasas_y_aceites", "azucares_y_dulces", "bebidas", "comidas_preparadas", "snacks", "suplementos", "otros"],"equipamiento": ["ninguno", "banda_resistencia", "banda_suspension", "barra", "disco", "mancuerna", "maquina", "maquina_smith", "polea", "pesa_rusa", "cardio", "otro"],"estado_analisis_ia": ["pendiente", "reintentando", "ok", "error"],"estado_gimnasio": ["activo", "suspendido", "baja"],"estado_membresia": ["activa", "baja"],"estado_push": ["pendiente", "enviada", "omitida", "fallida"],"estado_sede": ["activa", "cerrada"],"fuente_alimento": ["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"],"metrica_logro": ["entrenamientos", "records", "racha", "desafios"],"momento_comida": ["desayuno", "almuerzo", "merienda", "cena", "colacion"],"musculo": ["abdominales", "abductores", "aductores", "antebrazos", "biceps", "cardio", "cuadriceps", "cuello", "dorsales", "espalda_superior", "espalda_baja", "gemelos", "gluteos", "hombros", "isquiotibiales", "pecho", "trapecios", "triceps", "cuerpo_completo"],"objetivo_nutricional": ["bajar_grasa", "mantener", "ganar_musculo"],"origen_item_comida": ["manual", "ia", "rapida", "copia"],"origen_meta": ["calculada", "manual", "profesional"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion", "maquina"],"pose_foto_progreso": ["frente", "perfil", "espalda"],"propietario_rutina": ["socio", "entrenador", "gimnasio", "plataforma"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor", "medidas_corporales"],"tipo_desafio": ["cantidad_entrenamientos", "volumen_ejercicio", "racha"],"tipo_dia": ["entreno", "descanso", "todos"],"tipo_ejercicio": ["peso_reps", "reps_peso_corporal", "peso_corporal_lastre", "peso_corporal_asistido", "duracion", "duracion_peso", "distancia_duracion", "peso_distancia"],"tipo_notificacion": ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional"],"tipo_record": ["mayor_peso", "mejor_1rm", "mayor_volumen_serie", "mas_reps", "mayor_distancia", "menor_tiempo", "mayor_duracion"],"tipo_serie": ["calentamiento", "normal", "fallo", "drop"],"tipo_zona_medida": ["perimetro", "pliegue"],"unidad_peso": ["kg", "lb"],"via_autorizacion": ["email", "recepcion"],"vinculo_tutor": ["madre", "padre", "tutor"]
           }
         }
 } as const

@@ -28,7 +28,9 @@ export type AvisoEntrada = z.infer<typeof avisoSchema>;
 
 // "analisis_ia" (C-28): análisis de comida que terminó en la cola de reintentos. Sale por push y
 // se ve en la bandeja (C-29).
-export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia"] as const;
+// "meta_profesional" (C-33): un profesional invitado cambió tus metas o la habilitación de «bajar grasa».
+// Sale por push y en la bandeja; nunca lleva los valores.
+export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional"] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 const notificacionSchema = z.object({
@@ -139,6 +141,9 @@ export function armarMensajePush(p: PendienteDePush): MensajePush {
     return p.analisisListo
       ? { to: p.expoToken, title: "Tu análisis de comida está listo", body: "Revisalo y confirmá la comida.", sound: "default", data: datos }
       : { to: p.expoToken, title: "No pudimos analizar tu foto", body: "Podés cargar la comida a mano.", sound: "default", data: datos };
+  }
+  if (p.tipo === "meta_profesional") {
+    return { to: p.expoToken, title: "Tu profesional cambió tus metas", body: "Entrá a la app para verlo.", sound: "default", data: datos };
   }
   return { to: p.expoToken, title: "Tu semana está lista", body: "Mirá cómo te fue", sound: "default", data: datos };
 }

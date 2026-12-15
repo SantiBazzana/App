@@ -19,7 +19,8 @@ const mockDatos: {
   metas: MetaDeLaApp[];
   perfil: PerfilParaMetas;
   entrenamientosHoy: { inicio: string }[];
-} = { unidad: "kg", metas: [], perfil: { sexo: null, fechaNacimiento: null, alturaCm: null }, entrenamientosHoy: [] };
+  deficitHabilitado: boolean;
+} = { unidad: "kg", metas: [], perfil: { sexo: null, fechaNacimiento: null, alturaCm: null }, entrenamientosHoy: [], deficitHabilitado: false };
 
 jest.mock("@/lib/supabase", () => ({ supabase: {} }));
 jest.mock("@/lib/metas", () => ({
@@ -27,6 +28,10 @@ jest.mock("@/lib/metas", () => ({
   traerMetas: jest.fn(async () => mockDatos.metas),
   traerPerfilParaMetas: jest.fn(async () => mockDatos.perfil),
   guardarMetas: jest.fn(async () => ({ ok: true })),
+}));
+jest.mock("@/lib/profesionales", () => ({
+  ...jest.requireActual<typeof import("@/lib/profesionales")>("@/lib/profesionales"),
+  deficitMenorHabilitado: jest.fn(async () => mockDatos.deficitHabilitado),
 }));
 jest.mock("@/lib/diario", () => ({
   ...jest.requireActual<typeof import("@/lib/diario")>("@/lib/diario"),
@@ -120,6 +125,7 @@ beforeEach(() => {
   mockDatos.metas = [];
   mockDatos.perfil = { sexo: "femenino", fechaNacimiento: "2001-03-15", alturaCm: 165 };
   mockDatos.entrenamientosHoy = [];
+  mockDatos.deficitHabilitado = false;
 });
 
 describe("Requirement: Acceso a configurar los objetivos", () => {
@@ -299,5 +305,36 @@ describe("Requirement: Metas de hoy en Nutrición", () => {
     expect(screen.getByText(/de 2.000 ml/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("editar-metas"));
     expect(await screen.findByTestId("pantalla-metas")).toBeTruthy();
+  });
+});
+
+describe("C-33: metas de un profesional", () => {
+  it("marca las metas que puso el profesional", async () => {
+    mockDatos.metas = [meta("todos", 2100, { origen: "profesional" })];
+    await abrir("/nutricion/metas");
+    expect(await screen.findByTestId("aviso-metas-profesional")).toBeTruthy();
+  });
+
+  it("las metas calculadas no llevan ese aviso", async () => {
+    mockDatos.metas = [meta("todos", 2100)];
+    await abrir("/nutricion/metas");
+    expect(await screen.findByTestId("pantalla-metas")).toBeTruthy();
+    expect(screen.queryByTestId("aviso-metas-profesional")).toBeNull();
+  });
+
+  it("un menor con «bajar grasa» sin habilitación vigente recibe el aviso para elegir otro objetivo", async () => {
+    mockDatos.perfil = { sexo: "femenino", fechaNacimiento: "2011-03-15", alturaCm: 160 };
+    mockDatos.metas = [meta("todos", 1900, { objetivo: "bajar_grasa", origen: "profesional" })];
+    await abrir("/nutricion/metas");
+    expect(await screen.findByTestId("aviso-deficit-perdido")).toBeTruthy();
+  });
+
+  it("con la habilitación vigente no hay aviso", async () => {
+    mockDatos.perfil = { sexo: "femenino", fechaNacimiento: "2011-03-15", alturaCm: 160 };
+    mockDatos.deficitHabilitado = true;
+    mockDatos.metas = [meta("todos", 1900, { objetivo: "bajar_grasa", origen: "profesional" })];
+    await abrir("/nutricion/metas");
+    expect(await screen.findByTestId("pantalla-metas")).toBeTruthy();
+    expect(screen.queryByTestId("aviso-deficit-perdido")).toBeNull();
   });
 });

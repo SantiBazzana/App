@@ -86,7 +86,9 @@ Socio edita / confirma ──► se crean items con origen=ia
 3. Opción enlace: RPC `crear_enlace_compartido` → token aleatorio (se guarda solo el hash) con vencimiento de 7, 15 o 30 días. El socio lo comparte por WhatsApp o email desde su teléfono.
 4. El profesional abre `/compartido/[token]` → Next.js valida en el servidor hash, vencimiento y revocación y renderiza solo el alcance concedido, con los datos actuales dentro del rango. Las fotos de platos van con URL firmada de 10 minutos. Más de 30 intentos fallidos en 10 minutos desde una IP se frenan.
 5. El socio puede revocar el enlace en cualquier momento → el acceso se corta en la siguiente solicitud. También se corta al vencer, al retirar `compartir_profesional`, si el tutor revoca y al darse de baja.
-6. Opción invitar: se crea `acceso_profesional` + membresía `profesional`; el profesional ve el diario online y, si tiene `puede_editar_metas`, ajusta las metas.
+6. Opción invitar (C-33): el socio carga el email del profesional, elige secciones, desde cuándo ve y cuántos días (30, 90 o 180) y si puede editar metas. La web crea una identidad mínima sin contraseña y manda el mail con un enlace de un solo uso (7 días); si el mail falla queda «sin enviar» y se reenvía.
+7. El profesional abre el enlace, ingresa con el código de 6 dígitos que le llega por email (sin contraseña) y acepta: se crea `acceso_profesional` + membresía `profesional`. En `/profesional` ve el diario online solo con lo compartido (sin notas ni hora) y, si tiene `puede_editar_metas`, ajusta las metas (origen `profesional`) o habilita «bajar grasa» a un menor.
+8. Cada cambio de metas o de la habilitación le llega al socio por bandeja y push. Si el menor pierde la habilitación, sus metas quedan como historial y la app le pide elegir otro objetivo.
 
 ## Flujo 6: Socios en riesgo y métricas [F3]
 

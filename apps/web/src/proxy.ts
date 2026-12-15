@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@app/shared";
 import { tieneAccesoAlPanel } from "@/lib/panel/contexto";
 import { COOKIE_CADENA, OPCIONES_COOKIE_CADENA } from "@/lib/panel/entrada";
-import { abreLaPagina, esRutaDePlataforma, esRutaPublica, slugDePanel, urlDeLogin } from "@/lib/rutas";
+import { abreLaPagina, esRutaDePlataforma, esRutaDeProfesional, esRutaPublica, slugDePanel, urlDeIngresoProfesional, urlDeLogin } from "@/lib/rutas";
 import { supabaseClave, supabaseUrl } from "@/lib/supabase/config";
 
 /**
@@ -34,8 +34,9 @@ export async function proxy(pedido: NextRequest) {
   const { pathname, search } = pedido.nextUrl;
   if (!user && !esRutaPublica(pathname)) {
     const destino = pedido.nextUrl.clone();
-    const login = urlDeLogin(pathname, search);
-    destino.pathname = "/login";
+    // C-33: el profesional no tiene contraseña; su ingreso es con un código por email.
+    const login = esRutaDeProfesional(pathname) ? urlDeIngresoProfesional(pathname, search) : urlDeLogin(pathname, search);
+    destino.pathname = esRutaDeProfesional(pathname) ? "/profesional/ingreso" : "/login";
     destino.search = login.includes("?") ? login.slice(login.indexOf("?")) : "";
     const redireccion = NextResponse.redirect(destino);
     respuesta.cookies.getAll().forEach((c) => redireccion.cookies.set(c));
