@@ -106,6 +106,16 @@ describe("textos", () => {
     });
     expect(textoDeNotificacion({ ...base, tipo: "resumen", semana: "2026-12-07" }).titulo).toBe("Tu semana está lista");
     expect(textoDeNotificacion({ ...base, tipo: "analisis_ia", analisis_ok: true }).titulo).toBe("Tu análisis de comida está listo");
+    expect(textoDeNotificacion({ ...base, tipo: "meta_profesional", cuerpo: "metas", autor_nombre: "nutri@ejemplo.test" })).toEqual({
+      titulo: "Tu profesional cambió tus metas",
+      bajada: "nutri@ejemplo.test actualizó tus metas de nutrición.",
+    });
+    expect(textoDeNotificacion({ ...base, tipo: "meta_profesional", cuerpo: "deficit_habilitado", autor_nombre: "nutri@ejemplo.test" }).bajada).toBe(
+      "nutri@ejemplo.test habilitó el objetivo «Bajar grasa» para vos.",
+    );
+    expect(textoDeNotificacion({ ...base, tipo: "meta_profesional", cuerpo: "deficit_quitado", autor_nombre: "nutri@ejemplo.test" }).bajada).toBe(
+      "nutri@ejemplo.test quitó la habilitación de «Bajar grasa». Elegí otro objetivo.",
+    );
     expect(textoDeNotificacion({ ...base, tipo: "analisis_ia", analisis_ok: false })).toEqual({ titulo: "No pudimos analizar tu foto", bajada: "Podés cargar la comida a mano" });
   });
   it("dice cuándo llegó", () => {

@@ -80,6 +80,12 @@ describe("armarMensajePush (D3: sin datos sensibles)", () => {
     expect(m.title).toBe("No pudimos analizar tu foto");
     expect(m.body).toBe("Podés cargar la comida a mano.");
   });
+  it("el cambio de metas por un profesional avisa quién, no qué (C-33)", () => {
+    const m = armarMensajePush({ ...base, tipo: "meta_profesional" });
+    expect(m.title).toBe("Tu profesional cambió tus metas");
+    expect(m.body).not.toMatch(/\d|kcal|gramos|@/i);
+    expect(m.data).toEqual({ tipo: "meta_profesional", id: uuid(9) });
+  });
   it("lee el estado del análisis que manda la base (C-28)", () => {
     const [p] = pendientesDeServidor([
       { notificacion_id: uuid(1), expo_token: "ExponentPushToken[a]", tipo: "analisis_ia", aviso_titulo: null,

@@ -296,6 +296,7 @@ export {
 export {
   escaparHtml,
   mailBienvenidaJefe,
+  mailInvitacionProfesional,
   mailInvitacionSocio,
   mailPedidoTutor,
   mailTutorAutorizado,
@@ -370,3 +371,5 @@ export * from "./ia-fotos";
 // Enlace compartido de solo lectura (C-31)
 export * from "./compartir/enlaces";
 export * from "./compartir/informe";
+export * from "./profesional/acceso";
+export * from "./profesional/acceso.es-AR";

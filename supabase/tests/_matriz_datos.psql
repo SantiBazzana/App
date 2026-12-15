@@ -60,6 +60,11 @@ values (tests.id('admin.centro1@ejemplo.test'), :norte, false);
 -- C-31: un enlace compartido, solo del titular.
 insert into public.enlace_compartido (usuario_id, gimnasio_id, token_hash, desde, hasta, secciones, vence_en)
 values (:'centro', :norte, repeat('e', 64), current_date - 1, current_date, '{entrenamientos}', now() + interval '7 days');
+-- C-33: una invitación y un acceso de profesional, solo del socio.
+insert into public.invitacion_profesional (socio_id, gimnasio_id, email, token_hash, secciones, historial_desde, dias, vence_en)
+values (:'centro', :norte, 'nutri.invitada@ejemplo.test', repeat('f', 64), '{comidas}', current_date - 10, 90, now() + interval '7 days');
+insert into public.acceso_profesional (socio_id, gimnasio_id, profesional_id, secciones, historial_desde, vence_en)
+values (:'centro', :norte, tests.id('profesional@ejemplo.test'), '{comidas}', current_date - 10, now() + interval '90 days');
 insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_100g, proteinas_100g, carbohidratos_100g, grasas_100g, fuente)
 values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
 insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
@@ -144,6 +149,8 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
      'receta_id in (select id from public.receta where usuario_id = {v})', false, '{}', '{}'),
   ('intento_codigo_tutor', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('enlace_compartido', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('acceso_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
+  ('invitacion_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',

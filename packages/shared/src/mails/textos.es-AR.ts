@@ -1,5 +1,18 @@
 // Textos de los mails transaccionales, en español rioplatense (regla dura 10).
 export const textosMail = {
+  // C-33: invitación de un socio a su profesional. Sin datos de salud en el asunto.
+  invitacionProfesional: {
+    asunto: (socio: string, app: string) => `${socio} te invitó a ver su registro en ${app}`,
+    titulo: (socio: string) => `${socio} te invitó a ver su registro`,
+    intro: (cadena: string) => `Te invitó desde la app de ${cadena}, para que la acompañes como profesional de la salud.`,
+    ve: (cosas: string) => `Vas a poder ver: ${cosas}.`,
+    puede: (accion: string) => `Vas a poder: ${accion}.`,
+    dias: (dias: number) => `El acceso dura ${dias} días desde que lo aceptes, o menos si lo corta.`,
+    paso: "Entrás con un código que te llega a este email, sin contraseña.",
+    boton: "Abrir la invitación",
+    vence: (fecha: string) => `El enlace sirve una sola vez y vence el ${fecha}.`,
+    pie: (socio: string) => `Si no conocés a ${socio} o no esperabas este mail, ignorá este mensaje: sin tu código nadie ve nada.`,
+  },
   invitacion: {
     asunto: (cadena: string, app: string) => `${cadena} te invita a ${app}`,
     saludo: (nombre: string) => `Hola, ${nombre}`,

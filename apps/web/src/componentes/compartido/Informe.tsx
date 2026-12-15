@@ -6,19 +6,38 @@ import { estiloDeMarca } from "@/lib/panel/marca";
 
 const t = textos.compartido;
 
-function Dia({ dia, fotos }: { dia: DatosInforme["dias"][number]; fotos: Record<string, string> }) {
+export function Dia({
+  dia,
+  fotos,
+}: {
+  dia: DatosInforme["dias"][number];
+  fotos: Record<string, string>;
+}) {
   const metaAgua = dia.meta?.aguaMl;
   return (
     <article className="compartido-tarjeta">
       <div className="compartido-fila">
         <h3>{diaConSemana(dia.fecha)}</h3>
         {dia.comidas.length > 0 ? (
-          <span>{t.totales(numero(dia.total.kcal), numero(dia.total.proteinasG), numero(dia.total.carbohidratosG), numero(dia.total.grasasG))}</span>
+          <span>
+            {t.totales(
+              numero(dia.total.kcal),
+              numero(dia.total.proteinasG),
+              numero(dia.total.carbohidratosG),
+              numero(dia.total.grasasG),
+            )}
+          </span>
         ) : null}
       </div>
-      {dia.meta ? <p className="texto-tenue">{t.meta(numero(dia.meta.kcal), numero(dia.meta.proteinasG))}</p> : null}
+      {dia.meta ? (
+        <p className="texto-tenue">{t.meta(numero(dia.meta.kcal), numero(dia.meta.proteinasG))}</p>
+      ) : null}
       {dia.aguaMl > 0 ? (
-        <p className="texto-tenue">{metaAgua ? t.aguaConMeta(numero(dia.aguaMl), numero(metaAgua)) : t.agua(numero(dia.aguaMl))}</p>
+        <p className="texto-tenue">
+          {metaAgua
+            ? t.aguaConMeta(numero(dia.aguaMl), numero(metaAgua))
+            : t.agua(numero(dia.aguaMl))}
+        </p>
       ) : null}
       {dia.comidas.map((comida, i) => (
         <table key={i}>
@@ -61,6 +80,42 @@ function Dia({ dia, fotos }: { dia: DatosInforme["dias"][number]; fotos: Record<
   );
 }
 
+export function Entreno({ e }: { e: DatosInforme["entrenamientos"][number] }) {
+  return (
+    <article className="compartido-tarjeta">
+      <div className="compartido-fila">
+        <h3>
+          {diaConSemana(e.fecha)} · {e.titulo}
+        </h3>
+        <span>
+          {t.resumenEntreno(
+            e.duracionS === null ? null : numero(Math.round(e.duracionS / 60)),
+            numero(e.volumenKg),
+          )}
+        </span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t.ejercicio}</th>
+            <th scope="col">{t.series}</th>
+            <th scope="col">{t.mejorSerie}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {e.ejercicios.map((ej, j) => (
+            <tr key={j}>
+              <td>{ej.nombre}</td>
+              <td>{ej.series}</td>
+              <td>{textoDeSerie(ej.mejor)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </article>
+  );
+}
+
 export function Informe({ enlace }: { enlace: Extract<EnlaceParaVer, { estado: "ok" }> }) {
   const { datos, informe, marca, fotos } = enlace;
   const izquierda = informe.dias.length > 0 || informe.entrenamientos.length > 0;
@@ -69,7 +124,13 @@ export function Informe({ enlace }: { enlace: Extract<EnlaceParaVer, { estado: "
       <header>
         <p className="tutor-gimnasio">{t.soloLectura(marca.nombreApp ?? marca.nombreCadena)}</p>
         <h1>{t.titulo(datos.nombre)}</h1>
-        <p className="texto-tenue">{t.rango(diaCorto(datos.desde), diaLargo(datos.hasta), diaCorto(datos.venceEn.slice(0, 10)))}</p>
+        <p className="texto-tenue">
+          {t.rango(
+            diaCorto(datos.desde),
+            diaLargo(datos.hasta),
+            diaCorto(datos.venceEn.slice(0, 10)),
+          )}
+        </p>
       </header>
 
       {informe.sinDatos ? <p className="compartido-tarjeta">{t.sinDatos}</p> : null}
@@ -83,32 +144,7 @@ export function Informe({ enlace }: { enlace: Extract<EnlaceParaVer, { estado: "
             ))}
             {informe.entrenamientos.length > 0 ? <h2>{t.entrenamientos}</h2> : null}
             {informe.entrenamientos.map((e, i) => (
-              <article key={i} className="compartido-tarjeta">
-                <div className="compartido-fila">
-                  <h3>
-                    {diaConSemana(e.fecha)} · {e.titulo}
-                  </h3>
-                  <span>{t.resumenEntreno(e.duracionS === null ? null : numero(Math.round(e.duracionS / 60)), numero(e.volumenKg))}</span>
-                </div>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t.ejercicio}</th>
-                      <th scope="col">{t.series}</th>
-                      <th scope="col">{t.mejorSerie}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {e.ejercicios.map((ej, j) => (
-                      <tr key={j}>
-                        <td>{ej.nombre}</td>
-                        <td>{ej.series}</td>
-                        <td>{textoDeSerie(ej.mejor)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </article>
+              <Entreno key={i} e={e} />
             ))}
           </div>
         ) : null}

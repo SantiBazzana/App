@@ -1,7 +1,7 @@
 import { tokensClaro } from "@app/ui-tokens";
 import { describe, expect, it, vi } from "vitest";
 import { crearEnviadorEnMemoria, crearEnviadorMailpit, crearEnviadorResend, type Mail } from "./enviador";
-import { mailBienvenidaJefe, mailInvitacionSocio, mailSumadoAlEquipo, type MarcaDeMail } from "./plantillas";
+import { mailBienvenidaJefe, mailInvitacionProfesional, mailInvitacionSocio, mailSumadoAlEquipo, type MarcaDeMail } from "./plantillas";
 
 const marca: MarcaDeMail = {
   nombreCadena: "Cadena Norte",
@@ -166,5 +166,44 @@ describe("enviadores (spec mails-transaccionales: proveedor intercambiable)", ()
       },
     });
     expect(await enviador.enviar([mail])).toEqual([{ ok: false, error: "ECONNREFUSED" }]);
+  });
+});
+
+describe("mail de invitación a un profesional (spec mails-transaccionales, C-33)", () => {
+  const datos = {
+    marca,
+    nombreSocio: "Ana",
+    ve: "comidas y agua, peso corporal y medidas corporales",
+    puede: "editar tus metas",
+    dias: 90,
+    url: "https://sitio.ejemplo.test/profesional/invitacion/tok",
+    venceEn: new Date("2026-12-22T15:00:00Z"),
+  };
+
+  it("dice quién invita, qué podrá ver y hacer, hasta cuándo, y tiene el botón con el acento", () => {
+    const m = mailInvitacionProfesional(datos);
+    expect(m.asunto).toBe("Ana te invitó a ver su registro en Norte Fit");
+    expect(m.html).toContain("Ana te invitó");
+    expect(m.html).toContain("comidas y agua, peso corporal y medidas corporales");
+    expect(m.html).toContain("editar tus metas");
+    expect(m.html).toContain("90 días");
+    expect(m.html).toContain('href="https://sitio.ejemplo.test/profesional/invitacion/tok"');
+    expect(m.html).toContain("#ff7a3d");
+    expect(m.texto).toContain("https://sitio.ejemplo.test/profesional/invitacion/tok");
+    expect(m.texto).toContain("sin contraseña");
+  });
+
+  it("no lleva datos de salud ni de nutrición en el asunto", () => {
+    expect(mailInvitacionProfesional(datos).asunto).not.toMatch(/comidas|peso|medidas|kcal/i);
+  });
+
+  it("escapa el nombre cargado por la persona", () => {
+    const m = mailInvitacionProfesional({ ...datos, nombreSocio: "<b>Ana</b>" });
+    expect(m.html).not.toContain("<b>Ana</b>");
+    expect(m.html).toContain("&lt;b&gt;Ana&lt;/b&gt;");
+  });
+
+  it("sin permiso de edición dice que solo puede mirar", () => {
+    expect(mailInvitacionProfesional({ ...datos, puede: "solo mirar" }).html).toContain("solo mirar");
   });
 });

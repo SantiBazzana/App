@@ -1,12 +1,16 @@
+import { calcularEdad, MAYORIA_DE_EDAD } from "@app/shared";
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { Aviso } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, PantallaEjercicios } from "@/componentes/Ejercicios";
 import { EditorMetas } from "@/componentes/nutricion/EditorMetas";
+import { useContextoEjercicios } from "@/estado/ejercicios";
 import { useMetasDeHoy, usePerfilParaMetas } from "@/estado/metas";
 import { t } from "@/i18n/t";
 import { hoyIso } from "@/lib/fecha";
+import { deficitMenorHabilitado } from "@/lib/profesionales";
 import { calcularMetasDelCuestionario, valoresIniciales } from "@/lib/formulario-metas";
 import { useApariencia } from "@/tema/apariencia";
 
@@ -20,6 +24,16 @@ export default function Metas() {
   const { configuracion, cargando, error, reintentar } = useMetasDeHoy();
   const perfil = usePerfilParaMetas();
   const anterior = configuracion[0] ?? null;
+  const { gimnasioId } = useContextoEjercicios();
+  const fechaNac = perfil.data?.fechaNacimiento ?? null;
+  const esMenor = !!fechaNac && calcularEdad(fechaNac, hoy) < MAYORIA_DE_EDAD;
+  // Q1 (C-33): si «bajar grasa» quedó de cuando un profesional lo habilitó y ya no vale, la app lo avisa.
+  const habilitado = useQuery({
+    queryKey: ["deficit-menor", gimnasioId],
+    queryFn: () => deficitMenorHabilitado(gimnasioId!),
+    enabled: !!gimnasioId && esMenor && anterior?.objetivo === "bajar_grasa",
+  });
+  const deficitPerdido = esMenor && anterior?.objetivo === "bajar_grasa" && habilitado.data === false;
 
   const barra = <BarraNavegacion titulo={t("metas.titulo")} respaldo="/nutricion" />;
 
@@ -56,6 +70,8 @@ export default function Metas() {
   return (
     <PantallaEjercicios testID="pantalla-metas">
       {barra}
+      {anterior.origen === "profesional" ? <Aviso tono="info" texto={t("metas.dePro")} testID="aviso-metas-profesional" /> : null}
+      {deficitPerdido ? <Aviso tono="advertencia" texto={t("metas.deficitPerdido")} testID="aviso-deficit-perdido" /> : null}
       <EditorMetas
         inicial={valoresIniciales(configuracion, null)}
         calculadas={calculo?.metas ?? null}

@@ -87,7 +87,7 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-6",
+  version: "2026-12-provisorio-7",
   provisorio: true,
   titulo: "Política de privacidad",
   actualizado: "2026-12-15",
@@ -105,7 +105,7 @@ const privacidad: DocumentoLegal = {
         "Vos. Tu entrenador ve tus entrenamientos solo si activás «Compartir con mi entrenador».",
         "La administración del gimnasio ve tu nombre, tu email, tus sedes, tus fechas de alta y baja y la fecha de tu último entrenamiento. La usa para acercarse si dejás de venir.",
         "El gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos. Además recibe números de uso de toda la app, sin nombres.",
-        "Un profesional externo ve solo lo que le compartas y por el tiempo que elijas.",
+        "Un profesional invitado ve solo lo que le compartas y por el tiempo que elijas.",
       ],
     },
     {
@@ -122,6 +122,15 @@ const privacidad: DocumentoLegal = {
       parrafos: [
         "Si activás «Compartir con profesionales» podés crear un enlace con las fechas y las secciones que elijas: comidas y fotos de platos, peso y entrenamientos. Nunca incluye tus notas, comentarios ni fotos de progreso.",
         "Cualquiera que tenga el enlace puede ver eso, sin cuenta, hasta que venza (7, 15 o 30 días) o lo revoques. Guardamos cuántas veces se abrió y cuándo fue la última, no quién lo abrió.",
+      ],
+    },
+    {
+      titulo: "Profesional invitado",
+      parrafos: [
+        "Podés invitar a un profesional de la salud por email. Entra con un código que le llega a ese email, sin contraseña, y ve tu diario al día mientras el acceso valga (30, 90 o 180 días).",
+        "Vos elegís qué ve: comidas y agua, fotos de platos, peso, entrenamientos y, si las incluís, medidas corporales y fotos de progreso (estas últimas, solo si sos mayor de 18). Nunca ve tus notas ni tus comentarios.",
+        "Puede editar tus metas nutricionales solo si vos lo permitís, y te avisamos cada vez que lo hace. Si sos menor de 18, un profesional con ese permiso puede habilitarte el objetivo de bajar grasa; tu tutor no puede.",
+        "Podés cortar el acceso cuando quieras y se corta en el momento. También se corta si retirás el permiso de compartir con profesionales, si te das de baja o si tu tutor revoca su autorización. Guardamos cuántas veces abrió tu diario y cuándo fue la última.",
       ],
     },
     {
@@ -171,10 +180,10 @@ export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
   },
   {
     tipo: "medidas_corporales",
-    version: "2026-12-provisorio-1",
+    version: "2026-12-provisorio-2",
     resumen: "Guardar tus medidas corporales y fotos de progreso.",
     detalle: [
-      "Las ves solo vos: ni tu entrenador ni el gimnasio las ven.",
+      "Las ves solo vos: ni tu entrenador ni el gimnasio las ven. Solo las puede ver un profesional que vos invites y quieras que las vea.",
       "No entran en los enlaces de solo lectura ni en los informes PDF: ni las medidas ni las fotos.",
       "Las fotos de progreso son solo para mayores de 18. Si tenés menos de 18, las medidas necesitan la autorización de tu madre, padre o tutor.",
     ],
@@ -190,10 +199,11 @@ export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
   },
   {
     tipo: "compartir_profesional",
-    version: "2026-12-provisorio-1",
-    resumen: "Poder compartir tu progreso con un profesional de la salud.",
+    version: "2026-12-provisorio-2",
+    resumen: "Poder compartir tu progreso con un profesional de la salud, con un enlace o invitándolo.",
     detalle: [
       "Vos elegís qué compartís (incluidas medidas y fotos de progreso) y por cuánto tiempo. Lo podés cortar cuando quieras.",
+      "Podés invitar a un profesional por email: entra con un código a su casilla y, si vos querés, puede ajustar tus metas.",
     ],
   },
 ];

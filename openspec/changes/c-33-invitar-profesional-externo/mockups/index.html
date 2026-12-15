@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-33 · Invitar profesional</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-normal); }
+  button, input, select { font: inherit; color: inherit; }
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  h1 { font-size: var(--text-xl); margin: 0; }
+  .meta { color: var(--color-text-muted); font-size: var(--text-sm); margin: var(--space-1) 0 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .sec { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; width: 358px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-2); }
+  figure.wide { width: 720px; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  .phone, .win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .phone { min-height: 700px; }
+  .win { min-height: 420px; }
+  .nav { padding: var(--space-4) var(--space-4) var(--space-2); font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .body { flex: 1; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .foot { padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); }
+  h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
+  p { margin: 0; }
+  .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  .btn { min-height: var(--touch-min); width: 100%; border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn.sec2 { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+  .btn.ghost { background: none; color: var(--brand-accent-text); }
+  .btn.danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .btn:disabled { opacity: .45; }
+  label.f { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .in { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); width: 100%; }
+  .chk { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+  .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }
+  .note { border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--text-sm); background: var(--color-info-soft); }
+  .note.warn { background: var(--color-warning-soft); }
+  .note.ok { background: var(--color-success-soft); }
+  .note.err { background: var(--color-danger-soft); }
+  .code { font-family: var(--font-mono); font-size: var(--text-3xl); font-weight: 700; letter-spacing: .12em; text-align: center; }
+  .qr { width: 168px; height: 168px; margin: 0 auto; border: 8px solid var(--color-text); background: repeating-conic-gradient(var(--color-text) 0 25%, var(--color-bg) 0 50%) 0 0 / 24px 24px; }
+  .row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
+  .two { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .two > * { flex: 1 1 260px; }
+  .mail { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .gym { font-weight: 700; color: var(--brand-accent-text); }
+
+  .opt { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .opt input { width:20px; height:20px; accent-color:var(--brand-accent); }
+  .seg { display:flex; gap:var(--space-2); }
+  .seg span { flex:1; min-height:var(--touch-min); display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .seg .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .url { font-family:var(--font-mono); font-size:var(--text-sm); word-break:break-all; }
+  .page-web { width:100%; max-width:1120px; }
+  .page-web .win { min-height:0; }
+  .web { padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-4); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--space-4); align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:var(--text-sm); }
+  td,th { text-align:right; padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); font-variant-numeric:tabular-nums; }
+  td:first-child,th:first-child { text-align:left; }
+  .foto { width:64px; height:64px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); flex:none; }
+  .web .row > b:first-child { white-space:nowrap; } .web .card > .row:first-child { flex-wrap:wrap; }
+  .web td + td, .web th + th { padding-left:var(--space-2); }
+  h3 { margin:0; font-size:var(--text-md); }
+</style>
+<style>
+  .tabs { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+  .tabs span { padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); border:1px solid var(--color-border-strong); font-size:var(--text-sm); }
+  .tabs .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .pill { padding:0 var(--space-2); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .chips { display:flex; flex-wrap:wrap; gap:var(--space-1); }
+  .chips span { padding:2px var(--space-2); border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); font-size:var(--text-sm); }
+  .otp { display:flex; gap:var(--space-2); justify-content:center; }
+  .otp span { width:44px; height:56px; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:var(--text-xl); background:var(--color-surface); }
+  .toggle { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .sw { width:44px; height:26px; border-radius:13px; background:var(--color-surface-2); border:1px solid var(--color-border-strong); position:relative; flex:none; }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--color-text-muted); }
+  .sw.on { background:var(--brand-accent); border-color:transparent; } .sw.on::after { left:20px; background:var(--brand-on-accent); }
+  .pic { height:72px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); }
+  .picrow { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-2); }
+  .push { background:var(--color-surface-2); border:1px solid var(--color-border-strong); border-radius:var(--radius-lg); padding:var(--space-3); font-size:var(--text-sm); }
+</style>
+</head><body><main class="page">
+<h1>C-33 · Invitar a un profesional</h1>
+<p class="meta">Design system rev. 1 · datos ficticios. Tema: ?theme=light · marca: ?gym=sur</p>
+<div class="grid"><h2 class="sec">App del socio</h2>
+
+<figure><div class="phone"><div class="nav">Privacidad</div><div class="body"><div class="card"><div class="row"><span>Mis consentimientos</span><span>›</span></div></div><div class="card"><div class="row"><span>Compartir con un profesional (enlace)</span><span>›</span></div><p class="muted">1 enlace vigente</p></div><div class="card"><div class="row"><span><b>Mis profesionales</b></span><span>›</span></div><p class="muted">1 con acceso · 1 invitación pendiente</p></div></div></div><figcaption><b>1.</b> Entrada desde Perfil → Privacidad</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Privacidad</div><div class="body"><h2>Mis profesionales</h2>
+<div class="card"><div class="row"><b>nutri@ejemplo.test</b><span class="pill note ok">Con acceso</span></div><div class="chips"><span>Comidas</span><span>Fotos de platos</span><span>Peso</span><span>Medidas</span></div><p class="muted">Puede editar tus metas · hasta el 13/03 · 4 aperturas, la última hoy 10:12</p></div>
+<div class="card"><div class="row"><b>deportologo@ejemplo.test</b><span class="pill note warn">Pendiente</span></div><p class="muted">Enviada el 14/12 · el link vence el 21/12</p><div class="two" style="gap:var(--space-2)"><button class="btn sec2">Reenviar</button><button class="btn danger">Cancelar</button></div></div>
+<div class="card"><div class="row"><b>medico@ejemplo.test</b><span class="pill note err">Terminó</span></div><p class="muted">Venció el 30/11 · Entrenamientos</p></div></div><div class="foot"><button class="btn">Invitar a un profesional</button></div></div><figcaption><b>2.</b> Lista: con acceso, pendiente, terminó</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Invitar</div><div class="body"><label class="f">Email del profesional<input class="in" value="nutri@ejemplo.test"></label><h3>Qué va a ver</h3><div class="card"><label class="opt"><span>Comidas y agua</span><input type="checkbox" checked></label><label class="opt"><span>Fotos de los platos</span><input type="checkbox" checked></label><label class="opt"><span>Peso corporal</span><input type="checkbox" checked></label><label class="opt"><span>Entrenamientos</span><input type="checkbox"></label><label class="opt"><span>Medidas corporales</span><input type="checkbox" checked></label><label class="opt"><span>Fotos de progreso</span><input type="checkbox"></label></div><label class="f">Historial desde<input class="in" value="01/10/2026"></label><div class="toggle"><span>Puede editar mis metas<br><span class="muted">Lo vas a ver cada vez que cambie algo</span></span><span class="sw on"></span></div><h3>Acceso por</h3><div class="seg"><span>30 días</span><span class="on">90 días</span><span>180 días</span></div></div><div class="foot"><button class="btn">Revisar</button></div></div><figcaption><b>3.</b> Formulario</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Revisar</div><div class="body"><h2>¿Invitar a nutri@ejemplo.test?</h2><div class="card"><p><b>Va a ver:</b> comidas y agua, fotos de platos, peso y medidas corporales, desde el 01/10/2026 y siempre al día.</p><p><b>Podrá:</b> editar tus metas.</p><p><b>Hasta:</b> 90 días desde que acepte.</p></div><div class="note warn">Recibe un mail y entra con un código, sin crear contraseña. Lo que vea se lo puede guardar o copiar. Podés cortar el acceso cuando quieras.</div></div><div class="foot"><button class="btn">Enviar invitación</button><button class="btn sec2">Volver</button></div></div><figcaption><b>4.</b> Resumen antes de enviar</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Invitación enviada</div><div class="body"><div class="note ok">Listo. Le mandamos el mail a nutri@ejemplo.test.</div><p>El link vence el 22/12. Cuando lo use, vas a ver el acceso en «Mis profesionales».</p><div class="note err">Si el mail no llegó: «No pudimos enviar el mail. Probá reenviarlo.» (queda como «sin enviar»).</div></div><div class="foot"><button class="btn">Listo</button></div></div><figcaption><b>5.</b> Enviada, o error de envío</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Mis profesionales</div><div class="body"><h2>nutri@ejemplo.test</h2><div class="card"><div class="row"><span>Vence</span><b>13/03/2027</b></div><div class="row"><span>Historial desde</span><b>01/10/2026</b></div><div class="row"><span>Aperturas</span><b>4 · hoy 10:12</b></div></div><div class="card"><div class="toggle"><span>Puede editar mis metas</span><span class="sw on"></span></div><div class="chips"><span>Comidas</span><span>Fotos de platos</span><span>Peso</span><span>Medidas</span></div></div><h3>Renovar</h3><div class="seg"><span>30 días</span><span>90 días</span><span>180 días</span></div></div><div class="foot"><button class="btn sec2">Cambiar qué ve</button><button class="btn danger">Cortar acceso</button></div></div><figcaption><b>6.</b> Detalle: renovar, cambiar, cortar</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Cortar acceso</div><div class="body"><h2>¿Cortar el acceso de nutri@ejemplo.test?</h2><p>Deja de ver tus datos en cuanto vuelva a cargar la página. No se puede deshacer: para volver a darle acceso hay que invitarlo de nuevo.</p></div><div class="foot"><button class="btn danger">Cortar acceso</button><button class="btn sec2">Cancelar</button></div></div><figcaption><b>7.</b> Confirmación</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Invitar</div><div class="body"><div class="note warn">Como tenés menos de 18 años, para invitar a un profesional necesitás la autorización de tu tutor.</div><div class="note warn">Para invitar necesitás activar «Compartir con un profesional».</div><div class="note err">Ya tenés 3 profesionales. Cortá un acceso para invitar a otro.</div><div class="note err">Ese profesional ya tiene acceso. Podés renovarlo desde su detalle.</div><p class="muted">Se muestra el que corresponda. Las fotos de progreso no se pueden compartir siendo menor de 18.</p></div><div class="foot"><button class="btn">Pedir autorización</button></div></div><figcaption><b>8.</b> Menor y errores</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Nutrición</div><div class="body"><div class="push"><b>Tu nutricionista cambió tus metas</b><br>2.100 kcal · P 130 g en días de entreno. Tocá para verlas.</div><div class="card"><div class="row"><b>Metas de hoy</b><span class="pill note info">De tu profesional</span></div><div class="row"><span>Energía</span><b>2.100 kcal</b></div><div class="row"><span>Proteínas</span><b>130 g</b></div><p class="muted">Cargadas por nutri@ejemplo.test el 14/12. Podés editarlas cuando quieras.</p></div><div class="note warn">Para menores: si el profesional deja de tener acceso, vas a tener que elegir un objetivo nuevo.</div></div></div><figcaption><b>9.</b> Aviso y marca «de tu profesional»</figcaption></figure>
+
+<h2 class="sec">Mail y web del profesional</h2>
+<figure class="wide"><div class="win"><div class="web"><div class="mail"><p class="gym">Cadena Norte</p><h2>Ana Ejemplo te invitó a ver su registro</h2><p>Podrás ver su comidas, peso y medidas, y editar sus metas, hasta el 13/03/2027. Entrás con un código que te llega a este email, sin crear contraseña.</p><button class="btn" style="width:auto;padding:0 var(--space-5)">Abrir invitación</button><p class="muted">El link sirve una sola vez y vence el 22/12. Si no conocés a Ana, ignorá este mail.</p></div></div></div><figcaption><b>10.</b> Mail de invitación</figcaption></figure>
+
+<figure class="wide"><div class="win"><div class="web"><p class="gym">Cadena Norte · profesionales</p><h2>Entrá con tu email</h2><label class="f">Email<input class="in" value="nutri@ejemplo.test"></label><button class="btn" style="width:auto;padding:0 var(--space-5)">Enviarme el código</button><p class="muted">Te mandamos un código de 6 dígitos. No hace falta contraseña.</p><div class="otp"><span>4</span><span>8</span><span>1</span><span>9</span><span>0</span><span>2</span></div><p class="muted" style="text-align:center">Código incorrecto o vencido → «Ese código no sirve. Pedí uno nuevo.»</p></div></div><figcaption><b>11.</b> Entrada con código por email</figcaption></figure>
+
+<figure class="wide"><div class="win"><div class="web"><p class="gym">Cadena Norte · profesionales</p><h2>Ana Ejemplo quiere compartirte su registro</h2><div class="card"><p><b>Vas a poder ver:</b> comidas y agua, fotos de platos, peso y medidas corporales, desde el 01/10/2026.</p><p><b>Podés:</b> editar sus metas.</p><p><b>Hasta:</b> 13/03/2027, o antes si ella corta el acceso.</p></div><button class="btn" style="width:auto;padding:0 var(--space-5)">Aceptar</button><p class="muted">Son datos personales de salud: usalos solo para atenderla y no los reenvíes.</p></div></div><figcaption><b>12.</b> Aceptar la invitación</figcaption></figure>
+
+<figure class="page-web"><div class="win"><div class="web"><div><p class="gym">Cadena Norte · profesionales</p><h2>Tus socios</h2></div><div class="cols"><div class="card"><div class="row"><b>Ana Ejemplo</b><span class="pill note ok">Con acceso</span></div><p class="muted">Comidas, fotos, peso, medidas · hasta el 13/03 · puede editar metas</p><button class="btn sec2">Abrir diario</button></div><div class="card"><div class="row"><b>Luis Prueba</b><span class="pill note ok">Con acceso</span></div><p class="muted">Comidas, entrenamientos · hasta el 20/02 · solo lectura</p><button class="btn sec2">Abrir diario</button></div><div class="card"><div class="row"><b>Marta Muestra</b><span class="pill note err">Terminó</span></div><p class="muted">El acceso terminó el 30/11. Si querés seguir, pedile que te invite de nuevo.</p></div></div></div></div><figcaption><b>13.</b> Lista de socios (responsive)</figcaption></figure>
+
+<figure class="page-web"><div class="win"><div class="web"><div><p class="gym">Cadena Norte · profesional</p><h2>Diario de Ana Ejemplo</h2><p class="muted">Desde el 01/10/2026 · acceso hasta el 13/03/2027</p></div><div class="tabs"><span class="on">Comidas</span><span>Fotos</span><span>Peso</span><span>Medidas</span><span>Fotos de progreso</span><span>Metas</span></div><div class="cols"><div style="display:flex;flex-direction:column;gap:var(--space-4)"><div class="card"><div class="row"><b>lun 14/12</b><span>1.840 kcal · P 118 g · C 190 g · G 62 g</span></div><p class="muted">Meta: 2.100 kcal · P 130 g · agua 1.750 ml</p><table><tr><th>Almuerzo</th><th>g</th><th>kcal</th><th>P</th><th>C</th><th>G</th></tr><tr><td>Milanesa de carne</td><td>180</td><td>430</td><td>38</td><td>18</td><td>22</td></tr><tr><td>Puré de papas</td><td>200</td><td>210</td><td>4</td><td>32</td><td>8</td></tr></table></div><div class="card"><h3>Medidas corporales</h3><table><tr><th>Fecha</th><th>Peso</th><th>% grasa</th><th>Cintura</th></tr><tr><td>14/12</td><td>67,3 kg</td><td>24,1</td><td>74 cm</td></tr><tr><td>30/11</td><td>67,9 kg</td><td>24,6</td><td>75 cm</td></tr></table></div></div><div style="display:flex;flex-direction:column;gap:var(--space-4)"><div class="card"><h3>Fotos de progreso · 14/12</h3><div class="picrow"><div class="pic">frente</div><div class="pic">perfil</div><div class="pic">espalda</div></div><p class="muted">Las fotos se ven unos minutos y se vuelven a pedir.</p></div><div class="card"><h3>Promedio diario</h3><div class="row"><span>Energía</span><b>1.910 kcal</b></div><div class="row"><span>Días con registro</span><b>24 de 29</b></div></div></div></div><p class="muted">Compartido por la persona titular. Datos personales de salud: no los reenvíes. Los valores son los que ella registró.</p></div></div><figcaption><b>14.</b> Diario con pestañas por sección</figcaption></figure>
+
+<figure class="page-web"><div class="win"><div class="web"><h2>Metas de Ana Ejemplo</h2><div class="cols"><div class="card"><h3>Días de entreno</h3><label class="f">Calorías<input class="in" value="2100"></label><div class="two" style="gap:var(--space-2)"><label class="f">Proteínas g<input class="in" value="130"></label><label class="f">Carbohidratos g<input class="in" value="240"></label><label class="f">Grasas g<input class="in" value="65"></label></div><label class="f">Agua ml<input class="in" value="2500"></label><button class="btn" style="width:auto;padding:0 var(--space-5)">Guardar metas</button><p class="muted">Ana recibe un aviso con los valores nuevos.</p></div><div class="card"><h3>Menor de 18: bajar grasa</h3><div class="toggle"><span>Habilitar «bajar grasa»<br><span class="muted">Solo vale mientras tu acceso siga vigente</span></span><span class="sw"></span></div><div class="note warn">Esta persona es menor de edad. Habilitarlo es una decisión clínica tuya, no de su tutor.</div></div><div class="note info">Sin el permiso de edición (Luis Prueba): «Solo lectura. Luis no te dio permiso para cambiar sus metas.»</div></div></div></div><figcaption><b>15.</b> Editar metas, habilitar déficit en menores y solo lectura</figcaption></figure>
+
+<figure class="wide"><div class="win"><div class="web"><h2>Esta invitación no está disponible</h2><p>Puede haber vencido, haberse usado o ser para otro email. Pedile a la persona que te invite de nuevo.</p><hr style="border:0;border-top:1px solid var(--color-border);width:100%"><h2>Tu acceso terminó</h2><p>Venció o la persona lo cortó. No hay datos para mostrar.</p></div></div><figcaption><b>16.</b> Invitación no disponible y acceso terminado</figcaption></figure>
+</div></main></body></html>

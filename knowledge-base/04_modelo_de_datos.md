@@ -229,8 +229,10 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `id`, `usuario_id`, `gimnasio_id`, `token_hash` (solo se guarda el hash), `desde`, `hasta` (hasta 366 días, sin fechas futuras), `secciones` (`comidas`, `fotos`, `peso`, `entrenamientos`; `fotos` son las de platos), `vence_en` (7, 15 o 30 días), `revocado_en`, `ultimo_acceso_en`, `accesos`, `creado_en` (C-31).
 - El titular lee sus filas (sin `token_hash`); se crean y revocan por RPC y los lee el sitio con `leer_enlace_compartido` (solo servidor). Los intentos fallidos van a `privado.intento_enlace` (hash de la IP, se purga al día).
 
-### acceso_profesional
-- `id`, `socio_id`, `profesional_id`, `alcance` (jsonb), `puede_editar_metas bool`, `vence_en`, `revocado_en`.
+### invitacion_profesional / acceso_profesional (C-33)
+- `invitacion_profesional`: `id`, `socio_id`, `gimnasio_id`, `email`, `token_hash` (solo el hash; un solo uso), `secciones`, `historial_desde`, `puede_editar_metas`, `dias` (30, 90 o 180), `vence_en` (7 días), `enviada_en` (nulo = «sin enviar»), `cancelada_en`, `aceptada_en`. RLS forzada; el socio la ve sin `token_hash`.
+- `acceso_profesional`: `id`, `socio_id`, `gimnasio_id`, `profesional_id`, `secciones` (`comidas`, `fotos`, `peso`, `entrenamientos`, `medidas`, `fotos_progreso`), `historial_desde`, `puede_editar_metas bool`, `vence_en`, `revocado_en`, `aperturas`, `ultimo_acceso_en`. Máximo 3 entre accesos vigentes e invitaciones pendientes por socio. Se corta al vencer, revocar, retirar `compartir_profesional` (definitivo), al revocar el tutor y al darse de baja. El profesional lee solo por RPC `security definer` que revalida el acceso en cada pedido.
+- `notificacion` suma el tipo `meta_profesional` (`acceso_profesional_id`, `motivo`: `metas`, `deficit_habilitado`, `deficit_quitado`): avisa al socio quién cambió algo, nunca los valores.
 - `deficit_habilitado_en` (timestamptz, nullable): para socios menores, momento en que este profesional habilitó el objetivo "bajar grasa" (RN-NU-08). Se pierde al revocar o vencer el acceso. Un tutor nunca puede escribir este campo.
 
 ### desafio / participacion_desafio

@@ -84,7 +84,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-PR-03**: La racha cuenta semanas consecutivas (lunes a domingo, hora local) con al menos un entrenamiento.
 - **RN-PR-04**: La distribución por grupo muscular cuenta las series completadas: 1 por músculo primario y 0,5 por cada secundario (supuesto SU-09).
 - **RN-PR-05**: El historial se exporta en CSV con una fila por serie.
-- **RN-PR-06**: Las fotos de progreso son siempre privadas y no se comparten con nadie, salvo exportación por el propio socio.
+- **RN-PR-06**: Las fotos de progreso son privadas: no las ven el entrenador, el gimnasio ni los enlaces compartidos. Solo las ve un profesional invitado (C-33) si el socio las incluyó en su acceso, con `medidas_corporales` vigente, y nunca las de un menor. También se exportan por el propio socio.
 
 ## Dominio: Nutrición (RN-NU)
 - **RN-NU-01**: Meta calórica con Mifflin-St Jeor: hombre `10·kg + 6,25·cm − 5·edad + 5`; mujer `… − 161`; sexo "otro" o "prefiero no decirlo" `… − 78`, promedio de ambas (PA-08, resuelta el 2026-11-30). Se multiplica por el factor de actividad (1,2 / 1,375 / 1,55 / 1,725 / 1,9) y se redondea a kcal enteras. Bajar grasa: −20 %; ganar músculo: +10 % (SU-10, valores por defecto configurables).
@@ -120,7 +120,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-CO-03**: Al retirar un consentimiento, el acceso correspondiente se corta de inmediato (RLS consulta consentimientos vigentes).
 - **RN-CO-04**: Los enlaces de solo lectura vencen a los 7, 15 o 30 días y se pueden revocar. Se guarda solo el hash del token. El enlace se muestra una sola vez; máximo 5 vigentes por persona y cadena; un menor de 18 necesita la autorización de su tutor, y sin fecha de nacimiento no se crean. Nunca incluyen fotos de progreso, medidas ni notas. Con la cadena suspendida no se crean nuevos (C-31).
 - **RN-CO-05**: El informe PDF incluye, para un rango de fechas: fotos de platos, detalle de comidas, totales diarios, promedios semanales, peso corporal y resumen de entrenamientos.
-- **RN-CO-06**: Un profesional invitado solo accede a lo que el socio compartió y por el tiempo indicado. Puede incluir medidas corporales y fotos de progreso, que el entrenador no ve (PA-03, 2026-12-01): con "compartir con el entrenador" solo se comparten los entrenamientos.
+- **RN-CO-06**: Un profesional invitado solo accede a lo que el socio compartió y por el tiempo indicado. Puede incluir medidas corporales y fotos de progreso (salvo las de un menor), que el entrenador no ve (PA-03, 2026-12-01; C-33 2026-12-15): con "compartir con el entrenador" solo se comparten los entrenamientos.
 - **RN-CO-07**: Cada consentimiento vale solo en el gimnasio donde se otorgó (DD-13; decisión del usuario 2026-12-01, C-06). Términos y privacidad se aceptan por gimnasio y se vuelven a pedir cuando cambia su versión; no se retiran desde la app (dejar de aceptarlos es dejar el gimnasio, C-25).
 
 ## Dominio: Panel del gimnasio (RN-GI)
