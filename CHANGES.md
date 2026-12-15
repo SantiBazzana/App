@@ -833,7 +833,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/07_flujos_principales.md` §Flujo 5 (opción invitar)
 
 ### [C-34] `medidas-corporales-fotos-progreso`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecho (2026-12-15, archivado en `openspec/changes/archive/2026-12-15-c-34-medidas-corporales-fotos-progreso/`)
 - **Scope**:
   - Migración 009: `medida_corporal`, `foto_progreso`; bucket privado `fotos-progreso`, siempre privadas y fuera de cualquier alcance compartido (RN-PR-06).
   - Carga de peso, % grasa y perímetros con fecha, gráfico de evolución, y fotos de progreso privadas (US-043).
