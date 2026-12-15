@@ -95,6 +95,7 @@ async function PaginaAlimentos({ searchParams }: PageProps<"/plataforma/alimento
                   <td className="principal">
                     <b>{a.nombre}</b>
                     <div className="xs muted">{a.marca ? `${a.marca} · ${t.por100}` : t.por100}</div>
+                    {a.codigo_barras ? <div className="xs muted num">{a.codigo_barras}</div> : null}
                   </td>
                   <td className="der num" data-l={col.kcal}>
                     {numero(a.kcal_100g)}

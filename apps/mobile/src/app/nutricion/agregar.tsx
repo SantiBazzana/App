@@ -200,6 +200,16 @@ export default function Agregar() {
               abrirAlEntrar={params.foto === "1"}
               onBuscar={() => setTexto("")}
             />
+            <Boton
+              etiqueta={t("codigoBarras.escanear")}
+              variante="secundario"
+              disabled={!conectado}
+              onPress={() => router.push({ pathname: "/nutricion/escanear", params: { fecha, momento } })}
+              testID="escanear-codigo"
+            />
+            {!conectado ? (
+              <Texto tamanio="xs" tono="muted" centrado testID="escanear-sin-conexion">{t("codigoBarras.escanearSinConexion")}</Texto>
+            ) : null}
             <View style={{ flexDirection: grande ? "column" : "row", gap: tokens.space2 }}>
               <View style={{ flex: grande ? undefined : 1 }}>
                 <Boton

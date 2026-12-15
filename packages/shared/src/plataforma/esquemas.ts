@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizarCodigoBarras } from "../alimentos/codigo-barras";
 import { categoriaAlimentoSchema, equipamientoSchema, musculoSchema, tipoEjercicioSchema } from "../dominio/enums";
 
 /** Esquemas de las acciones de la plataforma (C-08). La base vuelve a validar todo (D2). */
@@ -77,6 +78,18 @@ export const porcionGlobalSchema = z.object({
   gramos: z.coerce.number().gt(0).max(5000),
 });
 
+/** C-45: el código del envase; vacío es sin código y UPC-A/UPC-E se guardan como EAN (el dígito verificador se comprueba). */
+const codigoBarrasGlobal = z
+  .string()
+  .trim()
+  .default("")
+  .transform((valor, ctx) => {
+    if (valor === "") return null;
+    const codigo = normalizarCodigoBarras(valor);
+    if (!codigo) ctx.addIssue({ code: "custom", message: "CODIGO_INVALIDO" });
+    return codigo;
+  });
+
 export const alimentoGlobalSchema = z
   .object({
     nombre: texto(120),
@@ -89,6 +102,7 @@ export const alimentoGlobalSchema = z
     fibra: macroOpcional(100),
     azucares: macroOpcional(100),
     sodioMg: macroOpcional(100000),
+    codigoBarras: codigoBarrasGlobal,
     sinonimos: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
     porciones: z.array(porcionGlobalSchema).max(20).default([]),
   })

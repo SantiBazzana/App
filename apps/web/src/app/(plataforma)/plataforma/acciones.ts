@@ -228,6 +228,7 @@ export async function guardarAlimentoGlobalAccion(_: EstadoAccion, fd: FormData)
     fibra: texto(fd, "fibra"),
     azucares: texto(fd, "azucares"),
     sodioMg: texto(fd, "sodioMg"),
+    codigoBarras: texto(fd, "codigoBarras"),
     sinonimos: texto(fd, "sinonimos")
       .split(",")
       .map((v) => v.trim())

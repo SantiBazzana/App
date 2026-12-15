@@ -84,6 +84,7 @@ App/
 | `VISION_PROVIDER` | Proveedor del modelo de visión de `analizar-foto`: `anthropic`, `google`, `openai` o `simulado` (este último solo contra una Supabase local; `config.toml` lo deja en local y CI). Sin proveedor válido la función responde 503 `IA_NO_CONFIGURADA` (C-28). El de producción sale del benchmark de PA-05 | `anthropic` | N |
 | `VISION_API_KEY` | API key del proveedor elegido (secreto de las Edge Functions, nunca en el cliente) | | **Y** |
 | `VISION_MODEL` | ID del modelo; tiene que tener precio en `PRECIOS_VISION` (`packages/shared/src/ia-fotos/analisis.ts`) | `claude-haiku-5-5` | N |
+| `OFF_USER_AGENT` | Nombre de la app ante Open Food Facts en `buscar-codigo-barras` (ellos lo piden; sin datos de personas). Sin él la función responde `no_disponible`. `OFF_MODO=simulado` (solo contra una Supabase local; `config.toml` lo deja en local y CI) responde sin red (C-45) | `AppGimnasios/1.0 (contacto@dominio)` | N |
 | `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` | Solo para `pnpm tools:benchmark-vision`, en la sesión de quien lo corre (C-28 D11) | | **Y** |
 | `BENCHMARK_FOTOS_DIR` | Carpeta fuera del repo con las fotos del benchmark de visión | `C:\benchmark-vision` | N |
 | `EXPO_ACCESS_TOKEN` | Envío de push vía Expo | | **Y** |

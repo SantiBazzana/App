@@ -98,7 +98,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 
 ## Dominio: Alimentos (RN-AL)
 - **RN-AL-01**: Valores por 100 g + porciones caseras (unidad, rodaja, cucharada, taza, plato, presa).
-- **RN-AL-02**: Todo alimento guarda su fuente (ARGENFOODS, USDA, Open Food Facts, usuario).
+- **RN-AL-02**: Todo alimento guarda su fuente (ARGENFOODS, USDA, Open Food Facts, usuario). Lo que viene de Open Food Facts (licencia ODbL) se atribuye en pantalla con enlace a la fuente y se avisa que no está verificado (C-45).
 - **RN-AL-03**: Alimento personalizado: obligatorios nombre, porción de referencia, kcal, proteínas, carbohidratos y grasas; opcionales marca, fibra, azúcares y sodio.
 - **RN-AL-04**: Si `|kcal − (P·4 + C·4 + G·9)| / (P·4 + C·4 + G·9) > 15 %`, se muestra una advertencia (no bloquea).
 - **RN-AL-05**: Una receta suma ingredientes y se divide por la cantidad de porciones.

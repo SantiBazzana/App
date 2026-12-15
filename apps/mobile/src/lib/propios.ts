@@ -95,6 +95,8 @@ export interface AlimentoParaGuardar {
   azucares100g?: number;
   sodioMg100g?: number;
   porcion: { nombre: string; gramos: number };
+  /** C-45: el código de barras del envase (EAN-8 o EAN-13); sin la clave, la base no lo toca. */
+  codigoBarras?: string;
 }
 
 export interface ValidacionAlimento {
@@ -127,7 +129,7 @@ const CAMPO_DE_PORCION: Record<CampoDePorcion, CampoFormulario> = {
 const MAX_GRAMOS_PORCION = 5000;
 
 /** Valida el formulario y calcula lo que se guarda cada 100 g (D1). */
-export function validarAlimento(c: CamposAlimento, id?: string): ValidacionAlimento {
+export function validarAlimento(c: CamposAlimento, id?: string, codigoBarras?: string): ValidacionAlimento {
   const errores: Partial<Record<CampoFormulario, string>> = {};
   const nombre = c.nombre.trim();
   const marca = c.marca.trim();
@@ -193,6 +195,7 @@ export function validarAlimento(c: CamposAlimento, id?: string): ValidacionAlime
         ...(id ? { id } : {}),
         nombre,
         ...(marca ? { marca } : {}),
+        ...(codigoBarras ? { codigoBarras } : {}),
         kcal100g: por100g.kcal100g,
         proteinas100g: por100g.proteinas100g,
         carbohidratos100g: por100g.carbohidratos100g,

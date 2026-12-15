@@ -373,3 +373,26 @@ export * from "./compartir/enlaces";
 export * from "./compartir/informe";
 export * from "./profesional/acceso";
 export * from "./profesional/acceso.es-AR";
+
+// Código de barras y Open Food Facts (C-45)
+export { digitoVerificadorGtin, esCodigoBarrasCanonico, normalizarCodigoBarras } from "./alimentos/codigo-barras";
+export {
+  borradorCodigoSchema,
+  CODIGOS_ERROR_CODIGO_BARRAS,
+  ORIGENES_CODIGO_BARRAS,
+  pedidoBuscarCodigoSchema,
+  respuestaBuscarCodigoSchema,
+  TOPE_CONSULTAS_CODIGO_BARRAS,
+  VENTANA_CONSULTAS_CODIGO_BARRAS_MINUTOS,
+  type BorradorCodigo,
+  type CodigoErrorCodigoBarras,
+  type OrigenCodigoBarras,
+  type PedidoBuscarCodigo,
+  type RespuestaBuscarCodigo,
+} from "./alimentos/codigo-barras-esquemas";
+export {
+  mapearProductoOpenFoodFacts,
+  type NutrienteFaltante,
+  type ProductoMapeado,
+  type ProductoOpenFoodFacts,
+} from "./alimentos/open-food-facts";

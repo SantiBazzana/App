@@ -212,6 +212,7 @@ Borra la cuenta del socio en la cadena de la app, en tres pasos: qué se borra (
 ## Épica 12: Integraciones [F4]
 
 ### US-110 — Código de barras (Open Food Facts)
+**Implementado en C-45**: «Escanear código» en Agregar (cámara o código escrito, EAN-13, EAN-8 y UPC); primero la base, después Open Food Facts; completo se guarda como global sin verificar, incompleto o inexistente abre «Crear alimento» con el código. Solo con conexión.
 ### US-111 — Funciones sociales dentro del gimnasio
 **Reglas**: RN-MO-03
 ### US-112 — Apple Salud y Google Health Connect

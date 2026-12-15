@@ -43,6 +43,7 @@ Estado al 2026-12-09 (C-26). ✅ hecho y verificado · ⏳ pendiente · 🔶 dec
 |---|---|---|
 | Cuentas de Apple y Google del gimnasio | ⏳ | [tiendas.md](tiendas.md) |
 | Cliente del lanzamiento (marca, assets, `provisorio: false`) | ⏳ | `apps/mobile/clientes/ALTA_DE_CLIENTE.md` |
+| Con el primer cliente cerrado: `OFF_USER_AGENT` real (nombre de la app y mail de contacto) cargado con `supabase secrets set`; sin él el código de barras no consulta productos nuevos en producción (C-45) | ⏳ | [../edge-functions.md](../edge-functions.md) |
 | Build `preview` probado en teléfonos reales | ⏳ | [tiendas.md](tiendas.md) |
 | Fichas, formularios de privacidad y cuenta de prueba | ⏳ | [tiendas.md](tiendas.md) |
 | Menores: consentimiento de padres (C-52) si el gimnasio los admite | ⏳ | — |

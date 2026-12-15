@@ -38,6 +38,7 @@ async function PaginaAlimento({ params }: PageProps<"/plataforma/alimentos/[id]"
           fibra: texto(a.fibra_100g),
           azucares: texto(a.azucares_100g),
           sodioMg: texto(a.sodio_mg_100g),
+          codigoBarras: a.codigo_barras ?? "",
           sinonimos: a.sinonimos.join(", "),
           verificado: a.verificado,
           porciones: porciones.map((p) => ({ nombre: p.nombre, gramos: String(p.gramos) })),

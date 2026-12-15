@@ -255,6 +255,19 @@ export function verificarAlimentoGlobal(ctx: Contexto, id: string, verificado: b
   });
 }
 
+export type MetricaCodigoBarras = Database["public"]["Functions"]["admin_plataforma_metricas_codigo_barras"]["Returns"][number];
+export type CodigoPendiente = Database["public"]["Functions"]["admin_plataforma_codigos_pendientes"]["Returns"][number];
+
+/** C-45: escaneos de los últimos 30 días por origen y resultado, sin datos de socios ni de cadenas. */
+export function metricasDeCodigoBarras(ctx: Contexto): Promise<Respuesta<MetricaCodigoBarras[]>> {
+  return protegida(ctx, async () => sinError(await ctx.supabase.rpc("admin_plataforma_metricas_codigo_barras")));
+}
+
+/** C-45: códigos que cargaron 3 socios o más y que la base global todavía no tiene (k-anonimato, design D9). */
+export function codigosPendientes(ctx: Contexto): Promise<Respuesta<CodigoPendiente[]>> {
+  return protegida(ctx, async () => sinError(await ctx.supabase.rpc("admin_plataforma_codigos_pendientes")));
+}
+
 export function borrarAlimentoGlobal(ctx: Contexto, id: string): Promise<Respuesta<void>> {
   return protegida(ctx, async () => {
     sinError(await ctx.supabase.rpc("admin_plataforma_borrar_alimento", { p_id: id }));
