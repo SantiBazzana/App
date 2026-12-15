@@ -67,6 +67,17 @@ describe("esquemas de la plataforma", () => {
     expect(alimentoGlobalSchema.safeParse({ ...base, porciones: [{ nombre: "Plato", gramos: 0 }] }).success).toBe(false);
   });
 
+  it("alimento global: código de barras opcional, normalizado a EAN-13 o EAN-8", () => {
+    const base = { nombre: "Crema", categoria: "lacteos", kcal: 340, proteinas: 2, carbohidratos: 3, grasas: 36 };
+    expect(alimentoGlobalSchema.parse(base).codigoBarras).toBeNull();
+    expect(alimentoGlobalSchema.parse({ ...base, codigoBarras: "  " }).codigoBarras).toBeNull();
+    expect(alimentoGlobalSchema.parse({ ...base, codigoBarras: "7790742014122" }).codigoBarras).toBe("7790742014122");
+    // UPC-A de 12 dígitos: se guarda como EAN-13.
+    expect(alimentoGlobalSchema.parse({ ...base, codigoBarras: "036000291452" }).codigoBarras).toBe("0036000291452");
+    expect(alimentoGlobalSchema.safeParse({ ...base, codigoBarras: "7790742014123" }).success).toBe(false);
+    expect(alimentoGlobalSchema.safeParse({ ...base, codigoBarras: "abc" }).success).toBe(false);
+  });
+
   it("búsqueda de consentimientos: email válido, sin distinguir mayúsculas", () => {
     expect(emailDeConsentimientoSchema.parse("  SOCIA.Demo@Ejemplo.test ")).toBe("socia.demo@ejemplo.test");
     expect(emailDeConsentimientoSchema.safeParse("no-es-un-email").success).toBe(false);

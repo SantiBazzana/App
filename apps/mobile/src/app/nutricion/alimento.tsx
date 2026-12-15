@@ -1,7 +1,7 @@
 import { etiquetas, vistaPreviaItem, type ValoresPor100g } from "@app/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, View } from "react-native";
 import { Aviso, CampoTexto, SelectorSegmentado } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, PantallaEjercicios } from "@/componentes/Ejercicios";
@@ -21,6 +21,8 @@ import { useApariencia } from "@/tema/apariencia";
  */
 
 type Modo = "porcion" | "gramos";
+
+const URL_OPEN_FOOD_FACTS = "https://world.openfoodfacts.org";
 
 const PASO = 0.5;
 const MAX_PORCIONES = 100;
@@ -187,6 +189,8 @@ function Formulario({
             ? t("diario.enMomento", { momento: nombreMomento, dia: etiquetaDia(fecha) })
             : fuente === "plataforma"
               ? t("diario.fuentePlataforma")
+              : fuente === "open_food_facts"
+                ? t("codigoBarras.fuenteDelDetalle", { kcal: formatoKcal(alimento.kcal100g) })
               : fuente === "usda"
                 ? t("diario.fuenteUsda", { kcal: formatoKcal(alimento.kcal100g) })
                 : t("diario.fuenteOtra", { kcal: formatoKcal(alimento.kcal100g) })}
@@ -241,6 +245,12 @@ function Formulario({
         />
       )}
       <Vista alimento={alimento} gramos={gramos} />
+      {fuente === "open_food_facts" ? (
+        // Licencia ODbL: se atribuye la fuente y se avisa que nadie la verificó (C-45, RN-AL-02).
+        <Texto tamanio="xs" tono="muted" accessibilityRole="link" onPress={() => void Linking.openURL(URL_OPEN_FOOD_FACTS)} testID="atribucion-off">
+          {t("codigoBarras.atribucion", { fuente: t("codigoBarras.fuenteOff") })}
+        </Texto>
+      ) : null}
     </ConPie>
   );
 }

@@ -22,6 +22,7 @@ export interface DatosAlimento {
   fibra: string;
   azucares: string;
   sodioMg: string;
+  codigoBarras: string;
   sinonimos: string;
   verificado: boolean;
   porciones: { nombre: string; gramos: string }[];
@@ -92,6 +93,11 @@ export function FormAlimento({ datos }: { datos: DatosAlimento }) {
             <label htmlFor={`${id}-sinonimos`}>{t.sinonimos}</label>
             <input className="control" id={`${id}-sinonimos`} name="sinonimos" defaultValue={datos.sinonimos} />
           </div>
+        </div>
+        <div className="campo-p">
+          <label htmlFor={`${id}-codigo`}>{t.codigoBarras}</label>
+          <input className="control num" id={`${id}-codigo`} name="codigoBarras" defaultValue={datos.codigoBarras} inputMode="numeric" maxLength={14} aria-describedby={`${id}-codigo-ayuda`} />
+          <p className="xs muted" id={`${id}-codigo-ayuda`}>{t.codigoBarrasAyuda}</p>
         </div>
         <div>
           <b className="sm">{t.valores}</b>

@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from "expo-camera";
 import { useEffect, useRef, useState } from "react";
 import { Linking, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,24 +13,50 @@ import { Texto } from "./Texto";
  * Escáner de QR con la cámara (C-07 mockups 3–4; C-38 design D8). Lo comparten el canje de una
  * invitación (pantalla completa) y el escaneo de una máquina (recuadro con el código manual abajo).
  * Avisa una sola lectura: la cámara emite varias seguidas del mismo QR.
+ * C-45: con `tipos` y `textos` lo reusa el escáner de códigos de barras de los productos.
  */
+const TIPOS_QR: BarcodeType[] = ["qr"];
+
+export interface TextosEscaner {
+  sinCamaraTitulo: string;
+  sinCamaraTexto: string;
+  escribirCodigo: string;
+  abrirConfiguracion: string;
+  linterna: string;
+  volver: string;
+}
+
 export function EscanerQr({
   alLeer,
   alCancelar,
   apunta,
   variante = "pantalla",
+  tipos = TIPOS_QR,
+  textos,
 }: {
   alLeer: (texto: string) => void;
   /** Pasar a escribir el código (y, en pantalla completa, volver). */
   alCancelar: () => void;
   apunta: string;
   variante?: "pantalla" | "recuadro";
+  /** Qué códigos lee la cámara; por defecto, QR. */
+  tipos?: BarcodeType[];
+  textos?: Partial<TextosEscaner>;
 }) {
   const { tokens } = useApariencia();
   const [permiso, pedirPermiso] = useCameraPermissions();
   const [linterna, setLinterna] = useState(false);
   const leido = useRef(false);
   const recuadro = variante === "recuadro";
+  const tx: TextosEscaner = {
+    sinCamaraTitulo: t("unirse.sinCamaraTitulo"),
+    sinCamaraTexto: t("unirse.sinCamaraTexto"),
+    escribirCodigo: t("unirse.escribirCodigo"),
+    abrirConfiguracion: t("unirse.abrirConfiguracion"),
+    linterna: t("unirse.linterna"),
+    volver: t("acceso.volver"),
+    ...textos,
+  };
   const preguntar = !!permiso && !permiso.granted && permiso.canAskAgain;
 
   useEffect(() => {
@@ -48,8 +74,8 @@ export function EscanerQr({
           testID="sin-permiso-camara"
         >
           <MaterialCommunityIcons name="camera-off-outline" size={32} color={tokens.colorTextMuted} />
-          <Texto peso="semibold" centrado>{t("unirse.sinCamaraTitulo")}</Texto>
-          <Boton etiqueta={t("unirse.abrirConfiguracion")} variante="fantasma" onPress={() => void Linking.openSettings()} />
+          <Texto peso="semibold" centrado>{tx.sinCamaraTitulo}</Texto>
+          <Boton etiqueta={tx.abrirConfiguracion} variante="fantasma" onPress={() => void Linking.openSettings()} />
         </View>
       );
     }
@@ -57,12 +83,12 @@ export function EscanerQr({
       <PantallaDeEstado
         acento={false}
         icono={<MaterialCommunityIcons name="camera-off-outline" size={36} color={tokens.colorTextMuted} />}
-        titulo={t("unirse.sinCamaraTitulo")}
-        texto={t("unirse.sinCamaraTexto")}
+        titulo={tx.sinCamaraTitulo}
+        texto={tx.sinCamaraTexto}
         testID="sin-permiso-camara"
       >
-        <Boton etiqueta={t("unirse.escribirCodigo")} grande onPress={alCancelar} />
-        <Boton etiqueta={t("unirse.abrirConfiguracion")} variante="fantasma" onPress={() => void Linking.openSettings()} />
+        <Boton etiqueta={tx.escribirCodigo} grande onPress={alCancelar} />
+        <Boton etiqueta={tx.abrirConfiguracion} variante="fantasma" onPress={() => void Linking.openSettings()} />
       </PantallaDeEstado>
     );
   }
@@ -76,7 +102,7 @@ export function EscanerQr({
   if (recuadro) {
     return (
       <View style={{ aspectRatio: 1, borderRadius: tokens.radiusLg, overflow: "hidden", backgroundColor: tokens.colorSurface2 }} testID="escaner">
-        <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={leer} />
+        <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: tipos }} onBarcodeScanned={leer} />
         <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", gap: tokens.space3 }} pointerEvents="none">
           <View style={{ width: "62%", aspectRatio: 1, borderRadius: tokens.radiusLg, borderWidth: 4, borderColor: tokens.brandAccent }} />
           <Texto peso="semibold" centrado>{apunta}</Texto>
@@ -87,16 +113,16 @@ export function EscanerQr({
 
   return (
     <View style={{ flex: 1, backgroundColor: tokens.colorBg }} testID="escaner">
-      <CameraView style={{ flex: 1 }} facing="back" enableTorch={linterna} barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={leer} />
+      <CameraView style={{ flex: 1 }} facing="back" enableTorch={linterna} barcodeScannerSettings={{ barcodeTypes: tipos }} onBarcodeScanned={leer} />
       <SafeAreaView style={{ position: "absolute", inset: 0, justifyContent: "space-between", padding: tokens.space4 }} pointerEvents="box-none">
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Boton etiqueta={`‹ ${t("acceso.volver")}`} variante="fantasma" onPress={alCancelar} style={{ alignSelf: "flex-start" }} />
-          <Boton etiqueta={t("unirse.linterna")} variante="fantasma" onPress={() => setLinterna((l) => !l)} style={{ alignSelf: "flex-start" }} />
+          <Boton etiqueta={`‹ ${tx.volver}`} variante="fantasma" onPress={alCancelar} style={{ alignSelf: "flex-start" }} />
+          <Boton etiqueta={tx.linterna} variante="fantasma" onPress={() => setLinterna((l) => !l)} style={{ alignSelf: "flex-start" }} />
         </View>
         <View style={{ alignItems: "center", gap: tokens.space4 }} pointerEvents="box-none">
           <View style={{ width: 230, height: 230, borderRadius: tokens.radiusLg, borderWidth: 4, borderColor: tokens.brandAccent }} />
           <Texto peso="semibold" centrado>{apunta}</Texto>
-          <Boton etiqueta={t("unirse.escribirCodigo")} variante="secundario" onPress={alCancelar} style={{ alignSelf: "center" }} />
+          <Boton etiqueta={tx.escribirCodigo} variante="secundario" onPress={alCancelar} style={{ alignSelf: "center" }} />
         </View>
         <View />
       </SafeAreaView>

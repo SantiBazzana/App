@@ -75,3 +75,11 @@ Para cambiar la clave, actualizá el secreto con `vault.update_secret`. No hay q
 ## `enviar-push` (C-43)
 
 Mandar las notificaciones push a Expo. La llama `pg_cron` cada minuto con la misma clave de Vault (`clave_limpieza`) en el encabezado `x-clave-limpieza`; sin ella responde 401. Lee `push_pendientes`, manda a Expo de a 100 y registra el resultado con `push_registrar_resultado` (borra los tokens que Expo da por muertos). Secreto opcional: `EXPO_ACCESS_TOKEN` (`supabase secrets set EXPO_ACCESS_TOKEN=...`); sin él Expo acepta igual pero con límites más bajos. Despliegue: `supabase functions deploy enviar-push --no-verify-jwt`.
+
+## `buscar-codigo-barras` (C-45)
+
+Busca un código de barras en Open Food Facts cuando la app no lo encontró en su base (`buscar_por_codigo_barras`). La llama la app, con la sesión del socio. Un producto con la tabla nutricional completa se guarda como alimento global (fuente `open_food_facts`, sin verificar) y se devuelve; uno incompleto no se guarda y vuelve como borrador para precargar «Crear alimento». Tope de 30 consultas cada 10 minutos por socio, que decide la base.
+
+- Variable: `OFF_USER_AGENT`, el nombre de la app que se le manda a Open Food Facts (ellos lo piden; sin datos de personas). Por ejemplo `AppGimnasios/1.0 (contacto@dominio-del-equipo)`. Se carga con `supabase secrets set OFF_USER_AGENT=...`; sin ella la función responde `no_disponible`.
+- En local y en CI, `config.toml` pone `OFF_MODO = "simulado"`: responde sin salir a internet y solo vale contra una Supabase local. Códigos del simulado: `7790742014122` completo, `7790580143701` sin tabla, `7790000000010` servicio caído, cualquier otro no encontrado.
+- Despliegue: `supabase functions deploy buscar-codigo-barras --no-verify-jwt`.

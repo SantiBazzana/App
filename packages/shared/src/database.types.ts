@@ -377,6 +377,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"consulta_codigo_barras": {
+                  Row: {
+                    "creado_en": string,"id": number,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"id"?: never,"usuario_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"id"?: never,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consulta_codigo_barras_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"desafio": {
                   Row: {
                     "actualizado_en": string,"borrado_en": string | null,"creado_en": string,"descripcion": string | null,"ejercicio_id": string | null,"fin": string,"gimnasio_id": string,"id": string,"inicio": string,"objetivo": number,"ranking_visible": boolean,"tipo": Database["public"]['Enums']["tipo_desafio"],"titulo": string
@@ -1113,6 +1133,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"metrica_codigo_barras": {
+                  Row: {
+                    "cantidad": number,"fecha": string,"origen": string,"resultado": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad"?: number,"fecha"?: string,"origen": string,"resultado": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"fecha"?: string,"origen"?: string,"resultado"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"notificacion": {
                   Row: {
                     "acceso_profesional_id": string | null,"analisis_id": string | null,"aviso_id": string | null,"comentario_id": string | null,"creada_en": string,"gimnasio_id": string,"id": string,"leida_en": string | null,"motivo": string | null,"push_enviada_en": string | null,"push_estado": Database["public"]['Enums']["estado_push"],"push_intentos": number,"push_reclamada_en": string | null,"semana": string | null,"tipo": Database["public"]['Enums']["tipo_notificacion"],"usuario_id": string
@@ -1613,6 +1647,11 @@ isOneToOne: false
 "admin_plataforma_cambiar_ia":
 { Args: { "p_activo": boolean,"p_gimnasio": string }; Returns: undefined
                            },
+"admin_plataforma_codigos_pendientes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "carbohidratos": number,"codigo": string,"grasas": number,"kcal": number,"marca": string,"nombre": string,"proteinas": number,"socios": number
+            }[]
+                           },
 "admin_plataforma_consentimientos_de":
 { Args: { "p_email": string }; Returns: {
               "cadena": string,"ip": string,"otorgado_en": string,"retirado_en": string,"tipo": Database["public"]['Enums']["tipo_consentimiento"],"user_agent": string,"version_texto": string
@@ -1648,6 +1687,11 @@ isOneToOne: false
 "admin_plataforma_lotes":
 { Args: { "p_gimnasio": string }; Returns: {
               "creado_en": string,"creado_por": string,"filas_con_error": number,"id": string,"invitadas": number,"nombre_archivo": string,"salteadas": number,"sumadas": number
+            }[]
+                           },
+"admin_plataforma_metricas_codigo_barras":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cantidad": number,"origen": string,"resultado": string
             }[]
                            },
 "admin_plataforma_modulo_maquinas":
@@ -1819,6 +1863,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"buscar_por_codigo_barras":
+{ Args: { "p_codigo": string,"p_gimnasio": string }; Returns: {
+              "ambito": Database["public"]['Enums']["ambito_alimento"],"carbohidratos_100g": number,"categoria": Database["public"]['Enums']["categoria_alimento"],"fuente": Database["public"]['Enums']["fuente_alimento"],"grasas_100g": number,"id": string,"kcal_100g": number,"marca": string,"nombre": string,"origen": string,"porciones": Json,"proteinas_100g": number,"verificado": boolean
+            }[]
+                           },
 "buscar_recetas":
 { Args: { "p_gimnasio": string,"p_limite"?: number,"p_texto": string }; Returns: {
               "carbohidratos_porcion_g": number,"gramos_porcion": number,"grasas_porcion_g": number,"id": string,"ingredientes": number,"kcal_porcion": number,"nombre": string,"porciones": number,"proteinas_porcion_g": number
@@ -1993,6 +2042,9 @@ isOneToOne: false
 { Args: { "p_gracia"?: string,"p_limite"?: number }; Returns: {
               "id": string,"storage_path": string
             }[]
+                           },
+"guardar_alimento_open_food_facts":
+{ Args: { "p_producto": Json }; Returns: string
                            },
 "guardar_alimento_personal":
 { Args: { "p_alimento": Json,"p_gimnasio": string }; Returns: string
@@ -2239,6 +2291,9 @@ isOneToOne: false
 "reenviar_invitacion_profesional":
 { Args: { "p_id": string }; Returns: Json
                            },
+"registrar_consulta_codigo_barras":
+{ Args: { "p_gimnasio": string,"p_usuario": string }; Returns: undefined
+                           },
 "registrar_dispositivo":
 { Args: { "p_gimnasio": string,"p_plataforma": string,"p_token": string }; Returns: undefined
                            },
@@ -2262,6 +2317,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"registrar_metrica_codigo_barras":
+{ Args: { "p_origen": string,"p_resultado": string }; Returns: undefined
+                           },
 "registrar_resultado_analisis_ia":
 { Args: { "p_analisis": string,"p_costo_usd": number,"p_error": string,"p_estado": Database["public"]['Enums']["estado_analisis_ia"],"p_modelo": string,"p_proximo_intento_en": string,"p_respuesta": Json,"p_tokens_entrada": number,"p_tokens_salida": number }; Returns: {
               "actualizado_en": string,

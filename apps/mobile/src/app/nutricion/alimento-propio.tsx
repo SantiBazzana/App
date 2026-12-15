@@ -10,6 +10,8 @@ import { Texto } from "@/componentes/Texto";
 import { useAlimentoPropio, useDarDeBaja, useGuardarAlimento } from "@/estado/propios";
 import { useHayRed } from "@/estado/red";
 import { t } from "@/i18n/t";
+import type { BorradorCodigo } from "@app/shared";
+import { borradorACampos, leerBorrador } from "@/lib/codigo-barras";
 import { formatoDecimal, formatoKcal, paramsDelMomento } from "@/lib/diario";
 import { camposDeAlimento, camposVacios, validarAlimento, type AlimentoPropio, type CampoFormulario, type CamposAlimento } from "@/lib/propios";
 import { useApariencia } from "@/tema/apariencia";
@@ -18,26 +20,45 @@ import { useApariencia } from "@/tema/apariencia";
  * Alimento propio (C-24, D1 y D5, mockup 4, 5 y 6): se carga por porción de referencia, como la
  * etiqueta; la app guarda los valores cada 100 g. Con `id` edita y permite dar de baja. Creado desde
  * Agregar (`desde=agregar`), al guardar abre su detalle para sumarlo a la comida.
+ * C-45 (mockups 7 y 8): llegando de un escaneo trae el código fijo y, si Open Food Facts tenía algo,
+ * el nombre, la marca y los valores que haya; lo que falta se marca.
  */
 
-function Formulario({ alimento, desde, fecha, momento }: { alimento: AlimentoPropio | null; desde: string | undefined; fecha: string; momento: string }) {
+function Formulario({
+  alimento,
+  desde,
+  fecha,
+  momento,
+  codigo,
+  borrador,
+}: {
+  alimento: AlimentoPropio | null;
+  desde: string | undefined;
+  fecha: string;
+  momento: string;
+  codigo: string | null;
+  borrador: BorradorCodigo | null;
+}) {
   const { tokens } = useApariencia();
   const grande = useTextoGrande();
   const conectado = useHayRed();
   const guardar = useGuardarAlimento();
   const baja = useDarDeBaja();
-  const [campos, setCampos] = useState<CamposAlimento>(() => (alimento ? camposDeAlimento(alimento) : camposVacios()));
+  const [campos, setCampos] = useState<CamposAlimento>(() => (alimento ? camposDeAlimento(alimento) : borrador ? borradorACampos(borrador) : camposVacios()));
   const [intentado, setIntentado] = useState(false);
   const [masDatos, setMasDatos] = useState(() => !!alimento && (alimento.fibra100g !== null || alimento.azucares100g !== null || alimento.sodioMg100g !== null));
   const [error, setError] = useState<string | null>(null);
 
-  const v = validarAlimento(campos, alimento?.id);
+  const v = validarAlimento(campos, alimento?.id, codigo ?? undefined);
+  const faltan = new Set<string>(borrador?.faltan ?? []);
   // Los límites se ven al tipear (mockup 6); el resto de los errores, al tocar "Guardar".
   const errorDe = (c: CampoFormulario) => {
     const e = v.errores[c];
     if (e === undefined) return undefined;
     return intentado || e === " " ? e : undefined;
   };
+  // Lo que Open Food Facts no trajo se marca hasta que se completa.
+  const marcaFalta = (c: CampoFormulario) => (faltan.has(c) && !campos[c].trim() ? t("codigoBarras.falta") : undefined);
   const cambiar = (c: CampoFormulario) => (valor: string) => setCampos((x) => ({ ...x, [c]: valor }));
 
   const alGuardar = async () => {
@@ -69,7 +90,7 @@ function Formulario({ alimento, desde, fecha, momento }: { alimento: AlimentoPro
         value={campos[c]}
         onChangeText={cambiar(c)}
         keyboardType={extra.teclado === false ? "default" : "decimal-pad"}
-        error={errorDe(c)}
+        error={errorDe(c) ?? marcaFalta(c)}
         accesorio={extra.unidad ? <Texto tamanio="sm" tono="muted">{extra.unidad}</Texto> : undefined}
         testID={extra.testID}
       />
@@ -99,6 +120,15 @@ function Formulario({ alimento, desde, fecha, momento }: { alimento: AlimentoPro
     >
       {!conectado ? <Aviso tono="advertencia" titulo={t("diario.sinConexionTitulo")} texto={t("propios.sinConexionTexto")} testID="sin-conexion" /> : null}
       {error ? <Aviso tono="error" titulo={t("propios.errorGuardarTitulo")} texto={error} testID="error-guardar" /> : null}
+      {codigo ? (
+        <>
+          <Aviso tono="info" texto={borrador && borrador.faltan.length > 0 ? t("codigoBarras.crearIncompleto") : t("codigoBarras.crearNoEncontrado")} testID="aviso-codigo" />
+          <View accessible accessibilityLabel={`${t("codigoBarras.codigo")} ${codigo}`} style={{ gap: tokens.space1 }}>
+            <Texto tamanio="sm" peso="medium">{t("codigoBarras.codigo")}</Texto>
+            <Texto peso="semibold" testID="codigo-fijo">{codigo}</Texto>
+          </View>
+        </>
+      ) : null}
       {valor("nombre", t("propios.nombre"), { testID: "campo-nombre", teclado: false })}
       <CampoTexto etiqueta={t("propios.marca")} value={campos.marca} onChangeText={cambiar("marca")} placeholder={t("propios.marcaPlaceholder")} error={errorDe("marca")} testID="campo-marca" />
       <EtiquetaSeccion>{t("propios.porcionReferencia")}</EtiquetaSeccion>
@@ -164,7 +194,7 @@ function Formulario({ alimento, desde, fecha, momento }: { alimento: AlimentoPro
 
 export default function AlimentoPropioPantalla() {
   const { tokens } = useApariencia();
-  const params = useLocalSearchParams<{ id?: string; desde?: string; fecha?: string; momento?: string }>();
+  const params = useLocalSearchParams<{ id?: string; desde?: string; fecha?: string; momento?: string; codigo?: string; borrador?: string }>();
   const { fecha, momento } = paramsDelMomento(params);
   const id = params.id ?? null;
   const alimento = useAlimentoPropio(id);
@@ -183,7 +213,10 @@ export default function AlimentoPropioPantalla() {
       </View>
     );
   } else {
-    contenido = <Formulario alimento={alimento.data ?? null} desde={params.desde} fecha={fecha} momento={momento} />;
+    const borrador = leerBorrador(params.borrador);
+    contenido = (
+      <Formulario alimento={alimento.data ?? null} desde={params.desde} fecha={fecha} momento={momento} codigo={borrador?.codigo ?? params.codigo ?? null} borrador={borrador} />
+    );
   }
 
   return (

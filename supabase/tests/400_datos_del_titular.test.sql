@@ -259,8 +259,9 @@ select is(
          where c.table_schema = 'public' and t.table_type = 'BASE TABLE'
            and c.column_name in ('usuario_id', 'socio_id', 'autor_id') order by 1),
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
-  -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
-  array['acceso_profesional', 'alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
+  -- lista de excluidas con el motivo (intento_canje y consulta_codigo_barras no son de una cadena y no
+  -- guardan nada del socio salvo cuándo consultó; las limpia un job diario y las borra Auth).
+  array['acceso_profesional', 'alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'consulta_codigo_barras', 'dispositivo_push',
         'ejercicio', 'enlace_compartido', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'foto_progreso', 'intento_canje', 'invitacion_profesional', 'logro_usuario', 'medida_corporal', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'pedido_autorizacion_tutor', 'perfil_cadena', 'preferencia_notificacion', 'receta',
         'record_personal', 'registro_agua', 'registro_comida', 'rutina', 'zona_medida'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');

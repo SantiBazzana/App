@@ -14,6 +14,7 @@ export default function LayoutNutricion() {
       <Stack.Screen name="carga-rapida" />
       <Stack.Screen name="mis-alimentos" />
       <Stack.Screen name="alimento-propio" />
+      <Stack.Screen name="escanear" />
       <Stack.Screen name="receta" />
       <Stack.Screen name="detalle-receta" />
       <Stack.Screen name="historial" />

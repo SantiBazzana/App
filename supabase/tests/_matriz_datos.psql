@@ -50,6 +50,9 @@ values (:norte, 'socios.csv', 1, 0, tests.id('superadmin@ejemplo.test'));
 insert into public.accion_plataforma (actor_id, accion, gimnasio_id)
 values (tests.id('superadmin@ejemplo.test'), 'crear_sede', :norte);
 insert into public.intento_canje (usuario_id, exitoso) values (:'centro', false);
+-- C-45: registro del tope de consultas a Open Food Facts (sin código) y métricas anónimas de escaneo.
+insert into public.consulta_codigo_barras (usuario_id) values (:'centro');
+insert into public.metrica_codigo_barras (fecha, origen, resultado, cantidad) values (current_date, 'base', 'completo', 1);
 -- C-52: datos del tutor. Nadie los lee directo, ni el titular ni el staff.
 insert into public.pedido_autorizacion_tutor (usuario_id, gimnasio_id, via, email, token_hash, vence_en)
 values (:'centro', :norte, 'email', 'tutora@ejemplo.test', repeat('a', 64), now() + interval '1 day');
@@ -152,6 +155,8 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('acceso_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('invitacion_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('consulta_codigo_barras', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
+  ('metrica_codigo_barras', 'true', null, false, '{}', '{}'),
   ('invitacion', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('item_registro_comida', 'registro_id in (select id from public.registro_comida where gimnasio_id = {g})',
      'registro_id in (select id from public.registro_comida where usuario_id = {v})', false, '{}', '{}'),

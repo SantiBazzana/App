@@ -96,6 +96,8 @@ describe("Requirement: Acceso exclusivo del superadministrador — cada acción 
     ["guardar alimento global", (c) => plataforma.guardarAlimentoGlobal(c, null, { nombre: "X", categoria: "otros", kcal: 1, proteinas: 1, carbohidratos: 1, grasas: 1 })],
     ["verificar alimento global", (c) => plataforma.verificarAlimentoGlobal(c, "00000000-0000-4000-8000-000000000000", true)],
     ["borrar alimento global", (c) => plataforma.borrarAlimentoGlobal(c, "00000000-0000-4000-8000-000000000000")],
+    ["métricas de códigos de barras", (c) => plataforma.metricasDeCodigoBarras(c)],
+    ["códigos de barras pendientes", (c) => plataforma.codigosPendientes(c)],
     ["totales de consentimientos", (c) => plataforma.resumenDeConsentimientos(c, null)],
     ["consentimientos de una persona", (c) => plataforma.consentimientosDe(c, "socio.centro@ejemplo.test")],
     ["módulo de máquinas", (c) => plataforma.cambiarModuloMaquinas(c, NORTE, false)],
@@ -329,6 +331,20 @@ describe("Alta de un cliente de punta a punta (como superadmin)", () => {
     expect(valor(await plataforma.listarAlimentosGlobales(c, { busqueda: nombre, verificado: true })).filas).toHaveLength(1);
     valor(await plataforma.borrarAlimentoGlobal(c, id));
     expect(valor(await plataforma.listarAlimentosGlobales(c, { busqueda: nombre })).filas).toEqual([]);
+  });
+
+  it("C-45: alimento global con código de barras, sin repetir; métricas y códigos pendientes", async () => {
+    const nombre = `Crema de prueba ${corrida}`;
+    const codigo = "7790742014122";
+    const datos = { nombre, categoria: "lacteos", kcal: 340, proteinas: 2, carbohidratos: 3, grasas: 36, codigoBarras: codigo };
+    const id = valor(await plataforma.guardarAlimentoGlobal(c, null, datos));
+    expect(valor(await plataforma.leerAlimentoGlobal(c, id)).alimento).toMatchObject({ codigo_barras: codigo, fuente: "plataforma" });
+    expect(await plataforma.guardarAlimentoGlobal(c, id, { ...datos, codigoBarras: "7790742014123" })).toEqual({ ok: false, estado: 400, error: "DATOS_INVALIDOS" });
+    valor(await plataforma.guardarAlimentoGlobal(c, id, { ...datos, codigoBarras: "" }));
+    expect(valor(await plataforma.leerAlimentoGlobal(c, id)).alimento.codigo_barras).toBeNull();
+    expect(valor(await plataforma.metricasDeCodigoBarras(c))).toBeInstanceOf(Array);
+    expect(valor(await plataforma.codigosPendientes(c))).toBeInstanceOf(Array);
+    valor(await plataforma.borrarAlimentoGlobal(c, id));
   });
 
   it("C-44: consentimientos: totales y búsqueda por email, que se registra sin el email", async () => {

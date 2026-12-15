@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-45 · Código de barras</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><script src="../../../../design-system/brand.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-normal); }
+  button, input, select { font: inherit; color: inherit; }
+  .page { max-width: 1440px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  h1 { font-size: var(--text-xl); margin: 0; }
+  .meta { color: var(--color-text-muted); font-size: var(--text-sm); margin: var(--space-1) 0 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-6); justify-content: center; }
+  .sec { width: 100%; margin: var(--space-6) 0 0; font-size: var(--text-lg); color: var(--color-text-muted); }
+  figure { margin: 0; width: 358px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-2); }
+  figure.wide { width: 720px; }
+  figcaption { font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+  .phone, .win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .phone { min-height: 700px; }
+  .win { min-height: 420px; }
+  .nav { padding: var(--space-4) var(--space-4) var(--space-2); font-weight: 700; font-size: var(--text-lg); text-align: center; }
+  .body { flex: 1; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .foot { padding: var(--space-4); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); }
+  h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
+  p { margin: 0; }
+  .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  .btn { min-height: var(--touch-min); width: 100%; border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; background: var(--brand-accent); color: var(--brand-on-accent); }
+  .btn.sec2 { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+  .btn.ghost { background: none; color: var(--brand-accent-text); }
+  .btn.danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .btn:disabled { opacity: .45; }
+  label.f { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .in { min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font-size: var(--text-md); width: 100%; }
+  .chk { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); }
+  .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }
+  .note { border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--text-sm); background: var(--color-info-soft); }
+  .note.warn { background: var(--color-warning-soft); }
+  .note.ok { background: var(--color-success-soft); }
+  .note.err { background: var(--color-danger-soft); }
+  .code { font-family: var(--font-mono); font-size: var(--text-3xl); font-weight: 700; letter-spacing: .12em; text-align: center; }
+  .qr { width: 168px; height: 168px; margin: 0 auto; border: 8px solid var(--color-text); background: repeating-conic-gradient(var(--color-text) 0 25%, var(--color-bg) 0 50%) 0 0 / 24px 24px; }
+  .row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
+  .two { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .two > * { flex: 1 1 260px; }
+  .mail { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .gym { font-weight: 700; color: var(--brand-accent-text); }
+
+  .opt { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .opt input { width:20px; height:20px; accent-color:var(--brand-accent); }
+  .seg { display:flex; gap:var(--space-2); }
+  .seg span { flex:1; min-height:var(--touch-min); display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .seg .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .url { font-family:var(--font-mono); font-size:var(--text-sm); word-break:break-all; }
+  .page-web { width:100%; max-width:1120px; }
+  .page-web .win { min-height:0; }
+  .web { padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; gap:var(--space-4); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--space-4); align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:var(--text-sm); }
+  td,th { text-align:right; padding:var(--space-2) 0; border-bottom:1px solid var(--color-border); font-variant-numeric:tabular-nums; }
+  td:first-child,th:first-child { text-align:left; }
+  .foto { width:64px; height:64px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); flex:none; }
+  .web .row > b:first-child { white-space:nowrap; } .web .card > .row:first-child { flex-wrap:wrap; }
+  .web td + td, .web th + th { padding-left:var(--space-2); }
+  h3 { margin:0; font-size:var(--text-md); }
+</style>
+<style>
+  .tabs { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+  .tabs span { padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); border:1px solid var(--color-border-strong); font-size:var(--text-sm); }
+  .tabs .on { background:var(--brand-accent); color:var(--brand-on-accent); border-color:transparent; font-weight:700; }
+  .pill { padding:0 var(--space-2); border-radius:var(--radius-md); font-size:var(--text-sm); }
+  .chips { display:flex; flex-wrap:wrap; gap:var(--space-1); }
+  .chips span { padding:2px var(--space-2); border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); font-size:var(--text-sm); }
+  .otp { display:flex; gap:var(--space-2); justify-content:center; }
+  .otp span { width:44px; height:56px; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:var(--text-xl); background:var(--color-surface); }
+  .toggle { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:var(--touch-min); }
+  .sw { width:44px; height:26px; border-radius:13px; background:var(--color-surface-2); border:1px solid var(--color-border-strong); position:relative; flex:none; }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--color-text-muted); }
+  .sw.on { background:var(--brand-accent); border-color:transparent; } .sw.on::after { left:20px; background:var(--brand-on-accent); }
+  .pic { height:72px; border-radius:var(--radius-md); background:var(--color-surface-2); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; font-size:var(--text-sm); color:var(--color-text-muted); }
+  .picrow { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-2); }
+  .push { background:var(--color-surface-2); border:1px solid var(--color-border-strong); border-radius:var(--radius-lg); padding:var(--space-3); font-size:var(--text-sm); }
+</style>
+
+<style>
+  .cam { flex:1; background:#0b0b0c; color:#fff; position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:var(--space-4); min-height:640px; }
+  .cam .top { display:flex; justify-content:space-between; align-items:center; font-weight:600; }
+  .cam .icon { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; }
+  .cam .icon.on { background:var(--brand-accent); color:var(--brand-on-accent); }
+  .frame { align-self:center; width:280px; height:150px; border:3px solid #fff; border-radius:var(--radius-lg); position:relative; display:flex; align-items:center; justify-content:center; }
+  .frame::after { content:""; position:absolute; left:12px; right:12px; top:50%; height:2px; background:var(--brand-accent); box-shadow:0 0 12px var(--brand-accent); }
+  .bars { width:200px; height:84px; background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 5px,#fff 5px 6px,transparent 6px 10px,#fff 10px 14px,transparent 14px 16px); opacity:.85; }
+  .cam .hint { text-align:center; font-size:var(--text-sm); color:rgba(255,255,255,.85); }
+  .cam .btn.sec2 { background:rgba(255,255,255,.14); color:#fff; border-color:transparent; }
+  .search { min-height:var(--touch-min); border-radius:var(--radius-md); border:1px solid var(--color-border-strong); background:var(--color-surface); display:flex; align-items:center; padding:0 var(--space-3); color:var(--color-text-muted); font-size:var(--text-sm); }
+  .tile { display:flex; gap:var(--space-3); align-items:center; }
+  .tile .ic { width:40px; height:40px; border-radius:var(--radius-md); background:var(--color-surface-2); display:flex; align-items:center; justify-content:center; flex:none; font-size:18px; }
+  .fixed { display:flex; justify-content:space-between; align-items:center; background:var(--color-surface-2); border-radius:var(--radius-md); padding:var(--space-2) var(--space-3); font-size:var(--text-sm); }
+  .mono { font-family:var(--font-mono); letter-spacing:.06em; }
+  .need { border-color:var(--color-warning); }
+  .macro { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); text-align:center; }
+  .macro b { display:block; font-size:var(--text-lg); }
+  .macro span { font-size:var(--text-xs, 12px); color:var(--color-text-muted); }
+  .attr { font-size:var(--text-sm); color:var(--color-text-muted); }
+  .attr a { color:var(--brand-accent-text); }
+  .spin { width:40px; height:40px; border-radius:50%; border:4px solid var(--color-surface-2); border-top-color:var(--brand-accent); margin:var(--space-8) auto var(--space-3); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--space-3); }
+  .kpi b { font-size:var(--text-2xl, 28px); display:block; font-variant-numeric:tabular-nums; }
+  .bar { height:10px; border-radius:5px; background:var(--color-surface-2); display:flex; overflow:hidden; }
+  .bar i { display:block; height:100%; }
+  .side { display:flex; gap:0; }
+  .side nav { width:200px; padding:var(--space-4); border-right:1px solid var(--color-border); display:flex; flex-direction:column; gap:var(--space-1); font-size:var(--text-sm); flex:none; }
+  .side nav span { padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); }
+  .side nav .on { background:var(--color-surface-2); font-weight:700; }
+  .side .web { flex:1; min-width:0; }
+  @media (max-width:700px){ .side nav { display:none; } }
+  .phone .two > * { flex-basis:120px; }
+  .web th:nth-child(2) { text-align:left; }
+</style>
+</head><body><main class="page">
+<h1>C-45 · Código de barras (Open Food Facts)</h1>
+<p class="meta">Design system rev. 1 · datos ficticios. Tema: ?theme=light · marca: ?gym=sur</p>
+<div class="grid"><h2 class="sec">App del socio</h2>
+
+<figure><div class="phone"><div class="nav">✕&nbsp;&nbsp;Agregar a Desayuno</div><div class="body">
+<div class="search">Buscá un alimento…</div>
+<div class="two" style="gap:var(--space-2)"><button class="btn sec2">📷 Sacar foto</button><button class="btn sec2">▥ Escanear código</button></div>
+<div class="two" style="gap:var(--space-2)"><button class="btn sec2">Crear alimento</button><button class="btn sec2">Crear receta</button></div>
+<button class="btn sec2">Carga rápida</button>
+<p class="muted" style="font-weight:600">RECIENTES</p>
+<div class="card"><div class="row"><span>Yogur bebible frutilla</span><span class="muted">200 ml · 160 kcal</span></div><div class="row"><span>Tostadas de arroz</span><span class="muted">2 unidades · 70 kcal</span></div></div>
+<div class="note warn"><b>Sin conexión</b><br>Para escanear necesitás internet. Podés usar tus recientes.</div>
+</div></div><figcaption><b>1.</b> Agregar: botón «Escanear código» (y aviso sin conexión)</figcaption></figure>
+
+<figure><div class="phone"><div class="cam"><div class="top"><span class="icon">✕</span><span>Escaneá el código</span><span class="icon on">ϟ</span></div>
+<div class="frame"><div class="bars"></div></div>
+<div style="display:flex;flex-direction:column;gap:var(--space-3)"><p class="hint">Apuntá al código de barras del envase. Se lee solo.</p><button class="btn sec2">Escribir el código</button></div></div></div><figcaption><b>2.</b> Escáner a pantalla completa con linterna</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Escanear</div><div class="body"><h2>Escribí el código</h2><p class="muted">Son los números debajo de las barras: 8, 12 o 13.</p><label class="f">Código de barras<input class="in mono" inputmode="numeric" value="7790040000019"></label><div class="note err">Ese código no parece válido. Revisá los números o volvé a escanear.</div></div><div class="foot"><button class="btn">Buscar</button><button class="btn ghost">Volver a escanear</button></div></div><figcaption><b>3.</b> Escribir el código (con error de código inválido)</figcaption></figure>
+
+<figure><div class="phone"><div class="body" style="justify-content:center;align-items:center;text-align:center"><div class="tile"><div class="ic" style="width:64px;height:64px;font-size:28px">⌀</div></div><h2>Necesitamos la cámara</h2><p class="muted">Para leer el código, permití el uso de la cámara en la configuración del teléfono. También podés escribirlo.</p></div><div class="foot"><button class="btn">Escribir el código</button><button class="btn ghost">Abrir configuración</button></div></div><figcaption><b>4.</b> Sin permiso de cámara</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Buscando</div><div class="body" style="text-align:center"><div class="spin"></div><h2>Buscando el producto…</h2><p class="muted mono">7790580143701</p><p class="muted">Primero en tus alimentos y en la base; si no está, en Open Food Facts.</p></div><div class="foot"><button class="btn sec2">Cancelar</button></div></div><figcaption><b>5.</b> Buscando</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">‹ Desayuno</div><div class="body">
+<div><h2>Gelatina de uva</h2><p class="muted">Arcor · cada 100 g</p></div>
+<div class="card macro"><div><b>358</b><span>kcal</span></div><div><b>6,0</b><span>Prot. g</span></div><div><b>84,0</b><span>Carb. g</span></div><div><b>0,0</b><span>Grasas g</span></div></div>
+<h3>Cantidad</h3><div class="seg"><span class="on">1 porción (8 g)</span><span>Gramos</span></div>
+<div class="row"><span>1 porción · 8 g</span><b>29 kcal</b></div>
+<p class="attr">Datos de <a href="#">Open Food Facts</a> (ODbL) · sin verificar. Si algo no coincide con el envase, crealo como alimento propio.</p>
+</div><div class="foot"><button class="btn">Agregar a Desayuno</button></div></div><figcaption><b>6.</b> Encontrado: detalle listo para agregar, con atribución</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">✕&nbsp;&nbsp;Crear alimento</div><div class="body">
+<div class="note">No encontramos este producto. Cargalo con la tabla del envase: la próxima vez lo vas a encontrar al escanearlo.</div>
+<div class="fixed"><span>Código</span><b class="mono">7790040000018</b></div>
+<label class="f">Nombre<input class="in" placeholder="Ej.: Alfajor triple"></label>
+<label class="f">Marca (opcional)<input class="in"></label>
+<div class="two" style="gap:var(--space-2)"><label class="f">Porción<input class="in" value="unidad"></label><label class="f">Gramos<input class="in" value="100"></label></div>
+<div class="two" style="gap:var(--space-2)"><label class="f">kcal<input class="in"></label><label class="f">Proteínas g<input class="in"></label></div>
+<div class="two" style="gap:var(--space-2)"><label class="f">Carbohidratos g<input class="in"></label><label class="f">Grasas g<input class="in"></label></div>
+</div><div class="foot"><button class="btn" disabled>Guardar y agregar</button><button class="btn ghost">Buscar por nombre</button></div></div><figcaption><b>7.</b> No encontrado: crear alimento con el código</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">✕&nbsp;&nbsp;Crear alimento</div><div class="body">
+<div class="note warn">Faltan datos de este producto en Open Food Facts. Completá lo que falta con la etiqueta.</div>
+<div class="fixed"><span>Código</span><b class="mono">7790742000019</b></div>
+<label class="f">Nombre<input class="in" value="Dulce de leche clásico"></label>
+<label class="f">Marca (opcional)<input class="in" value="Ejemplo Lácteos"></label>
+<div class="two" style="gap:var(--space-2)"><label class="f">Porción<input class="in" value="100 g"></label><label class="f">Gramos<input class="in" value="100"></label></div>
+<div class="two" style="gap:var(--space-2)"><label class="f">kcal<input class="in" value="315"></label><label class="f">Proteínas g<input class="in" value="6,8"></label></div>
+<div class="two" style="gap:var(--space-2)"><label class="f">Carbohidratos g<input class="in" value="55"></label><label class="f">Grasas g · falta<input class="in need" placeholder="Completá"></label></div>
+</div><div class="foot"><button class="btn" disabled>Guardar y agregar</button></div></div><figcaption><b>8.</b> Incompleto: precargado, marca lo que falta</figcaption></figure>
+
+<figure><div class="phone"><div class="nav">Escanear</div><div class="body">
+<div class="note warn"><b>Muchas búsquedas seguidas</b><br>Esperá unos minutos para escanear productos nuevos. Los que ya cargaste los encontrás igual.</div>
+<div class="note err"><b>No pudimos consultar Open Food Facts</b><br>Puede estar caído o lento. Probá de nuevo o buscá por nombre.</div>
+<div class="note err"><b>Ese código no parece válido</b><br>Revisá los números o volvé a escanear.</div>
+</div><div class="foot"><button class="btn">Volver a escanear</button><button class="btn sec2">Buscar por nombre</button></div></div><figcaption><b>9.</b> Errores: tope, servicio caído, código inválido</figcaption></figure>
+
+<h2 class="sec">Plataforma (superadministradora)</h2>
+
+<figure class="page-web"><div class="win"><div class="side"><nav><span>Inicio</span><span>Cadenas</span><span>Invitaciones</span><span>Ejercicios</span><span>Alimentos</span><span class="on">Códigos de barras</span><span>Consentimientos</span><span>Registro</span></nav><div class="web">
+<h2>Códigos de barras</h2><p class="muted">Últimos 30 días · sin datos de socios ni cadenas</p>
+<div class="kpis"><div class="card kpi"><span class="muted">Escaneos</span><b>1.284</b></div><div class="card kpi"><span class="muted">Encontrado completo</span><b>61 %</b></div><div class="card kpi"><span class="muted">Incompleto</span><b>14 %</b></div><div class="card kpi"><span class="muted">No encontrado</span><b>25 %</b></div></div>
+<div class="card"><h3>Por origen</h3>
+<table><tr><th>Origen</th><th>Completo</th><th>Incompleto</th><th>No encontrado</th></tr>
+<tr><td>Alimento propio del socio</td><td>212</td><td>—</td><td>—</td></tr><tr><td>Base global</td><td>401</td><td>—</td><td>—</td></tr><tr><td>Open Food Facts</td><td>170</td><td>180</td><td>321</td></tr></table>
+<div class="bar"><i style="width:61%;background:var(--color-success)"></i><i style="width:14%;background:var(--color-warning)"></i><i style="width:25%;background:var(--color-danger)"></i></div></div>
+<div class="card"><h3>Cargados por socios y no están en la base</h3><p class="muted">Solo códigos que cargaron 3 socios o más. Valores: mediana por 100 g.</p>
+<table><tr><th>Código</th><th>Nombre · marca</th><th>kcal</th><th>P</th><th>C</th><th>G</th><th>Socios</th><th></th></tr>
+<tr><td class="mono">7791234567898</td><td style="text-align:left">Alfajor de maicena · Ejemplo Dulces</td><td>430</td><td>5,2</td><td>62</td><td>18</td><td>9</td><td><button class="btn sec2" style="width:auto;padding:0 var(--space-3)">Crear global</button></td></tr>
+<tr><td class="mono">7790040000018</td><td style="text-align:left">Galletitas de agua · Ejemplo</td><td>410</td><td>9,8</td><td>71</td><td>9,5</td><td>4</td><td><button class="btn sec2" style="width:auto;padding:0 var(--space-3)">Crear global</button></td></tr>
+<tr><td class="mono">7798000000016</td><td style="text-align:left">Yogur firme vainilla · Ejemplo</td><td>98</td><td>3,4</td><td>15</td><td>2,6</td><td>3</td><td><button class="btn sec2" style="width:auto;padding:0 var(--space-3)">Crear global</button></td></tr></table></div>
+</div></div></div><figcaption><b>10.</b> Métricas y códigos cargados por socios (k ≥ 3)</figcaption></figure>
+
+<figure class="page-web"><div class="win"><div class="side"><nav><span>Inicio</span><span>Cadenas</span><span>Invitaciones</span><span>Ejercicios</span><span class="on">Alimentos</span><span>Códigos de barras</span><span>Consentimientos</span><span>Registro</span></nav><div class="web">
+<h2>Nuevo alimento global</h2><div class="note">Precargado con la mediana de 9 socios. Revisalo con el envase antes de guardar.</div>
+<div class="cols"><div class="card"><label class="f">Nombre<input class="in" value="Alfajor de maicena"></label><label class="f">Marca<input class="in" value="Ejemplo Dulces"></label><label class="f">Código de barras<input class="in mono" value="7791234567898"></label><label class="f">Categoría<input class="in" value="Azúcares y dulces"></label></div>
+<div class="card"><h3>Cada 100 g</h3><div class="two" style="gap:var(--space-2)"><label class="f">kcal<input class="in" value="430"></label><label class="f">Proteínas g<input class="in" value="5,2"></label><label class="f">Carbohidratos g<input class="in" value="62"></label><label class="f">Grasas g<input class="in" value="18"></label></div><h3>Porciones</h3><div class="two" style="gap:var(--space-2)"><label class="f">Nombre<input class="in" value="unidad"></label><label class="f">Gramos<input class="in" value="50"></label></div></div></div>
+<div><button class="btn" style="width:auto;padding:0 var(--space-6)">Guardar</button></div>
+</div></div></div><figcaption><b>11.</b> Crear el alimento global precargado (con código)</figcaption></figure>
+
+</div></main></body></html>

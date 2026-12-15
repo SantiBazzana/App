@@ -10,7 +10,7 @@ const t = textos.plataforma;
 export function NavegacionPlataforma() {
   const ruta = usePathname();
   const activa = (base: string) => ruta.startsWith(base);
-  const enSeccion = ["registro", "ejercicios", "alimentos", "consentimientos"].some((s) => activa(`/plataforma/${s}`));
+  const enSeccion = ["registro", "ejercicios", "alimentos", "codigos-de-barras", "consentimientos"].some((s) => activa(`/plataforma/${s}`));
   return (
     <nav className="lateral" aria-label={t.navegacion}>
       <Link href="/plataforma" aria-current={enSeccion ? undefined : "page"}>
@@ -30,6 +30,12 @@ export function NavegacionPlataforma() {
           <path d="M5 11h14a7 7 0 0 1-14 0ZM8 11a4 4 0 0 1 8 0M12 4v3" />
         </svg>
         {t.nav.alimentos}
+      </Link>
+      <Link href="/plataforma/codigos-de-barras" aria-current={activa("/plataforma/codigos-de-barras") ? "page" : undefined}>
+        <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14" />
+        </svg>
+        {t.nav.codigosDeBarras}
       </Link>
       <Link href="/plataforma/consentimientos" aria-current={activa("/plataforma/consentimientos") ? "page" : undefined}>
         <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
