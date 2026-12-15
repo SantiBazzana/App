@@ -337,6 +337,7 @@ export { indicesDeColumnas, partirLineaCsv } from "./util/csv";
 // Datos del titular: exportar y borrar (C-25)
 export * from "./datos-titular/esquemas";
 export * from "./fotos-comida/esquemas";
+export * from "./cuerpo/cuerpo";
 
 // Biblioteca global de ejercicios (C-10)
 export * from "./ejercicios/biblioteca";

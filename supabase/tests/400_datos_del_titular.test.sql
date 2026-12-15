@@ -54,7 +54,10 @@ language sql stable security definer set search_path = '' as $$
     + (select count(*) from public.analisis_ia where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.pedido_autorizacion_tutor where usuario_id = p_u and gimnasio_id = p_g)
     + (select count(*) from public.autorizacion_tutor where usuario_id = p_u and gimnasio_id = p_g)
-    + (select count(*) from public.enlace_compartido where usuario_id = p_u and gimnasio_id = p_g);
+    + (select count(*) from public.enlace_compartido where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.medida_corporal where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.zona_medida where usuario_id = p_u and gimnasio_id = p_g)
+    + (select count(*) from public.foto_progreso where usuario_id = p_u and gimnasio_id = p_g);
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -63,7 +66,7 @@ $$;
 -- socio.centro (solo Cadena Norte): el seed ya le da entrenamientos, récords, una rutina y una
 -- rutina asignada; se suma todo lo demás.
 insert into public.consentimiento (usuario_id, gimnasio_id, tipo, version_texto)
-values (:'centro', :norte, 'registro_nutricional', 'v-test'),
+values (:'centro', :norte, 'registro_nutricional', 'v-test'), (:'centro', :norte, 'medidas_corporales', 'v-test'),
        (:'dos', :norte, 'registro_nutricional', 'v-test'), (:'dos', :sur, 'registro_nutricional', 'v-test');
 
 select tests.como('socio.centro@ejemplo.test');
@@ -97,6 +100,11 @@ update public.entrenamiento set foto_path = :'centro' || '/' || :'e_centro' || '
 insert into public.foto_comida (id, usuario_id, gimnasio_id) values ('c2700000-0000-4000-8000-000000000601', :'centro', :norte);
 insert into public.analisis_ia (foto_id, usuario_id, gimnasio_id, estado, dia_cadena)
 values ('c2700000-0000-4000-8000-000000000601', :'centro', :norte, 'ok', current_date);
+-- C-34: una medición con una zona propia y una foto de progreso.
+insert into public.medida_corporal (id, usuario_id, gimnasio_id, fecha, peso_kg) values ('c3400000-0000-4000-8000-000000000601', :'centro', :norte, current_date, 70);
+insert into public.zona_medida (id, usuario_id, gimnasio_id, nombre, nombre_norm, tipo) values ('c3400000-0000-4000-8000-000000000602', :'centro', :norte, 'Abdomen', 'abdomen', 'perimetro');
+insert into public.valor_zona_medida (medida_id, zona_id, valor) values ('c3400000-0000-4000-8000-000000000601', 'c3400000-0000-4000-8000-000000000602', 90);
+insert into public.foto_progreso (id, usuario_id, gimnasio_id, fecha, storage_path) values ('c3400000-0000-4000-8000-000000000603', :'centro', :norte, current_date, :'centro' || '/' || :norte || '/c3400000-0000-4000-8000-000000000603.jpg');
 insert into public.comentario (entrenamiento_id, autor_id, texto) values (:'e_centro', :'elena', 'Muy bien');
 
 -- socio.dos.cadenas: un entrenamiento y una comida en cada cadena.
@@ -166,9 +174,9 @@ select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
   array['alimentos', 'analisis_ia', 'asignaciones_rutina', 'autorizaciones_tutor', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
-        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'enlaces_compartidos', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida',
-        'ingredientes_receta', 'items_comida', 'logros', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio', 'pedidos_autorizacion_tutor',
-        'perfil_cadena', 'porciones_alimento', 'preferencias_notificacion', 'recetas', 'records', 'registros_agua', 'rutinas', 'series'],
+        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'enlaces_compartidos', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida', 'fotos_progreso',
+        'ingredientes_receta', 'items_comida', 'logros', 'medidas_corporales', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio', 'pedidos_autorizacion_tutor',
+        'perfil_cadena', 'porciones_alimento', 'preferencias_notificacion', 'recetas', 'records', 'registros_agua', 'rutinas', 'series', 'valores_zona_medida', 'zonas_medida'],
   'una clave por tabla del titular');
 select is(
   array(select k from jsonb_each(:'exp_centro'::jsonb) e(k, v)
@@ -198,7 +206,8 @@ select is(
 select is(public.resumen_borrado_titular(:'centro', :norte),
   jsonb_build_object('personal', false, 'tieneDatos', true, 'otrasCadenas', 0,
                      'fotos', jsonb_build_array(:'centro' || '/' || :'e_centro' || '/foto.jpg'),
-                     'fotosComida', jsonb_build_array(:'centro' || '/' || :norte || '/' || 'c2700000-0000-4000-8000-000000000601' || '.jpg')),
+                     'fotosComida', jsonb_build_array(:'centro' || '/' || :norte || '/' || 'c2700000-0000-4000-8000-000000000601' || '.jpg'),
+                     'fotosProgreso', jsonb_build_array(:'centro' || '/' || :norte || '/c3400000-0000-4000-8000-000000000603.jpg')),
   'Resumen: sin rol de personal, con datos, sin otras cadenas y las rutas de sus fotos');
 select is(public.resumen_borrado_titular(:'dos', :norte) ->> 'otrasCadenas', '1', 'la socia de dos cadenas tiene otra');
 select is(public.resumen_borrado_titular(tests.id('entrenador.dos@ejemplo.test'), :norte) ->> 'personal', 'true',
@@ -246,8 +255,8 @@ select is(
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje no es de una cadena; lo borra Auth).
   array['alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'dispositivo_push',
-        'ejercicio', 'enlace_compartido', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'intento_canje', 'logro_usuario', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'pedido_autorizacion_tutor', 'perfil_cadena', 'preferencia_notificacion', 'receta',
-        'record_personal', 'registro_agua', 'registro_comida', 'rutina'],
+        'ejercicio', 'enlace_compartido', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'foto_progreso', 'intento_canje', 'logro_usuario', 'medida_corporal', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'pedido_autorizacion_tutor', 'perfil_cadena', 'preferencia_notificacion', 'receta',
+        'record_personal', 'registro_agua', 'registro_comida', 'rutina', 'zona_medida'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 
 -- -----------------------------------------------------------------------------

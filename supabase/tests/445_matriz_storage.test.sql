@@ -14,6 +14,8 @@ select plan(16);
 \set banco '''f2000000-0000-4000-8000-000000000001'''
 \set comida '''c2700000-0000-4000-8000-000000000501'''
 \set comida_otra '''c2700000-0000-4000-8000-000000000502'''
+\set progreso '''c3400000-0000-4000-8000-000000000501'''
+\set progreso_otra '''c3400000-0000-4000-8000-000000000502'''
 select tests.id('socio.centro@ejemplo.test') as centro \gset
 
 create table tests.archivo (bucket text primary key, nombre text not null, copia text not null);
@@ -23,6 +25,7 @@ insert into tests.archivo values
   ('fotos-entreno', :'centro' || '/' || :entreno || '/foto.jpg', :'centro' || '/' || :entreno || '/intruso.jpg'),
   ('exportaciones', :'centro' || '/mis-datos.json', :'centro' || '/intruso.json'),
   ('fotos-comida', :'centro' || '/' || :norte || '/' || :comida || '.jpg', :'centro' || '/' || :norte || '/' || :comida_otra || '.jpg'),
+  ('fotos-progreso', :'centro' || '/' || :norte || '/' || :progreso || '.jpg', :'centro' || '/' || :norte || '/' || :progreso_otra || '.jpg'),
   ('marcas', :norte || '/logo.png', :norte || '/intruso.png'),
   ('maquinas', :norte || '/' || :banco || '/foto.png', :norte || '/' || :banco || '/intruso.png');
 -- La foto de comida del dueño: registrada, con la IA encendida y los dos consentimientos.
@@ -31,6 +34,10 @@ insert into public.consentimiento (usuario_id, gimnasio_id, tipo, version_texto)
 values (:'centro', :norte, 'registro_nutricional', 'v-test'), (:'centro', :norte, 'fotos_ia', 'v-test')
 on conflict do nothing;
 insert into public.foto_comida (id, usuario_id, gimnasio_id) values (:comida, :'centro', :norte);
+-- La foto de progreso del dueño: registrada, con el consentimiento de medidas corporales.
+insert into public.consentimiento (usuario_id, gimnasio_id, tipo, version_texto) values (:'centro', :norte, 'medidas_corporales', 'v-test');
+insert into public.foto_progreso (id, usuario_id, gimnasio_id, fecha, storage_path)
+values (:progreso, :'centro', :norte, current_date, :'centro' || '/' || :norte || '/' || :progreso || '.jpg');
 insert into storage.objects (bucket_id, name, owner_id)
 select bucket, nombre, :'centro' from tests.archivo;
 
@@ -93,19 +100,19 @@ select is_empty($$ select * from tests.violaciones_storage(array(select bucket f
 select tests.como('entrenador.centro@ejemplo.test');
 select is_empty($$ select * from tests.violaciones_storage(array(select bucket from tests.archivo)) $$, 'entrenador de su sede: nada');
 select tests.como('admin.centro1@ejemplo.test');
-select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'exportaciones', 'marcas']) $$,
+select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'fotos-progreso', 'exportaciones', 'marcas']) $$,
   'admin de su sede: nada de los socios ni de la marca');
 select isnt_empty($$ select * from tests.violaciones_storage(array['maquinas']) $$,
   'admin de su sede: gestiona la foto de una máquina de su sede (C-38)');
 select tests.como('jefe.norte@ejemplo.test');
-select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'exportaciones']) $$,
+select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'fotos-progreso', 'exportaciones']) $$,
   'Jefe de Norte: nada de los archivos de los socios');
 select isnt_empty($$ select * from tests.violaciones_storage(array['marcas']) $$,
   'Jefe de Norte: gestiona la marca de su cadena (C-37)');
 select isnt_empty($$ select * from tests.violaciones_storage(array['maquinas']) $$,
   'Jefe de Norte: gestiona las fotos de las máquinas de su cadena (C-38)');
 select tests.como('superadmin@ejemplo.test');
-select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'exportaciones']) $$,
+select is_empty($$ select * from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'fotos-progreso', 'exportaciones']) $$,
   'superadmin: nada de los archivos de los socios');
 select isnt_empty($$ select * from tests.violaciones_storage(array['marcas']) $$,
   'control: el superadmin sí gestiona las marcas (el detector funciona)');
@@ -113,9 +120,9 @@ select isnt_empty($$ select * from tests.violaciones_storage(array['marcas']) $$
 -- El dueño ve sus fotos; las exportaciones solo las entrega la función con URL firmada.
 select tests.como('socio.centro@ejemplo.test');
 select is(
-  (select array_agg(v order by v) from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida']) v
+  (select array_agg(v order by v) from tests.violaciones_storage(array['ejercicios-media', 'fotos-entreno', 'fotos-comida', 'fotos-progreso']) v
     where v like '%: lo ve'),
-  array['ejercicios-media: lo ve', 'fotos-comida: lo ve', 'fotos-entreno: lo ve'],
+  array['ejercicios-media: lo ve', 'fotos-comida: lo ve', 'fotos-entreno: lo ve', 'fotos-progreso: lo ve'],
   'control: el dueño ve sus propias fotos'
 );
 select is_empty($$ select * from tests.violaciones_storage(array['exportaciones']) $$,

@@ -198,6 +198,8 @@ describe("Requirement: Fecha de nacimiento para el registro nutricional", () => 
     await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
     await fireEvent.press(await screen.findByTestId("ir-privacidad"));
     expect((await screen.findByTestId("privacidad-registro_nutricional")).props.disabled).toBe(true);
-    expect(screen.getByText("Cargá tu fecha de nacimiento en Nutrición")).toBeTruthy();
+    // C-34: las medidas corporales siguen la misma regla, así que la fila de medidas dice lo mismo.
+    expect(screen.getAllByText("Cargá tu fecha de nacimiento en Nutrición")).toHaveLength(2);
+    expect((await screen.findByTestId("privacidad-medidas_corporales")).props.disabled).toBe(true);
   });
 });

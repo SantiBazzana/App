@@ -3,6 +3,7 @@ import { TIPOS_CONSENTIMIENTO } from "../dominio/enums";
 import {
   CONSENTIMIENTOS_OPCIONALES,
   DOCUMENTOS_LEGALES,
+  TEXTO_AUTORIZACION_TUTOR,
   textoDeConsentimiento,
   versionVigente,
 } from "./textos";
@@ -26,6 +27,7 @@ describe("Requirement: Textos legales versionados (D4)", () => {
     expect(CONSENTIMIENTOS_OPCIONALES.map((c) => c.tipo)).toEqual([
       "registro_nutricional",
       "fotos_ia",
+      "medidas_corporales",
       "compartir_entrenador",
       "compartir_profesional",
     ]);
@@ -65,7 +67,7 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-5");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-6");
     expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
   });
 
@@ -87,5 +89,31 @@ describe("Requirement: la privacidad describe el informe PDF (C-32)", () => {
     expect(texto).toContain("informe pdf");
     expect(texto).toMatch(/no guardamos una copia/i);
     expect(texto).toMatch(/no se puede retirar/i);
+  });
+});
+
+describe("Requirement: medidas y fotos con consentimiento propio (C-34)", () => {
+  const c = textoDeConsentimiento("medidas_corporales");
+  const privacidad = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
+  const tutor = TEXTO_AUTORIZACION_TUTOR.parrafos("Mateo").join(" ").toLowerCase();
+
+  it("el consentimiento dice que lo ve solo el socio y que las fotos nunca se comparten", () => {
+    const texto = [c.resumen, ...c.detalle].join(" ").toLowerCase();
+    expect(texto).toContain("solo vos");
+    expect(texto).toMatch(/ni tu entrenador ni el gimnasio/);
+    expect(texto).toMatch(/ni las medidas ni las fotos/);
+  });
+
+  it("la política de privacidad describe medidas y fotos de progreso, y que no entran en enlaces ni informes", () => {
+    expect(privacidad).toContain("medidas corporales");
+    expect(privacidad).toContain("fotos de progreso");
+    expect(privacidad).toMatch(/solo para mayores de 18/);
+    expect(privacidad).toMatch(/nunca[^.]*enlace[^.]*informe/);
+    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
+  });
+
+  it("la autorización del tutor cubre las medidas corporales y tiene una versión nueva", () => {
+    expect(tutor).toContain("medidas corporales");
+    expect(TEXTO_AUTORIZACION_TUTOR.version).toBe("2026-12-provisorio-2");
   });
 });

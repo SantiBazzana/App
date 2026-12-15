@@ -80,6 +80,8 @@ function Navegacion() {
           <Stack.Screen name="ejercicios" />
           <Stack.Screen name="maquina" />
           <Stack.Screen name="progreso" />
+          <Stack.Screen name="cuerpo" />
+          <Stack.Screen name="cuerpo-comparar" />
           <Stack.Screen name="comentarios" />
           <Stack.Screen name="notificaciones" />
           <Stack.Screen name="notificaciones-preferencias" />
