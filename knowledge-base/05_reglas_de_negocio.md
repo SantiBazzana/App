@@ -115,7 +115,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad.
 - **RN-IA-09**: Si la API falla, el análisis queda en cola de reintentos con backoff (máximo 3 intentos) y se avisa al socio.
 
 ## Dominio: Consentimientos y compartir (RN-CO)
-- **RN-CO-01**: Consentimientos explícitos y separados: registro nutricional, fotos con IA, compartir con el entrenador y compartir con profesionales externos.
+- **RN-CO-01**: Consentimientos explícitos y separados: registro nutricional, fotos con IA, medidas corporales y fotos de progreso (C-34; un menor necesita la autorización del tutor para las medidas y no puede subir fotos de progreso), compartir con el entrenador y compartir con profesionales externos.
 - **RN-CO-02**: Cada consentimiento se puede retirar en cualquier momento; queda registro de versión de texto, fecha, IP y dispositivo.
 - **RN-CO-03**: Al retirar un consentimiento, el acceso correspondiente se corta de inmediato (RLS consulta consentimientos vigentes).
 - **RN-CO-04**: Los enlaces de solo lectura vencen a los 7, 15 o 30 días y se pueden revocar. Se guarda solo el hash del token. El enlace se muestra una sola vez; máximo 5 vigentes por persona y cadena; un menor de 18 necesita la autorización de su tutor, y sin fecha de nacimiento no se crean. Nunca incluyen fotos de progreso, medidas ni notas. Con la cadena suspendida no se crean nuevos (C-31).

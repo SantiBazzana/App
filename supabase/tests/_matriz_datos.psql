@@ -94,6 +94,16 @@ insert into public.analisis_ia (foto_id, usuario_id, gimnasio_id, estado, dia_ca
 values ('f4400000-0000-4000-8000-000000000601', :'snorte', :norte, 'pendiente', current_date);
 insert into public.favorito_nutricion (usuario_id, gimnasio_id, alimento_id)
 values (:'snorte', :norte, 'f4400000-0000-4000-8000-000000000201');
+-- C-34: una medición con una zona propia y una foto de progreso de socio.norte.
+insert into public.medida_corporal (id, usuario_id, gimnasio_id, fecha, peso_kg)
+values ('f4400000-0000-4000-8000-000000000701', :'snorte', :norte, current_date, 70);
+insert into public.zona_medida (id, usuario_id, gimnasio_id, nombre, nombre_norm, tipo)
+values ('f4400000-0000-4000-8000-000000000702', :'snorte', :norte, 'Abdomen', 'abdomen', 'perimetro');
+insert into public.valor_zona_medida (medida_id, zona_id, valor)
+values ('f4400000-0000-4000-8000-000000000701', 'f4400000-0000-4000-8000-000000000702', 90);
+insert into public.foto_progreso (id, usuario_id, gimnasio_id, fecha, storage_path)
+values ('f4400000-0000-4000-8000-000000000703', :'snorte', :norte, current_date,
+        :'snorte' || '/' || :norte || '/f4400000-0000-4000-8000-000000000703.jpg');
 
 -- -----------------------------------------------------------------------------
 -- La matriz
@@ -103,6 +113,11 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('alimento', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('analisis_ia', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('foto_comida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('foto_progreso', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('medida_corporal', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('zona_medida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
+  ('valor_zona_medida', 'medida_id in (select id from public.medida_corporal where gimnasio_id = {g})',
+   'medida_id in (select id from public.medida_corporal where usuario_id = {v})', false, '{}', '{}'),
   ('asignacion_rutina', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{entrenador,admin_sede,jefe_admin}', '{entrenador}'),
   ('autorizacion_tutor', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('aviso', 'gimnasio_id = {g}', null, false, '{}', '{}'),

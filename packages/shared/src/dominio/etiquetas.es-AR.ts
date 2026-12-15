@@ -93,6 +93,7 @@ export const etiquetas = {
   tipoConsentimiento: {
     registro_nutricional: "Registro nutricional",
     fotos_ia: "Análisis de fotos con IA",
+    medidas_corporales: "Medidas corporales y fotos de progreso",
     compartir_entrenador: "Compartir con mi entrenador",
     compartir_profesional: "Compartir con profesionales",
     terminos: "Términos y condiciones",

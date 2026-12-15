@@ -166,10 +166,15 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - RLS forzada: el socio lee las lecturas de los comentarios de sus entrenamientos; nadie escribe directo. Se marca con `marcar_comentarios_leidos(uuid[])` (hasta 200, solo comentarios propios). Editar el texto de un comentario borra su lectura (vuelve a "nuevo").
 
 ### medida_corporal
-- `id`, `usuario_id`, `fecha`, `peso_kg`, `grasa_pct`, `cintura_cm`, `cadera_cm`, `brazo_cm`, `pierna_cm`, `nota`.
+- C-34 (`supabase/migrations/20270112120000_medidas_fotos_progreso.sql`): `id`, `usuario_id`, `gimnasio_id`, `fecha` (única por persona y cadena), `peso_kg` (20–400), `grasa_pct` (2–75), `cintura_cm`, `cadera_cm`, `brazo_cm`, `pierna_cm` (10–300), `nota` (hasta 280). Se escribe solo con `guardar_medida` / `borrar_medida`.
+
+### zona_medida y valor_zona_medida
+- C-34: zonas propias del socio (`nombre` 1–40, `nombre_norm` único por persona y cadena, `tipo` `perimetro` 10–300 cm | `pliegue` 1–80 mm, `archivada_en`, hasta 30 activas) y su valor por medición (`medida_id`, `zona_id`, `valor`). Una zona con valores se archiva; sin valores se borra.
 
 ### foto_progreso
-- `id`, `usuario_id`, `fecha`, `storage_path`, `nota`. Bucket privado.
+- C-34: `id`, `usuario_id`, `gimnasio_id`, `fecha`, `pose` (`frente | perfil | espalda`, opcional; única por fecha), `storage_path` (`<persona>/<cadena>/<foto>.jpg`), `confirmada_en`, `creada_en`. Hasta 3 por fecha, solo para mayores de 18 (aun con autorización del tutor). Bucket privado `fotos-progreso` (JPEG, 2 MB). Flujo: `registrar_foto_progreso` → subir → `confirmar_foto_progreso`; la limpieza diaria borra las sin confirmar a las 24 horas.
+
+> C-34: RLS solo para el titular, con membresía de socio y el consentimiento `medidas_corporales` vigente; las medidas de un menor siguen la regla del tutor del registro nutricional. Nadie más las lee: ni entrenador, ni admin, ni superadmin, ni profesional (RN-PR-06).
 
 > Implementado en C-20 (`supabase/migrations/20261213120000_nutricion.sql`). Todas las tablas personales de nutrición llevan `usuario_id` y `gimnasio_id` (DD-13). RLS: solo el titular, con membresía de socio activa en esa cadena y el consentimiento `registro_nutricional` vigente; escribe además con la cadena activa. Retirar el consentimiento corta el acceso sin borrar nada. Nadie más lee datos personales de nutrición: ni entrenador, ni admin, ni jefe, ni superadmin, ni profesional (este último llega en F2, C-33).
 

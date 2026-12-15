@@ -51,7 +51,7 @@ Leyenda: C = crear, R = leer, U = actualizar, D = borrar. "Propio" = solo sus pr
 | Rutina asignada | R, copiar | CRUD a asignados | R | — | — |
 | Entrenamientos y series | CRUD propio | R asignados (solo los que el socio marcó visibles) | Solo agregados | R (si el socio comparte) | Solo agregados |
 | Comentarios del entrenador | R, marcar leídos | CRUD propios, solo en entrenamientos visibles de socios que le comparten (C-40) | — | — | — |
-| Medidas corporales | CRUD propio | — (PA-03: el entrenador no ve medidas; C-40) | — | R (si comparte) | — |
+| Medidas corporales y fotos de progreso | CRUD propio (consentimiento `medidas_corporales`; fotos solo mayores de 18) | — (PA-03: el entrenador no ve medidas; C-40) | — | R (si comparte) | — |
 | Fotos de progreso | CRUD propio | — | — | — | — |
 | Metas nutricionales | CRUD propio | — | — | RU (si tiene permiso de edición, IN-01) | — |
 | Registro de comidas / fotos de comidas | CRUD propio | — | **Nunca** | R (si comparte) | **Nunca** (solo con fines de soporte, PA-15) |

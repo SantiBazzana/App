@@ -13,7 +13,7 @@ import { t } from "@/i18n/t";
 import { useApariencia } from "@/tema/apariencia";
 
 type Elegidos = Record<TipoConsentimientoOpcional, boolean>;
-const NINGUNO: Elegidos = { registro_nutricional: false, fotos_ia: false, compartir_entrenador: false, compartir_profesional: false };
+const NINGUNO: Elegidos = { registro_nutricional: false, fotos_ia: false, medidas_corporales: false, compartir_entrenador: false, compartir_profesional: false };
 
 /**
  * Antes de empezar (C-06, mockup 1 y 2): términos y privacidad obligatorios y los consentimientos
@@ -101,7 +101,7 @@ export default function AntesDeEmpezar() {
         <EtiquetaSeccion>{t("legal.opcional")}</EtiquetaSeccion>
         <Lista>
           {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
-            const bloqueado = c.tipo === "registro_nutricional" && (nutricionBloqueada || faltaFechaNacimiento);
+            const bloqueado = (c.tipo === "registro_nutricional" || c.tipo === "medidas_corporales") && (nutricionBloqueada || faltaFechaNacimiento);
             return (
               <FilaConsentimiento
                 key={c.tipo}

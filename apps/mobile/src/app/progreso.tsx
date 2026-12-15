@@ -6,6 +6,7 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Aviso, EstadoVacio, FilaLista, Lista, SelectorSegmentado, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
 import { BarraNavegacion, BotonIcono, PantallaEjercicios } from "@/componentes/Ejercicios";
+import { TarjetaCuerpo } from "@/componentes/cuerpo/Tarjeta";
 import { Calendario, nombreDelDia } from "@/componentes/progreso/Calendario";
 import { etiquetasEspaciadas, GraficoBarras } from "@/componentes/progreso/Graficos";
 import { MapaMuscular } from "@/componentes/progreso/MapaMuscular";
@@ -92,6 +93,7 @@ export default function PantallaProgreso() {
         {barra}
         <ScrollView contentContainerStyle={{ padding: tokens.space4, gap: tokens.space4 }}>
           {avisos}
+          <TarjetaCuerpo />
           <EstadoVacio
             icono={<MaterialCommunityIcons name="chart-line" size={28} color={tokens.brandAccentText} />}
             titulo={t("progreso.vacioTitulo")}
@@ -141,6 +143,8 @@ export default function PantallaProgreso() {
       {barra}
       <ScrollView contentContainerStyle={{ padding: tokens.space4, gap: tokens.space4, paddingBottom: tokens.space8 }}>
         {avisos}
+
+        <TarjetaCuerpo />
 
         <Tarjeta>
           <View style={{ flexDirection: "row", gap: tokens.space3 }}>

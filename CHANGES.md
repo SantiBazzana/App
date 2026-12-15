@@ -837,7 +837,8 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 - **Scope**:
   - Migración 009: `medida_corporal`, `foto_progreso`; bucket privado `fotos-progreso`, siempre privadas y fuera de cualquier alcance compartido (RN-PR-06).
   - Carga de peso, % grasa y perímetros con fecha, gráfico de evolución, y fotos de progreso privadas (US-043).
-  - Visibilidad de medidas para el entrenador solo si el consentimiento lo incluye (PA-03, propuesta: incluidas solo con opt-in explícito).
+  - Consentimiento propio `medidas_corporales`; las medidas y fotos las ve solo el socio (PA-03: ni el entrenador ni el profesional las ven).
+  - Zonas propias (perímetro o pliegue), hasta 3 fotos por fecha con pose, comparar fechas; solo con conexión.
   - Tests pgTAP: nadie más que el titular accede a las fotos, medidas ajenas bloqueadas.
   - **Visual: SI** — requiere mockup aprobado antes de `apply`.
 - **Dependencias**: `C-18`

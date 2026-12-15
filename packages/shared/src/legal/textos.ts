@@ -87,7 +87,7 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-5",
+  version: "2026-12-provisorio-6",
   provisorio: true,
   titulo: "Política de privacidad",
   actualizado: "2026-12-15",
@@ -95,7 +95,7 @@ const privacidad: DocumentoLegal = {
     {
       titulo: "Qué datos guardamos",
       parrafos: [
-        "Tu nombre, email, fecha de nacimiento y sexo; tus sedes; tus entrenamientos; y, solo si lo activás, tu registro de comidas y las fotos que mandes para analizar.",
+        "Tu nombre, email, fecha de nacimiento y sexo; tus sedes; tus entrenamientos; y, solo si lo activás, tu registro de comidas, las fotos que mandes para analizar y tus medidas corporales y fotos de progreso.",
         "De cada consentimiento guardamos la versión del texto, la fecha, la IP y el dispositivo.",
       ],
     },
@@ -106,6 +106,15 @@ const privacidad: DocumentoLegal = {
         "La administración del gimnasio ve tu nombre, tu email, tus sedes, tus fechas de alta y baja y la fecha de tu último entrenamiento. La usa para acercarse si dejás de venir.",
         "El gimnasio no ve qué entrenás, qué comés, tus medidas ni tus fotos. Además recibe números de uso de toda la app, sin nombres.",
         "Un profesional externo ve solo lo que le compartas y por el tiempo que elijas.",
+      ],
+    },
+    {
+      titulo: "Medidas corporales y fotos de progreso",
+      parrafos: [
+        "Si activás «Medidas corporales y fotos de progreso» podés guardar tu peso, tu porcentaje de grasa, tus perímetros, tus pliegues y las zonas que agregues, y fotos de tu cuerpo con su fecha y pose.",
+        "Las ves solo vos. Tu entrenador y el gimnasio no las ven. Nunca entran en un enlace de solo lectura ni en un informe PDF.",
+        "Las fotos de progreso son solo para mayores de 18 años. Si tenés menos de 18, las medidas necesitan la autorización de tu madre, padre o tutor.",
+        "Podés exportar todo desde Perfil → Privacidad y se borra con tu cuenta. Si retirás el permiso, dejás de verlo y no se borra nada hasta que lo pidas.",
       ],
     },
     {
@@ -161,6 +170,16 @@ export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
     ],
   },
   {
+    tipo: "medidas_corporales",
+    version: "2026-12-provisorio-1",
+    resumen: "Guardar tus medidas corporales y fotos de progreso.",
+    detalle: [
+      "Las ves solo vos: ni tu entrenador ni el gimnasio las ven.",
+      "No entran en los enlaces de solo lectura ni en los informes PDF: ni las medidas ni las fotos.",
+      "Las fotos de progreso son solo para mayores de 18. Si tenés menos de 18, las medidas necesitan la autorización de tu madre, padre o tutor.",
+    ],
+  },
+  {
     tipo: "compartir_entrenador",
     version: "2026-12-provisorio-1",
     resumen: "Tu entrenador ve tus entrenamientos.",
@@ -187,9 +206,9 @@ export function textoDeConsentimiento(tipo: TipoConsentimientoOpcional): TextoCo
 
 /** Lo que acepta el tutor, en la página pública (C-52). `nombre` es el del menor. */
 export const TEXTO_AUTORIZACION_TUTOR = {
-  version: "2026-12-provisorio-1",
+  version: "2026-12-provisorio-2",
   parrafos: (nombre: string): readonly string[] => [
-    `Autorizás que ${nombre} registre sus comidas, calorías y peso, y que se analicen fotos de sus platos con inteligencia artificial.`,
+    `Autorizás que ${nombre} registre sus comidas, calorías y peso, que guarde sus medidas corporales y que se analicen fotos de sus platos con inteligencia artificial.`,
     "No vas a ver sus datos, y el gimnasio tampoco ve lo que come. No habilita dietas para bajar grasa.",
   ],
 } as const;

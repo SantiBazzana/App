@@ -95,8 +95,9 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 **Reglas**: RN-PR-04
 
 ### US-043 — Medidas corporales y fotos de progreso [F2]
-- [ ] Cargar peso, % grasa y perímetros con fecha; ver gráfico.
-- [ ] Fotos de progreso privadas.
+- [x] Cargar peso, % grasa y perímetros con fecha, más zonas propias (perímetro en cm o pliegue en mm); ver gráfico por medida y período, y el historial (C-34).
+- [x] Fotos de progreso privadas, hasta 3 por fecha con pose, solo para mayores de 18; comparar dos fechas lado a lado (C-34).
+- Todo es solo con conexión y con el consentimiento `medidas_corporales`.
 **Reglas**: RN-PR-06
 
 ### US-044 — Exportar historial CSV [F1]

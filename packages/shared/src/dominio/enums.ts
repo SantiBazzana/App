@@ -112,6 +112,7 @@ export const rolSchema = z.enum(ROLES);
 export const TIPOS_CONSENTIMIENTO = [
   "registro_nutricional",
   "fotos_ia",
+  "medidas_corporales",
   "compartir_entrenador",
   "compartir_profesional",
   "terminos",

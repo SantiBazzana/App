@@ -5,6 +5,7 @@ import {
   pedidoExportarDatosSchema,
   type RespuestaExportarDatos,
 } from "../../../packages/shared/src/datos-titular/esquemas.ts";
+import { URL_FIRMADA_FOTO_PROGRESO_SEGUNDOS } from "../../../packages/shared/src/cuerpo/constantes.ts";
 import { URL_FIRMADA_FOTO_COMIDA_SEGUNDOS } from "../../../packages/shared/src/fotos-comida/esquemas.ts";
 import { clienteServicio, usuarioDelPedido } from "../_compartido/clientes.ts";
 import { error, json, leerJson, opciones } from "../_compartido/respuestas.ts";
@@ -87,10 +88,24 @@ Deno.serve(async (pedido) => {
       );
     }
 
+    // C-34: las fotos de progreso son de lo más sensible; sus enlaces viven 10 minutos.
+    const filasProgreso = ((datos as Record<string, unknown>).fotos_progreso ?? []) as Array<{ storage_path?: string | null }>;
+    const rutasProgreso = filasProgreso.map((f) => f.storage_path).filter((ruta): ruta is string => Boolean(ruta));
+    let fotosProgreso: Array<{ ruta: string; url: string }> = [];
+    if (rutasProgreso.length > 0) {
+      const { data: firmadasProgreso, error: errorProgreso } = await servicio.storage
+        .from("fotos-progreso")
+        .createSignedUrls(rutasProgreso, URL_FIRMADA_FOTO_PROGRESO_SEGUNDOS);
+      if (errorProgreso) throw errorProgreso;
+      fotosProgreso = firmadasProgreso.flatMap((f) =>
+        f.path && f.signedUrl ? [{ ruta: f.path, url: aOrigenPublico(f.signedUrl, origen) }] : [],
+      );
+    }
+
     const ahora = new Date();
     const nombreArchivo = `mis-datos-${ahora.toISOString().slice(0, 10)}.json`;
     const ruta = `${carpeta}/${ahora.toISOString().replace(/[:.]/g, "-")}.json`;
-    const contenido = JSON.stringify({ ...datos, fotos, fotosComida }, null, 2);
+    const contenido = JSON.stringify({ ...datos, fotos, fotosComida, fotosProgreso }, null, 2);
     const { error: errorSubida } = await servicio.storage
       .from(BUCKET)
       .upload(ruta, new Blob([contenido], { type: "application/json" }), { contentType: "application/json" });

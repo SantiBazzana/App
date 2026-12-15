@@ -25,6 +25,8 @@ interface EstadoConsentimientos {
   faltaFechaNacimiento: boolean;
   /** Menor con la autorización de su tutor: falta que active, o ya activó (C-52). */
   autorizadoPorTutor: boolean;
+  /** Fecha de nacimiento y autorización del tutor; null mientras carga (C-34: las fotos de progreso son solo para mayores). */
+  edad: DatosEdad | null;
   /** Vuelve a leer: el tutor autoriza o revoca fuera de la app. */
   recargar: () => void;
   vigente: (tipo: ConsentimientoVigente["tipo"]) => ConsentimientoVigente | undefined;
@@ -40,6 +42,7 @@ const ConsentimientosContexto = createContext<EstadoConsentimientos>({
   nutricionBloqueada: false,
   faltaFechaNacimiento: false,
   autorizadoPorTutor: false,
+  edad: null,
   recargar: () => {},
   vigente: () => undefined,
   otorgar: sinCambios,
@@ -107,6 +110,7 @@ export function ConsentimientosProvider({ children }: { children: ReactNode }) {
       nutricionBloqueada: actuales ? nutricionBloqueada(actuales.edad, hoyIso()) : false,
       faltaFechaNacimiento: actuales ? !actuales.edad.fechaNacimiento : false,
       autorizadoPorTutor: !!actuales?.edad.tutorAutorizadoEn,
+      edad: actuales?.edad ?? null,
       recargar,
       vigente: (tipo) => vigentes.find((c) => c.tipo === tipo),
       otorgar,

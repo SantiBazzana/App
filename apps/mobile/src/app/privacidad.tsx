@@ -58,8 +58,10 @@ export default function Privacidad() {
       <Lista>
         {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
           const actual = vigente(c.tipo);
-          const sinFecha = c.tipo === "registro_nutricional" && !actual && faltaFechaNacimiento;
-          const bloqueado = sinFecha || (c.tipo === "registro_nutricional" && nutricionBloqueada);
+          // Las medidas siguen la misma regla de edad que el registro nutricional (C-34, D3).
+          const pideEdad = c.tipo === "registro_nutricional" || c.tipo === "medidas_corporales";
+          const sinFecha = pideEdad && !actual && faltaFechaNacimiento;
+          const bloqueado = sinFecha || (pideEdad && nutricionBloqueada);
           const estado = bloqueado
             ? t(sinFecha ? "legal.necesitaFecha" : "legal.necesitaTutor")
             : actual

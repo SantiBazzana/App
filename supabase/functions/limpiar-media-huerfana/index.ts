@@ -51,7 +51,25 @@ Deno.serve(async (pedido) => {
       fotosComidaBorradas += fotos.length;
       if (fotos.length < LOTE) break;
     }
-    return json({ ok: true, borradas, fotosComidaBorradas });
+    // C-34: fotos de progreso que a las 24 horas siguen sin confirmar. Mismo orden: archivo y después fila.
+    let fotosProgresoBorradas = 0;
+    for (let tanda = 0; tanda < MAX_TANDAS; tanda += 1) {
+      const { data: fotos, error: errorFotos } = await servicio.rpc("fotos_progreso_huerfanas", { p_limite: LOTE });
+      if (errorFotos) throw errorFotos;
+      if (!fotos || fotos.length === 0) break;
+      const { error: errorArchivos } = await servicio.storage
+        .from("fotos-progreso")
+        .remove(fotos.map((f) => f.storage_path));
+      if (errorArchivos) throw errorArchivos;
+      const { error: errorFilas } = await servicio
+        .from("foto_progreso")
+        .delete()
+        .in("id", fotos.map((f) => f.id));
+      if (errorFilas) throw errorFilas;
+      fotosProgresoBorradas += fotos.length;
+      if (fotos.length < LOTE) break;
+    }
+    return json({ ok: true, borradas, fotosComidaBorradas, fotosProgresoBorradas });
   } catch (causa) {
     console.error("limpiar-media-huerfana", causa);
     return json({ error: { codigo: "ERROR_INTERNO" } }, 500);

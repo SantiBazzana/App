@@ -80,7 +80,8 @@ reset role;
 select is_empty(
   $$ select tabla from tests.matriz
       where tabla in ('alimento', 'porcion_alimento', 'receta', 'ingrediente_receta', 'comida_guardada',
-                      'favorito_nutricion', 'meta_nutricional', 'registro_comida', 'item_registro_comida', 'registro_agua', 'foto_comida', 'analisis_ia')
+                      'favorito_nutricion', 'meta_nutricional', 'registro_comida', 'item_registro_comida', 'registro_agua', 'foto_comida', 'analisis_ia',
+                      'medida_corporal', 'zona_medida', 'valor_zona_medida', 'foto_progreso')
         and (cardinality(ven) > 0 or cardinality(escriben) > 0 or personal is null) $$,
   'la matriz no le permite a nadie más ver ni escribir datos de nutrición'
 );
