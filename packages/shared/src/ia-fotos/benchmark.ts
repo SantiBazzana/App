@@ -363,14 +363,21 @@ export function informeMarkdown(fecha: string, metricas: readonly MetricasModelo
   );
   const eleccion = elegirModelo(metricas);
   const [proveedor, ...modelo] = (eleccion?.modelo ?? "").split("/");
+  // Sin platos argentinos medidos no se puede comparar su error: el informe no alcanza para cerrar PA-05.
+  const parcial = metricas.some((m) => m.propio.errorKcalMedio === null);
   const recomendacion = eleccion
     ? [
         `Recomendación: \`VISION_PROVIDER=${proveedor}\` y \`VISION_MODEL=${modelo.join("/")}\` (el más barato que cumple el criterio).`,
-        eleccion.sumarPlatosPropios
-          ? "⚠️ En los platos argentinos el error de kcal supera 1,5 veces el de Nutrition5k: sumar más platos propios antes de cerrar PA-05."
-          : "El error en los platos argentinos está dentro de 1,5 veces el de Nutrition5k.",
+        ...(parcial
+          ? []
+          : [
+              eleccion.sumarPlatosPropios
+                ? "⚠️ En los platos argentinos el error de kcal supera 1,5 veces el de Nutrition5k: sumar más platos propios antes de cerrar PA-05."
+                : "El error en los platos argentinos está dentro de 1,5 veces el de Nutrition5k.",
+            ]),
       ]
     : ["Ningún modelo cumple el criterio: PA-05 sigue abierta."];
+  if (parcial) recomendacion.push("⚠️ Resultado parcial: faltan los platos argentinos. Sirve para descartar modelos, no para cerrar PA-05.");
   return [
     `# Benchmark de visión — ${fecha}`,
     "",

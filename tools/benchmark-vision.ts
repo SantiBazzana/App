@@ -127,17 +127,22 @@ async function correr(modelos: string[]): Promise<void> {
   const fotos = new Map<string, Uint8Array>();
   for (const fila of listas) {
     const ruta = join(carpetaFotos(), fila.archivo);
-    const original = await readFile(ruta).catch(() => {
-      throw new Error(`Falta la foto ${ruta} (fila "${fila.plato}" del manifiesto).`);
-    });
+    const original = await readFile(ruta).catch(() => null);
+    if (!original) {
+      // Las fotos sin comida pueden llegar después: se corre sin ellas y el informe muestra 0/0.
+      if (!fila.sinComida) throw new Error(`Falta la foto ${ruta} (fila "${fila.plato}" del manifiesto).`);
+      console.warn(`Falta la foto ${ruta}: queda afuera de esta corrida.`);
+      continue;
+    }
     fotos.set(fila.archivo, await comprimirComoLaApp(original));
   }
+  const aMedir = listas.filter((f) => fotos.has(f.archivo));
 
   const mediciones: Medicion[] = [];
   const metricas = [];
   for (const { nombre, cliente } of clientes) {
     const delModelo: Medicion[] = [];
-    for (const fila of listas) {
+    for (const fila of aMedir) {
       const m = await medirFoto(cliente, fotos.get(fila.archivo) ?? new Uint8Array(), () => performance.now(), fila.archivo);
       delModelo.push(m);
       console.log(`${nombre} ${fila.archivo}: ${m.error ?? `${Math.round(m.kcal ?? 0)} kcal`} (${Math.round(m.latenciaMs)} ms)`);

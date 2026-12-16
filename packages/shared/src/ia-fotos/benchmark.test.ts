@@ -200,5 +200,19 @@ describe("métricas", () => {
     expect(texto).toContain("| anthropic/claude-haiku-5-5 |");
     expect(texto).toContain("Recomendación: `VISION_PROVIDER=anthropic` y `VISION_MODEL=claude-haiku-5-5`");
     expect(texto).toContain("CC BY 4.0");
+    expect(texto).toContain("dentro de 1,5 veces");
+    expect(texto).not.toContain("Resultado parcial");
+  });
+
+  it("sin platos argentinos medidos el informe dice que es parcial y no opina sobre ellos", () => {
+    const sinPropios = (error: number): MetricasModelo => {
+      const m = metricas("anthropic/claude-haiku-5-5", error, 100, 0.0004, 3000);
+      return { ...m, propio: { ...m.propio, fotos: 0, errorKcalMedio: null } };
+    };
+    const texto = informeMarkdown("2026-12-16", [sinPropios(12)]);
+    expect(texto).toContain("Resultado parcial");
+    expect(texto).toContain("VISION_MODEL=claude-haiku-5-5");
+    expect(texto).not.toContain("1,5 veces");
+    expect(informeMarkdown("2026-12-16", [sinPropios(30)])).toContain("Resultado parcial");
   });
 });
