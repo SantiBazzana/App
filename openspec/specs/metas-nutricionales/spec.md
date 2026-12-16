@@ -189,7 +189,7 @@ El sistema SHALL guardar en una sola operación la configuración del socio para
 - **THEN** se rechaza y no se guarda nada
 
 ### Requirement: Metas cargadas por un profesional
-Una meta SHALL poder guardarse con origen «profesional» solo cuando la escribe un profesional con acceso vigente y `puede_editar_metas`, y la base MUST registrar su autoría. El socio MUST NOT poder guardar metas con ese origen por su cuenta, y un profesional MUST NOT poder tocar metas de un socio sin acceso, de otra cadena o con el acceso vencido, revocado o sin permiso.
+Una meta SHALL poder guardarse con origen «profesional» solo cuando la escribe un profesional con acceso vigente y `puede_editar_metas`, o el nutricionista de la cadena con vínculo vigente con ese socio, y la base MUST registrar su autoría. El socio MUST NOT poder guardar metas con ese origen, pero SHALL poder reemplazarlas por propias. Nadie más MUST poder tocarlas.
 
 #### Scenario: Profesional sin permiso
 - **GIVEN** un profesional con acceso de solo lectura
@@ -200,8 +200,20 @@ Una meta SHALL poder guardarse con origen «profesional» solo cuando la escribe
 - **WHEN** el socio intenta guardar una meta con origen «profesional»
 - **THEN** se rechaza
 
+#### Scenario: Acceso terminado u otra cadena
+- **WHEN** un profesional o un nutricionista con el acceso terminado, o de otra cadena, guarda una meta
+- **THEN** se rechaza y no cambia nada
+
+#### Scenario: Nutricionista elegida
+- **WHEN** la nutricionista elegida guarda 2.100 kcal para un socio adulto
+- **THEN** la meta queda con origen «profesional» y su autoría
+
+#### Scenario: Nutricionista que el socio no eligió
+- **WHEN** otra nutricionista de la misma sede intenta guardar metas de ese socio
+- **THEN** se rechaza con `SIN_PERMISO`
+
 ### Requirement: «Bajar grasa» en menores solo con aval de un profesional
-Un socio menor de 18 años SHALL poder tener el objetivo «bajar grasa» únicamente mientras exista un acceso vigente con `puede_editar_metas` y la habilitación cargada. La autorización del tutor MUST NOT bastar. Sin fecha de nacimiento MUST seguir rechazándose.
+Un socio menor de 18 años SHALL poder tener el objetivo «bajar grasa» únicamente mientras exista la habilitación cargada por un profesional de la salud con acceso vigente: un profesional externo con acceso vigente y `puede_editar_metas`, o el nutricionista de la cadena con el vínculo vigente. La autorización del tutor MUST NOT bastar. Sin fecha de nacimiento MUST seguir rechazándose.
 
 #### Scenario: Con habilitación vigente
 - **GIVEN** un menor con un profesional que habilitó el déficit
@@ -211,4 +223,21 @@ Un socio menor de 18 años SHALL poder tener el objetivo «bajar grasa» únicam
 #### Scenario: Habilitación perdida
 - **GIVEN** un menor cuyo acceso venció
 - **WHEN** intenta guardar una meta nueva con «bajar grasa»
+- **THEN** se rechaza con `OBJETIVO_NO_PERMITIDO_MENOR`
+
+#### Scenario: Habilitado por el nutricionista de la cadena
+- **GIVEN** un menor cuyo nutricionista de la cadena habilitó el déficit
+- **WHEN** el nutricionista guarda sus metas con objetivo «bajar grasa»
+- **THEN** se guardan
+
+#### Scenario: Vínculo terminado
+- **GIVEN** un menor con el déficit habilitado por su nutricionista, que eligió a otro
+- **WHEN** intenta guardar una meta nueva con «bajar grasa»
+- **THEN** se rechaza con `OBJETIVO_NO_PERMITIDO_MENOR`
+
+### Requirement: El nutricionista de la cadena y «bajar grasa» en menores
+En esta versión, el nutricionista de la cadena MUST NOT poder habilitar ni guardar «bajar grasa» para un menor de 18, salvo que un profesional externo ya lo haya habilitado.
+
+#### Scenario: Menor sin habilitación
+- **WHEN** la nutricionista elegida guarda «bajar grasa» para un menor
 - **THEN** se rechaza con `OBJETIVO_NO_PERMITIDO_MENOR`

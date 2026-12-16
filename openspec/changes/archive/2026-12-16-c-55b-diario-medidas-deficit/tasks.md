@@ -4,7 +4,7 @@
 
 - [x] 0.1 P1–P4 y D1–D9 aprobadas por el usuario (verificar: registrado en `design.md`)
 - [x] 0.2 Mockups de `mockups/` aprobados (verificar: `Approval: approved` en `design.md`)
-- [ ] 0.3 `c-55-nutricionista-de-cadena-dietas` archivado antes de archivar este change
+- [x] 0.3 `c-55-nutricionista-de-cadena-dietas` archivado antes de archivar este change
 
 ## 1. Base (test pgTAP primero)
 
