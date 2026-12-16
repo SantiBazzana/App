@@ -115,6 +115,7 @@ export default function Escanear() {
         apunta={t("codigoBarras.apunta")}
         alLeer={(codigo) => void buscar(codigo)}
         alCancelar={() => setFase({ tipo: "escribir", invalido: false })}
+        alVolver={() => (router.canGoBack() ? router.back() : aAgregar())}
       />
     );
   }

@@ -332,6 +332,22 @@ describe("Requirement: Errores del escaneo", () => {
     expect(await screen.findByTestId("pantalla-agregar")).toBeTruthy();
   });
 
+  it("«Volver» en la cámara sale a Agregar, también después de pasar por escribir el código", async () => {
+    await abrir(ESCANEAR);
+    await fireEvent.press(await screen.findByText("Escribir el código"));
+    await fireEvent.press(screen.getAllByLabelText("Volver a escanear")[0]!);
+    await fireEvent.press(await screen.findByText("‹ Volver"));
+    expect(await screen.findByTestId("pantalla-agregar")).toBeTruthy();
+  });
+
+  it("sin permiso de cámara también se puede volver", async () => {
+    mockCamara.permiso = { granted: false, canAskAgain: false };
+    await abrir(ESCANEAR);
+    await fireEvent.press(await screen.findByText("‹ Volver"));
+    expect(await screen.findByTestId("pantalla-agregar")).toBeTruthy();
+    mockCamara.permiso = { granted: true, canAskAgain: true };
+  });
+
   it("un código mal escrito se marca sin cerrar el campo", async () => {
     buscar().mockResolvedValue({ ok: false, codigo: "CODIGO_INVALIDO", mensaje: "x" });
     await abrir(ESCANEAR);
