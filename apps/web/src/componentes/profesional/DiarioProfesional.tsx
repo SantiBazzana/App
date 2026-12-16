@@ -72,7 +72,7 @@ function Metas({
         {datos.puedeEditarMetas && datos.cadenaActiva ? (
           <>
             <FormularioMetas
-              key={ultima?.vigenteDesde ?? "nueva"}
+              version={ultima?.vigenteDesde ?? "nueva"}
               accesoId={accesoId}
               objetivo={ultima?.objetivo ?? "mantener"}
               todos={valoresDe(delTipo("todos"))}
