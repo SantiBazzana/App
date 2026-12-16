@@ -1116,6 +1116,27 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/09_decisiones_y_supuestos.md` DD-12
   - `knowledge-base/10_preguntas_abiertas.md` PA-19
 
+### [C-55] `nutricionista-de-cadena-dietas`
+- **Estado**: `[ ]` pendiente. Pedido por el usuario; anotado el 2026-12-16.
+- **Scope**:
+  - Los nutricionistas **de la cadena** (personal propio) pueden asignarle una dieta a un socio. No incluye a los profesionales externos que invita el socio (C-33).
+  - Rol nuevo de personal `nutricionista` (amplía DD-12), con alta y baja desde el panel.
+  - Panel: el nutricionista arma la dieta y la asigna. App: el socio la ve.
+  - Los datos de alimentación siguen sin ser visibles para los administradores (regla dura 4).
+  - **A definir antes de proponer**:
+    - Qué es una dieta: metas de calorías y macros, un plan de comidas por día, o las dos.
+    - Qué puede ver el nutricionista del socio (diario, medidas, fotos) y con qué consentimiento.
+    - Si atiende por sede o a toda la cadena, y quién le da de alta.
+    - Menores: si puede habilitar el déficit (RN-NU-08).
+  - Actualizar `knowledge-base/` (roles, modelo de datos, reglas) y los textos de privacidad.
+  - Tests pgTAP de acceso cruzado entre cadenas y entre roles (regla dura 1).
+  - **Visual: SI** — requiere mockup aprobado antes de `apply`.
+- **Dependencias**: `C-06`, `C-22`, `C-23`, `C-33`, `C-36`
+- **Governance**: CRITICO (rol nuevo y acceso a datos de salud)
+- **Leer antes**:
+  - `knowledge-base/03_actores_y_roles.md`
+  - `knowledge-base/05_reglas_de_negocio.md` RN-NU-08, RN-CO-03, RN-CO-06
+
 ---
 
 ## Resumen
@@ -1126,10 +1147,10 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 | 2 — Ejercicios, rutinas y entrenamiento en vivo | 11 | C-09 a C-19 |
 | 3 — Nutrición, privacidad del titular y cierre del MVP | 8 | C-20 a C-26 y C-53 |
 | 4 — IA de fotos, compartir y cuerpo | 8 | C-27 a C-34 |
-| 5 — Panel web del gimnasio | 10 | C-35 a C-44 |
+| 5 — Panel web del gimnasio | 11 | C-35 a C-44 y C-55 |
 | 6 — Integraciones, cobro y producción | 7 | C-45 a C-50 y C-54 |
-| **Total** | **54** | |
+| **Total** | **55** | |
 
-Governance: CRITICO 15 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50, C-54), ALTO 18, MEDIO 17, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 38 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05. C-53 (favoritos, copias e historial de nutrición) se separó de C-23 el 2026-12-07. C-54 (baja de una cadena cliente) se separó de C-25 el 2026-12-08.
+Governance: CRITICO 16 (C-02, C-51, C-05, C-06, C-52, C-07, C-20, C-25, C-27, C-31, C-33, C-40, C-48, C-50, C-54, C-55), ALTO 18, MEDIO 17, BAJO 4. C-50 (integración con control de acceso) se agregó el 2026-11-30 y no bloquea el go-live (C-49). Changes con `Visual: SI`: 39 (requieren mockup aprobado antes de `apply`). C-52 (autorización del tutor) se separó de C-06 el 2026-12-01. C-51 (una app por cadena, DD-13) se agregó el 2026-11-30, entre C-04 y C-05. C-53 (favoritos, copias e historial de nutrición) se separó de C-23 el 2026-12-07. C-54 (baja de una cadena cliente) se separó de C-25 el 2026-12-08.
 
 **Primer change recomendado**: `C-01` (`foundation-monorepo`). En paralelo, mientras corre C-01 a C-03, conviene preparar el mockup de `C-04` (primer change visual).
