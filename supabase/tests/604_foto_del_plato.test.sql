@@ -50,10 +50,11 @@ select lives_ok(format(
   :f1, :norte, :f2, :norte, :f3, :norte, :f4, :norte),
   'el socio registra la foto con día y momento');
 reset role;
+-- El día de la cuota es el de la cadena, no el de UTC: de 21 a 24 h de Argentina difieren.
 insert into public.analisis_ia (id, foto_id, usuario_id, gimnasio_id, estado, respuesta_json, intentos, dia_cadena)
-values (:a1, :f1, :'centro', :norte, 'ok', '{"version":1}', 1, current_date),
-       (:a2, :f2, :'centro', :norte, 'ok', '{"version":1}', 1, current_date),
-       (:a3, :f3, :'centro', :norte, 'reintentando', null, 1, current_date);
+values (:a1, :f1, :'centro', :norte, 'ok', '{"version":1}', 1, privado.dia_cadena(:norte)),
+       (:a2, :f2, :'centro', :norte, 'ok', '{"version":1}', 1, privado.dia_cadena(:norte)),
+       (:a3, :f3, :'centro', :norte, 'reintentando', null, 1, privado.dia_cadena(:norte));
 update public.analisis_ia set proximo_intento_en = now() where id = :a3;
 
 -- -----------------------------------------------------------------------------
