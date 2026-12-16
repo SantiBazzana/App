@@ -40,11 +40,11 @@ test.describe("Requirement: Acceso al panel de una cadena", () => {
     await expect(navegacion(page).getByText("Marca")).toHaveCount(0);
   });
 
-  test("Entrenadora: solo Inicio, Socios, Rutinas y Avisos", async ({ page }) => {
+  test("Entrenadora: solo Inicio, Socios y Rutinas", async ({ page }) => {
     await ingresar(page, "entrenador.centro@ejemplo.test");
     await expect(page).toHaveURL(new RegExp(`${NORTE}$`));
     const nav = navegacion(page);
-    await expect(nav.locator(".nav-item")).toHaveText([/^Inicio/, /^Socios/, /^Rutinas/, /^Avisos/]);
+    await expect(nav.locator(".nav-item")).toHaveText([/^Inicio/, /^Socios/, /^Rutinas/]);
   });
 
   test("Administradora de otra cadena: 403 sin datos de la cadena", async ({ page }) => {

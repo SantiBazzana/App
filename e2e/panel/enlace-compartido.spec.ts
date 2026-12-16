@@ -83,7 +83,8 @@ test("sin sesión muestra solo lo compartido y deja de abrir al revocarlo", asyn
   await expect(page.getByText(/^Cadena Norte.*· solo lectura$/)).toBeVisible();
   await expect(page.getByRole("cell", { name: "Milanesa de prueba" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Entrenamientos" })).toBeVisible();
-  await expect(page.getByRole("button")).toHaveCount(0);
+  // Sin contar el botón de las herramientas de desarrollo de Next, que no es de la página.
+  await expect(page.locator("button:not([data-nextjs-dev-tools-button])")).toHaveCount(0);
   await expect(page.getByText("@ejemplo.test")).toHaveCount(0);
 
   if (foto) {
