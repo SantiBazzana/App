@@ -1086,7 +1086,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-04, PA-10, PA-16
 
 ### [C-54] `baja-cadena-cliente`
-- **Estado**: `[ ]` pendiente. Separado de C-25 el 2026-12-08 (decisión del usuario).
+- **Estado**: `[x]` hecho (2026-12-16, PR #108, archivado en `openspec/changes/archive/2026-12-16-c-54-baja-cadena-cliente/`). Baja en solo lectura con aviso a los socios y plazo fijo de 30 días (reactivable); el gimnasio se lleva solo sus datos en un ZIP de CSV; vencido el plazo, borrado definitivo por tandas y reanudable, escribiendo el identificador. Queda la fila de la cadena como «borrada» y el registro de acciones. Privacidad versión 9. Separado de C-25 el 2026-12-08 (decisión del usuario).
 - **Scope**:
   - Baja de una cadena cliente por fin de contrato: exportación de los datos de la cadena para el gimnasio y borrado de todo lo de esa cadena (socios, personal, catálogo propio, fotos y archivos) en el plazo acordado.
   - Reusa `borrar_datos_titular` y las Edge Functions de C-25 para los datos de cada persona; las personas sin otras cadenas se borran de Auth.
