@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { almacenamientoSeguro } from "@/lib/almacenamiento-seguro";
 import { listarRutinas, obtenerRutinas } from "@/lib/rutinas";
 import { archivosDelTelefono } from "@/offline/archivos";
+import { borrarDietas } from "@/offline/dieta-local";
 import { arrancarOffline, type DependenciasOffline, type OfflineActivo } from "@/offline/arranque";
 import { baseDeLaApp } from "@/offline/base/base-de-la-app";
 import type { BaseLocal } from "@/offline/base/base-local";
@@ -53,7 +54,7 @@ export function OfflineProvider({
   abrir?: () => Promise<BaseLocal>;
   archivos?: ArchivosFoto;
 }) {
-  const { sesion } = useSesion();
+  const { sesion, cargando } = useSesion();
   const { cadena } = useCadenaDeLaApp();
   const consultas = useQueryClient();
   const [base, setBase] = useState<BaseLocal | null>(null);
@@ -70,6 +71,10 @@ export function OfflineProvider({
   }, [abrir]);
 
   const usuarioId = sesion?.user.id ?? null;
+  // C-55 (D13): sin sesión no queda la dieta de nadie en el teléfono.
+  useEffect(() => {
+    if (base && !cargando && !usuarioId) void borrarDietas(base);
+  }, [base, cargando, usuarioId]);
   const gimnasioId = cadena?.id ?? null;
   const ctx = useMemo<Contexto | null>(
     () =>

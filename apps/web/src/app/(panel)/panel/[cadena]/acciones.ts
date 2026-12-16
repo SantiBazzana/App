@@ -225,7 +225,7 @@ export async function sumarAlEquipoAccion(_: EstadoAccion, fd: FormData): Promis
   return responder(r, te.dialogo.hecho(email), EN_DIALOGO);
 }
 
-const rolSumable = (v: string): equipo.RolSumable => (v === "admin_sede" ? "admin_sede" : "entrenador");
+const rolSumable = (v: string): equipo.RolSumable => (v === "admin_sede" || v === "nutricionista" ? v : "entrenador");
 
 export async function agregarSedeAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
   const p = await prepararAccion(fd, "equipo");
@@ -246,9 +246,9 @@ export async function reenviarMailEquipoAccion(_: EstadoAccion, fd: FormData): P
   if (!p.ok) return p.estado;
   const r = await intentar(async () => {
     const persona = await equipo.personaDelEquipo(p.base.supabase, p.ctx.cadena.id, texto(fd, "usuarioId"));
-    // El admin de sede gestiona solo entrenadores (D7); los jefes no tienen acciones.
+    // El admin de sede gestiona entrenadores y nutricionistas (D7, C-55); los jefes no tienen acciones.
     const esJefe = p.ctx.sedes === "todas" || p.ctx.roles.includes("jefe_admin");
-    if (!persona || (persona.rol !== "entrenador" && !esJefe)) throw nucleo.error("SIN_PERMISO");
+    if (!persona || (persona.rol === "admin_sede" && !esJefe)) throw nucleo.error("SIN_PERMISO");
     await equipo.reenviarAviso(p.base, p.ctx.cadena.id, persona);
   });
   return responder(r, te.mailReenviado);

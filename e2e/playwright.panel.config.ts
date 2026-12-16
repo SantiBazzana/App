@@ -31,6 +31,8 @@ export default defineConfig({
   },
   webServer: {
     command: `pnpm --filter web dev --port ${PUERTO_PANEL}`,
+    // Los enlaces de los mails tienen que volver a este servidor, no al puerto 3000 de desarrollo.
+    env: { NEXT_PUBLIC_SITIO_URL: `http://localhost:${PUERTO_PANEL}` },
     url: `http://localhost:${PUERTO_PANEL}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

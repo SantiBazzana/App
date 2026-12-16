@@ -1,0 +1,39 @@
+-- Personas de prueba de C-55 (datos ficticios). Se crean dentro de la transacción de cada test.
+-- Cadena Norte: nutri.centro (Centro), nutri.dos (Centro y Norte), nutri.norte (Norte). Cadena Sur: nutri.sur.
+\set norte '''b0000000-0000-4000-8000-000000000001'''
+\set sur   '''b0000000-0000-4000-8000-000000000002'''
+\set centro_sede '''c0000000-0000-4000-8000-000000000001'''
+\set norte_sede  '''c0000000-0000-4000-8000-000000000002'''
+
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                        raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+select '00000000-0000-0000-0000-000000000000', id::uuid, 'authenticated', 'authenticated', email, '', now(), '{}'::jsonb,
+       jsonb_build_object('nombre', nombre, 'apellido', 'Ficticia'), now(), now()
+  from (values ('f0000000-0000-4000-8000-000000000711', 'nutri.centro@ejemplo.test', 'Lucía'),
+               ('f0000000-0000-4000-8000-000000000712', 'nutri.dos@ejemplo.test', 'Paula'),
+               ('f0000000-0000-4000-8000-000000000713', 'nutri.norte@ejemplo.test', 'Nora'),
+               ('f0000000-0000-4000-8000-000000000714', 'nutri.sur@ejemplo.test', 'Sofía')) as u(id, email, nombre);
+
+create function tests.sumar_nutri(p_email text, p_gimnasio uuid, p_sede uuid) returns void language plpgsql as $$
+declare v_m uuid;
+begin
+  insert into public.membresia (usuario_id, gimnasio_id, rol) values (tests.id(p_email), p_gimnasio, 'nutricionista')
+  on conflict (usuario_id, gimnasio_id, rol) do update set estado = 'activa', baja_en = null returning id into v_m;
+  insert into public.membresia_sede (membresia_id, sede_id, origen) values (v_m, p_sede, 'asignada');
+end $$;
+
+-- Socios mayores de edad y el menor sin autorización.
+update public.perfil_cadena set fecha_nacimiento = '1990-05-05'
+ where usuario_id in (tests.id('socio.centro@ejemplo.test'), tests.id('socio.norte@ejemplo.test'));
+update public.perfil_cadena set fecha_nacimiento = current_date - interval '15 years'
+ where usuario_id = tests.id('socio.menor@ejemplo.test');
+
+-- El socio acepta compartir y elige. Corre con la sesión del socio.
+create function tests.elegir(p_nutri text, p_gimnasio uuid default 'b0000000-0000-4000-8000-000000000001') returns void
+language plpgsql as $$
+begin
+  perform public.otorgar_consentimiento(p_gimnasio, 'registro_nutricional', 'v1');
+  perform public.otorgar_consentimiento(p_gimnasio, 'compartir_nutricionista', 'v1');
+  perform public.elegir_nutricionista(p_gimnasio, tests.id(p_nutri));
+end $$;
+grant execute on function tests.elegir(text, uuid) to authenticated;

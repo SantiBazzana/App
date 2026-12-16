@@ -89,6 +89,7 @@ export const etiquetas = {
     admin_sede: "Administrador de sede",
     jefe_admin: "Jefe de Administradores",
     profesional: "Profesional",
+    nutricionista: "Nutricionista",
   } satisfies Record<Rol, string>,
   tipoConsentimiento: {
     registro_nutricional: "Registro nutricional",
@@ -96,6 +97,7 @@ export const etiquetas = {
     medidas_corporales: "Medidas corporales y fotos de progreso",
     compartir_entrenador: "Compartir con mi entrenador",
     compartir_profesional: "Compartir con profesionales",
+    compartir_nutricionista: "Compartir con mi nutricionista",
     terminos: "Términos y condiciones",
     privacidad: "Política de privacidad",
     autorizacion_tutor: "Autorización del tutor",

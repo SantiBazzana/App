@@ -86,6 +86,14 @@ describe("armarMensajePush (D3: sin datos sensibles)", () => {
     expect(m.body).not.toMatch(/\d|kcal|gramos|@/i);
     expect(m.data).toEqual({ tipo: "meta_profesional", id: uuid(9) });
   });
+  it("los avisos del nutricionista no dicen qué comer (C-55)", () => {
+    for (const tipo of ["dieta", "meta_nutricionista"] as const) {
+      const m = armarMensajePush({ ...base, tipo });
+      expect(m.title).toMatch(/^Tu nutricionista/);
+      expect(`${m.title} ${m.body}`).not.toMatch(/\d|kcal|gramos|@/i);
+      expect(m.data.tipo).toBe(tipo);
+    }
+  });
   it("lee el estado del análisis que manda la base (C-28)", () => {
     const [p] = pendientesDeServidor([
       { notificacion_id: uuid(1), expo_token: "ExponentPushToken[a]", tipo: "analisis_ia", aviso_titulo: null,

@@ -80,6 +80,15 @@ insert into public.alimento (id, ambito, usuario_id, gimnasio_id, nombre, kcal_1
 values ('f4400000-0000-4000-8000-000000000201', 'personal', :'snorte', :norte, 'Budín de prueba', 380, 6, 50, 17, 'usuario');
 insert into public.porcion_alimento (alimento_id, nombre, gramos) values ('f4400000-0000-4000-8000-000000000201', 'rodaja', 60);
 
+-- C-55: socio.centro eligió nutricionista, solo lo ve él.
+insert into public.vinculo_nutricionista (socio_id, gimnasio_id, nutricionista_id)
+values (:'centro', :norte, tests.id('entrenador.centro@ejemplo.test'));
+
+insert into public.dieta (id, socio_id, gimnasio_id, nombre, estado, version, publicada_en)
+values ('f4400000-0000-4000-8000-000000000551', :'centro', :norte, 'Dieta de prueba', 'borrador', 1, null);
+insert into public.dieta_item (dieta_id, dia, momento, orden, nombre)
+values ('f4400000-0000-4000-8000-000000000551', 1, 'cena', 1, 'Sopa');
+
 -- C-41: un desafío de Norte en el que participa socio.centro, con un logro suyo.
 insert into public.desafio (id, gimnasio_id, titulo, tipo, objetivo, inicio, fin)
 values ('f4400000-0000-4000-8000-000000000401', :norte, 'Desafío de prueba', 'cantidad_entrenamientos', 5, current_date, current_date + 20);
@@ -162,6 +171,10 @@ insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('intento_codigo_tutor', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('enlace_compartido', 'gimnasio_id = {g}', 'usuario_id = {u}', false, '{}', '{}'),
   ('acceso_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
+  ('dieta', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
+  ('dieta_item', 'dieta_id in (select id from public.dieta where gimnasio_id = {g})',
+     'dieta_id in (select id from public.dieta where socio_id = {u})', false, '{}', '{}'),
+  ('vinculo_nutricionista', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('invitacion_profesional', 'gimnasio_id = {g}', 'socio_id = {u}', false, '{}', '{}'),
   ('intento_canje', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),
   ('consulta_codigo_barras', 'usuario_id = {u}', 'usuario_id = {u}', false, '{}', '{}'),

@@ -106,6 +106,16 @@ export const MIGRACIONES: readonly string[] = [
   `
   alter table entrenamiento_local add column logros_nuevos text;
   `,
+  // C-55: la última dieta publicada, para verla sin conexión.
+  `
+  create table dieta_local (
+    usuario_id     text not null,
+    gimnasio_id    text not null,
+    datos          text not null,
+    actualizado_en text not null,
+    primary key (usuario_id, gimnasio_id)
+  );
+  `,
 ];
 
 /** Lleva la base a la última versión. Devuelve cuántos pasos corrió. */

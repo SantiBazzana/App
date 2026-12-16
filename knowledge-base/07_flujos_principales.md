@@ -89,6 +89,13 @@ Socio edita / confirma ──► se crean items con origen=ia
 6. Opción invitar (C-33): el socio carga el email del profesional, elige secciones, desde cuándo ve y cuántos días (30, 90 o 180) y si puede editar metas. La web crea una identidad mínima sin contraseña y manda el mail con un enlace de un solo uso (7 días); si el mail falla queda «sin enviar» y se reenvía.
 7. El profesional abre el enlace, ingresa con el código de 6 dígitos que le llega por email (sin contraseña) y acepta: se crea `acceso_profesional` + membresía `profesional`. En `/profesional` ve el diario online solo con lo compartido (sin notas ni hora) y, si tiene `puede_editar_metas`, ajusta las metas (origen `profesional`) o habilita «bajar grasa» a un menor.
 8. Cada cambio de metas o de la habilitación le llega al socio por bandeja y push. Si el menor pierde la habilitación, sus metas quedan como historial y la app le pide elegir otro objetivo.
+### Con el nutricionista de la cadena (C-55)
+
+1. El Jefe o un admin de sede lo suma en Equipo.
+2. El socio entra a Nutrición, toca «Elegí tu nutricionista», ve qué va a compartir y acepta.
+3. El nutricionista abre la ficha desde Nutrición en el panel, arma la dieta por día y momento, la guarda como borrador y la publica.
+4. El socio recibe un aviso y la ve en la app, también sin conexión.
+5. Si deja de compartir, el nutricionista pierde el acceso en la consulta siguiente.
 
 ## Flujo 6: Socios en riesgo y métricas [F3]
 

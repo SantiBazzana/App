@@ -149,6 +149,12 @@ values ('e2500000-0000-4000-8000-000000000401', :norte, 'Aviso de prueba', 'Text
 insert into public.notificacion (usuario_id, gimnasio_id, tipo, aviso_id) values (:'centro', :norte, 'aviso', 'e2500000-0000-4000-8000-000000000401');
 
 -- C-46: perfil social, una publicación, a quién sigue y a quién bloqueó.
+-- C-55: su nutricionista y una dieta publicada.
+insert into public.vinculo_nutricionista (socio_id, gimnasio_id, nutricionista_id) values (:'centro', :norte, :'elena');
+insert into public.dieta (id, socio_id, gimnasio_id, nombre, estado, version, publicada_en)
+values ('c5500000-0000-4000-8000-000000000601', :'centro', :norte, 'Plan', 'publicada', 1, now());
+insert into public.dieta_item (dieta_id, dia, momento, orden, nombre) values ('c5500000-0000-4000-8000-000000000601', 1, 'cena', 1, 'Sopa');
+
 select tests.id('socio.norte@ejemplo.test') as vecino \gset
 insert into public.perfil_social (usuario_id, gimnasio_id, alias) values (:'centro', :norte, 'Titular'), (:'vecino', :norte, 'Vecino');
 insert into public.seguimiento_social (gimnasio_id, seguidor_id, seguido_id) values (:norte, :'centro', :'vecino');
@@ -191,9 +197,9 @@ select is(
   array(select k from jsonb_object_keys(:'exp_centro'::jsonb) k
          where k not in ('version', 'exportado_en', 'cadena') order by k),
   array['accesos_profesional', 'alimentos', 'analisis_ia', 'asignaciones_rutina', 'autorizaciones_tutor', 'bloqueados', 'carpetas_rutina', 'comentarios', 'comidas', 'comidas_guardadas',
-        'consentimientos', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'enlaces_compartidos', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida', 'fotos_progreso',
-        'ingredientes_receta', 'invitaciones_profesional', 'items_comida', 'logros', 'medidas_corporales', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio', 'pedidos_autorizacion_tutor',
-        'perfil_cadena', 'perfil_social', 'porciones_alimento', 'preferencias_notificacion', 'publicaciones_sociales', 'recetas', 'records', 'registros_agua', 'rutinas', 'series', 'siguiendo', 'valores_zona_medida', 'zonas_medida'],
+        'consentimientos', 'dietas', 'dispositivos_push', 'ejercicios', 'ejercicios_de_entrenamiento', 'ejercicios_de_rutina', 'enlaces_compartidos', 'entrenamientos', 'favoritos_nutricion', 'fotos_comida', 'fotos_progreso',
+        'ingredientes_receta', 'invitaciones_profesional', 'items_comida', 'items_dieta', 'logros', 'medidas_corporales', 'membresias', 'metas_nutricionales', 'notificaciones', 'participaciones_desafio', 'pedidos_autorizacion_tutor',
+        'perfil_cadena', 'perfil_social', 'porciones_alimento', 'preferencias_notificacion', 'publicaciones_sociales', 'recetas', 'records', 'registros_agua', 'rutinas', 'series', 'siguiendo', 'valores_zona_medida', 'vinculos_nutricionista', 'zonas_medida'],
   'una clave por tabla del titular');
 select is(
   array(select k from jsonb_each(:'exp_centro'::jsonb) e(k, v)
@@ -272,9 +278,9 @@ select is(
   -- Si falla: sumá la tabla nueva a exportar_datos_titular y a borrar_datos_titular, o a la
   -- lista de excluidas con el motivo (intento_canje y consulta_codigo_barras no son de una cadena y no
   -- guardan nada del socio salvo cuándo consultó; las limpia un job diario y las borra Auth).
-  array['acceso_profesional', 'alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'consulta_codigo_barras', 'dispositivo_push',
+  array['acceso_profesional', 'alimento', 'analisis_ia', 'asignacion_rutina', 'autorizacion_tutor', 'carpeta_rutina', 'comentario', 'comida_guardada', 'consentimiento', 'consulta_codigo_barras', 'dieta', 'dispositivo_push',
         'ejercicio', 'enlace_compartido', 'entrenamiento', 'favorito_nutricion', 'foto_comida', 'foto_progreso', 'intento_canje', 'invitacion_profesional', 'logro_usuario', 'medida_corporal', 'membresia', 'meta_nutricional', 'notificacion', 'participacion_desafio', 'pedido_autorizacion_tutor', 'perfil_cadena', 'perfil_social', 'preferencia_notificacion', 'publicacion_social', 'receta',
-        'record_personal', 'registro_agua', 'registro_comida', 'rutina', 'zona_medida'],
+        'record_personal', 'registro_agua', 'registro_comida', 'rutina', 'vinculo_nutricionista', 'zona_medida'],
   'Cobertura: todas las tablas con datos de una persona están contempladas');
 
 -- -----------------------------------------------------------------------------

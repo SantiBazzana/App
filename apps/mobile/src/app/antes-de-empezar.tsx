@@ -13,7 +13,9 @@ import { t } from "@/i18n/t";
 import { useApariencia } from "@/tema/apariencia";
 
 type Elegidos = Record<TipoConsentimientoOpcional, boolean>;
-const NINGUNO: Elegidos = { registro_nutricional: false, fotos_ia: false, medidas_corporales: false, compartir_entrenador: false, compartir_profesional: false };
+const NINGUNO: Elegidos = { registro_nutricional: false, fotos_ia: false, medidas_corporales: false, compartir_entrenador: false, compartir_profesional: false, compartir_nutricionista: false };
+// C-55: compartir con el nutricionista se acepta al elegirlo, en Nutrición, no al empezar.
+const OPCIONALES = CONSENTIMIENTOS_OPCIONALES.filter((c) => c.tipo !== "compartir_nutricionista");
 
 /**
  * Antes de empezar (C-06, mockup 1 y 2): términos y privacidad obligatorios y los consentimientos
@@ -32,7 +34,7 @@ export default function AntesDeEmpezar() {
   const empezar = async () => {
     setGuardando(true);
     setError(null);
-    const opcionales = CONSENTIMIENTOS_OPCIONALES.map((c) => c.tipo).filter((tipo) => elegidos[tipo]);
+    const opcionales = OPCIONALES.map((c) => c.tipo).filter((tipo) => elegidos[tipo]);
     const r = await otorgar(["terminos", "privacidad", ...opcionales]);
     if (!r.ok) {
       setError(r.mensaje);
@@ -100,7 +102,7 @@ export default function AntesDeEmpezar() {
 
         <EtiquetaSeccion>{t("legal.opcional")}</EtiquetaSeccion>
         <Lista>
-          {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
+          {OPCIONALES.map((c, i) => {
             const bloqueado = (c.tipo === "registro_nutricional" || c.tipo === "medidas_corporales") && (nutricionBloqueada || faltaFechaNacimiento);
             return (
               <FilaConsentimiento

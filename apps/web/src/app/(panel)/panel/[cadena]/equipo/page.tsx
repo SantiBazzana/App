@@ -72,6 +72,7 @@ function Acciones({ p, slug, gestionables }: { p: PersonaDelEquipo; slug: string
           <FormDialogo accion={quitarSedeAccion} ocultos={ocultos} enviar={t.quitarSede} enviando={tc.guardando} peligro>
             <SelectorSede id={`quitar-${p.membresiaId}`} sedes={quitables} />
             {p.sedes.length === 1 ? <p className="xs muted">{t.quitarAviso}</p> : null}
+            {p.rol === "nutricionista" ? <p className="nota nota-aviso">{t.quitarAvisoNutricionista}</p> : null}
           </FormDialogo>
         </Dialogo>
       ) : null}
@@ -100,10 +101,11 @@ function SumarAlEquipo({ slug, gestionables, esJefe }: { slug: string; gestionab
         <Campo id="equipo-email" etiqueta={d.email}>
           {(aria) => <input {...aria} className="control" name="email" type="email" autoComplete="off" required />}
         </Campo>
-        <Campo id="equipo-rol" etiqueta={d.rol} ayuda={d.rolAyuda}>
+        <Campo id="equipo-rol" etiqueta={d.rol} ayuda={`${d.rolAyuda} ${d.ayudaNutricionista}`}>
           {(aria) => (
             <select {...aria} className="control" name="rol" defaultValue="entrenador">
               <option value="entrenador">{t.roles.entrenador}</option>
+              <option value="nutricionista">{t.roles.nutricionista}</option>
               {esJefe ? <option value="admin_sede">{t.roles.admin_sede}</option> : null}
             </select>
           )}
@@ -165,7 +167,7 @@ async function Equipo({ params }: { params: Promise<{ cadena: string }> }) {
                       <td data-etiqueta={c.sedes}>
                         <ChipsDeSede sedes={p.rol === "jefe_admin" ? [t.todaLaCadena] : p.sedes.map((s) => s.nombre)} />
                       </td>
-                      <td className="der">{yo || !(esJefe || p.rol === "entrenador") ? null : <Acciones p={p} slug={slug} gestionables={gestionables} />}</td>
+                      <td className="der">{yo || !(esJefe || p.rol === "entrenador" || p.rol === "nutricionista") ? null : <Acciones p={p} slug={slug} gestionables={gestionables} />}</td>
                     </tr>
                   );
                 })}

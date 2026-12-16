@@ -137,7 +137,7 @@ async function sedesDelStaff(supabase: Supabase, usuarioId: string, cadena: Cade
     .eq("membresia.usuario_id", usuarioId)
     .eq("membresia.gimnasio_id", cadena.id)
     .eq("membresia.estado", "activa")
-    .in("membresia.rol", ["admin_sede", "entrenador"])
+    .in("membresia.rol", ["admin_sede", "entrenador", "nutricionista"])
     .eq("sede.estado", "activa");
   if (error) throw error;
   const sedes = new Map(data.map((f) => [f.sede.id, { id: f.sede.id, nombre: f.sede.nombre }]));

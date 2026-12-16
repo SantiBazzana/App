@@ -30,6 +30,7 @@ describe("Requirement: Textos legales versionados (D4)", () => {
       "medidas_corporales",
       "compartir_entrenador",
       "compartir_profesional",
+      "compartir_nutricionista",
     ]);
     for (const c of CONSENTIMIENTOS_OPCIONALES) {
       expect(c.version).toMatch(/^\S{1,40}$/);
@@ -67,7 +68,7 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-9");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-10");
     expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-16");
   });
 

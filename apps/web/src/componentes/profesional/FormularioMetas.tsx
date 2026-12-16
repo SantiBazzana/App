@@ -69,12 +69,15 @@ function Campos({
 
 /** Mockup 15: el profesional con permiso carga las metas de la persona (origen `profesional`). */
 export function FormularioMetas({
+  version,
   accesoId,
   objetivo,
   todos,
   entreno,
   descanso,
 }: {
+  /** Cambia cuando cambian las metas vigentes: renueva los campos sin perder el mensaje. */
+  version: string;
   accesoId: string;
   objetivo: Objetivo;
   todos: ValoresDeMeta | null;
@@ -86,7 +89,7 @@ export function FormularioMetas({
   return (
     <form action={enviar} className="compartido-tarjeta">
       <input type="hidden" name="accesoId" value={accesoId} />
-      <div className="campo">
+      <div className="campo" key={`objetivo-${version}`}>
         <label htmlFor="objetivo">{t.objetivo}</label>
         <div className="entrada">
           <select id="objetivo" name="objetivo" defaultValue={objetivo}>
@@ -108,12 +111,12 @@ export function FormularioMetas({
         {t.diasDistintos}
       </label>
       {distintos ? (
-        <div className="compartido-columnas">
+        <div className="compartido-columnas" key={`distintos-${version}`}>
           <Campos prefijo="entreno" titulo={t.diasDeEntreno} valores={entreno ?? todos} />
           <Campos prefijo="descanso" titulo={t.diasDeDescanso} valores={descanso ?? todos} />
         </div>
       ) : (
-        <Campos prefijo="todos" titulo={t.todosLosDias} valores={todos ?? entreno} />
+        <Campos key={`todos-${version}`} prefijo="todos" titulo={t.todosLosDias} valores={todos ?? entreno} />
       )}
       <Mensaje estado={estado} />
       <button

@@ -102,7 +102,7 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-9",
+  version: "2026-12-provisorio-10",
   provisorio: true,
   titulo: "Política de privacidad",
   actualizado: "2026-12-16",
@@ -146,6 +146,14 @@ const privacidad: DocumentoLegal = {
         "Vos elegís qué ve: comidas y agua, fotos de platos, peso, entrenamientos y, si las incluís, medidas corporales y fotos de progreso (estas últimas, solo si sos mayor de 18). Nunca ve tus notas ni tus comentarios.",
         "Puede editar tus metas nutricionales solo si vos lo permitís, y te avisamos cada vez que lo hace. Si sos menor de 18, un profesional con ese permiso puede habilitarte el objetivo de bajar grasa; tu tutor no puede.",
         "Podés cortar el acceso cuando quieras y se corta en el momento. También se corta si retirás el permiso de compartir con profesionales, si te das de baja o si tu tutor revoca su autorización. Guardamos cuántas veces abrió tu diario y cuándo fue la última.",
+      ],
+    },
+    {
+      titulo: "Nutricionista de tu gimnasio",
+      parrafos: [
+        "Si tu gimnasio tiene nutricionistas podés elegir a uno de los que atienden en tus sedes. Solo esa persona ve tu nombre, tu objetivo, tus metas y lo que registrás de comidas y agua de los últimos 90 días. No ve tus notas, fotos, peso, medidas ni entrenamientos.",
+        "Puede armarte una dieta y cambiar tus metas, y te avisamos. La dieta la define tu nutricionista, no la app. Los administradores y entrenadores del gimnasio no ven tu dieta, lo que comés ni a quién elegiste.",
+        "Podés dejar de compartir o cambiar de nutricionista cuando quieras y se corta en el momento. La última dieta te queda en la app, sin seguimiento, hasta que la quites. Guardamos cuántas veces abrió tu ficha y cuándo fue la última.",
       ],
     },
     {
@@ -235,6 +243,15 @@ export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
     detalle: [
       "Vos elegís qué compartís (incluidas medidas y fotos de progreso) y por cuánto tiempo. Lo podés cortar cuando quieras.",
       "Podés invitar a un profesional por email: entra con un código a su casilla y, si vos querés, puede ajustar tus metas.",
+    ],
+  },
+  {
+    tipo: "compartir_nutricionista",
+    version: "2026-12-provisorio-1",
+    resumen: "Compartir mis comidas y metas con el nutricionista de mi gimnasio que yo elija.",
+    detalle: [
+      "Ve lo que comés y el agua de los últimos 90 días y en adelante, tu objetivo y tus metas. Puede armarte una dieta y cambiar tus metas.",
+      "No ve tus fotos, peso, medidas, entrenamientos ni notas. Ni el gimnasio ni tu entrenador ven nada de esto. Lo podés cortar cuando quieras.",
     ],
   },
 ];

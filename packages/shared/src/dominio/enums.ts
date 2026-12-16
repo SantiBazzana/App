@@ -104,7 +104,7 @@ export type PropietarioRutina = (typeof PROPIETARIOS_RUTINA)[number];
 export const propietarioRutinaSchema = z.enum(PROPIETARIOS_RUTINA);
 
 /** DD-12: roles por cadena. `jefe_admin` = Jefe de Administradores; `admin_sede` = administrador de sede. */
-export const ROLES = ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional"] as const;
+export const ROLES = ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional", "nutricionista"] as const;
 export type Rol = (typeof ROLES)[number];
 export const rolSchema = z.enum(ROLES);
 
@@ -115,6 +115,7 @@ export const TIPOS_CONSENTIMIENTO = [
   "medidas_corporales",
   "compartir_entrenador",
   "compartir_profesional",
+  "compartir_nutricionista",
   "terminos",
   "privacidad",
   "autorizacion_tutor",
