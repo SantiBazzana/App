@@ -26,7 +26,7 @@ Convenciones (DD-06):
 ```
 plan 1──* gimnasio(cadena) 1──* membresia *──1 perfil(auth.users)
                 │                    │
-                │                    ├─ rol: socio | entrenador | admin_sede | jefe_admin | profesional
+                │                    ├─ rol: socio | entrenador | admin_sede | jefe_admin | profesional | nutricionista
                 │                    └──* membresia_sede *──1 sede
                 ├──* sede 1──* maquina *──* ejercicio (via maquina_ejercicio)
                 │         └──* ingreso_sede (futuro, C-50)
@@ -44,6 +44,8 @@ perfil 1──* entrenamiento 1──* ejercicio_de_entrenamiento 1──* serie
 perfil 1──* record_personal *──1 ejercicio
 perfil 1──* medida_corporal / foto_progreso
 perfil 1──* meta_nutricional
+perfil (socio) 1──* vinculo_nutricionista *──1 perfil (nutricionista)   (C-55: uno vigente por cadena)
+perfil (socio) 1──* dieta 1──* item_dieta   (C-55: una publicada y un borrador por cadena)
 perfil 1──* registro_comida 1──* item_registro_comida *──1 alimento | receta
 registro_comida 1──0..1 foto_comida 1──* analisis_ia
 alimento 1──* porcion_alimento ; receta 1──* ingrediente_receta *──1 alimento

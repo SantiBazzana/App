@@ -822,3 +822,53 @@
 
 .pan .declaracion { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-sm); }
 .pan .declaracion input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-accent); }
+
+/* ===== C-55: Nutrición (mockups 3 y 4). ===== */
+.pan .migas { margin-bottom: var(--space-3); }
+.pan .nutri-ficha { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-6); align-items: start; }
+.pan .nutri-ficha > .caja + div { display: flex; flex-direction: column; gap: var(--space-4); }
+.pan .nutri-ficha .caja { display: flex; flex-direction: column; gap: var(--space-3); margin-top: 0; }
+.pan .nutri-ficha .caja-cab { margin-bottom: 0; }
+.pan .nutri-dia { border-bottom: 1px solid var(--color-border); }
+.pan .nutri-dia:last-child { border-bottom: 0; }
+.pan .nutri-dia summary { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: var(--touch-min); cursor: pointer; font-size: var(--text-sm); }
+.pan .nutri-det { display: grid; gap: var(--space-2); padding: 0 0 var(--space-3); color: var(--color-text-muted); }
+.pan .nutri-det ul { margin: 0; padding-left: var(--space-5); }
+.pan .metas-dia { border: 0; margin: 0; padding: 0; }
+.pan .nutri-editor { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: var(--space-6); align-items: start; }
+.pan .nutri-editor > aside { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.pan .nutri-editor textarea.control { padding: var(--space-3); resize: vertical; }
+.pan .nutri-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-5) 0 var(--space-4); }
+.pan .nutri-pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--touch-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-muted); cursor: pointer; font-size: var(--text-sm); }
+.pan .nutri-pestana small { font-size: var(--text-xs); }
+.pan .nutri-pestana[aria-selected="true"] { border-color: var(--brand-accent); background: var(--brand-accent-soft); color: var(--color-text); }
+.pan .nutri-comida { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: var(--space-4); }
+.pan .nutri-comida > header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+.pan .nutri-item { display: grid; grid-template-columns: minmax(0, 1fr) 140px 80px 44px; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+.pan .nutri-item b { display: block; font-size: var(--text-sm); }
+.pan .nutri-item .control { width: 100%; }
+.pan .nutri-nota { width: 100%; border: 0; background: transparent; color: var(--color-text-muted); font-size: var(--text-xs); min-height: 28px; padding: 0; }
+.pan .nutri-kcal { text-align: right; }
+.pan .btn.nutri-quitar { width: 44px; padding: 0; }
+.pan .nutri-agregar { padding: var(--space-2) var(--space-3); }
+.pan .nutri-porcion { width: auto; max-width: 140px; flex: none; }
+.pan .nutri-total { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+.pan .nutri-macro { display: flex; flex-direction: column; gap: 6px; }
+.pan .nutri-macro > div:first-child { display: flex; justify-content: space-between; }
+.pan .nutri-barra { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; }
+.pan .nutri-barra i { display: block; height: 100%; border-radius: inherit; }
+.pan .nutri-pie { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4) 0; margin-top: var(--space-4); border-top: 1px solid var(--color-border); background: var(--color-bg); }
+
+@media (max-width: 1023px) {
+  .pan .nutri-ficha, .pan .nutri-editor { grid-template-columns: minmax(0, 1fr); }
+  .pan .nutri-editor > aside { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  .pan .nutri-dias { gap: 4px; }
+  .pan .nutri-pestana small { display: none; }
+  .pan .nutri-item { grid-template-columns: minmax(0, 1fr) 120px 44px; }
+  .pan .nutri-item > :first-child { grid-column: 1 / -1; }
+  .pan .nutri-kcal { grid-row: 2; grid-column: 1; text-align: left; }
+  .pan .nutri-item .unidad-campo { grid-column: 2; }
+  .pan .btn.nutri-quitar { grid-column: 3; }
+}

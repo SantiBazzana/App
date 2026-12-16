@@ -24,6 +24,7 @@ export async function borrarDatosLocales(
     await tx.ejecutar("delete from entrenamiento_local where usuario_id = ? and gimnasio_id = ?", dueno);
     await tx.ejecutar("delete from anterior_por_ejercicio where usuario_id = ? and gimnasio_id = ?", dueno);
     await tx.ejecutar("delete from cache_catalogo where usuario_id = ? and gimnasio_id = ?", dueno);
+    await tx.ejecutar("delete from dieta_local where usuario_id = ? and gimnasio_id = ?", dueno);
     return filas.map((fila) => textoONulo(fila, "foto_local")).filter((uri): uri is string => Boolean(uri));
   });
 

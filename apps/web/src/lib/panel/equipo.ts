@@ -19,8 +19,8 @@ import { nombreCompleto, type SedeChica } from "./socios";
  * la crea el servidor con la service role (regla dura 2) y solo si la base respondió CUENTA_INEXISTENTE.
  */
 
-export type RolDelEquipo = "jefe_admin" | "admin_sede" | "entrenador";
-export type RolSumable = "admin_sede" | "entrenador";
+export type RolDelEquipo = "jefe_admin" | "admin_sede" | "entrenador" | "nutricionista";
+export type RolSumable = "admin_sede" | "entrenador" | "nutricionista";
 
 export interface PersonaDelEquipo {
   membresiaId: string;
@@ -33,7 +33,7 @@ export interface PersonaDelEquipo {
 }
 
 const sedesJson = z.array(z.object({ id: z.string(), nombre: z.string() })).catch([]);
-const ROLES = new Set<string>(["jefe_admin", "admin_sede", "entrenador"]);
+const ROLES = new Set<string>(["jefe_admin", "admin_sede", "entrenador", "nutricionista"]);
 const esRolDelEquipo = (r: string): r is RolDelEquipo => ROLES.has(r);
 
 export async function listarEquipo(supabase: Supabase, gimnasioId: string): Promise<PersonaDelEquipo[]> {
@@ -51,9 +51,9 @@ export async function listarEquipo(supabase: Supabase, gimnasioId: string): Prom
     }));
 }
 
-/** Agrupa por rol en el orden de la pantalla: jefes, admins de sede, entrenadores. */
+/** Agrupa por rol en el orden de la pantalla: jefes, admins de sede, entrenadores, nutricionistas. */
 export function agruparEquipo(personas: PersonaDelEquipo[]): { rol: RolDelEquipo; personas: PersonaDelEquipo[] }[] {
-  const orden: RolDelEquipo[] = ["jefe_admin", "admin_sede", "entrenador"];
+  const orden: RolDelEquipo[] = ["jefe_admin", "admin_sede", "entrenador", "nutricionista"];
   return orden
     .map((rol) => ({
       rol,
@@ -65,7 +65,7 @@ export function agruparEquipo(personas: PersonaDelEquipo[]): { rol: RolDelEquipo
 const sumar = z.object({
   nombre: z.string().trim().min(1).max(120),
   email: z.email().trim().toLowerCase().max(254),
-  rol: z.enum(["entrenador", "admin_sede"]),
+  rol: z.enum(["entrenador", "admin_sede", "nutricionista"]),
   sedeId: z.uuid(),
 });
 
@@ -148,14 +148,17 @@ export async function personaDelEquipo(supabase: Supabase, gimnasioId: string, u
 
 const UUID = z.uuid();
 
+const ALTA_EN_SEDE = { admin_sede: "alta_admin_sede", entrenador: "alta_entrenador_en_sede", nutricionista: "alta_nutricionista_en_sede" } as const;
+const BAJA_DE_SEDE = { admin_sede: "baja_admin_sede", entrenador: "quitar_entrenador_de_sede", nutricionista: "quitar_nutricionista_de_sede" } as const;
+
 /** Suma a otra sede con las RPC de C-03 (ellas validan quién puede). */
 export async function sumarASede(supabase: Supabase, rol: RolSumable, usuarioId: string, sedeId: string): Promise<void> {
   const args = { p_usuario: UUID.parse(usuarioId), p_sede: UUID.parse(sedeId) };
-  sinError(await (rol === "admin_sede" ? supabase.rpc("alta_admin_sede", args) : supabase.rpc("alta_entrenador_en_sede", args)));
+  sinError(await supabase.rpc(ALTA_EN_SEDE[rol], args));
 }
 
 /** Quita de una sede; al quitar la última, la membresía pasa a baja (C-03). */
 export async function quitarDeSede(supabase: Supabase, rol: RolSumable, usuarioId: string, sedeId: string): Promise<void> {
   const args = { p_usuario: UUID.parse(usuarioId), p_sede: UUID.parse(sedeId) };
-  sinError(await (rol === "admin_sede" ? supabase.rpc("baja_admin_sede", args) : supabase.rpc("quitar_entrenador_de_sede", args)));
+  sinError(await supabase.rpc(BAJA_DE_SEDE[rol], args));
 }

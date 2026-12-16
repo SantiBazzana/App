@@ -8,6 +8,7 @@
 | Entrenador / profesor | Empleado de la cadena que trabaja en una o más sedes; arma rutinas y sigue a los socios de sus sedes | Panel web (y app móvil como socio, si también entrena) |
 | Jefe de Administradores | Gerente o dueño de la cadena (uno o más). Crea sedes, da de alta a los administradores de sede y gestiona la marca | Panel web |
 | Administrador de sede | Gestiona una sede (uno o más por sede). Da de alta y de baja a los entrenadores de su sede | Panel web |
+| Nutricionista de la cadena | Personal de la cadena que arma dietas para los socios que lo eligen (C-55) | Panel web |
 | Profesional externo | Nutricionista, deportólogo o médico invitado por un socio | Enlace de solo lectura (sin cuenta) o cuenta con rol `profesional` |
 | Superadministrador | Dueño de la plataforma | Panel web, sección de plataforma |
 | Menor de edad + tutor | Socio menor de 18 años; su madre, padre o tutor da la autorización | App móvil; el tutor autoriza por un flujo aparte (ver PA-09) |
@@ -24,6 +25,7 @@ Un mismo usuario puede tener varias membresías: por ejemplo, ser entrenador y s
 | `jefe_admin` | Toda la cadena | Crear y editar sedes; dar de alta y de baja a admins de sede; marca de la cadena; todo lo que puede un admin de sede, en todas las sedes |
 | `admin_sede` | Las sedes que tiene asignadas | Dar de alta y de baja a entrenadores en su sede; máquinas y QR de su sede; métricas agregadas de su sede |
 | `entrenador` | Las sedes donde trabaja | Ver a los socios de esas sedes que dieron `compartir_entrenador`; plantillas y rutinas asignadas; comentarios |
+| `nutricionista` | Solo los socios de sus sedes que lo eligieron (C-55) | Ver comidas y agua (90 días), objetivo y metas; cambiar metas; armar, publicar y quitar dietas. Lo suman el Jefe y el admin de sede. No ve fotos, peso, medidas, entrenamientos ni notas |
 | `socio` | Su membresía con la cadena | Sus datos; elegir sus sedes habituales |
 | `profesional` | Lo que cada socio le compartió | Ver (y editar metas o habilitar déficit en menores, si se lo permitió) |
 
@@ -70,6 +72,7 @@ Leyenda: C = crear, R = leer, U = actualizar, D = borrar. "Propio" = solo sus pr
 Reglas transversales:
 - Toda la autorización se aplica con RLS en Postgres y en las Edge Functions. La interfaz solo oculta, no protege (RN-PV-05).
 - El admin del gimnasio nunca accede a datos de alimentación individuales (RN-GI-04).
+- El nutricionista de la cadena no figura en la matriz porque no lee ninguna tabla: entra solo por operaciones propias sobre los socios que lo eligieron (RN-CO-08). Nadie más del gimnasio ve el vínculo ni las dietas.
 - El acceso del entrenador y del profesional depende de un consentimiento vigente; si el socio lo retira, el acceso se corta al instante (RN-CO-03).
 
 ## Rutas públicas

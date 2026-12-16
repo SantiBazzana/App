@@ -10,24 +10,32 @@ describe("Requirement: Navegación por rol", () => {
 
   it("Administradora de sede: todas salvo Marca", () => {
     const todas = SECCIONES.map((s) => s.id);
-    expect(ids(["admin_sede"])).toEqual(todas.filter((id) => id !== "marca"));
+    expect(ids(["admin_sede"])).toEqual(todas.filter((id) => id !== "marca" && id !== "nutricion"));
   });
 
   it("Jefe de Administradores: todas, incluida Marca", () => {
-    expect(ids(["jefe_admin"])).toEqual(SECCIONES.map((s) => s.id));
+    expect(ids(["jefe_admin"])).toEqual(SECCIONES.map((s) => s.id).filter((id) => id !== "nutricion"));
   });
 
   it("Admin de sede que también es entrenador: la unión, en el orden del mapa", () => {
     expect(ids(["entrenador", "admin_sede"])).toEqual(ids(["admin_sede"]));
   });
 
+  it("Nutricionista: Inicio y Nutrición (C-55)", () => {
+    expect(ids(["nutricionista"])).toEqual(["inicio", "nutricion"]);
+  });
+
+  it("Entrenadora y nutricionista: Inicio, Socios, Rutinas y Nutrición", () => {
+    expect(ids(["entrenador", "nutricionista"])).toEqual(["inicio", "socios", "rutinas", "nutricion"]);
+  });
+
   it("Sin roles de staff no ve ninguna sección", () => {
     expect(ids([])).toEqual([]);
   });
 
-  it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36), Rutinas (C-39), Biblioteca (C-38), Desafíos (C-41), Métricas (C-42), Avisos (C-43) y Marca (C-37)", () => {
+  it("Secciones con páginas: Inicio (C-35), Socios, Equipo y Sedes (C-36), Rutinas (C-39), Biblioteca (C-38), Desafíos (C-41), Métricas (C-42), Avisos (C-43) Marca (C-37) y Nutrición (C-55)", () => {
     const disponibles = SECCIONES.filter((s) => s.disponible).map((s) => s.id);
-    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "rutinas", "biblioteca", "desafios", "metricas", "avisos", "marca"]);
+    expect(disponibles).toEqual(["inicio", "socios", "equipo", "sedes", "rutinas", "biblioteca", "desafios", "metricas", "avisos", "marca", "nutricion"]);
   });
 });
 
@@ -42,6 +50,10 @@ describe("Requirement: Guarda por sección", () => {
     ["admin_sede", "marca", false],
     ["admin_sede", "metricas", true],
     ["jefe_admin", "marca", true],
+    ["jefe_admin", "nutricion", false],
+    ["nutricionista", "nutricion", true],
+    ["nutricionista", "socios", false],
+    ["nutricionista", "equipo", false],
   ])("%s → %s: %s", (rol, seccion, esperado) => {
     expect(puedeVer([rol], seccion)).toBe(esperado);
   });
@@ -59,7 +71,7 @@ describe("rolPrincipal", () => {
     expect(rolPrincipal([])).toBeNull();
   });
 
-  it("los roles de staff son tres", () => {
-    expect([...ROLES_DE_STAFF]).toEqual(["jefe_admin", "admin_sede", "entrenador"]);
+  it("los roles de staff son cuatro", () => {
+    expect([...ROLES_DE_STAFF]).toEqual(["jefe_admin", "admin_sede", "entrenador", "nutricionista"]);
   });
 });

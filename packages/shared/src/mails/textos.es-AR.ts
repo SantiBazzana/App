@@ -58,7 +58,7 @@ export const textosMail = {
   sumadoAlEquipo: {
     asunto: (cadena: string) => `Te sumaron al equipo de ${cadena}`,
     saludo: (nombre: string) => `Hola, ${nombre}`,
-    roles: { entrenador: "entrenador", admin_sede: "admin de sede" },
+    roles: { entrenador: "entrenador", admin_sede: "admin de sede", nutricionista: "nutricionista" },
     intro: (cadena: string, rol: string, sede: string) => `Te sumaron al equipo de ${cadena} como ${rol} en ${sede}.`,
     pasoNueva: "Para entrar al panel, creá tu contraseña: te vamos a mandar un código a este email para confirmar que es tuyo.",
     pasoExistente: "Entrá al panel con tu email y tu contraseña de siempre.",

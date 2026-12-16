@@ -3,6 +3,8 @@ import { Insignia, Nota } from "@/componentes/panel/Base";
 import { Icono } from "@/componentes/panel/Icono";
 import { textos } from "@/i18n/es-AR";
 import { exigirSeccion } from "@/lib/panel/guardas";
+import Link from "next/link";
+import { listarSocios, resumenDeNutricion } from "@/lib/panel/nutricion";
 import { resumenDeInicio, type ResumenDeInicio } from "@/lib/panel/inicio";
 import { rolPrincipal, seccionesVisibles, type RolDeStaff } from "@/lib/panel/secciones";
 import { contextoDelPanel } from "@/lib/panel/servidor";
@@ -57,7 +59,7 @@ function Proximas({ roles }: { roles: RolDeStaff[] }) {
         {seccionesVisibles(roles)
           .filter((s) => !s.disponible && s.id !== "inicio")
           .map((s) => {
-            const id = s.id as Exclude<typeof s.id, "inicio">;
+            const id = s.id as Exclude<typeof s.id, "inicio" | "nutricion">;
             const propia = esEntrenador && id in ti.descripcionesEntrenador ? ti.descripcionesEntrenador[id as keyof typeof ti.descripcionesEntrenador] : null;
             return (
               <div key={id} className="proxima">
@@ -74,12 +76,32 @@ function Proximas({ roles }: { roles: RolDeStaff[] }) {
   );
 }
 
-/** Inicio según el rol (design D7). Sin datos de alimentación (RN-GI-04). */
+/** C-55: lo que tiene entre manos el nutricionista. Solo de quienes lo eligieron. */
+async function NumerosNutricion({ slug, gimnasioId }: { slug: string; gimnasioId: string }) {
+  const r = resumenDeNutricion(await listarSocios(await clienteServidor(), gimnasioId));
+  const n = t.nutricion.inicio;
+  return (
+    <>
+      <div className="numeros">
+        <Numero valor={r.socios} etiqueta={n.socios(r.socios)} />
+        <Numero valor={r.sinDieta} etiqueta={n.sinDieta} />
+        <Numero valor={r.borradores} etiqueta={n.borradores(r.borradores)} />
+      </div>
+      <p>
+        <Link className="btn btn-primario" href={`/panel/${slug}/nutricion`}>
+          {n.ver}
+        </Link>
+      </p>
+    </>
+  );
+}
+
+/** Inicio según el rol (design D7). El personal no ve datos de alimentación (RN-GI-04). */
 async function Inicio({ params }: { params: Promise<{ cadena: string }> }) {
   const { cadena: slug } = await params;
   const ctx = exigirSeccion(await contextoDelPanel(slug), "inicio");
-  const resumen = await resumenDeInicio(await clienteServidor(), ctx);
   const principal = rolPrincipal(ctx.roles);
+  const resumen = principal === "nutricionista" ? null : await resumenDeInicio(await clienteServidor(), ctx);
 
   return (
     <>
@@ -105,8 +127,9 @@ async function Inicio({ params }: { params: Promise<{ cadena: string }> }) {
           </div>
         </div>
       </div>
-      <Numeros resumen={resumen} />
-      <Proximas roles={ctx.roles} />
+      {resumen ? <Numeros resumen={resumen} /> : null}
+      {ctx.roles.includes("nutricionista") ? <NumerosNutricion slug={slug} gimnasioId={ctx.cadena.id} /> : null}
+      {seccionesVisibles(ctx.roles).some((s) => !s.disponible) ? <Proximas roles={ctx.roles} /> : null}
     </>
   );
 }

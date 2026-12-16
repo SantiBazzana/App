@@ -21,6 +21,7 @@ import {
 import { FotosPorRevisar } from "@/componentes/nutricion/FotosPorRevisar";
 import { PedirFecha } from "@/componentes/nutricion/PedirFecha";
 import { AccesoMisComidas } from "@/componentes/nutricion/Galeria";
+import { NutricionistaEnNutricion } from "@/componentes/nutricion/Dieta";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
@@ -29,6 +30,7 @@ import { textoItems } from "@/lib/comidas-guardadas";
 import { useConsentimientos } from "@/estado/consentimientos";
 import { deshacerBorrado, useAguaDelDia, useBorradoPendiente, useResumenDelDia } from "@/estado/diario";
 import { useMetasDeHoy } from "@/estado/metas";
+import { useMiDieta, useMiNutricionista } from "@/estado/nutricionista";
 import { useHayRed } from "@/estado/red";
 import { t } from "@/i18n/t";
 import { formatoKcal } from "@/lib/diario";
@@ -89,6 +91,10 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
   const descanso = configuracion.find((m) => m.tipoDia === "descanso");
 
   // C-53: "⋯" de un momento, copiar (una comida o el día) y guardar como comida.
+  // C-55: la dieta y el nutricionista de la cadena.
+  const { datos: nutricionista } = useMiNutricionista();
+  const { datos: miDieta } = useMiDieta();
+
   const [menu, setMenu] = useState<MomentoComida | null>(null);
   const [copia, setCopia] = useState<OrigenCopia | null>(null);
   const [guardar, setGuardar] = useState<MomentoComida | null>(null);
@@ -155,6 +161,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
       ) : (
         <>
           <ResumenDelDiaTarjeta resumen={resumen} />
+          {fecha === hoy ? <NutricionistaEnNutricion nutricionista={nutricionista} dieta={miDieta} /> : null}
           {resumen.metasDistintas && fecha === hoy ? (
             <Texto tamanio="sm" tono="muted">
               {resumen.huboEntreno

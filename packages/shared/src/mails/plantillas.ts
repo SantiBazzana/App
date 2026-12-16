@@ -135,7 +135,7 @@ export function mailBienvenidaJefe(datos: { marca: MarcaDeMail; nombre: string; 
 export function mailSumadoAlEquipo(datos: {
   marca: MarcaDeMail;
   nombre: string;
-  rol: "entrenador" | "admin_sede";
+  rol: "entrenador" | "admin_sede" | "nutricionista";
   sede: string;
   url: string;
   cuentaNueva: boolean;

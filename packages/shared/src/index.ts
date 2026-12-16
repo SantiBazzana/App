@@ -399,6 +399,9 @@ export * from "./compartir/informe";
 export * from "./profesional/acceso";
 export * from "./profesional/acceso.es-AR";
 
+// Dietas del nutricionista de la cadena (C-55)
+export * from "./nutricion/dietas";
+
 // Código de barras y Open Food Facts (C-45)
 export { digitoVerificadorGtin, esCodigoBarrasCanonico, normalizarCodigoBarras } from "./alimentos/codigo-barras";
 export {

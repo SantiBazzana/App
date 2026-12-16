@@ -56,7 +56,7 @@ export default function Privacidad() {
       <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("privacidad.titulo")}</Texto>
       {error ? <Aviso tono="error" texto={error} testID="error-privacidad" /> : null}
       <Lista>
-        {CONSENTIMIENTOS_OPCIONALES.map((c, i) => {
+        {CONSENTIMIENTOS_OPCIONALES.filter((c) => c.tipo !== "compartir_nutricionista" || !!vigente(c.tipo)).map((c, i) => {
           const actual = vigente(c.tipo);
           // Las medidas siguen la misma regla de edad que el registro nutricional (C-34, D3).
           const pideEdad = c.tipo === "registro_nutricional" || c.tipo === "medidas_corporales";

@@ -36,9 +36,9 @@ describe("enums del dominio", () => {
     expect(MUSCULOS).toContain("cuerpo_completo");
   });
 
-  it("tiene los 4 tipos de serie y los 9 tipos de consentimiento", () => {
+  it("tiene los 4 tipos de serie y los 10 tipos de consentimiento", () => {
     expect(TIPOS_SERIE).toEqual(["calentamiento", "normal", "fallo", "drop"]);
-    expect(TIPOS_CONSENTIMIENTO).toHaveLength(9);
+    expect(TIPOS_CONSENTIMIENTO).toHaveLength(10);
   });
 
   it("define los campos de cada tipo de ejercicio", () => {

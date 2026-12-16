@@ -1117,7 +1117,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-19
 
 ### [C-55] `nutricionista-de-cadena-dietas`
-- **Estado**: `[ ]` pendiente. Pedido por el usuario; anotado el 2026-12-16.
+- **Estado**: `[ ]` parte 1 implementada (2026-12-16): rol, elegir nutricionista, dieta en el panel y en la app; falta la prueba en teléfono. La parte 2 (C-55b) va en su propio change: cargar una comida del plan con un toque, compartir medidas, peso y fotos, y déficit en menores.
 - **Scope**:
   - Los nutricionistas **de la cadena** (personal propio) pueden asignarle una dieta a un socio. No incluye a los profesionales externos que invita el socio (C-33).
   - Rol nuevo de personal `nutricionista` (amplía DD-12), con alta y baja desde el panel.

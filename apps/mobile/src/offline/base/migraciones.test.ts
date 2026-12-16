@@ -25,6 +25,7 @@ describe("Esquema local (C-15, D3)", () => {
       expect.arrayContaining([
         "anterior_por_ejercicio",
         "cache_catalogo",
+        "dieta_local",
         "ejercicio_local",
         "entrenamiento_local",
         "foto_pendiente",

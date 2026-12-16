@@ -15,9 +15,10 @@ function contexto(roles: RolDeStaff[]): ContextoDelPanel {
 }
 
 const ESPERADO: Record<RolDeStaff, string[]> = {
-  jefe_admin: SECCIONES.map((s) => s.id),
-  admin_sede: SECCIONES.map((s) => s.id).filter((id) => id !== "marca"),
+  jefe_admin: SECCIONES.map((s) => s.id).filter((id) => id !== "nutricion"),
+  admin_sede: SECCIONES.map((s) => s.id).filter((id) => id !== "marca" && id !== "nutricion"),
   entrenador: ["inicio", "socios", "rutinas"],
+  nutricionista: ["inicio", "nutricion"],
 };
 
 describe("Requirement: Guarda por sección", () => {
