@@ -179,7 +179,7 @@ export function useRegistroDePush(): void {
 /** Tocar una push abre la pantalla que corresponde (D9). */
 export function irAlDestino(tipo: unknown, id?: unknown): void {
   if (tipo === "analisis_ia" && typeof id === "string") router.push({ pathname: "/nutricion/foto-resultado", params: { analisisId: id } });
-  else if (tipo === "meta_profesional" || tipo === "meta_nutricionista") router.push("/nutricion/metas");
+  else if (tipo === "meta_profesional" || tipo === "meta_nutricionista" || tipo === "deficit_nutricionista") router.push("/nutricion/metas");
   else if (tipo === "dieta") router.push("/nutricion/mi-dieta");
   else if (tipo === "comentario") router.push("/comentarios");
   else if (tipo === "resumen") router.push("/resumen-semanal");

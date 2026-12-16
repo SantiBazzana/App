@@ -210,7 +210,9 @@ Eventos de ingreso que manda el control de acceso de la cadena (por ejemplo, rec
 - `id`, `usuario_id`, `gimnasio_id`, `fecha_local` (date, entre 2000-01-01 y mañana), `momento` (`desayuno | almuerzo | merienda | cena | colacion`), `momento_nombre` (nombre propio opcional), `hora_local`, `nota`, `borrado_en`. `hora_local` y `nota` (hasta 500 caracteres) las carga el titular desde la galería (C-30); si `hora_local` es nula, la galería muestra la hora de `creado_en` cuando cae el mismo día que `fecha_local`, sin guardarla.
 
 ### item_registro_comida
-- `id`, `registro_id`, `alimento_id` o `receta_id` (o ninguno), `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `nombre`, `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `origen` (`manual | ia | rapida | copia`), `confianza_ia` (nullable).
+- `id`, `registro_id`, `alimento_id` o `receta_id` (o ninguno), `gramos`, `porcion_id` (nullable), `cantidad_porciones`, snapshot de `nombre`, `kcal`, `proteinas_g`, `carbohidratos_g`, `grasas_g`, `origen` (`manual | ia | rapida | copia | dieta`), `confianza_ia` (nullable), y en los de origen `dieta` (C-55b) `carga_id`, `dieta_dia` y `gramos_dieta`.
+- Los ítems `dieta` solo los crea `cargar_comida_de_dieta`, con los valores congelados de la dieta; `deshacer_carga_de_dieta` borra los de una carga del día.
+- `vinculo_nutricionista` (C-55, C-55b) suma `secciones` (`fotos`, `peso`, `medidas`, `fotos_progreso`; vacío al elegir), `secciones_cambiadas_en`, `deficit_habilitado_en` y `deficit_habilitado_por` (se limpian al terminar el vínculo).
 - Con alimento o receta, la base calcula y congela el snapshot al guardar e ignora lo que mande el teléfono; corregir el alimento después no cambia el historial (RN-NU-06).
 - Una comida que se queda sin ítems se marca como borrada sola (trigger de C-53). `copiar_comida` y `copiar_dia` copian con `origen = copia` y recalculan el snapshot con los valores actuales; lo dado de baja se omite y se avisa.
 - La **carga rápida** es un ítem sin alimento ni receta, con `origen = 'rapida'`, nombre y kcal. Los ítems `ia` los crea el servicio de análisis (C-27), no el teléfono.

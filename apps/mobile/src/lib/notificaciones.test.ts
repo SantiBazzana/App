@@ -111,6 +111,7 @@ describe("textos", () => {
       titulo: "Tu entrenador te comentó",
       bajada: "Diego E.: «Ojo con la rodilla»",
     });
+    expect(textoDeNotificacion({ ...base, tipo: "deficit_nutricionista" })).toEqual({ titulo: "Tu nutricionista cambió tus objetivos", bajada: "Tocá para verlos." });
     expect(textoDeNotificacion({ ...base, tipo: "resumen", semana: "2026-12-07" }).titulo).toBe("Tu semana está lista");
     expect(textoDeNotificacion({ ...base, tipo: "analisis_ia", analisis_ok: true }).titulo).toBe("Tu análisis de comida está listo");
     expect(textoDeNotificacion({ ...base, tipo: "meta_profesional", cuerpo: "metas", autor_nombre: "nutri@ejemplo.test" })).toEqual({

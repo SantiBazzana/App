@@ -1117,7 +1117,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/10_preguntas_abiertas.md` PA-19
 
 ### [C-55] `nutricionista-de-cadena-dietas`
-- **Estado**: `[ ]` parte 1 implementada (2026-12-16): rol, elegir nutricionista, dieta en el panel y en la app; falta la prueba en teléfono. La parte 2 (C-55b) va en su propio change: cargar una comida del plan con un toque, compartir medidas, peso y fotos, y déficit en menores.
+- **Estado**: `[ ]` parte 1 implementada (2026-12-16): rol, elegir nutricionista, dieta en el panel y en la app; probada en teléfono el 2026-12-16. La parte 2 (C-55b) va en su propio change, `openspec/changes/c-55b-diario-medidas-deficit/`: propuesta y mockups listos el 2026-12-16, aprobados por el usuario el 2026-12-16; implementada el 2026-12-16 con tests en verde y capturas comparadas; probada en teléfono el 2026-12-16. Falta archivar las dos partes. Cubre cargar una comida de la dieta con un toque, compartir fotos, peso y medidas una por una, y «bajar grasa» en menores.
 - **Scope**:
   - Los nutricionistas **de la cadena** (personal propio) pueden asignarle una dieta a un socio. No incluye a los profesionales externos que invita el socio (C-33).
   - Rol nuevo de personal `nutricionista` (amplía DD-12), con alta y baja desde el panel.

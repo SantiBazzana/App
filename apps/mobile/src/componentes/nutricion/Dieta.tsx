@@ -1,8 +1,9 @@
-import { comidaQueSigue, diaDeSemana, totalesDelDia, type ItemDeDieta, type MiDieta, type MiNutricionista } from "@app/shared";
+import { comidaCargable, comidaQueSigue, diaDeSemana, totalesDelDia, type ItemDeDieta, type MiDieta, type MiNutricionista } from "@app/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { FilaLista, Lista, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
+import { BotonCargar, type CargaDeDietaEnPantalla } from "@/componentes/nutricion/CargarDieta";
 import { Texto } from "@/componentes/Texto";
 import { t } from "@/i18n/t";
 import { formatoKcal } from "@/lib/diario";
@@ -22,6 +23,8 @@ export const kcalDe = (items: readonly ItemDeDieta[]) =>
   totalesDelDia(items.map((i) => ({ momento: i.momento, kcal: i.kcal ?? 0, proteinasG: i.proteinasG ?? 0, carbohidratosG: i.carbohidratosG ?? 0, grasasG: i.grasasG ?? 0 }))).total;
 
 export function ItemsDeDieta({ items }: { items: readonly ItemDeDieta[] }) {
+  // El aviso de «no se carga» solo tiene sentido si la comida ofrece cargar.
+  const hayBoton = comidaCargable(items);
   return (
     <>
       {items.map((i, n) => (
@@ -31,6 +34,7 @@ export function ItemsDeDieta({ items }: { items: readonly ItemDeDieta[] }) {
             <Texto tamanio="sm" tono="muted">{cantidadDe(i)}</Texto>
           </View>
           {i.nota ? <Texto tamanio="xs" tono="muted">{i.nota}</Texto> : null}
+          {hayBoton && !i.alimentoId ? <Texto tamanio="xs" tono="muted">{t("dieta.noSeCarga")}</Texto> : null}
         </View>
       ))}
     </>
@@ -38,7 +42,7 @@ export function ItemsDeDieta({ items }: { items: readonly ItemDeDieta[] }) {
 }
 
 /** Lo de hoy: la comida que sigue según la hora. */
-function TarjetaDeHoy({ dieta }: { dieta: NonNullable<MiDieta["dieta"]> }) {
+function TarjetaDeHoy({ dieta, carga }: { dieta: NonNullable<MiDieta["dieta"]>; carga: CargaDeDietaEnPantalla }) {
   const { tokens } = useApariencia();
   const delDia = dieta.items.filter((i) => i.dia === diaDeSemana(hoyIso()));
   const momento = comidaQueSigue(delDia, new Date().getHours());
@@ -53,6 +57,7 @@ function TarjetaDeHoy({ dieta }: { dieta: NonNullable<MiDieta["dieta"]> }) {
         <>
           <ItemsDeDieta items={items} />
           <Texto tamanio="sm" tono="muted">{t("dieta.kcal", { kcal: formatoKcal(kcalDe(items).kcal) })}</Texto>
+          <BotonCargar carga={carga} dia={diaDeSemana(hoyIso())} momento={momento} items={items} primario />
         </>
       ) : (
         <Texto tamanio="sm" tono="muted">{t("dieta.diaVacio")}</Texto>
@@ -63,13 +68,14 @@ function TarjetaDeHoy({ dieta }: { dieta: NonNullable<MiDieta["dieta"]> }) {
 }
 
 /** Lo que Nutrición suma por tener nutricionistas en la cadena: invitación, dieta de hoy y acceso. */
-export function NutricionistaEnNutricion({ nutricionista, dieta }: { nutricionista: MiNutricionista | null; dieta: MiDieta | null }) {
+export function NutricionistaEnNutricion(props: { nutricionista: MiNutricionista | null; dieta: MiDieta | null; carga: CargaDeDietaEnPantalla }) {
+  const { nutricionista, dieta, carga } = props;
   const { tokens } = useApariencia();
   const vinculo = nutricionista?.vinculo ?? null;
   const atiende = !!vinculo?.atiende;
   return (
     <>
-      {dieta?.dieta ? <TarjetaDeHoy dieta={dieta.dieta} /> : null}
+      {dieta?.dieta ? <TarjetaDeHoy dieta={dieta.dieta} carga={carga} /> : null}
       {atiende && vinculo ? (
         <Lista>
           <FilaLista primera titulo={t("nutricionista.fila")} valor={nombreDe(vinculo)} onPress={() => router.push("/nutricion/nutricionista")} testID="mi-nutricionista" />

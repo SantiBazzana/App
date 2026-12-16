@@ -21,6 +21,7 @@ import {
 import { FotosPorRevisar } from "@/componentes/nutricion/FotosPorRevisar";
 import { PedirFecha } from "@/componentes/nutricion/PedirFecha";
 import { AccesoMisComidas } from "@/componentes/nutricion/Galeria";
+import { AvisoDeCarga, HojaRepetirCarga, useCargaDeDieta, type CargaDeDietaEnPantalla } from "@/componentes/nutricion/CargarDieta";
 import { NutricionistaEnNutricion } from "@/componentes/nutricion/Dieta";
 import { AccesoMisAlimentos, AguaTarjeta, AvisoDeshacer, MomentoDelDia, ResumenDelDiaTarjeta, SelectorDia } from "@/componentes/nutricion/Diario";
 import { Texto } from "@/componentes/Texto";
@@ -79,7 +80,7 @@ function EstadoNutricion({
  * Con el consentimiento: el diario del día elegido (C-23) — resumen contra la meta, los 5 momentos
  * y el agua. Sin metas, el resumen muestra lo comido y la acción de configurarlas (C-22).
  */
-function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: FechaISO) => void }) {
+function ConConsentimiento({ carga, fecha, onFecha }: { carga: CargaDeDietaEnPantalla; fecha: FechaISO; onFecha: (f: FechaISO) => void }) {
   const { tokens } = useApariencia();
   const hoy = hoyIso();
   const conectado = useHayRed();
@@ -161,7 +162,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
       ) : (
         <>
           <ResumenDelDiaTarjeta resumen={resumen} />
-          {fecha === hoy ? <NutricionistaEnNutricion nutricionista={nutricionista} dieta={miDieta} /> : null}
+          {fecha === hoy ? <NutricionistaEnNutricion nutricionista={nutricionista} dieta={miDieta} carga={carga} /> : null}
           {resumen.metasDistintas && fecha === hoy ? (
             <Texto tamanio="sm" tono="muted">
               {resumen.huboEntreno
@@ -196,6 +197,7 @@ function ConConsentimiento({ fecha, onFecha }: { fecha: FechaISO; onFecha: (f: F
           <Aviso texto={t("diario.avisoEstimado")} />
         </>
       )}
+      <HojaRepetirCarga carga={carga} />
       <HojaMomento
         momento={menu}
         dia={textoDiaEnFrase(fecha, hoy)}
@@ -252,6 +254,7 @@ export default function Nutricion() {
   }
   const borrado = useBorradoPendiente();
   const aviso = useAvisoNutricion();
+  const carga = useCargaDeDieta();
   const conConsentimiento = !!vigente("registro_nutricional");
 
   // Un menor: el tutor autoriza o revoca fuera de la app, así que al volver se lee de nuevo (C-52).
@@ -273,7 +276,9 @@ export default function Nutricion() {
   return (
     <Pantalla
       flotante={
-        !conConsentimiento ? null : borrado ? (
+        !conConsentimiento ? null : carga.aviso ? (
+          <AvisoDeCarga carga={carga} />
+        ) : borrado ? (
           <AvisoDeshacer nombre={borrado.item.nombre} onDeshacer={deshacerBorrado} />
         ) : aviso ? (
           <AvisoResultado aviso={aviso} onListo={() => mostrarAvisoNutricion(null)} />
@@ -282,7 +287,7 @@ export default function Nutricion() {
     >
       <Texto tamanio="2xl" peso="bold" accessibilityRole="header">{t("nutricion.titulo")}</Texto>
       {conConsentimiento ? (
-        <ConConsentimiento fecha={fecha} onFecha={setFecha} />
+        <ConConsentimiento carga={carga} fecha={fecha} onFecha={setFecha} />
       ) : nutricionBloqueada ? (
         <EstadoNutricion bloqueada>
           <Boton etiqueta={t("nutricionConsentimiento.pedirPorEmail")} grande onPress={() => router.push("/tutor-email")} />

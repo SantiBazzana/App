@@ -95,7 +95,9 @@ Socio edita / confirma ──► se crean items con origen=ia
 2. El socio entra a Nutrición, toca «Elegí tu nutricionista», ve qué va a compartir y acepta.
 3. El nutricionista abre la ficha desde Nutrición en el panel, arma la dieta por día y momento, la guarda como borrador y la publica.
 4. El socio recibe un aviso y la ve en la app, también sin conexión.
-5. Si deja de compartir, el nutricionista pierde el acceso en la consulta siguiente.
+5. Con un toque, el socio carga una comida de la dieta en el diario de hoy (con conexión; se puede deshacer). En la ficha se ve como «De la dieta» (C-55b).
+6. Si quiere, le comparte además fotos, peso, medidas o fotos de progreso; si es menor, el nutricionista puede habilitarle «bajar grasa».
+7. Si deja de compartir, el nutricionista pierde el acceso en la consulta siguiente.
 
 ## Flujo 6: Socios en riesgo y métricas [F3]
 

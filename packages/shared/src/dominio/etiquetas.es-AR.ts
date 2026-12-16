@@ -156,6 +156,7 @@ export const etiquetas = {
     ia: "Foto con IA",
     rapida: "Carga rápida",
     copia: "Copiada",
+    dieta: "De la dieta",
   } satisfies Record<OrigenItemComida, string>,
   nivelActividad: {
     sedentario: "Sedentario",

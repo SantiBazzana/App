@@ -123,6 +123,23 @@ const metaConOrigenSchema = z.object({
   origen: z.enum(["calculada", "manual", "profesional"]),
 });
 
+/** Medidas y fotos tal como las arma la base: igual para el profesional externo y el nutricionista (C-55b). */
+export const medidasCompartidasSchema = z.array(
+  z.object({
+    fecha: fechaSchema,
+    pesoKg: numeroONada,
+    grasaPct: numeroONada,
+    cinturaCm: numeroONada,
+    caderaCm: numeroONada,
+    brazoCm: numeroONada,
+    piernaCm: numeroONada,
+    zonas: z.array(z.object({ nombre: z.string(), tipo: z.enum(["perimetro", "pliegue"]), valor: z.number() })),
+  }),
+);
+export const fotosProgresoCompartidasSchema = z.array(
+  z.object({ fecha: fechaSchema, pose: z.enum(["frente", "perfil", "espalda"]).nullable(), ruta: z.string() }),
+);
+
 export const diarioAbiertoSchema = enlaceAbiertoSchema.omit({ secciones: true, metas: true }).extend({
   accesoId: guid,
   secciones: z.array(seccionSchema),
@@ -131,23 +148,8 @@ export const diarioAbiertoSchema = enlaceAbiertoSchema.omit({ secciones: true, m
   esMenor: z.boolean(),
   deficitHabilitado: z.boolean(),
   cadenaActiva: z.boolean(),
-  medidas: z
-    .array(
-      z.object({
-        fecha: fechaSchema,
-        pesoKg: numeroONada,
-        grasaPct: numeroONada,
-        cinturaCm: numeroONada,
-        caderaCm: numeroONada,
-        brazoCm: numeroONada,
-        piernaCm: numeroONada,
-        zonas: z.array(z.object({ nombre: z.string(), tipo: z.enum(["perimetro", "pliegue"]), valor: z.number() })),
-      }),
-    )
-    .optional(),
-  fotosProgreso: z
-    .array(z.object({ fecha: fechaSchema, pose: z.enum(["frente", "perfil", "espalda"]).nullable(), ruta: z.string() }))
-    .optional(),
+  medidas: medidasCompartidasSchema.optional(),
+  fotosProgreso: fotosProgresoCompartidasSchema.optional(),
 });
 export type DiarioAbierto = z.infer<typeof diarioAbiertoSchema>;
 

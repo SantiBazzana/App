@@ -56,6 +56,16 @@ export async function quitarDietaAccion(_: EstadoAccion, fd: FormData): Promise<
   return responder(r, t.ficha.quitada, { refrescar: false });
 }
 
+export async function habilitarDeficitAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const p = await prepararAccion(fd, "nutricion");
+  if (!p.ok) return p.estado;
+  const habilitado = texto(fd, "habilitado") === "si";
+  // La declaración es parte del acto: sin marcarla no se habilita.
+  if (habilitado && texto(fd, "declaracion") !== "on") return { ok: false, estado: 400, mensaje: t.ficha.deficit.faltaDeclaracion };
+  const r = await intentar(() => nutricion.habilitarDeficit(p.base.supabase, p.ctx.cadena.id, texto(fd, "socio"), habilitado));
+  return responder(r, habilitado ? t.ficha.deficit.habilitado : t.ficha.deficit.quitado, { refrescar: false });
+}
+
 const numero = (fd: FormData, campo: string) => {
   const v = texto(fd, campo).trim().replace(",", ".");
   return v === "" ? Number.NaN : Number(v);

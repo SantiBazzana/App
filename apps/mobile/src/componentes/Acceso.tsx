@@ -9,7 +9,7 @@ import { CampoTexto, type CampoTextoProps } from "./Basicos";
 import { Texto } from "./Texto";
 
 /** Contenedor de las pantallas de acceso: área segura, teclado y "Volver". */
-export function PantallaAcceso({ children, volver = t("acceso.volver") }: { children: ReactNode; volver?: string }) {
+export function PantallaAcceso({ children, volver = t("acceso.volver"), flotante }: { children: ReactNode; volver?: string; flotante?: ReactNode }) {
   const { tokens } = useApariencia();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: tokens.colorBg }}>
@@ -25,6 +25,7 @@ export function PantallaAcceso({ children, volver = t("acceso.volver") }: { chil
           </Pressable>
           {children}
         </ScrollView>
+        {flotante}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

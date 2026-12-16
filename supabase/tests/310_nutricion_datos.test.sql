@@ -44,7 +44,7 @@ select enum_has_labels('public', 'categoria_alimento', array[
   'comidas_preparadas', 'snacks', 'suplementos', 'otros'], 'enum categoria_alimento');
 select enum_has_labels('public', 'tipo_dia', array['entreno', 'descanso', 'todos'], 'enum tipo_dia');
 select enum_has_labels('public', 'origen_meta', array['calculada', 'manual', 'profesional'], 'enum origen_meta');
-select enum_has_labels('public', 'origen_item_comida', array['manual', 'ia', 'rapida', 'copia'], 'enum origen_item_comida');
+select enum_has_labels('public', 'origen_item_comida', array['manual', 'ia', 'rapida', 'copia', 'dieta'], 'enum origen_item_comida');
 select enum_has_labels('public', 'momento_comida',
   array['desayuno', 'almuerzo', 'merienda', 'cena', 'colacion'], 'enum momento_comida');
 select enum_has_labels('public', 'objetivo_nutricional',

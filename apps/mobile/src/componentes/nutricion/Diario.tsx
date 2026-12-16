@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { etiquetas, type FechaISO, type MomentoComida, type Progreso, type ValoresItem } from "@app/shared";
+import { etiquetas, marcaDeDieta, type FechaISO, type MomentoComida, type Progreso, type ValoresItem } from "@app/shared";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { Tarjeta } from "@/componentes/Basicos";
@@ -130,6 +130,7 @@ export function ResumenDelDiaTarjeta({ resumen }: { resumen: ResumenDelDia }) {
 
 function FilaItem({ item, onPress }: { item: ItemDiario; onPress: () => void }) {
   const { tokens } = useApariencia();
+  const marca = marcaDeDieta({ ...item, gramosDieta: item.gramosDieta ?? null });
   return (
     <Pressable
       accessibilityRole="button"
@@ -151,6 +152,11 @@ function FilaItem({ item, onPress }: { item: ItemDiario; onPress: () => void }) 
       <View style={{ flex: 1, minWidth: 0 }}>
         <Texto tamanio="sm" peso="semibold" numberOfLines={1}>{item.nombre}</Texto>
         <Texto tamanio="xs" tono="muted">{textoCantidad(item)}</Texto>
+        {marca ? (
+          <Texto tamanio="xs" peso="semibold" tono="acento" style={marca === "dieta" ? undefined : { color: tokens.colorWarning }}>
+            {t(marca === "dieta" ? "diario.marcaDieta" : "diario.marcaDietaConCambios")}
+          </Texto>
+        ) : null}
       </View>
       <Texto tamanio="sm" peso="bold">{formatoKcal(item.kcal)}</Texto>
     </Pressable>

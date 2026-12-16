@@ -15,7 +15,7 @@ import { useApariencia } from "@/tema/apariencia";
 
 /** Bandeja de notificaciones (C-43, spec notificaciones-push; mockups 2, 4 y 8 de la app). */
 
-const ICONOS = { aviso: "bullhorn-outline", comentario: "message-text-outline", resumen: "chart-line", analisis_ia: "food-apple-outline", meta_profesional: "account-heart-outline", fin_de_servicio: "calendar-alert", dieta: "silverware-fork-knife", meta_nutricionista: "target" } as const;
+const ICONOS = { aviso: "bullhorn-outline", comentario: "message-text-outline", resumen: "chart-line", analisis_ia: "food-apple-outline", meta_profesional: "account-heart-outline", fin_de_servicio: "calendar-alert", dieta: "silverware-fork-knife", meta_nutricionista: "target", deficit_nutricionista: "target" } as const;
 
 function Fila({ n, nueva, ahora, zona, alAbrir }: { n: Notificacion; nueva: boolean; ahora: Date; zona: string; alAbrir(): void }) {
   const { tokens } = useApariencia();

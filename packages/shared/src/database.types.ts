@@ -967,14 +967,14 @@ isOneToOne: false
                   ]
                 },"item_registro_comida": {
                   Row: {
-                    "actualizado_en": string,"alimento_id": string | null,"cantidad_porciones": number | null,"carbohidratos_g": number,"confianza_ia": number | null,"creado_en": string,"gramos": number | null,"grasas_g": number,"id": string,"kcal": number,"nombre": string,"origen": Database["public"]['Enums']["origen_item_comida"],"porcion_id": string | null,"proteinas_g": number,"receta_id": string | null,"registro_id": string
+                    "actualizado_en": string,"alimento_id": string | null,"cantidad_porciones": number | null,"carbohidratos_g": number,"carga_id": string | null,"confianza_ia": number | null,"creado_en": string,"dieta_dia": number | null,"gramos": number | null,"gramos_dieta": number | null,"grasas_g": number,"id": string,"kcal": number,"nombre": string,"origen": Database["public"]['Enums']["origen_item_comida"],"porcion_id": string | null,"proteinas_g": number,"receta_id": string | null,"registro_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"alimento_id"?: string | null,"cantidad_porciones"?: number | null,"carbohidratos_g"?: number,"confianza_ia"?: number | null,"creado_en"?: string,"gramos"?: number | null,"grasas_g"?: number,"id"?: string,"kcal": number,"nombre": string,"origen"?: Database["public"]['Enums']["origen_item_comida"],"porcion_id"?: string | null,"proteinas_g"?: number,"receta_id"?: string | null,"registro_id": string
+                    "actualizado_en"?: string,"alimento_id"?: string | null,"cantidad_porciones"?: number | null,"carbohidratos_g"?: number,"carga_id"?: string | null,"confianza_ia"?: number | null,"creado_en"?: string,"dieta_dia"?: number | null,"gramos"?: number | null,"gramos_dieta"?: number | null,"grasas_g"?: number,"id"?: string,"kcal": number,"nombre": string,"origen"?: Database["public"]['Enums']["origen_item_comida"],"porcion_id"?: string | null,"proteinas_g"?: number,"receta_id"?: string | null,"registro_id": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"alimento_id"?: string | null,"cantidad_porciones"?: number | null,"carbohidratos_g"?: number,"confianza_ia"?: number | null,"creado_en"?: string,"gramos"?: number | null,"grasas_g"?: number,"id"?: string,"kcal"?: number,"nombre"?: string,"origen"?: Database["public"]['Enums']["origen_item_comida"],"porcion_id"?: string | null,"proteinas_g"?: number,"receta_id"?: string | null,"registro_id"?: string
+                    "actualizado_en"?: string,"alimento_id"?: string | null,"cantidad_porciones"?: number | null,"carbohidratos_g"?: number,"carga_id"?: string | null,"confianza_ia"?: number | null,"creado_en"?: string,"dieta_dia"?: number | null,"gramos"?: number | null,"gramos_dieta"?: number | null,"grasas_g"?: number,"id"?: string,"kcal"?: number,"nombre"?: string,"origen"?: Database["public"]['Enums']["origen_item_comida"],"porcion_id"?: string | null,"proteinas_g"?: number,"receta_id"?: string | null,"registro_id"?: string
                   }
                   Relationships: [
                     {
@@ -1783,17 +1783,23 @@ isOneToOne: false
                   ]
                 },"vinculo_nutricionista": {
                   Row: {
-                    "aperturas": number,"creado_en": string,"gimnasio_id": string,"id": string,"motivo_fin": string | null,"nutricionista_id": string,"socio_id": string,"terminado_en": string | null,"ultimo_acceso_en": string | null
+                    "aperturas": number,"creado_en": string,"deficit_habilitado_en": string | null,"deficit_habilitado_por": string | null,"gimnasio_id": string,"id": string,"motivo_fin": string | null,"nutricionista_id": string,"secciones": (string)[],"secciones_cambiadas_en": string | null,"socio_id": string,"terminado_en": string | null,"ultimo_acceso_en": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "aperturas"?: number,"creado_en"?: string,"gimnasio_id": string,"id"?: string,"motivo_fin"?: string | null,"nutricionista_id": string,"socio_id": string,"terminado_en"?: string | null,"ultimo_acceso_en"?: string | null
+                    "aperturas"?: number,"creado_en"?: string,"deficit_habilitado_en"?: string | null,"deficit_habilitado_por"?: string | null,"gimnasio_id": string,"id"?: string,"motivo_fin"?: string | null,"nutricionista_id": string,"secciones"?: (string)[],"secciones_cambiadas_en"?: string | null,"socio_id": string,"terminado_en"?: string | null,"ultimo_acceso_en"?: string | null
                   }
                   Update: {
-                    "aperturas"?: number,"creado_en"?: string,"gimnasio_id"?: string,"id"?: string,"motivo_fin"?: string | null,"nutricionista_id"?: string,"socio_id"?: string,"terminado_en"?: string | null,"ultimo_acceso_en"?: string | null
+                    "aperturas"?: number,"creado_en"?: string,"deficit_habilitado_en"?: string | null,"deficit_habilitado_por"?: string | null,"gimnasio_id"?: string,"id"?: string,"motivo_fin"?: string | null,"nutricionista_id"?: string,"secciones"?: (string)[],"secciones_cambiadas_en"?: string | null,"socio_id"?: string,"terminado_en"?: string | null,"ultimo_acceso_en"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "vinculo_nutricionista_deficit_habilitado_por_fkey"
+      columns: ["deficit_habilitado_por"]
+isOneToOne: false
+      referencedRelation: "perfil"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "vinculo_nutricionista_gimnasio_id_fkey"
       columns: ["gimnasio_id"]
 isOneToOne: false
@@ -1983,9 +1989,12 @@ isOneToOne: false
 "alimento_id": string | null,
 "cantidad_porciones": number | null,
 "carbohidratos_g": number,
+"carga_id": string | null,
 "confianza_ia": number | null,
 "creado_en": string,
+"dieta_dia": number | null,
 "gramos": number | null,
+"gramos_dieta": number | null,
 "grasas_g": number,
 "id": string,
 "kcal": number,
@@ -2165,6 +2174,9 @@ isOneToOne: false
 "canjear_invitaciones_por_email":
 { Args: { "p_slug": string }; Returns: number
                            },
+"cargar_comida_de_dieta":
+{ Args: { "p_dia": number,"p_gimnasio": string,"p_momento": Database["public"]['Enums']["momento_comida"],"p_repetir"?: boolean }; Returns: Json
+                           },
 "cargar_comida_guardada":
 { Args: { "p_comida": string,"p_fecha": string,"p_gimnasio": string,"p_momento": Database["public"]['Enums']["momento_comida"] }; Returns: Json
                            },
@@ -2191,6 +2203,9 @@ isOneToOne: false
 { Args: { "p_gimnasio": string }; Returns: {
               "id": string,"items": number,"kcal": number,"nombre": string,"nombres": (string)[]
             }[]
+                           },
+"compartir_con_nutricionista":
+{ Args: { "p_gimnasio": string,"p_secciones": (string)[] }; Returns: undefined
                            },
 "confirmar_codigo_tutor":
 { Args: { "p_codigo": string,"p_declara": boolean,"p_gimnasio": string,"p_nombre": string,"p_version": string,"p_vinculo": string }; Returns: Json
@@ -2261,6 +2276,9 @@ isOneToOne: false
                            },
 "descartar_foto_comida":
 { Args: { "p_foto": string }; Returns: string
+                           },
+"deshacer_carga_de_dieta":
+{ Args: { "p_carga": string }; Returns: undefined
                            },
 "dias_nutricion":
 { Args: { "p_desde": string,"p_gimnasio": string,"p_hasta": string }; Returns: {
@@ -2417,6 +2435,9 @@ isOneToOne: false
                            },
 "habilitar_deficit_menor":
 { Args: { "p_acceso": string,"p_habilitado": boolean }; Returns: undefined
+                           },
+"habilitar_deficit_menor_nutricionista":
+{ Args: { "p_gimnasio": string,"p_habilitado": boolean,"p_socio": string }; Returns: undefined
                            },
 "importar_alimentos":
 { Args: { "p_alimentos": Json }; Returns: Json
@@ -2858,7 +2879,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ambito_alimento": "global"|"personal","ambito_ejercicio": "global"|"gimnasio"|"personal","categoria_alimento": "lacteos"|"carnes"|"pescados_y_mariscos"|"huevos"|"cereales_y_derivados"|"legumbres"|"verduras"|"frutas"|"frutos_secos_y_semillas"|"grasas_y_aceites"|"azucares_y_dulces"|"bebidas"|"comidas_preparadas"|"snacks"|"suplementos"|"otros","equipamiento": "ninguno"|"banda_resistencia"|"banda_suspension"|"barra"|"disco"|"mancuerna"|"maquina"|"maquina_smith"|"polea"|"pesa_rusa"|"cardio"|"otro","estado_analisis_ia": "pendiente"|"reintentando"|"ok"|"error","estado_gimnasio": "activo"|"suspendido"|"baja"|"borrada","estado_membresia": "activa"|"baja","estado_push": "pendiente"|"enviada"|"omitida"|"fallida","estado_sede": "activa"|"cerrada","fuente_alimento": "argenfoods"|"usda"|"open_food_facts"|"usuario"|"plataforma","metrica_logro": "entrenamientos"|"records"|"racha"|"desafios","momento_comida": "desayuno"|"almuerzo"|"merienda"|"cena"|"colacion","musculo": "abdominales"|"abductores"|"aductores"|"antebrazos"|"biceps"|"cardio"|"cuadriceps"|"cuello"|"dorsales"|"espalda_superior"|"espalda_baja"|"gemelos"|"gluteos"|"hombros"|"isquiotibiales"|"pecho"|"trapecios"|"triceps"|"cuerpo_completo","objetivo_nutricional": "bajar_grasa"|"mantener"|"ganar_musculo","origen_item_comida": "manual"|"ia"|"rapida"|"copia","origen_meta": "calculada"|"manual"|"profesional","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion"|"maquina","pose_foto_progreso": "frente"|"perfil"|"espalda","propietario_rutina": "socio"|"entrenador"|"gimnasio"|"plataforma","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional"|"nutricionista","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor"|"medidas_corporales"|"perfil_social"|"compartir_nutricionista","tipo_desafio": "cantidad_entrenamientos"|"volumen_ejercicio"|"racha","tipo_dia": "entreno"|"descanso"|"todos","tipo_ejercicio": "peso_reps"|"reps_peso_corporal"|"peso_corporal_lastre"|"peso_corporal_asistido"|"duracion"|"duracion_peso"|"distancia_duracion"|"peso_distancia","tipo_notificacion": "aviso"|"comentario"|"resumen"|"analisis_ia"|"meta_profesional"|"fin_de_servicio"|"dieta"|"meta_nutricionista","tipo_record": "mayor_peso"|"mejor_1rm"|"mayor_volumen_serie"|"mas_reps"|"mayor_distancia"|"menor_tiempo"|"mayor_duracion","tipo_serie": "calentamiento"|"normal"|"fallo"|"drop","tipo_zona_medida": "perimetro"|"pliegue","unidad_peso": "kg"|"lb","via_autorizacion": "email"|"recepcion","vinculo_tutor": "madre"|"padre"|"tutor"
+            "ambito_alimento": "global"|"personal","ambito_ejercicio": "global"|"gimnasio"|"personal","categoria_alimento": "lacteos"|"carnes"|"pescados_y_mariscos"|"huevos"|"cereales_y_derivados"|"legumbres"|"verduras"|"frutas"|"frutos_secos_y_semillas"|"grasas_y_aceites"|"azucares_y_dulces"|"bebidas"|"comidas_preparadas"|"snacks"|"suplementos"|"otros","equipamiento": "ninguno"|"banda_resistencia"|"banda_suspension"|"barra"|"disco"|"mancuerna"|"maquina"|"maquina_smith"|"polea"|"pesa_rusa"|"cardio"|"otro","estado_analisis_ia": "pendiente"|"reintentando"|"ok"|"error","estado_gimnasio": "activo"|"suspendido"|"baja"|"borrada","estado_membresia": "activa"|"baja","estado_push": "pendiente"|"enviada"|"omitida"|"fallida","estado_sede": "activa"|"cerrada","fuente_alimento": "argenfoods"|"usda"|"open_food_facts"|"usuario"|"plataforma","metrica_logro": "entrenamientos"|"records"|"racha"|"desafios","momento_comida": "desayuno"|"almuerzo"|"merienda"|"cena"|"colacion","musculo": "abdominales"|"abductores"|"aductores"|"antebrazos"|"biceps"|"cardio"|"cuadriceps"|"cuello"|"dorsales"|"espalda_superior"|"espalda_baja"|"gemelos"|"gluteos"|"hombros"|"isquiotibiales"|"pecho"|"trapecios"|"triceps"|"cuerpo_completo","objetivo_nutricional": "bajar_grasa"|"mantener"|"ganar_musculo","origen_item_comida": "manual"|"ia"|"rapida"|"copia"|"dieta","origen_meta": "calculada"|"manual"|"profesional","origen_sede": "asignada"|"elegida"|"entrenamiento"|"control_acceso"|"invitacion"|"maquina","pose_foto_progreso": "frente"|"perfil"|"espalda","propietario_rutina": "socio"|"entrenador"|"gimnasio"|"plataforma","rol_membresia": "socio"|"entrenador"|"admin_sede"|"jefe_admin"|"profesional"|"nutricionista","sexo": "femenino"|"masculino"|"otro","tema": "oscuro"|"claro","tipo_consentimiento": "terminos"|"privacidad"|"registro_nutricional"|"fotos_ia"|"compartir_entrenador"|"compartir_profesional"|"autorizacion_tutor"|"medidas_corporales"|"perfil_social"|"compartir_nutricionista","tipo_desafio": "cantidad_entrenamientos"|"volumen_ejercicio"|"racha","tipo_dia": "entreno"|"descanso"|"todos","tipo_ejercicio": "peso_reps"|"reps_peso_corporal"|"peso_corporal_lastre"|"peso_corporal_asistido"|"duracion"|"duracion_peso"|"distancia_duracion"|"peso_distancia","tipo_notificacion": "aviso"|"comentario"|"resumen"|"analisis_ia"|"meta_profesional"|"fin_de_servicio"|"dieta"|"meta_nutricionista"|"deficit_nutricionista","tipo_record": "mayor_peso"|"mejor_1rm"|"mayor_volumen_serie"|"mas_reps"|"mayor_distancia"|"menor_tiempo"|"mayor_duracion","tipo_serie": "calentamiento"|"normal"|"fallo"|"drop","tipo_zona_medida": "perimetro"|"pliegue","unidad_peso": "kg"|"lb","via_autorizacion": "email"|"recepcion","vinculo_tutor": "madre"|"padre"|"tutor"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2978,7 +2999,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ambito_alimento": ["global", "personal"],"ambito_ejercicio": ["global", "gimnasio", "personal"],"categoria_alimento": ["lacteos", "carnes", "pescados_y_mariscos", "huevos", "cereales_y_derivados", "legumbres", "verduras", "frutas", "frutos_secos_y_semillas", "grasas_y_aceites", "azucares_y_dulces", "bebidas", "comidas_preparadas", "snacks", "suplementos", "otros"],"equipamiento": ["ninguno", "banda_resistencia", "banda_suspension", "barra", "disco", "mancuerna", "maquina", "maquina_smith", "polea", "pesa_rusa", "cardio", "otro"],"estado_analisis_ia": ["pendiente", "reintentando", "ok", "error"],"estado_gimnasio": ["activo", "suspendido", "baja", "borrada"],"estado_membresia": ["activa", "baja"],"estado_push": ["pendiente", "enviada", "omitida", "fallida"],"estado_sede": ["activa", "cerrada"],"fuente_alimento": ["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"],"metrica_logro": ["entrenamientos", "records", "racha", "desafios"],"momento_comida": ["desayuno", "almuerzo", "merienda", "cena", "colacion"],"musculo": ["abdominales", "abductores", "aductores", "antebrazos", "biceps", "cardio", "cuadriceps", "cuello", "dorsales", "espalda_superior", "espalda_baja", "gemelos", "gluteos", "hombros", "isquiotibiales", "pecho", "trapecios", "triceps", "cuerpo_completo"],"objetivo_nutricional": ["bajar_grasa", "mantener", "ganar_musculo"],"origen_item_comida": ["manual", "ia", "rapida", "copia"],"origen_meta": ["calculada", "manual", "profesional"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion", "maquina"],"pose_foto_progreso": ["frente", "perfil", "espalda"],"propietario_rutina": ["socio", "entrenador", "gimnasio", "plataforma"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional", "nutricionista"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor", "medidas_corporales", "perfil_social", "compartir_nutricionista"],"tipo_desafio": ["cantidad_entrenamientos", "volumen_ejercicio", "racha"],"tipo_dia": ["entreno", "descanso", "todos"],"tipo_ejercicio": ["peso_reps", "reps_peso_corporal", "peso_corporal_lastre", "peso_corporal_asistido", "duracion", "duracion_peso", "distancia_duracion", "peso_distancia"],"tipo_notificacion": ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional", "fin_de_servicio", "dieta", "meta_nutricionista"],"tipo_record": ["mayor_peso", "mejor_1rm", "mayor_volumen_serie", "mas_reps", "mayor_distancia", "menor_tiempo", "mayor_duracion"],"tipo_serie": ["calentamiento", "normal", "fallo", "drop"],"tipo_zona_medida": ["perimetro", "pliegue"],"unidad_peso": ["kg", "lb"],"via_autorizacion": ["email", "recepcion"],"vinculo_tutor": ["madre", "padre", "tutor"]
+            "ambito_alimento": ["global", "personal"],"ambito_ejercicio": ["global", "gimnasio", "personal"],"categoria_alimento": ["lacteos", "carnes", "pescados_y_mariscos", "huevos", "cereales_y_derivados", "legumbres", "verduras", "frutas", "frutos_secos_y_semillas", "grasas_y_aceites", "azucares_y_dulces", "bebidas", "comidas_preparadas", "snacks", "suplementos", "otros"],"equipamiento": ["ninguno", "banda_resistencia", "banda_suspension", "barra", "disco", "mancuerna", "maquina", "maquina_smith", "polea", "pesa_rusa", "cardio", "otro"],"estado_analisis_ia": ["pendiente", "reintentando", "ok", "error"],"estado_gimnasio": ["activo", "suspendido", "baja", "borrada"],"estado_membresia": ["activa", "baja"],"estado_push": ["pendiente", "enviada", "omitida", "fallida"],"estado_sede": ["activa", "cerrada"],"fuente_alimento": ["argenfoods", "usda", "open_food_facts", "usuario", "plataforma"],"metrica_logro": ["entrenamientos", "records", "racha", "desafios"],"momento_comida": ["desayuno", "almuerzo", "merienda", "cena", "colacion"],"musculo": ["abdominales", "abductores", "aductores", "antebrazos", "biceps", "cardio", "cuadriceps", "cuello", "dorsales", "espalda_superior", "espalda_baja", "gemelos", "gluteos", "hombros", "isquiotibiales", "pecho", "trapecios", "triceps", "cuerpo_completo"],"objetivo_nutricional": ["bajar_grasa", "mantener", "ganar_musculo"],"origen_item_comida": ["manual", "ia", "rapida", "copia", "dieta"],"origen_meta": ["calculada", "manual", "profesional"],"origen_sede": ["asignada", "elegida", "entrenamiento", "control_acceso", "invitacion", "maquina"],"pose_foto_progreso": ["frente", "perfil", "espalda"],"propietario_rutina": ["socio", "entrenador", "gimnasio", "plataforma"],"rol_membresia": ["socio", "entrenador", "admin_sede", "jefe_admin", "profesional", "nutricionista"],"sexo": ["femenino", "masculino", "otro"],"tema": ["oscuro", "claro"],"tipo_consentimiento": ["terminos", "privacidad", "registro_nutricional", "fotos_ia", "compartir_entrenador", "compartir_profesional", "autorizacion_tutor", "medidas_corporales", "perfil_social", "compartir_nutricionista"],"tipo_desafio": ["cantidad_entrenamientos", "volumen_ejercicio", "racha"],"tipo_dia": ["entreno", "descanso", "todos"],"tipo_ejercicio": ["peso_reps", "reps_peso_corporal", "peso_corporal_lastre", "peso_corporal_asistido", "duracion", "duracion_peso", "distancia_duracion", "peso_distancia"],"tipo_notificacion": ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional", "fin_de_servicio", "dieta", "meta_nutricionista", "deficit_nutricionista"],"tipo_record": ["mayor_peso", "mejor_1rm", "mayor_volumen_serie", "mas_reps", "mayor_distancia", "menor_tiempo", "mayor_duracion"],"tipo_serie": ["calentamiento", "normal", "fallo", "drop"],"tipo_zona_medida": ["perimetro", "pliegue"],"unidad_peso": ["kg", "lb"],"via_autorizacion": ["email", "recepcion"],"vinculo_tutor": ["madre", "padre", "tutor"]
           }
         }
 } as const

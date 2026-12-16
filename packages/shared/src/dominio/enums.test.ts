@@ -73,7 +73,7 @@ describe("enums del dominio", () => {
     expect(CATEGORIAS_ALIMENTO).toContain("otros");
     expect(TIPOS_DIA).toEqual(["entreno", "descanso", "todos"]);
     expect(ORIGENES_META).toEqual(["calculada", "manual", "profesional"]);
-    expect(ORIGENES_ITEM_COMIDA).toEqual(["manual", "ia", "rapida", "copia"]);
+    expect(ORIGENES_ITEM_COMIDA).toEqual(["manual", "ia", "rapida", "copia", "dieta"]);
   });
 
   it("los enums de nutrición tienen etiqueta en español", () => {
