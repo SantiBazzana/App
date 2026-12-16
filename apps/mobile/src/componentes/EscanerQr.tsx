@@ -29,14 +29,17 @@ export interface TextosEscaner {
 export function EscanerQr({
   alLeer,
   alCancelar,
+  alVolver,
   apunta,
   variante = "pantalla",
   tipos = TIPOS_QR,
   textos,
 }: {
   alLeer: (texto: string) => void;
-  /** Pasar a escribir el código (y, en pantalla completa, volver). */
+  /** Pasar a escribir el código (y, en pantalla completa, volver si no hay `alVolver`). */
   alCancelar: () => void;
+  /** Salir del escáner, cuando «Volver» no es lo mismo que escribir el código. */
+  alVolver?: () => void;
   apunta: string;
   variante?: "pantalla" | "recuadro";
   /** Qué códigos lee la cámara; por defecto, QR. */
@@ -88,6 +91,7 @@ export function EscanerQr({
         testID="sin-permiso-camara"
       >
         <Boton etiqueta={tx.escribirCodigo} grande onPress={alCancelar} />
+        {alVolver ? <Boton etiqueta={`‹ ${tx.volver}`} variante="fantasma" onPress={alVolver} /> : null}
         <Boton etiqueta={tx.abrirConfiguracion} variante="fantasma" onPress={() => void Linking.openSettings()} />
       </PantallaDeEstado>
     );
@@ -116,7 +120,7 @@ export function EscanerQr({
       <CameraView style={{ flex: 1 }} facing="back" enableTorch={linterna} barcodeScannerSettings={{ barcodeTypes: tipos }} onBarcodeScanned={leer} />
       <SafeAreaView style={{ position: "absolute", inset: 0, justifyContent: "space-between", padding: tokens.space4 }} pointerEvents="box-none">
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Boton etiqueta={`‹ ${tx.volver}`} variante="fantasma" onPress={alCancelar} style={{ alignSelf: "flex-start" }} />
+          <Boton etiqueta={`‹ ${tx.volver}`} variante="fantasma" onPress={alVolver ?? alCancelar} style={{ alignSelf: "flex-start" }} />
           <Boton etiqueta={tx.linterna} variante="fantasma" onPress={() => setLinterna((l) => !l)} style={{ alignSelf: "flex-start" }} />
         </View>
         <View style={{ alignItems: "center", gap: tokens.space4 }} pointerEvents="box-none">
