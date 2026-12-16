@@ -38,7 +38,7 @@ C-01 foundation-monorepo
  │    │    │         │              └── C-18 mobile-progreso-estadisticas
  │    │    │         │                   └── C-34 medidas-fotos-progreso [F2]
  │    │    │         ├── C-19 exportar-historial-csv
- │    │    │         └── C-47 apple-salud-health-connect [F4]  (+ C-15)
+ │    │    │         └── C-47 apple-salud-health-connect [F4]  (descartado)
  │    └── C-51 app-por-cadena   (+ C-04)
  ├── C-03 shared-domain-package
  │    └── C-04 mobile-shell-theming-i18n
@@ -146,7 +146,7 @@ GATE 13 (Fase 2 y Fase 3, ← FORK grande): C-26 ✓ (recomendado; técnicamente
   → Rama F2 cuerpo:         C-34                            [Agente C]
   → Rama F3 panel:          C-35 → C-36/C-37/C-38/C-41/C-42/C-44 → C-39/C-40/C-43  [Agente B / C]
 
-GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46;  C-15 ✓ → C-47;  C-44 ✓ → C-48
+GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46;  C-44 ✓ → C-48
 GATE 15 (Cierre): todo ✓ → C-49 go-live-produccion
 ```
 
@@ -184,7 +184,7 @@ Co-crítico (misma longitud, rama de nutrición): `C-01 → C-03 → C-04 → C-
 | 16 | C-42 | C-40 | C-34 |
 | 17 | C-43 | C-41 | C-37 |
 | 18 | C-44 | C-39 | C-38 |
-| 19 | C-48 | C-47 | C-46 |
+| 19 | C-48 | — | C-46 |
 | 20 | — | — | C-45 |
 | 21 | C-49 (go-live) | — | — |
 
@@ -1041,7 +1041,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/05_reglas_de_negocio.md` RN-MO-03, RN-GL-02, RN-TE-01
 
 ### [C-47] `apple-salud-health-connect`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `descartado` (2026-12-16, decisión del usuario): el beneficio para el socio es chico frente al costo (librerías nativas, Android 8 como mínimo, trámites de datos de salud en las tiendas por cadena y política de privacidad nueva). No se implementó nada ni frena C-49. La propuesta y los mockups, sin aprobar, quedan en `openspec/changes/archive/2026-12-16-c-47-apple-salud-health-connect/`
 - **Scope**:
   - Integración con Apple Salud y Google Health Connect (US-112): lectura de peso y de pasos/actividad con permiso explícito y sincronización hacia `medida_corporal` (peso) y métricas del día.
   - Dev build de Expo con módulos nativos y config plugin; permisos y textos de privacidad en español para las tiendas.
@@ -1078,7 +1078,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Carga de contenido de producción: biblioteca de ejercicios y plantillas generales con `pnpm tools:importar-ejercicios cargar` (C-10; sin imágenes, PA-04), con las instrucciones revisadas antes por un entrenador; base de alimentos con licencia confirmada (PA-16), monitoreo, alertas, backups y plan de restauración de Supabase.
   - Publicación en tiendas **por cliente** (DD-13): cuenta de empresa de cada gimnasio en Apple y Google (D-U-N-S), perfiles de EAS Build/Submit por cliente y canales de EAS Update por cliente; dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
   - Recibe de C-26 (2026-12-09): crear Supabase Cloud staging y producción, Vercel, environments de GitHub y Sentry siguiendo `docs/lanzamiento/entornos.md`; primer despliegue con `deploy.yml` y build `preview`; firmar `docs/lanzamiento/checklist.md`. Decisiones abiertas en `docs/lanzamiento/revision-seguridad.md`: PA-10, lectura de perfiles del superadmin, override de `cross-spawn` y `Content-Security-Policy` del panel. Agregar a `.env.example` las variables de Sentry y de entorno.
-- **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-47`, `C-48`
+- **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-48`
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/01_vision_y_objetivos.md` §Alcance v1.0, §Métricas de éxito
