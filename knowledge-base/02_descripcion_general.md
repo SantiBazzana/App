@@ -64,7 +64,7 @@ Decisiones de alto nivel:
 | ARGENFOODS (UNLu) | Fuente principal de la base de alimentos | Importación offline (CSV) | 1 |
 | USDA FoodData Central | Fuente complementaria de alimentos | Importación offline / API | 1 |
 | Open Food Facts | Productos envasados por código de barras | REST | 4 |
-| Apple HealthKit / Google Health Connect | Sincronizar peso, actividad y entrenamientos | SDK nativo | 4 |
+| Apple HealthKit / Google Health Connect | Descartado el 2026-12-16 (C-47): no se integra | — | — |
 | Pasarela de pago (Mercado Pago o Stripe, ver PA-12) | Cobro de suscripciones a gimnasios | REST + webhooks | 4 |
 
 ## API (resumen)

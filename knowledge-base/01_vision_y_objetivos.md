@@ -43,7 +43,7 @@ Referencias de producto (solo la lógica de uso; no se copian textos, ilustracio
 
 **Fase 4**
 - Lector de código de barras (Open Food Facts) y funciones sociales.
-- Integración con Apple Salud y Google Health Connect.
+- ~~Integración con Apple Salud y Google Health Connect.~~ Descartado por el usuario el 2026-12-16 (C-47).
 - Cobro de suscripciones a gimnasios.
 
 ## Fuera de alcance
@@ -51,7 +51,7 @@ Referencias de producto (solo la lógica de uso; no se copian textos, ilustracio
 - Venta directa al consumidor final sin gimnasio (B2C). Se asume que todo socio pertenece a un gimnasio (ver SU-02).
 - Gestión administrativa del gimnasio: cuotas de socios, control de acceso a la sede, turnos de clases.
 - Prescripción médica o nutricional automática. La app no reemplaza la consulta con un profesional de la salud.
-- Wearables más allá de Apple Salud y Health Connect.
+- Apple Salud, Google Health Connect y wearables (C-47 descartado, 2026-12-16).
 - Chat en tiempo real entre socio y entrenador. Solo hay comentarios y avisos.
 - Copiar contenido, imágenes o marcas de Hevy, Cal AI o MacroFactor.
 

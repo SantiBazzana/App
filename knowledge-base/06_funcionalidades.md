@@ -217,3 +217,4 @@ Borra la cuenta del socio en la cadena de la app, en tres pasos: qué se borra (
 **Reglas**: RN-MO-03, RN-GL-02
 **Implementado en C-46**: Perfil → Social: activar con alias, buscar por alias (desde 3 letras), seguir, quitar seguidores, bloquear, compartir un logro o un entrenamiento sincronizado con vista previa, feed y borrado de publicaciones. Sin comentarios, reacciones ni notificaciones. El panel no ve nada.
 ### US-112 — Apple Salud y Google Health Connect
+**Descartada** (2026-12-16, decisión del usuario; C-47): el socio sigue cargando su peso a mano en Medidas.
