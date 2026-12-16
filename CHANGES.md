@@ -77,7 +77,7 @@ C-01 foundation-monorepo
  │         │         ├── C-42 metricas-socios-en-riesgo     (+ C-14)
  │         │         │    └── C-43 push-avisos-recordatorios-resumen  (+ C-36, C-20)
  │         │         └── C-44 superadmin-plataforma-ui      (+ C-09, C-20)
- │         │              └── C-48 facturacion-suscripciones-gimnasios [F4]
+ │         │              └── C-48 facturacion-suscripciones-gimnasios [F4]  (postergado, después de C-49)
  └── C-26 hardening-release-mvp   (cierra Fase 1: C-08, C-10, C-18, C-19, C-24, C-25)
       └── C-49 go-live-produccion  (cierra Fase 4: C-26 + todo lo anterior)
 ```
@@ -146,8 +146,9 @@ GATE 13 (Fase 2 y Fase 3, ← FORK grande): C-26 ✓ (recomendado; técnicamente
   → Rama F2 cuerpo:         C-34                            [Agente C]
   → Rama F3 panel:          C-35 → C-36/C-37/C-38/C-41/C-42/C-44 → C-39/C-40/C-43  [Agente B / C]
 
-GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46;  C-44 ✓ → C-48
-GATE 15 (Cierre): todo ✓ → C-49 go-live-produccion
+GATE 14 (Fase 4): C-23 ✓ → C-45;  C-41 ✓ → C-46
+GATE 15 (Cierre): dependencias de C-49 ✓ → C-49 go-live-produccion  (no lo frenan C-47, descartado, ni C-48 y C-50)
+Después del lanzamiento: C-48 (postergado)
 ```
 
 ### Camino crítico (12 changes — mínimo irreducible)
@@ -184,7 +185,7 @@ Co-crítico (misma longitud, rama de nutrición): `C-01 → C-03 → C-04 → C-
 | 16 | C-42 | C-40 | C-34 |
 | 17 | C-43 | C-41 | C-37 |
 | 18 | C-44 | C-39 | C-38 |
-| 19 | C-48 | — | C-46 |
+| 19 | — | — | C-46 |
 | 20 | — | — | C-45 |
 | 21 | C-49 (go-live) | — | — |
 
@@ -1055,7 +1056,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - `knowledge-base/01_vision_y_objetivos.md` §Fuera de alcance (wearables)
 
 ### [C-48] `facturacion-suscripciones-gimnasios`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `postergado` para después del lanzamiento (2026-12-16, decisión del usuario). Mientras tanto se cobra con factura manual, por fuera de la app, y el superadmin suspende o reactiva la cadena desde la plataforma (C-44). No frena C-49. Al retomarlo, resolver PA-12 y revisar el scope: C-44 eliminó los planes seleccionables y sus límites (PA-18)
 - **Scope**:
   - Cobro de suscripciones a gimnasios (US-092): pasarela a definir (PA-12: Mercado Pago, Stripe o factura manual) detrás de una capa de abstracción de pagos; webhooks idempotentes con verificación de firma.
   - Estados de suscripción vinculados a `gimnasio.estado` (activo, suspendido, baja) y a los límites del `plan`; avisos de mora; pantalla de plan y facturas para el admin y administración para el superadmin.
@@ -1078,7 +1079,7 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
   - Carga de contenido de producción: biblioteca de ejercicios y plantillas generales con `pnpm tools:importar-ejercicios cargar` (C-10; sin imágenes, PA-04), con las instrucciones revisadas antes por un entrenador; base de alimentos con licencia confirmada (PA-16), monitoreo, alertas, backups y plan de restauración de Supabase.
   - Publicación en tiendas **por cliente** (DD-13): cuenta de empresa de cada gimnasio en Apple y Google (D-U-N-S), perfiles de EAS Build/Submit por cliente y canales de EAS Update por cliente; dominio y variables de producción, revisión legal final (Ley 25.326, menores, términos) y checklist de lanzamiento firmado por humano.
   - Recibe de C-26 (2026-12-09): crear Supabase Cloud staging y producción, Vercel, environments de GitHub y Sentry siguiendo `docs/lanzamiento/entornos.md`; primer despliegue con `deploy.yml` y build `preview`; firmar `docs/lanzamiento/checklist.md`. Decisiones abiertas en `docs/lanzamiento/revision-seguridad.md`: PA-10, lectura de perfiles del superadmin, override de `cross-spawn` y `Content-Security-Policy` del panel. Agregar a `.env.example` las variables de Sentry y de entorno.
-- **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`, `C-48`
+- **Dependencias**: `C-26`, `C-29`, `C-30`, `C-32`, `C-33`, `C-34`, `C-37`, `C-38`, `C-39`, `C-40`, `C-43`, `C-45`, `C-46`
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/01_vision_y_objetivos.md` §Alcance v1.0, §Métricas de éxito

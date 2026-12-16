@@ -198,6 +198,7 @@ Organizadas por épica e historia de usuario (US-NNN). Entre corchetes, la fase 
 > **Resuelta en F1 por C-08 (2026-12-05)**: panel mínimo de superadmin en `/plataforma` (cadenas, plan, marca, sedes, Jefe de Administradores inicial, invitaciones con QR, alta masiva por CSV y registro de acciones) y el script `pnpm tools:crear-gimnasio`. La baja definitiva y el cobro siguen en F3/F4.
 ### US-091 — Base global de ejercicios y alimentos
 ### US-092 — Facturación y cobro de suscripciones [F4]
+**Postergada** para después del lanzamiento (2026-12-16, decisión del usuario; C-48): se cobra con factura manual y el superadmin suspende o reactiva la cadena a mano.
 
 ## Épica 11: Privacidad del titular [F1]
 

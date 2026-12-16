@@ -44,7 +44,7 @@ Referencias de producto (solo la lógica de uso; no se copian textos, ilustracio
 **Fase 4**
 - Lector de código de barras (Open Food Facts) y funciones sociales.
 - ~~Integración con Apple Salud y Google Health Connect.~~ Descartado por el usuario el 2026-12-16 (C-47).
-- Cobro de suscripciones a gimnasios.
+- Cobro de suscripciones a gimnasios: postergado para después del lanzamiento, con factura manual mientras tanto (C-48, 2026-12-16).
 
 ## Fuera de alcance
 
