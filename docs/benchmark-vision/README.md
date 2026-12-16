@@ -45,6 +45,10 @@ $env:OPENAI_API_KEY = "..."
 pnpm tools:benchmark-vision correr --modelos anthropic/claude-haiku-5-5,anthropic/claude-sonnet-5-5,google/gemini-3.6-flash,openai/gpt-5.4-mini
 ```
 
+**Probar mejoras:** con `--variante porciones` (instrucciones para estimar el tamaño), `--variante razonamiento` (solo OpenAI) o `--variante porciones+razonamiento`. No cambian lo que usa la app y escriben un informe aparte.
+
+Resultado del 2026-12-16 con GPT-5.4 mini (40 platos de Nutrition5k, error medio de kcal): actual 27,9 %, porciones 34,8 %, razonamiento 28,5 %, las dos 27,3 %. Ninguna mejora de forma clara: queda la configuración actual.
+
 **Resultado parcial:** se puede correr antes de tener los platos propios y las fotos sin comida. Esas filas quedan afuera y el informe lo aclara: sirve para descartar modelos, no para cerrar PA-05.
 
 Son unos 200 pedidos (50 fotos × 4 modelos), con un costo de centavos a pocos dólares en total. Antes de correrlo, revisá que los precios de `PRECIOS_VISION` (`packages/shared/src/ia-fotos/analisis.ts`) sigan siendo los de las páginas oficiales: el informe calcula el costo con esa tabla.
