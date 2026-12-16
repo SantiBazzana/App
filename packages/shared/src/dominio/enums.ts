@@ -171,7 +171,7 @@ export type OrigenMeta = (typeof ORIGENES_META)[number];
 export const origenMetaSchema = z.enum(ORIGENES_META);
 
 /** RN-NU-05 y RN-NU-07: cómo se cargó cada ítem de una comida. */
-export const ORIGENES_ITEM_COMIDA = ["manual", "ia", "rapida", "copia"] as const;
+export const ORIGENES_ITEM_COMIDA = ["manual", "ia", "rapida", "copia", "dieta"] as const;
 export type OrigenItemComida = (typeof ORIGENES_ITEM_COMIDA)[number];
 export const origenItemComidaSchema = z.enum(ORIGENES_ITEM_COMIDA);
 

@@ -158,7 +158,9 @@ export function HojaConfirmar({
   cargando,
   onConfirmar,
   onCancelar,
+  variante = "peligro",
 }: {
+  variante?: "peligro" | "primario";
   visible: boolean;
   titulo: string;
   texto: string;
@@ -205,7 +207,7 @@ export function HojaConfirmar({
           </Texto>
           <Boton
             etiqueta={confirmar}
-            variante="peligro"
+            variante={variante}
             grande
             cargando={cargando}
             onPress={onConfirmar}

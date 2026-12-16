@@ -247,11 +247,12 @@ export const CONSENTIMIENTOS_OPCIONALES: readonly TextoConsentimiento[] = [
   },
   {
     tipo: "compartir_nutricionista",
-    version: "2026-12-provisorio-1",
+    version: "2026-12-provisorio-2",
     resumen: "Compartir mis comidas y metas con el nutricionista de mi gimnasio que yo elija.",
     detalle: [
       "Ve lo que comés y el agua de los últimos 90 días y en adelante, tu objetivo y tus metas. Puede armarte una dieta y cambiar tus metas.",
-      "No ve tus fotos, peso, medidas, entrenamientos ni notas. Ni el gimnasio ni tu entrenador ven nada de esto. Lo podés cortar cuando quieras.",
+      "Si querés, además podés compartirle las fotos de tus platos, tu peso, tus medidas y tus fotos de progreso: cada cosa se activa aparte y empieza apagada. No ve tus entrenamientos ni tus notas.",
+      "Si sos menor de 18, puede habilitarte el objetivo de bajar grasa. Ni el gimnasio ni tu entrenador ven nada de esto. Lo podés cortar cuando quieras.",
     ],
   },
 ];

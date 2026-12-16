@@ -227,7 +227,7 @@ export function textoDeNotificacion(n: Notificacion): { titulo: string; bajada: 
       ? { titulo: t("notificaciones.analisisTitulo"), bajada: t("notificaciones.analisisBajada") }
       : { titulo: t("notificaciones.analisisErrorTitulo"), bajada: t("notificaciones.analisisErrorBajada") };
   }
-  if (n.tipo === "dieta" || n.tipo === "meta_nutricionista") {
+  if (n.tipo === "dieta" || n.tipo === "meta_nutricionista" || n.tipo === "deficit_nutricionista") {
     return { titulo: t(`notificaciones.${n.tipo}Titulo`), bajada: t(`notificaciones.${n.tipo}Bajada`) };
   }
   if (n.tipo === "meta_profesional") {

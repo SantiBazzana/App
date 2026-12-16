@@ -31,7 +31,7 @@ export type AvisoEntrada = z.infer<typeof avisoSchema>;
 // "meta_profesional" (C-33): un profesional invitado cambió tus metas o la habilitación de «bajar grasa».
 // Sale por push y en la bandeja; nunca lleva los valores.
 // "fin_de_servicio" (C-54): la cadena se dio de baja. `titulo` trae su nombre y `semana` el último día.
-export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional", "fin_de_servicio", "dieta", "meta_nutricionista"] as const;
+export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional", "fin_de_servicio", "dieta", "meta_nutricionista", "deficit_nutricionista"] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 const notificacionSchema = z.object({
@@ -169,6 +169,9 @@ export function armarMensajePush(p: PendienteDePush): MensajePush {
   }
   if (p.tipo === "meta_nutricionista") {
     return { to: p.expoToken, title: "Tu nutricionista cambió tus metas", body: "Entrá a la app para verlo.", sound: "default", data: datos };
+  }
+  if (p.tipo === "deficit_nutricionista") {
+    return { to: p.expoToken, title: "Tu nutricionista cambió tus objetivos", body: "Entrá a la app para verlo.", sound: "default", data: datos };
   }
   if (p.tipo === "meta_profesional") {
     return { to: p.expoToken, title: "Tu profesional cambió tus metas", body: "Entrá a la app para verlo.", sound: "default", data: datos };

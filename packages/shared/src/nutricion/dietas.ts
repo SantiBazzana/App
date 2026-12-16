@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { fotosProgresoCompartidasSchema, medidasCompartidasSchema } from "../profesional/acceso.ts";
 import { momentoComidaSchema, MOMENTOS_COMIDA, objetivoSchema, type MomentoComida } from "../dominio/enums.ts";
 import { totalesDelDia, type ValoresItem } from "./diario.ts";
 import { sumarDias, semanaDe } from "./historial.ts";
@@ -135,6 +136,38 @@ export function comidaQueSigue(items: readonly ItemDeDieta[], hora: number): Mom
 }
 
 // ---------------------------------------------------------------------------
+// C-55b: cargar al diario y lo que el socio comparte de más
+// ---------------------------------------------------------------------------
+/** Lo opcional, una por una. Comidas, agua y metas van siempre. */
+export const SECCIONES_NUTRICIONISTA = ["fotos", "peso", "medidas", "fotos_progreso"] as const;
+export type SeccionNutricionista = (typeof SECCIONES_NUTRICIONISTA)[number];
+const seccionNutricionistaSchema = z.enum(SECCIONES_NUTRICIONISTA);
+
+/** Qué interruptores mostrar: un menor no tiene fotos de progreso y lo del cuerpo pide su consentimiento. */
+export function seccionesOfrecidas(p: { esMenor: boolean; conMedidas: boolean }) {
+  return SECCIONES_NUTRICIONISTA.filter((s) => !(p.esMenor && s === "fotos_progreso")).map((seccion) => ({
+    seccion,
+    habilitada: p.conMedidas || (seccion !== "medidas" && seccion !== "fotos_progreso"),
+  }));
+}
+
+/** Los ítems libres no se cargan: sin ningún alimento del catálogo no hay botón. */
+export const comidaCargable = (items: readonly ItemDeDieta[]): boolean => items.some((i) => i.alimentoId !== null);
+
+export type MarcaDeDieta = "dieta" | "con_cambios";
+
+export function marcaDeDieta(i: { origen: string; gramos: number | null; gramosDieta: number | null }): MarcaDeDieta | null {
+  if (i.origen !== "dieta") return null;
+  return i.gramos === i.gramosDieta ? "dieta" : "con_cambios";
+}
+
+export const cargaDeDietaSchema = z.discriminatedUnion("resultado", [
+  z.object({ resultado: z.literal("OK"), cargaId: z.guid(), cargados: z.number().int(), salteados: z.array(z.string()) }),
+  z.object({ resultado: z.literal("YA_CARGADA"), cargadaEn: z.string() }),
+]);
+export type CargaDeDieta = z.infer<typeof cargaDeDietaSchema>;
+
+// ---------------------------------------------------------------------------
 // Lo que devuelve la base
 // ---------------------------------------------------------------------------
 export const miDietaSchema = z.object({
@@ -162,6 +195,8 @@ export const miNutricionistaSchema = z.object({
       desde: z.string(),
       ultimoAcceso: z.string().nullable(),
       atiende: z.boolean(),
+      secciones: z.array(seccionNutricionistaSchema).default([]),
+      deficitHabilitadoEn: z.string().nullable().default(null),
     })
     .nullable(),
 });
@@ -208,8 +243,12 @@ const comidaDelSocioSchema = z.object({
       proteinasG: z.number(),
       carbohidratosG: z.number(),
       grasasG: z.number(),
+      origen: z.string().optional(),
+      conCambios: z.boolean().optional(),
     }),
   ),
+  /** Solo si el socio comparte las fotos de sus platos. */
+  fotoRuta: z.string().optional(),
 });
 export type ComidaDelSocio = z.infer<typeof comidaDelSocioSchema>;
 
@@ -241,6 +280,13 @@ export const fichaNutricionSchema = z.discriminatedUnion("resultado", [
     metas: z.array(metaDelSocioSchema),
     publicada: z.object({ nombre: z.string(), publicadaEn: z.string() }).nullable(),
     borrador: z.object({ nombre: z.string(), actualizadaEn: z.string() }).nullable(),
+    secciones: z.array(seccionNutricionistaSchema),
+    deficitHabilitado: z.boolean(),
+    deficitHabilitadoEn: z.string().nullable(),
+    tutorAutorizadoEn: z.string().nullable(),
+    peso: z.array(z.object({ fecha: z.string(), kg: z.number() })).optional(),
+    medidas: medidasCompartidasSchema.optional(),
+    fotosProgreso: fotosProgresoCompartidasSchema.optional(),
   }),
 ]);
 export type FichaNutricion = z.infer<typeof fichaNutricionSchema>;

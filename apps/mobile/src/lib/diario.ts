@@ -40,6 +40,8 @@ export interface ItemDiario extends ValoresItem {
   cantidadPorciones: number | null;
   gramos: number | null;
   origen: OrigenItemComida;
+  /** Con origen `dieta`: los gramos que decía la dieta al cargarlo (C-55b). */
+  gramosDieta?: number | null;
   creadoEn: string;
 }
 
@@ -57,6 +59,7 @@ export interface FilaItem {
   gramos: number | null;
   origen: OrigenItemComida;
   creado_en: string;
+  gramos_dieta?: number | null;
   porcion_alimento: { nombre: string } | null;
 }
 
@@ -86,6 +89,7 @@ export function itemsDesdeServidor(comidas: readonly FilaComida[]): ItemDiario[]
         cantidadPorciones: i.cantidad_porciones,
         gramos: i.gramos,
         origen: i.origen,
+        gramosDieta: i.gramos_dieta ?? null,
         creadoEn: i.creado_en,
       }),
     ),
@@ -189,7 +193,7 @@ export async function traerDia(gimnasioId: string, usuarioId: string, fecha: Fec
   const { data, error } = await supabase
     .from("registro_comida")
     .select(
-      "id, momento, item_registro_comida(id, nombre, kcal, proteinas_g, carbohidratos_g, grasas_g, alimento_id, receta_id, porcion_id, cantidad_porciones, gramos, origen, creado_en, porcion_alimento(nombre))",
+      "id, momento, item_registro_comida(id, nombre, kcal, proteinas_g, carbohidratos_g, grasas_g, alimento_id, receta_id, porcion_id, cantidad_porciones, gramos, origen, gramos_dieta, creado_en, porcion_alimento(nombre))",
     )
     .eq("gimnasio_id", gimnasioId)
     .eq("usuario_id", usuarioId)

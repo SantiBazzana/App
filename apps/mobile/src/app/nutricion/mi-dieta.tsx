@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { PantallaAcceso } from "@/componentes/Acceso";
 import { Aviso, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
+import { AvisoDeCarga, BotonCargar, HojaRepetirCarga, useCargaDeDieta } from "@/componentes/nutricion/CargarDieta";
 import { ItemsDeDieta, kcalDe } from "@/componentes/nutricion/Dieta";
 import { HojaConfirmar } from "@/componentes/profesionales/Piezas";
 import { Texto } from "@/componentes/Texto";
@@ -33,6 +34,8 @@ export default function MiDietaPantalla() {
   const [quitando, setQuitando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dieta = datos?.dieta ?? null;
+  const carga = useCargaDeDieta();
+  const hoy = diaDeSemana(hoyIso());
 
   const quitar = async () => {
     if (!cadena) return;
@@ -49,7 +52,7 @@ export default function MiDietaPantalla() {
   const sinValores = delDia.filter((i) => i.kcal === null).length;
 
   return (
-    <PantallaAcceso volver={t("dieta.volver")}>
+    <PantallaAcceso volver={t("dieta.volver")} flotante={<AvisoDeCarga carga={carga} />}>
       {cargando ? <ActivityIndicator color={tokens.brandAccent} /> : null}
       {error ? <Aviso tono="error" texto={error} /> : null}
       {!cargando && !dieta ? <Texto tono="muted">{t("dieta.sinDieta")}</Texto> : null}
@@ -98,6 +101,11 @@ export default function MiDietaPantalla() {
             </Texto>
           </Tarjeta>
           {dieta.indicaciones ? <Aviso titulo={t("dieta.indicaciones")} texto={dieta.indicaciones} /> : null}
+          {dia !== hoy && delDia.length > 0 ? (
+            <Texto tamanio="sm" tono="muted">
+              {t("dieta.otroDia", { dia: t(`dieta.dias.${dia}`).toLowerCase(), hoy: t(`dieta.dias.${hoy}`).toLowerCase() })}
+            </Texto>
+          ) : null}
           {delDia.length === 0 ? <Texto tono="muted">{t("dieta.diaVacio")}</Texto> : null}
           {MOMENTOS_COMIDA.map((m) => {
             const items = delDia.filter((i) => i.momento === m);
@@ -108,6 +116,7 @@ export default function MiDietaPantalla() {
                   <Texto tamanio="sm" tono="muted">{t("dieta.kcal", { kcal: formatoKcal(kcalDe(items).kcal) })}</Texto>
                 </View>
                 <ItemsDeDieta items={items} />
+                <BotonCargar carga={carga} dia={dia} momento={m} items={items} />
               </Tarjeta>
             );
           })}
@@ -121,6 +130,7 @@ export default function MiDietaPantalla() {
           ) : null}
         </>
       ) : null}
+      <HojaRepetirCarga carga={carga} />
       <HojaConfirmar
         visible={confirmar}
         titulo={t("dieta.quitarTitulo")}

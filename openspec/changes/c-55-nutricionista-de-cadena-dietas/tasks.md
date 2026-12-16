@@ -37,4 +37,4 @@
 
 - [x] 5.1 Suite completa, lint y typecheck; comparar con los mockups en 390×844 y 1440×900
 - [x] 5.2 Actualizar KB (roles, matriz, modelo, reglas, flujos, PA-21) y `CHANGES.md`, con C-55b como change aparte
-- [ ] 5.3 Prueba en teléfono con el usuario
+- [x] 5.3 Prueba en teléfono con el usuario

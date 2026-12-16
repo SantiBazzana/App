@@ -50,6 +50,13 @@ export async function fichaDeNutricion(supabase: Supabase, gimnasioId: string, s
   );
 }
 
+/** C-55b: «bajar grasa» de un menor; la base exige ser su nutricionista y avisa solo si cambia. */
+export async function habilitarDeficit(supabase: Supabase, gimnasioId: string, socioId: string, habilitado: boolean): Promise<void> {
+  sinError(
+    await supabase.rpc("habilitar_deficit_menor_nutricionista", { p_gimnasio: gimnasioId, p_socio: UUID.parse(socioId), p_habilitado: habilitado }),
+  );
+}
+
 export async function dietaParaEditar(supabase: Supabase, gimnasioId: string, socioId: string): Promise<DietaParaEditar> {
   return dietaParaEditarSchema.parse(
     sinError(await supabase.rpc("dieta_para_editar", { p_gimnasio: gimnasioId, p_socio: UUID.parse(socioId) })),

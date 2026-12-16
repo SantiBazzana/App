@@ -11,6 +11,8 @@ import PantallaMetas from "@/app/nutricion/metas";
 import Objetivos from "@/app/nutricion/objetivos";
 import { reiniciarBorrados } from "@/estado/diario";
 import * as libDiario from "@/lib/diario";
+import * as libMetas from "@/lib/metas";
+import * as libNutricionista from "@/lib/nutricionista";
 import type { AlimentoEncontrado, AlimentoReciente, ItemDiario } from "@/lib/diario";
 import { hoyIso, sumarDias } from "@/lib/fecha";
 import type { MetaDeLaApp } from "@/lib/metas";
@@ -66,6 +68,11 @@ jest.mock("@/lib/diario", () => {
     }),
   };
 });
+jest.mock("@/lib/nutricionista", () => ({
+  ...jest.requireActual<typeof import("@/lib/nutricionista")>("@/lib/nutricionista"),
+  traerMiNutricionista: jest.fn(async () => null),
+  traerMiDieta: jest.fn(async () => null),
+}));
 jest.mock("@/estado/offline", () => ({
   CLAVE_OFFLINE: "offline",
   useOffline: () => ({ ctx: { usuarioId: "yo", gimnasioId: "norte", base: { transaccion: (fn: (tx: unknown) => unknown) => fn({}) } } }),
@@ -185,6 +192,33 @@ const abrir = (url: string) =>
     },
     { initialUrl: url },
   );
+
+describe("C-55b: lo que vino de la dieta", () => {
+  it("en Tus metas avisa a un menor quién le habilitó «bajar grasa»", async () => {
+    jest.mocked(libMetas.traerPerfilParaMetas).mockResolvedValue({ sexo: "femenino", fechaNacimiento: "2010-03-15", alturaCm: 165 });
+    jest.mocked(libNutricionista.traerMiNutricionista).mockResolvedValue({
+      disponibles: 1,
+      vinculo: {
+        nutricionistaId: "n1", nombre: "Lucía", apellido: null, sedes: [], desde: "2026-12-01T12:00:00Z", ultimoAcceso: null, atiende: true,
+        secciones: [], deficitHabilitadoEn: "2026-12-16T15:00:00Z",
+      },
+    });
+    mockDatos.metas = [meta("todos", 2000, { objetivo: "bajar_grasa" })];
+    await abrir("/nutricion/metas");
+    expect(await screen.findByText("Tu nutricionista habilitó «bajar grasa»")).toBeTruthy();
+    expect(screen.getByText("Lucía lo habilitó el 16/12. Si dejás de compartir, se quita.")).toBeTruthy();
+  });
+
+  it("se marca, y dice si le cambiaron los gramos", async () => {
+    mockDatos.dias[HOY] = [
+      item("almuerzo", "Pollo", 300, { origen: "dieta", gramos: 180, gramosDieta: 180 }),
+      item("almuerzo", "Arroz", 200, { origen: "dieta", gramos: 150, gramosDieta: 200 }),
+    ];
+    await abrir("/nutricion");
+    expect(await screen.findByText("De la dieta")).toBeTruthy();
+    expect(screen.getByText("De la dieta, con cambios")).toBeTruthy();
+  });
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
