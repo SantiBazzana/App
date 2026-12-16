@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: crear contraseña en el alta</title>
+<link rel="stylesheet" href="../../../../apps/web/src/app/globals.css">
+<style>
+  .hoja { display:grid; gap:var(--space-8); grid-template-columns:repeat(auto-fit,minmax(300px,400px)); justify-content:center; align-items:start; padding:var(--space-6) var(--space-4); }
+  .rotulo { margin:0 0 var(--space-2); color:var(--color-text-muted); font-size:var(--text-sm); }
+  .logo { -webkit-mask-image:url(../../../../design-system/assets/logo.svg); mask-image:url(../../../../design-system/assets/logo.svg); }
+  .mail { background:#fff; color:#111; border-radius:var(--radius-lg); padding:var(--space-6); font-family:system-ui,sans-serif; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <section><p class="rotulo">Paso 1 · desde el mail de alta</p>
+    <form class="tarjeta">
+      <span class="logo" role="img" aria-label="Logo provisorio"></span>
+      <h1>Creá tu contraseña</h1>
+      <p class="texto-tenue">Te mandamos un código a tu email para que crees tu contraseña.</p>
+      <div class="campo"><label>Email</label><div class="entrada"><input type="email" value="laura@ejemplo.test"></div></div>
+      <button class="boton boton-primario" type="button">Mandarme un código</button>
+      <a class="enlace" href="#">Volver al ingreso</a>
+    </form>
+  </section>
+  <section><p class="rotulo">Paso 2 · código y contraseña</p>
+    <form class="tarjeta">
+      <span class="logo" role="img" aria-label="Logo provisorio"></span>
+      <h1>Creá tu contraseña</h1>
+      <div class="aviso" role="status"><span aria-hidden="true">ℹ</span><span>Si el email está registrado, te mandamos un código.</span></div>
+      <div class="campo"><label>Código de 6 dígitos</label><div class="entrada"><input class="codigo" value=""></div></div>
+      <div class="campo"><label>Contraseña</label><div class="entrada"><input type="password" value="xxxxxxxx"><button type="button" class="enlace-mini">Mostrar</button></div></div>
+      <button class="boton boton-primario" type="button">Crear contraseña</button>
+    </form>
+  </section>
+  <section><p class="rotulo">Mail del código · asunto: «Tu código para la contraseña»</p>
+    <div class="mail">
+      <p>Hola,</p>
+      <p>Para crear o cambiar tu contraseña, escribí este código en la app de tu gimnasio o en el panel:</p>
+      <p style="font-size:28px;font-weight:700;letter-spacing:6px">123456</p>
+      <p>El código vence en una hora. Si no lo pediste, ignorá este mail: tu cuenta no cambia.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
