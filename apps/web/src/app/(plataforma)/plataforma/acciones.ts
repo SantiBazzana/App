@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import type { AvanceBorrado } from "@app/shared";
 import { textos } from "@/i18n/es-AR";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
 import { mensajeDeError } from "@/lib/plataforma/errores";
@@ -68,6 +69,27 @@ export async function darDeBajaCadenaAccion(_: EstadoAccion, fd: FormData): Prom
 
 export async function reactivarCadenaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
   return responder(await plataforma.reactivarCadena(await contextoDelPedido(), texto(fd, "gimnasioId")), textos.plataforma.baja.reactivada);
+}
+
+export async function iniciarBorradoAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {
+  const r = await plataforma.iniciarBorrado(await contextoDelPedido(), texto(fd, "gimnasioId"), texto(fd, "confirmacion"));
+  return responder(r);
+}
+
+export type PasoDeBorrado = { ok: true; avance: AvanceBorrado } | { ok: false; mensaje: string };
+
+/** Una tanda del borrado (C-54). No refresca la página: el avance lo dibuja quien la llama. */
+export async function pasoDeBorradoAccion(gimnasioId: string): Promise<PasoDeBorrado> {
+  const r = await plataforma.pasoDeBorrado(await contextoDelPedido(), gimnasioId);
+  return r.ok ? { ok: true, avance: r.valor } : { ok: false, mensaje: mensajeDeError(r.error, r.detalle) };
+}
+
+export type EstadoExportacion = EstadoAccion & { exportacion?: plataforma.ExportacionDeCadena };
+
+export async function exportarCadenaAccion(_: EstadoExportacion, fd: FormData): Promise<EstadoExportacion> {
+  const r = await plataforma.exportarCadena(await contextoDelPedido(), texto(fd, "gimnasioId"));
+  if (!r.ok) return { ok: false, estado: r.estado, mensaje: mensajeDeError(r.error, r.detalle) };
+  return { ok: true, mensaje: null, exportacion: r.valor };
 }
 
 export async function guardarMarcaAccion(_: EstadoAccion, fd: FormData): Promise<EstadoAccion> {

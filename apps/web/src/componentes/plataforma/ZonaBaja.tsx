@@ -11,7 +11,20 @@ const t = textos.plataforma.baja;
 const INICIAL: EstadoAccion = { ok: null, mensaje: null };
 
 /** Zona de peligro del detalle (C-44, mockups 3 y 4): la baja pide escribir el identificador de la cadena. */
-export function ZonaBaja({ gimnasioId, cadena, slug }: { gimnasioId: string; cadena: string; slug: string }) {
+export function ZonaBaja({
+  gimnasioId,
+  cadena,
+  slug,
+  socios,
+  fin,
+}: {
+  gimnasioId: string;
+  cadena: string;
+  slug: string;
+  socios: number;
+  /** Último día si se da de baja hoy, ya formateado. */
+  fin: string;
+}) {
   const [estado, enviar] = useActionState(darDeBajaCadenaAccion, INICIAL);
   const [escrito, setEscrito] = useState("");
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -42,7 +55,11 @@ export function ZonaBaja({ gimnasioId, cadena, slug }: { gimnasioId: string; cad
           <div className="nota nota-aviso">
             <div>
               <b>{t.quePasa}</b>
-              {t.quePasaTexto}
+              <ul className="lista-chica">
+                <li>{t.pasaLectura(socios)}</li>
+                <li>{t.pasaAviso(fin)}</li>
+                <li>{t.pasaDespues}</li>
+              </ul>
             </div>
           </div>
           <div className="campo-p">

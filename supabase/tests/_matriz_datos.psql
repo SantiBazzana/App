@@ -47,6 +47,7 @@ insert into public.comentario_lectura (comentario_id)
 select id from public.comentario where entrenamiento_id = 'f6000000-0000-4000-8000-000000000001';
 insert into public.lote_alta (gimnasio_id, nombre_archivo, invitadas, salteadas, creado_por)
 values (:norte, 'socios.csv', 1, 0, tests.id('superadmin@ejemplo.test'));
+insert into public.borrado_cadena (gimnasio_id) values ('b0000000-0000-4000-8000-000000000001');
 insert into public.accion_plataforma (actor_id, accion, gimnasio_id)
 values (tests.id('superadmin@ejemplo.test'), 'crear_sede', :norte);
 insert into public.intento_canje (usuario_id, exitoso) values (:'centro', false);
@@ -125,6 +126,7 @@ values ('f4400000-0000-4000-8000-000000000703', :'snorte', :norte, current_date,
 -- -----------------------------------------------------------------------------
 insert into tests.matriz (tabla, cadena, personal, global, ven, escriben) values
   ('accion_plataforma', 'gimnasio_id = {g}', null, false, '{}', '{}'),
+  ('borrado_cadena', 'gimnasio_id = {g}', null, false, '{}', '{}'),
   ('alimento', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('analisis_ia', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),
   ('foto_comida', 'gimnasio_id = {g}', 'usuario_id = {v}', false, '{}', '{}'),

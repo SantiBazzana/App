@@ -98,6 +98,13 @@ describe("recordatorios en el teléfono", () => {
 
 describe("textos", () => {
   const base = { id: "1", titulo: null, cuerpo: null, texto: null, autor_nombre: null, autor_apellido: null, semana: null, entrenamiento_id: null, creada_en: "2026-12-14T12:00:00Z", leida_en: null, analisis_id: null, analisis_ok: null };
+  it("el fin de servicio dice la cadena y el último día (C-54)", () => {
+    expect(textoDeNotificacion({ ...base, tipo: "fin_de_servicio", titulo: "Cadena Norte", semana: "2027-01-15" })).toEqual({
+      titulo: "Cadena Norte deja de usar la app",
+      bajada: "Descargá tus datos antes del 15 de enero.",
+    });
+  });
+
   it("cada tipo tiene su título y bajada", () => {
     expect(textoDeNotificacion({ ...base, tipo: "aviso", titulo: "Cerramos", cuerpo: "A las 18" })).toEqual({ titulo: "Cerramos", bajada: "A las 18" });
     expect(textoDeNotificacion({ ...base, tipo: "comentario", autor_nombre: "Diego", autor_apellido: "Esteban", texto: "Ojo con la rodilla" })).toEqual({

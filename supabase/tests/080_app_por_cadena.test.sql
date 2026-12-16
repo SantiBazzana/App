@@ -49,7 +49,7 @@ select is(public.estado_servicio('cadena-sur')::text, 'activo',
   'Estado del servicio sin sesión: cadena activa');
 select is(public.estado_servicio('cadena-norte')::text, 'suspendido',
   'Estado del servicio sin sesión: cadena suspendida');
-select is(public.estado_servicio('no-existe')::text, 'baja',
+select is(public.estado_servicio('no-existe')::text, 'borrada',
   'Cadena inexistente: mismo resultado que una de baja');
 select throws_ok(
   $$ select 1 from public.perfil_cadena $$,

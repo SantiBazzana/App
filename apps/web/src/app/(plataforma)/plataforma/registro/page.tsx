@@ -15,6 +15,8 @@ const CLASE: Partial<Record<Accion, string>> = {
   alta_masiva: "i-info",
   cambiar_estado_cadena: "i-aviso",
   dar_de_baja_cadena: "i-error",
+  iniciar_borrado_cadena: "i-error",
+  terminar_borrado_cadena: "i-error",
   borrar_ejercicio_global: "i-error",
   borrar_alimento_global: "i-error",
   consultar_consentimientos: "i-info",
@@ -67,8 +69,18 @@ function detalleLegible(a: AccionRegistrada): string {
     case "dar_de_baja_cadena":
     case "reactivar_cadena": {
       const nombre = (x: string) => (Object.hasOwn(e, x) ? e[x as keyof typeof e] : x);
-      return conVariables(d.estado, { de: nombre(campo(a.detalle, "de")), a: nombre(campo(a.detalle, "a")) });
+      const estado = conVariables(d.estado, { de: nombre(campo(a.detalle, "de")), a: nombre(campo(a.detalle, "a")) });
+      const avisos = campo(a.detalle, "avisos");
+      return avisos ? conVariables(d.avisos, { estado, n: avisos }) : estado;
     }
+    case "exportar_cadena":
+      return conVariables(d.exportacion, { personas: campo(a.detalle, "personas"), sedes: campo(a.detalle, "sedes") });
+    case "terminar_borrado_cadena":
+      return conVariables(d.borrado, {
+        personas: campo(a.detalle, "personas"),
+        cuentas: campo(a.detalle, "cuentas"),
+        archivos: campo(a.detalle, "archivos"),
+      });
     case "consultar_consentimientos":
       return conVariables(d.resultados, { n: campo(a.detalle, "resultados") });
     case "verificar_alimento_global":

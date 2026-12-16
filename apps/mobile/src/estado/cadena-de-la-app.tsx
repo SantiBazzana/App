@@ -6,7 +6,14 @@ import { cliente } from "@/lib/cliente";
 import { mensajeDeCanje } from "@/lib/codigo-invitacion";
 import { canjearPendiente, canjearPorEmail } from "@/lib/invitaciones";
 import { supabase } from "@/lib/supabase";
-import { colorDeLaApp, recargarAlVolver, type EstadoMembresia, type EstadoServicio } from "./reglas-cadena-de-la-app";
+import {
+  colorDeLaApp,
+  recargarAlVolver,
+  servicioDeLaApp,
+  type EstadoDeCadena,
+  type EstadoMembresia,
+  type EstadoServicio,
+} from "./reglas-cadena-de-la-app";
 import { useSesion } from "./sesion";
 
 export interface Cadena {
@@ -26,6 +33,8 @@ interface EstadoCadenaDeLaApp {
   /** Acento efectivo (design D6): plataforma si es válido; si no, el del build. */
   colorAcento: string;
   servicio: EstadoServicio | null;
+  /** Cadena de baja (C-54): último día de servicio ("2027-01-15"); si no, null. */
+  finDeServicio: string | null;
   membresia: EstadoMembresia;
   cadena: Cadena | null;
   /** Vuelve a cargar la membresía (por ejemplo, después de canjear una invitación). */
@@ -38,6 +47,7 @@ const CadenaContexto = createContext<EstadoCadenaDeLaApp>({
   nombre: cliente.nombreApp,
   colorAcento: cliente.colorAcento,
   servicio: null,
+  finDeServicio: null,
   membresia: "cargando",
   cadena: null,
   recargar: () => {},
@@ -77,11 +87,12 @@ export function unirMembresias(filas: readonly FilaMembresia[]): Cadena | null {
 }
 
 const CLAVE_SERVICIO = `estado-servicio:${cliente.slugCadena}`;
-const ESTADOS: readonly EstadoServicio[] = ["activo", "suspendido", "baja"];
-const esEstado = (v: unknown): v is EstadoServicio => ESTADOS.includes(v as EstadoServicio);
+const CLAVE_FIN = `fin-de-servicio:${cliente.slugCadena}`;
+const ESTADOS: readonly EstadoDeCadena[] = ["activo", "suspendido", "baja", "borrada"];
+const esEstado = (v: unknown): v is EstadoDeCadena => ESTADOS.includes(v as EstadoDeCadena);
 
 /** Estado del servicio (D4): consulta pública; sin conexión, el último conocido o "activo". */
-async function consultarServicio(): Promise<EstadoServicio> {
+async function consultarServicio(): Promise<EstadoDeCadena> {
   const { data, error } = await supabase.rpc("estado_servicio", { p_slug: cliente.slugCadena });
   if (!error && esEstado(data)) {
     await AsyncStorage.setItem(CLAVE_SERVICIO, data);
@@ -89,6 +100,16 @@ async function consultarServicio(): Promise<EstadoServicio> {
   }
   const cache = await AsyncStorage.getItem(CLAVE_SERVICIO);
   return esEstado(cache) ? cache : "activo";
+}
+
+/** Último día de una cadena en baja; sin conexión, el último conocido. */
+async function consultarFin(): Promise<string | null> {
+  const { data, error } = await supabase.rpc("fin_de_servicio", { p_slug: cliente.slugCadena });
+  if (!error && typeof data === "string") {
+    await AsyncStorage.setItem(CLAVE_FIN, data);
+    return data;
+  }
+  return AsyncStorage.getItem(CLAVE_FIN);
 }
 
 async function cargarCadena(usuarioId: string): Promise<Cadena | null> {
@@ -107,13 +128,17 @@ async function cargarCadena(usuarioId: string): Promise<Cadena | null> {
 export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.user.id ?? null;
-  const [servicio, setServicio] = useState<EstadoServicio | null>(null);
+  const [estado, setEstado] = useState<EstadoDeCadena | null>(null);
+  const [fin, setFin] = useState<string | null>(null);
   const [cadenaDe, setCadenaDe] = useState<{ usuarioId: string; cadena: Cadena | null } | null>(null);
 
   useEffect(() => {
     let vigente = true;
-    void consultarServicio().then((s) => {
-      if (vigente) setServicio(s);
+    void consultarServicio().then(async (s) => {
+      const ultimoDia = s === "baja" ? await consultarFin() : null;
+      if (!vigente) return;
+      setFin(ultimoDia);
+      setEstado(s);
     });
     return () => {
       vigente = false;
@@ -168,13 +193,14 @@ export function CadenaDeLaAppProvider({ children }: { children: ReactNode }) {
     return {
       nombre: cadena?.nombre ?? cliente.nombreApp,
       colorAcento: colorDeLaApp(cadena?.colorAcento ?? null, cliente.colorAcento),
-      servicio,
+      servicio: servicioDeLaApp(estado),
+      finDeServicio: estado === "baja" ? fin : null,
       membresia,
       cadena,
       recargar,
       avisoCanje: avisoCanje && avisoCanje.usuarioId === usuarioId ? avisoCanje.texto : null,
     };
-  }, [usuarioId, cadenaDe, servicio, recargar, avisoCanje]);
+  }, [usuarioId, cadenaDe, estado, fin, recargar, avisoCanje]);
 
   return <CadenaContexto.Provider value={valor}>{children}</CadenaContexto.Provider>;
 }

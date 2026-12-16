@@ -102,10 +102,10 @@ const terminos: DocumentoLegal = {
 
 const privacidad: DocumentoLegal = {
   tipo: "privacidad",
-  version: "2026-12-provisorio-8",
+  version: "2026-12-provisorio-9",
   provisorio: true,
   titulo: "Política de privacidad",
-  actualizado: "2026-12-15",
+  actualizado: "2026-12-16",
   secciones: [
     {
       titulo: "Qué datos guardamos",
@@ -161,6 +161,14 @@ const privacidad: DocumentoLegal = {
         "Están apagadas hasta que las activás. Si las activás, los socios de tu gimnasio pueden encontrarte por el alias que elijas y seguirte, y quienes te siguen ven los logros y entrenamientos que compartas: fecha, duración, cantidad de ejercicios y series, kilos y récords.",
         "Nunca se comparte tu nombre real, tus fotos, tu comida, tu peso ni tus medidas. Ni el gimnasio ni tu entrenador ven quién sigue a quién ni lo que compartís.",
         "Si sos menor de 18 necesitás la autorización de tu madre, padre o tutor. Al desactivarlas, o si tu tutor revoca la autorización, se borra todo lo social.",
+      ],
+    },
+    {
+      titulo: "Si tu gimnasio deja de usar la app",
+      parrafos: [
+        "Te avisamos y tenés 30 días para entrar, sin poder cambiar nada, y exportar tus datos desde Perfil → Privacidad.",
+        "Después borramos todo lo de ese gimnasio, incluidas tus fotos, y tu cuenta si no sos parte de otro. El gimnasio se lleva solo sus propios datos: sedes, equipo, socios (nombre, email, sedes y fecha de alta), ejercicios, rutinas, desafíos y números de uso. Nunca tus entrenamientos, comidas, medidas ni fotos.",
+        "Las copias de seguridad de nuestro proveedor pueden conservar los datos un tiempo más, hasta que se reemplazan solas.",
       ],
     },
     {

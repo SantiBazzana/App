@@ -1,4 +1,4 @@
-import { colorDeLaApp, pantallaSegun, recargarAlVolver } from "./reglas-cadena-de-la-app";
+import { colorDeLaApp, pantallaSegun, recargarAlVolver, servicioDeLaApp } from "./reglas-cadena-de-la-app";
 
 const CLIENTE = "#ff7a3d";
 
@@ -22,9 +22,19 @@ describe("Qué pantalla corresponde (design D7)", () => {
     expect(pantallaSegun({ servicio: null, conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("cargando");
   });
 
-  it("Cadena de baja: servicio finalizado, con o sin sesión", () => {
-    expect(pantallaSegun({ servicio: "baja", conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("servicio-finalizado");
-    expect(pantallaSegun({ servicio: "baja", conSesion: true, membresia: "si", legal: "al-dia" })).toBe("servicio-finalizado");
+  it("Cadena borrada: servicio finalizado, con o sin sesión", () => {
+    expect(pantallaSegun({ servicio: "borrada", conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("servicio-finalizado");
+    expect(pantallaSegun({ servicio: "borrada", conSesion: true, membresia: "si", legal: "al-dia" })).toBe("servicio-finalizado");
+  });
+
+  it("Cadena de baja (C-54): se puede entrar y queda en solo lectura, sin onboarding legal", () => {
+    const servicio = servicioDeLaApp("baja");
+    expect(servicio).toBe("suspendido");
+    expect(pantallaSegun({ servicio, conSesion: false, membresia: "cargando", legal: "al-dia" })).toBe("publica");
+    expect(pantallaSegun({ servicio, conSesion: true, membresia: "si", legal: "pendiente" })).toBe("pestanas");
+    expect(servicioDeLaApp("activo")).toBe("activo");
+    expect(servicioDeLaApp("borrada")).toBe("borrada");
+    expect(servicioDeLaApp(null)).toBeNull();
   });
 
   it("Sin sesión: parte pública", () => {

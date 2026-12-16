@@ -182,6 +182,7 @@ export function irAlDestino(tipo: unknown, id?: unknown): void {
   else if (tipo === "meta_profesional") router.push("/nutricion/metas");
   else if (tipo === "comentario") router.push("/comentarios");
   else if (tipo === "resumen") router.push("/resumen-semanal");
+  else if (tipo === "fin_de_servicio") router.push("/exportar-datos");
   else router.push("/notificaciones");
 }
 

@@ -19,6 +19,11 @@ export function fechaCorta(valor: string | Date): string {
   return `${de("day")} ${sinPunto(de("month"))} ${de("year")}`;
 }
 
+/** "15 de enero" */
+export function fechaDiaMes(valor: string | Date): string {
+  return partes({ day: "numeric", month: "long" }).format(new Date(valor));
+}
+
 /** "5 dic 2026, 10:42" */
 export function fechaHora(valor: string | Date): string {
   const hora = partes({ hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(valor));

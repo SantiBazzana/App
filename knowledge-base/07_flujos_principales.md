@@ -102,6 +102,13 @@ Socio edita / confirma ──► se crean items con origen=ia
 2. Las políticas RLS del entrenador consultan consentimientos vigentes → el acceso se corta en la siguiente consulta.
 3. Borrado de cuenta (C-25): la Edge Function `borrar-mi-cuenta` verifica la sesión, el reingreso de los últimos 10 minutos y la palabra "BORRAR", rechaza al personal de la cadena, borra las fotos de `fotos-entreno`, llama a `borrar_datos_titular` (todo lo del titular en esa cadena, en una transacción) y, si no le quedan otras cadenas, borra el usuario de Auth. No quedan copias anonimizadas (PA-15 resuelta). Repetir el pedido completa lo que haya quedado a medias.
 
+### Baja y borrado de una cadena cliente (C-54)
+
+1. La superadministradora da de baja la cadena → solo lectura, `baja_en` y aviso `fin_de_servicio` a los socios (no se puede apagar).
+2. Durante 30 días el socio entra, ve la fecha de fin y exporta sus datos; la superadministradora genera el ZIP del gimnasio (`exportar-cadena`, enlace de 24 horas) y puede reactivar.
+3. Vencido el plazo, «Borrar definitivamente» con el identificador → `borrar-cadena` avanza por tandas (archivos → personas → cadena → cuentas). Si se corta, «Continuar» sigue desde donde quedó.
+4. La app de la cadena borrada muestra que el servicio finalizó.
+
 ## Flujo 8: Resumen semanal [F3]
 
 1. pg_cron los lunes a las 9 (hora del gimnasio) calcula, por socio: entrenamientos, volumen, promedio de kcal y proteínas contra la meta.

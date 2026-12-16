@@ -278,6 +278,27 @@ export {
   type ResumenLote,
 } from "./plataforma/esquemas";
 export {
+  avanceBorradoSchema,
+  borrableDesde,
+  DIAS_ANTES_DE_BORRAR_CADENA,
+  diasParaBorrar,
+  ETAPAS_BORRADO,
+  porcentajeBorrado,
+  resumenBorradoSchema,
+  type AvanceBorrado,
+  type EtapaBorrado,
+  type ResumenBorrado,
+} from "./plataforma/baja-cadena";
+export {
+  aCsv,
+  archivosDeExportacion,
+  armarZip,
+  datosDeCadenaSchema,
+  TEMAS_EXPORTACION,
+  type ArchivoExportado,
+  type DatosDeCadena,
+} from "./plataforma/exportacion-cadena";
+export {
   codigoDeError,
   sumarJefeInicial,
   type DatosJefe,
