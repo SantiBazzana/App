@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { textos } from "@/i18n/es-AR";
+import { textosDeClave } from "@/lib/clave";
 import { DESTINO_POR_DEFECTO } from "@/lib/rutas";
 import { clienteNavegador } from "@/lib/supabase/navegador";
 import { CampoContrasena } from "./CampoContrasena";
@@ -22,7 +23,9 @@ const normalizar = (email: string) => {
 export function FormularioRecuperar() {
   const router = useRouter();
   const [paso, setPaso] = useState<"email" | "codigo">("email");
-  const [email, setEmail] = useState(useSearchParams().get("email") ?? "");
+  const parametros = useSearchParams();
+  const [email, setEmail] = useState(parametros.get("email") ?? "");
+  const t = textosDeClave(parametros.get("alta"));
   const [codigo, setCodigo] = useState("");
   const [nueva, setNueva] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -70,8 +73,8 @@ export function FormularioRecuperar() {
     return (
       <form className="tarjeta" onSubmit={pedir} noValidate>
         <LogoProvisorio />
-        <h1>{textos.acceso.recuperarTitulo}</h1>
-        <p className="texto-tenue">{textos.acceso.recuperarTexto}</p>
+        <h1>{t.titulo}</h1>
+        <p className="texto-tenue">{t.bajada}</p>
         {errorVisible}
         <div className="campo">
           <label htmlFor="email">{textos.acceso.email}</label>
@@ -90,7 +93,7 @@ export function FormularioRecuperar() {
   return (
     <form className="tarjeta" onSubmit={cambiar} noValidate>
       <LogoProvisorio />
-      <h1>{textos.acceso.recuperarTitulo}</h1>
+      <h1>{t.titulo}</h1>
       <div className="aviso" role="status">
         <span aria-hidden="true">ℹ</span>
         <span>{textos.acceso.siRegistrado}</span>
@@ -111,9 +114,9 @@ export function FormularioRecuperar() {
           />
         </div>
       </div>
-      <CampoContrasena id="nueva" etiqueta={textos.acceso.contrasenaNueva} valor={nueva} onCambio={setNueva} autoComplete="new-password" />
+      <CampoContrasena id="nueva" etiqueta={t.campo} valor={nueva} onCambio={setNueva} autoComplete="new-password" />
       <button className="boton boton-primario" type="submit" disabled={enviando || codigo.length !== 6 || !nueva} aria-busy={enviando}>
-        {enviando ? textos.acceso.cambiando : textos.acceso.cambiarContrasena}
+        {enviando ? t.enviando : t.boton}
       </button>
     </form>
   );

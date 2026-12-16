@@ -99,7 +99,7 @@ export async function marcaDeMail(supabase: Supabase, gimnasioId: string): Promi
 }
 
 export const urlDeInvitacion = (sitio: string, codigo: string) => `${sitio}/invitacion/${encodeURIComponent(codigo)}`;
-export const urlCrearContrasena = (sitio: string, email: string) => `${sitio}/recuperar-clave?email=${encodeURIComponent(email)}`;
+export const urlCrearContrasena = (sitio: string, email: string) => `${sitio}/recuperar-clave?email=${encodeURIComponent(email)}&alta=1`;
 
 // -----------------------------------------------------------------------------
 // Alta masiva (design D9 de C-08, D4 de C-36)
