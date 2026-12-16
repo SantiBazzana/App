@@ -3,9 +3,10 @@ import { Cargando } from "@/componentes/plataforma/Cargando";
 import Link from "next/link";
 import { textos } from "@/i18n/es-AR";
 import { contextoDelPedido } from "@/lib/plataforma/contexto";
-import { conVariables } from "@/lib/plataforma/formato";
+import { borrableDesde } from "@app/shared";
+import { conVariables, fechaDiaMes } from "@/lib/plataforma/formato";
 import { obtener } from "@/lib/plataforma/paginas";
-import { listarCadenas } from "@/lib/plataforma/servicio";
+import { fechasDeBaja, listarCadenas } from "@/lib/plataforma/servicio";
 import { InsigniaEstadoCadena } from "@/componentes/plataforma/Cadena";
 
 const t = textos.plataforma.cadenas;
@@ -14,9 +15,22 @@ const t = textos.plataforma.cadenas;
 async function PaginaCadenas({ searchParams }: PageProps<"/plataforma">) {
   const { bajas } = await searchParams;
   const conBajas = bajas === "1";
-  const todas = obtener(await listarCadenas(await contextoDelPedido()));
-  const deBaja = todas.filter((c) => c.estado === "baja").length;
-  const cadenas = conBajas ? todas : todas.filter((c) => c.estado !== "baja");
+  const ctx = await contextoDelPedido();
+  const todas = obtener(await listarCadenas(ctx));
+  const fueraDeServicio = (c: (typeof todas)[number]) => c.estado === "baja" || c.estado === "borrada";
+  const deBaja = todas.filter(fueraDeServicio).length;
+  const cadenas = conBajas ? todas : todas.filter((c) => !fueraDeServicio(c));
+  const fechas = conBajas && deBaja > 0 ? obtener(await fechasDeBaja(ctx)) : null;
+  const insignia = (c: (typeof todas)[number]) => {
+    const f = fechas?.get(c.id);
+    if (c.estado === "baja" && f?.bajaEn) {
+      return <span className="insignia i-aviso">{conVariables(t.enBajaHasta, { fecha: fechaDiaMes(borrableDesde(new Date(f.bajaEn))) })}</span>;
+    }
+    if (c.estado === "borrada" && f?.borradaEn) {
+      return <span className="insignia i-neutra">{conVariables(t.borradaEl, { fecha: fechaDiaMes(f.borradaEn) })}</span>;
+    }
+    return <InsigniaEstadoCadena estado={c.estado} />;
+  };
   const activas = cadenas.filter((c) => c.estado === "activo").length;
   const col = t.columnas;
   return (
@@ -69,16 +83,16 @@ async function PaginaCadenas({ searchParams }: PageProps<"/plataforma">) {
                     <span className={`insignia ${c.ia_habilitada ? "i-info" : "i-neutra"}`}>{c.ia_habilitada ? t.conIa : t.sinIa}</span>
                   </td>
                   <td>
-                    <InsigniaEstadoCadena estado={c.estado} />
+                    {insignia(c)}
                   </td>
                   <td className="der num" data-l={col.sedes}>
-                    {c.sedes}
+                    {c.estado === "borrada" ? "—" : c.sedes}
                   </td>
                   <td className="der num" data-l={col.socios}>
-                    {c.socios}
+                    {c.estado === "borrada" ? "—" : c.socios}
                   </td>
                   <td className="sm" data-l={col.jefes}>
-                    {c.jefes.length > 0 ? c.jefes.join(", ") : <span className="insignia i-error">{t.sinJefe}</span>}
+                    {c.estado === "borrada" ? "—" : c.jefes.length > 0 ? c.jefes.join(", ") : <span className="insignia i-error">{t.sinJefe}</span>}
                   </td>
                 </tr>
               ))}

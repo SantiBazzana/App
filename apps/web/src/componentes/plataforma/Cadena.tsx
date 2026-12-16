@@ -10,7 +10,7 @@ import { PestanasCadena } from "./Navegacion";
 const t = textos.plataforma;
 type EstadoCadena = Database["public"]["Enums"]["estado_gimnasio"];
 
-const CLASE_ESTADO: Record<EstadoCadena, string> = { activo: "i-ok", suspendido: "i-aviso", baja: "i-neutra" };
+const CLASE_ESTADO: Record<EstadoCadena, string> = { activo: "i-ok", suspendido: "i-aviso", baja: "i-aviso", borrada: "i-neutra" };
 
 export function InsigniaEstadoCadena({ estado }: { estado: EstadoCadena }) {
   return <span className={`insignia ${CLASE_ESTADO[estado]}`}>{t.estadosCadena[estado]}</span>;
@@ -32,7 +32,7 @@ export function CabeceraCadena({ cadena }: { cadena: Cadena }) {
           </h1>
           <p className="muted mono sm">{conVariables(t.detalle.subtitulo, { slug: g.slug })}</p>
         </div>
-        {g.estado === "baja" ? (
+        {g.estado === "borrada" ? null : g.estado === "baja" ? (
           <FormularioAccion accion={reactivarCadenaAccion} ocultos={{ gimnasioId: g.id }}>
             <BotonEnviar>{t.baja.reactivar}</BotonEnviar>
           </FormularioAccion>
@@ -56,7 +56,7 @@ export function CabeceraCadena({ cadena }: { cadena: Cadena }) {
           </div>
         </div>
       ) : null}
-      <PestanasCadena id={g.id} />
+      {g.estado === "borrada" ? null : <PestanasCadena id={g.id} />}
     </>
   );
 }

@@ -10,7 +10,7 @@ type Escucha = (evento: string, sesion: unknown) => void;
 const mockEstado: {
   sesion: unknown;
   escuchas: Set<Escucha>;
-  servicio: "activo" | "suspendido" | "baja";
+  servicio: "activo" | "suspendido" | "baja" | "borrada";
   membresias: unknown[];
   perfil: Record<string, unknown>;
   updates: Record<string, unknown>[];
@@ -49,7 +49,10 @@ jest.mock("@/lib/supabase", () => {
     supabase: {
       from: (tabla: string) => consulta(tabla),
       rpc: (funcion: string) =>
-        Promise.resolve(funcion === "estado_servicio" ? { data: mockEstado.servicio, error: null } : { data: null, error: null }),
+        Promise.resolve({
+          data: funcion === "estado_servicio" ? mockEstado.servicio : funcion === "fin_de_servicio" ? "2027-01-15" : null,
+          error: null,
+        }),
       auth: {
         getSession: () => (mockEstado.getSession ? mockEstado.getSession() : Promise.resolve({ data: { session: mockEstado.sesion } })),
         onAuthStateChange: (cb: Escucha) => {
@@ -229,19 +232,28 @@ describe("Requirement: Acceso solo para personas de la cadena", () => {
 });
 
 describe("Requirement: Servicio dado de baja", () => {
-  it("Cadena de baja, sin sesión: servicio finalizado y sin ingreso", async () => {
-    mockEstado.servicio = "baja";
+  it("Cadena borrada, sin sesión: servicio finalizado y sin ingreso", async () => {
+    mockEstado.servicio = "borrada";
     await abrir();
     expect(await screen.findByText("Este servicio finalizó")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ingresar" })).toBeNull();
   });
 
-  it("Cadena de baja, con sesión: servicio finalizado y sin pestañas", async () => {
+  it("Cadena borrada, con sesión: servicio finalizado y sin pestañas", async () => {
     socioDeNorte();
-    mockEstado.servicio = "baja";
+    mockEstado.servicio = "borrada";
     await abrir();
     expect(await screen.findByText("Este servicio finalizó")).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
+  });
+
+  it("Cadena de baja: pestañas en solo lectura, con la fecha y el acceso a exportar", async () => {
+    socioDeNorte();
+    mockEstado.servicio = "baja";
+    await abrir();
+    expect(await screen.findByText("Cadena Norte deja de usar la app el 15 de enero")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Exportar mis datos" })).toBeTruthy();
+    expect(screen.queryByText("Servicio suspendido")).toBeNull();
   });
 });
 

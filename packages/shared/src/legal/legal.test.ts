@@ -67,8 +67,8 @@ describe("Requirement: la privacidad dice qué ve la administración del gimnasi
   const texto = textoPlano(DOCUMENTOS_LEGALES.privacidad.secciones);
 
   it("tiene una versión nueva, para que la app vuelva a pedir la aceptación", () => {
-    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-8");
-    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
+    expect(versionVigente("privacidad")).toBe("2026-12-provisorio-9");
+    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-16");
   });
 
   it("nombra los datos de cada socio que ve la administración y para qué", () => {
@@ -109,7 +109,7 @@ describe("Requirement: medidas y fotos con consentimiento propio (C-34)", () => 
     expect(privacidad).toContain("fotos de progreso");
     expect(privacidad).toMatch(/solo para mayores de 18/);
     expect(privacidad).toMatch(/nunca[^.]*enlace[^.]*informe/);
-    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-15");
+    expect(DOCUMENTOS_LEGALES.privacidad.actualizado).toBe("2026-12-16");
   });
 
   it("la autorización del tutor cubre las medidas corporales y tiene una versión nueva", () => {

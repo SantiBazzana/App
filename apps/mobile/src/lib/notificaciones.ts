@@ -7,6 +7,7 @@ import {
   PREFERENCIAS_NOTIFICACION_POR_DEFECTO,
   preferenciasSchema,
   resumenSemanalDesdeServidor,
+  textoFinDeServicio,
   validarRecordatorios,
   type Notificacion,
   type PreferenciasDeNotificacion,
@@ -216,6 +217,10 @@ export function textoDeNotificacion(n: Notificacion): { titulo: string; bajada: 
       titulo: t("notificaciones.comentarioTitulo"),
       bajada: t("notificaciones.comentarioBajada", { autor: nombreDeAutor(n.autor_nombre, n.autor_apellido), texto: n.texto ?? "" }),
     };
+  }
+  if (n.tipo === "fin_de_servicio") {
+    const texto = textoFinDeServicio(n.titulo ?? "", n.semana ?? "");
+    return { titulo: texto.titulo, bajada: texto.cuerpo };
   }
   if (n.tipo === "analisis_ia") {
     return n.analisis_ok

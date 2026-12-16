@@ -30,7 +30,8 @@ export type AvisoEntrada = z.infer<typeof avisoSchema>;
 // se ve en la bandeja (C-29).
 // "meta_profesional" (C-33): un profesional invitado cambió tus metas o la habilitación de «bajar grasa».
 // Sale por push y en la bandeja; nunca lleva los valores.
-export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional"] as const;
+// "fin_de_servicio" (C-54): la cadena se dio de baja. `titulo` trae su nombre y `semana` el último día.
+export const TIPOS_NOTIFICACION = ["aviso", "comentario", "resumen", "analisis_ia", "meta_profesional", "fin_de_servicio"] as const;
 export type TipoNotificacion = (typeof TIPOS_NOTIFICACION)[number];
 
 const notificacionSchema = z.object({
@@ -80,6 +81,22 @@ export const PREFERENCIAS_NOTIFICACION_POR_DEFECTO: PreferenciasDeNotificacion =
 // -----------------------------------------------------------------------------
 // Push (D2, D3)
 // -----------------------------------------------------------------------------
+const MESES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+/** «15 de enero», a partir de `AAAA-MM-DD`. */
+export function fechaLarga(dia: string): string {
+  const [, mes, numero] = dia.split("-").map(Number) as [number, number, number];
+  return `${numero} de ${MESES[mes - 1] ?? ""}`;
+}
+
+/** Lo que dicen la push y la bandeja cuando la cadena se da de baja (C-54). */
+export function textoFinDeServicio(cadena: string, ultimoDia: string): { titulo: string; cuerpo: string } {
+  return { titulo: `${cadena} deja de usar la app`, cuerpo: `Descargá tus datos antes del ${fechaLarga(ultimoDia)}.` };
+}
+
 export interface PendienteDePush {
   notificacionId: string;
   expoToken: string;
@@ -141,6 +158,10 @@ export function armarMensajePush(p: PendienteDePush): MensajePush {
     return p.analisisListo
       ? { to: p.expoToken, title: "Tu análisis de comida está listo", body: "Revisalo y confirmá la comida.", sound: "default", data: datos }
       : { to: p.expoToken, title: "No pudimos analizar tu foto", body: "Podés cargar la comida a mano.", sound: "default", data: datos };
+  }
+  if (p.tipo === "fin_de_servicio") {
+    const t = textoFinDeServicio(p.avisoTitulo ?? "", p.avisoCuerpo ?? "");
+    return { to: p.expoToken, title: t.titulo, body: t.cuerpo, sound: "default", data: datos };
   }
   if (p.tipo === "meta_profesional") {
     return { to: p.expoToken, title: "Tu profesional cambió tus metas", body: "Entrá a la app para verlo.", sound: "default", data: datos };

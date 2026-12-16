@@ -1,5 +1,6 @@
 import {
   alimentoGlobalSchema,
+  avanceBorradoSchema,
   cadenaNuevaSchema,
   confirmaBaja,
   ejercicioGlobalSchema,
@@ -8,12 +9,16 @@ import {
   jefeInicialSchema,
   mailBienvenidaJefe,
   marcaSchema,
+  resumenBorradoSchema,
   sedeNuevaSchema,
   sumarJefeInicial,
+  type AvanceBorrado,
   type Database,
   type EnviadorDeMails,
   type JefeSumado,
+  type ResumenBorrado,
 } from "@app/shared";
+import { z } from "zod";
 import * as nucleo from "@/lib/invitaciones/nucleo";
 import { limpiarLogo, resolverLogo, type LogoNuevo } from "@/lib/marca/logo";
 import {
@@ -149,6 +154,70 @@ export function reactivarCadena(ctx: Contexto, id: string): Promise<Respuesta<vo
   return protegida(ctx, async () => {
     sinError(await ctx.supabase.rpc("admin_plataforma_reactivar_cadena", { p_gimnasio: id }));
   });
+}
+
+// -----------------------------------------------------------------------------
+// Borrado definitivo y datos para el gimnasio (C-54)
+// -----------------------------------------------------------------------------
+
+/** Cuándo se dio de baja y cuándo se borró cada cadena que no está en servicio. */
+export function fechasDeBaja(ctx: Contexto): Promise<Respuesta<Map<string, { bajaEn: string | null; borradaEn: string | null }>>> {
+  return protegida(ctx, async () => {
+    const r = await ctx.supabase.from("gimnasio").select("id, baja_en, borrada_en").in("estado", ["baja", "borrada"]);
+    if (r.error) throw r.error;
+    return new Map(r.data.map((g) => [g.id, { bajaEn: g.baja_en, borradaEn: g.borrada_en }]));
+  });
+}
+
+export function resumenBorrado(ctx: Contexto, id: string): Promise<Respuesta<ResumenBorrado>> {
+  return protegida(ctx, async () =>
+    resumenBorradoSchema.parse(sinError(await ctx.supabase.rpc("admin_plataforma_resumen_borrado", { p_gimnasio: id }))),
+  );
+}
+
+/** `null` si el borrado no se inició. */
+export function avanceBorrado(ctx: Contexto, id: string): Promise<Respuesta<AvanceBorrado | null>> {
+  return protegida(ctx, async () => {
+    const dato = sinError(await ctx.supabase.rpc("admin_plataforma_avance_borrado", { p_gimnasio: id }));
+    return dato === null ? null : avanceBorradoSchema.parse(dato);
+  });
+}
+
+/** Segundo paso de la baja: exige plazo vencido y el identificador escrito. */
+export function iniciarBorrado(ctx: Contexto, id: string, slugEscrito: string): Promise<Respuesta<void>> {
+  return protegida(ctx, async () => {
+    sinError(await ctx.supabase.rpc("admin_plataforma_iniciar_borrado", { p_gimnasio: id, p_slug: slugEscrito.trim() }));
+  });
+}
+
+/** Llama a una Edge Function con la sesión de quien actúa y traduce su código de error. */
+async function invocar(ctx: Contexto, funcion: "borrar-cadena" | "exportar-cadena", gimnasioId: string): Promise<unknown> {
+  const r = await ctx.supabase.functions.invoke<unknown>(funcion, { body: { gimnasioId } });
+  if (!r.error) return r.data;
+  const respuesta: unknown = (r.error as { context?: unknown }).context;
+  if (respuesta instanceof Response) {
+    const cuerpo = cuerpoDeErrorSchema.safeParse(await respuesta.json().catch(() => null));
+    if (cuerpo.success) throw error(cuerpo.data.error.codigo);
+  }
+  throw r.error;
+}
+
+const cuerpoDeErrorSchema = z.object({ error: z.object({ codigo: z.string() }) });
+
+/** Avanza una tanda del borrado. El panel la repite hasta que la etapa es `terminado`. */
+export function pasoDeBorrado(ctx: Contexto, id: string): Promise<Respuesta<AvanceBorrado>> {
+  return protegida(ctx, async () => avanceBorradoSchema.parse(await invocar(ctx, "borrar-cadena", id)));
+}
+
+const exportacionSchema = z.object({
+  url: z.url(),
+  nombreArchivo: z.string(),
+  cantidades: z.record(z.string(), z.number().int().min(0)),
+});
+export type ExportacionDeCadena = z.infer<typeof exportacionSchema>;
+
+export function exportarCadena(ctx: Contexto, id: string): Promise<Respuesta<ExportacionDeCadena>> {
+  return protegida(ctx, async () => exportacionSchema.parse(await invocar(ctx, "exportar-cadena", id)));
 }
 
 // -----------------------------------------------------------------------------

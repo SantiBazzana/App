@@ -100,7 +100,7 @@ select is((select estado::text from public.gimnasio where id = :norte), 'activo'
 select lives_ok(format($$ select public.admin_plataforma_dar_de_baja_cadena(%L, 'cadena-norte') $$, :norte), 'Dar de baja');
 select is((select estado::text from public.gimnasio where id = :norte), 'baja', 'La cadena queda en baja');
 select results_eq(
-  format($$ select accion, detalle from public.accion_plataforma where gimnasio_id = %L order by id desc limit 1 $$, :norte),
+  format($$ select accion, detalle - 'avisos' from public.accion_plataforma where gimnasio_id = %L order by id desc limit 1 $$, :norte),
   $$ values ('dar_de_baja_cadena'::text, '{"de": "activo", "a": "baja"}'::jsonb) $$, 'La baja queda registrada');
 select throws_ok(format($$ select public.admin_plataforma_dar_de_baja_cadena(%L, 'cadena-norte') $$, :norte),
   'P0001', 'ESTADO_INVALIDO', 'No se da de baja dos veces');

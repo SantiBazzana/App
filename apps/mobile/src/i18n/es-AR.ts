@@ -75,6 +75,9 @@ export const textos = {
     finalizadoTexto: "La app de {gimnasio} ya no está disponible. Consultá con tu gimnasio.",
     suspendidoTitulo: "Servicio suspendido",
     suspendidoTexto: "Podés ver tus datos, pero no cargar ni modificar nada por ahora.",
+    finTitulo: "{gimnasio} deja de usar la app el {fecha}",
+    finTexto: "Hasta ese día podés ver todo, pero no cargar ni cambiar nada. Descargá tus datos para no perderlos.",
+    finExportar: "Exportar mis datos",
   },
   acceso: {
     volver: "Volver",

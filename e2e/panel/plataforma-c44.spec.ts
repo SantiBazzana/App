@@ -54,7 +54,7 @@ test.describe("Requirement: Ciclo de vida de una cadena", () => {
     await expect(confirmar).toBeDisabled();
     await page.getByLabel(/Para confirmar, escribí el identificador/).fill(slug);
     await confirmar.click();
-    await expect(page.getByText("Esta cadena está dada de baja")).toBeVisible();
+    await expect(page.getByText("Los socios ya recibieron el aviso")).toBeVisible();
 
     await page.getByRole("button", { name: "Reactivar cadena" }).click();
     await expect(page.getByRole("button", { name: "Suspender cadena" })).toBeVisible();

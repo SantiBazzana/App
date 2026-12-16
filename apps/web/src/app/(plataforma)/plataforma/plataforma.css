@@ -221,6 +221,32 @@
 .plat .dialogo-pie { display: flex; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 @media (prefers-reduced-motion: reduce) { .plat .switch::after { transition: none; } }
 
+/* C-54: plazo, datos para el gimnasio y borrado definitivo. */
+.plat .plazo { grid-template-columns: repeat(3, 1fr); }
+.plat .plazo .kpi b { font-size: var(--text-xl); }
+.plat .accion-baja { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; }
+.plat .accion-baja + .accion-baja { margin-top: var(--space-4); }
+.plat .accion-baja p { max-width: 62ch; margin-top: var(--space-1); }
+.plat .lista-chica { margin: var(--space-2) 0 0; padding-left: var(--space-5); display: grid; gap: 2px; font-size: var(--text-sm); }
+.plat .cantidades { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.plat .cantidades div { background: var(--color-surface-2); border-radius: var(--radius-md); padding: var(--space-3); }
+.plat .cantidades b { display: block; font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.plat .cantidades span { font-size: var(--text-xs); color: var(--color-text-muted); }
+.plat .fases { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.plat .fase { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--space-3); align-items: center; font-size: var(--text-sm); }
+.plat .fase b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-2); font-size: var(--text-xs); }
+.plat .fase.hecha b { background: var(--color-success-soft); color: var(--color-success); }
+.plat .fase.actual { font-weight: var(--weight-semibold); }
+.plat .fase.actual b { background: var(--brand-accent); color: var(--brand-on-accent); }
+.plat .fase.frenada b { background: var(--color-danger-soft); color: var(--color-danger); }
+.plat .progreso { height: 12px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; }
+.plat .progreso i { display: block; height: 100%; background: var(--brand-accent); transition: width var(--duration-fast) var(--ease-out); }
+@media (max-width: 760px) {
+  .plat .plazo { grid-template-columns: 1fr; }
+  .plat .accion-baja .btn, .plat .zona-peligro .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .plat .progreso i { transition: none; } }
+
 /* C-44: baja de cadena, catálogo global y consentimientos (mockups 3 a 10). */
 .plat .zona-peligro { border: 1px solid var(--color-danger); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-4);
   align-items: center; justify-content: space-between; }

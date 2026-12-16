@@ -1,3 +1,5 @@
+import { fechaLarga } from "@app/shared";
+import { router } from "expo-router";
 import { type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -5,6 +7,7 @@ import { useApariencia } from "@/tema/apariencia";
 import { useCadenaDeLaApp } from "@/estado/cadena-de-la-app";
 import { t } from "@/i18n/t";
 import { Aviso } from "./Basicos";
+import { Boton } from "./Boton";
 import { Texto } from "./Texto";
 
 /**
@@ -14,7 +17,7 @@ import { Texto } from "./Texto";
  */
 export function Pantalla({ children, conCadena = true, flotante }: { children: ReactNode; conCadena?: boolean; flotante?: ReactNode }) {
   const { tokens } = useApariencia();
-  const { nombre, servicio } = useCadenaDeLaApp();
+  const { nombre, servicio, finDeServicio } = useCadenaDeLaApp();
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: tokens.colorBg }}>
       <ScrollView contentContainerStyle={{ padding: tokens.space4, gap: tokens.space4 }}>
@@ -26,7 +29,17 @@ export function Pantalla({ children, conCadena = true, flotante }: { children: R
             </Texto>
           </View>
         ) : null}
-        {servicio === "suspendido" ? (
+        {finDeServicio ? (
+          <View style={{ gap: tokens.space2 }}>
+            <Aviso
+              tono="advertencia"
+              titulo={t("appDeLaCadena.finTitulo", { gimnasio: nombre, fecha: fechaLarga(finDeServicio) })}
+              texto={t("appDeLaCadena.finTexto")}
+              testID="fin-de-servicio"
+            />
+            <Boton etiqueta={t("appDeLaCadena.finExportar")} onPress={() => router.push("/exportar-datos")} testID="fin-exportar" />
+          </View>
+        ) : servicio === "suspendido" ? (
           <Aviso
             tono="advertencia"
             titulo={t("appDeLaCadena.suspendidoTitulo")}
