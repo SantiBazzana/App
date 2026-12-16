@@ -17,15 +17,16 @@ Por cada entorno:
 2. **Auth → URL Configuration**: `Site URL` = la URL del panel del entorno; agregar a `Redirect URLs` los `scheme://` de las apps de cada cliente (`apps/mobile/clientes/*.ts`).
 3. **Auth → SMTP**: configurar el proveedor de mail del entorno (en local es Mailpit). Sin SMTP propio, Supabase limita los mails por hora.
 4. **Auth → Providers**: Google y Apple con los ids de cada cliente (C-05), si se usan.
-5. No tocar el esquema desde el dashboard (regla dura 3): todo entra por `supabase db push` desde el workflow.
-6. Después del primer despliegue, cargar una sola vez los secretos de Vault que usan las limpiezas programadas (detalle en [../edge-functions.md](../edge-functions.md)):
+5. **Auth → Emails → Templates**: las plantillas no se suben con `deploy.yml`. Copiar a mano las de `supabase/templates/` con los asuntos de `supabase/config.toml`: «Confirm signup» (`confirmacion.html`), «Reset password» (`recuperacion.html`) y «Magic link» (`ingreso-profesional.html`). Todas llevan `{{ .Token }}`.
+6. No tocar el esquema desde el dashboard (regla dura 3): todo entra por `supabase db push` desde el workflow.
+7. Después del primer despliegue, cargar una sola vez los secretos de Vault que usan las limpiezas programadas (detalle en [../edge-functions.md](../edge-functions.md)):
 
    ```sql
    select vault.create_secret('https://<proyecto>.supabase.co/functions/v1', 'url_funciones');
    select vault.create_secret('<clave larga y aleatoria>', 'clave_limpieza');
    ```
 
-7. Crear la primera cadena con `pnpm tools:crear-gimnasio` o desde `/plataforma` (ver `apps/mobile/clientes/ALTA_DE_CLIENTE.md`). **Nunca** correr el seed fuera de local.
+8. Crear la primera cadena con `pnpm tools:crear-gimnasio` o desde `/plataforma` (ver `apps/mobile/clientes/ALTA_DE_CLIENTE.md`). **Nunca** correr el seed fuera de local.
 
 ## 2. Vercel (panel)
 
