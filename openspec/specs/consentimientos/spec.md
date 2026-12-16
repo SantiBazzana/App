@@ -214,3 +214,35 @@ El tipo de consentimiento `perfil_social` SHALL existir, opcional y separado de 
 - **GIVEN** el socio otorgó `perfil_social` en la cadena Norte
 - **WHEN** abre la app de la cadena Sur
 - **THEN** en Sur no tiene perfil social
+
+### Requirement: Consentimiento para el nutricionista de la cadena
+Compartir con el nutricionista del gimnasio SHALL ser un consentimiento propio (`compartir_nutricionista`), separado de compartir con el entrenador y con un profesional externo, apagado por defecto y por cadena. Su texto MUST decir qué ve, qué no ve y que los administradores no lo ven. Retirarlo, o retirar el de registro nutricional, MUST terminar el vínculo en el momento. Un menor MUST tener la autorización vigente de su tutor.
+
+#### Scenario: No sale de otro consentimiento
+- **GIVEN** un socio que comparte con el entrenador y con un profesional externo
+- **WHEN** no otorgó el del nutricionista
+- **THEN** ningún nutricionista de la cadena ve sus datos
+
+#### Scenario: Tutor revoca
+- **GIVEN** un menor con nutricionista
+- **WHEN** el tutor revoca la autorización
+- **THEN** el vínculo termina
+
+### Requirement: La política de privacidad describe al nutricionista de la cadena
+La política de privacidad SHALL describir qué ve el nutricionista elegido, qué guarda (la dieta y las metas) y cómo cortar el acceso, y los socios MUST aceptar la versión nueva.
+
+#### Scenario: Socio que aceptó la versión anterior
+- **WHEN** abre la app después del cambio
+- **THEN** se le pide aceptar la versión nueva
+
+### Requirement: El texto del nutricionista nombra lo opcional
+El texto de `compartir_nutricionista` SHALL publicarse en una versión nueva que diga que, además de comidas, agua y metas, el socio puede elegir compartir fotos de platos, peso, medidas y fotos de progreso, que cada una se elige aparte, y que el nutricionista puede habilitar «bajar grasa» a un menor. Quien ya compartía con la versión anterior MUST seguir compartiendo comidas, agua y metas, y MUST aceptar la versión nueva antes de prender una sección opcional.
+
+#### Scenario: Socio que va a elegir
+- **WHEN** un socio lee el consentimiento antes de elegir nutricionista
+- **THEN** ve que fotos, peso y medidas solo se comparten si los activa uno por uno
+
+#### Scenario: Vínculo de antes del cambio
+- **GIVEN** un socio que eligió nutricionista con la versión anterior
+- **WHEN** prende «Peso»
+- **THEN** la app le pide aceptar la versión nueva y recién después lo comparte

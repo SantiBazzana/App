@@ -39,7 +39,7 @@ El sistema SHALL cortar la lectura y la escritura de los datos de nutrición en 
 - **THEN** vuelve a ver las mismas comidas
 
 ### Requirement: Nadie más lee datos de nutrición
-El sistema MUST NOT devolver ni dejar escribir datos personales de nutrición de un socio a otro socio, a un socio de otra cadena, al entrenador (aunque el socio le comparta sus entrenamientos), al admin de sede, al jefe de administradores, al superadmin, al profesional ni a un pedido anónimo. Las métricas agregadas de uso para el panel MUST NOT exponer datos de alimentación por socio.
+El sistema MUST NOT devolver ni dejar escribir datos personales de nutrición de un socio a otro socio, a un socio de otra cadena, al entrenador (aunque el socio le comparta sus entrenamientos), al admin de sede, al jefe de administradores, al superadmin, a un nutricionista que el socio no eligió ni a un pedido anónimo. Las métricas del panel MUST NOT exponer datos de alimentación por socio.
 
 #### Scenario: Admin del gimnasio
 - **WHEN** el admin de sede o el jefe de administradores consultan registros de comida o sus ítems
@@ -134,3 +134,10 @@ El sistema SHALL devolver los alimentos que el socio usó en sus comidas no borr
 - **GIVEN** un socio que registró "Banana" el lunes con 1 unidad y el miércoles con 2
 - **WHEN** pide sus recientes
 - **THEN** "Banana" aparece una vez, con 2 unidades
+
+### Requirement: Lectura acotada del nutricionista elegido
+El nutricionista que el socio eligió SHALL leer el registro de comidas y las metas solo con las operaciones de `nutricionista-de-cadena`, y MUST NOT leer las tablas directo ni escribir en el registro de comidas.
+
+#### Scenario: Nutricionista elegida consulta la tabla
+- **WHEN** la nutricionista elegida consulta directo los registros de comida
+- **THEN** no recibe ninguna fila
