@@ -22,4 +22,4 @@ Las pestañas viven en `apps/mobile/src/app/(tabs)/_layout.tsx` (`PESTANAS`) y l
 - Mockups: `mockups/`
 - Approval: approved (2026-12-21, by user) — opción B: etiqueta visible «Entrenar»
 - Preview: rendered (2026-12-21, `mockups/previews/`)
-- Visual verify: pending
+- Visual verify: no hecho (2026-12-21): solo tests automáticos; sin captura de la app real a 390 y 360 px
