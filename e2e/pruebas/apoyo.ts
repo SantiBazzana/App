@@ -38,8 +38,9 @@ export async function ingresar(page: Page, email: string): Promise<void> {
 }
 
 /** Pestaña de la barra inferior. */
-export async function pestana(page: Page, nombre: "Inicio" | "Entrenamiento" | "Nutrición" | "Perfil"): Promise<void> {
-  await page.getByText(nombre, { exact: true }).last().click();
+export async function pestana(page: Page, nombre: "Inicio" | "Entrenamiento" | "Nutrición" | "Social" | "Perfil"): Promise<void> {
+  // Por rol y nombre accesible: «Entrenamiento» se ve como «Entrenar» (C-56).
+  await page.getByRole("tab", { name: nombre, exact: true }).click();
 }
 
 /** Cliente de Supabase con la sesión de un usuario (para preparar datos y verificar la base). */

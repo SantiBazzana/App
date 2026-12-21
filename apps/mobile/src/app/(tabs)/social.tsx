@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Aviso, EstadoVacio, Tarjeta } from "@/componentes/Basicos";
 import { Boton } from "@/componentes/Boton";
-import { BarraNavegacion, Hoja, PantallaEjercicios, PieDePantalla } from "@/componentes/Ejercicios";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { BarraNavegacion, Hoja, PieDePantalla } from "@/componentes/Ejercicios";
 import { EstadoLectura, TarjetaPublicacion } from "@/componentes/social/Piezas";
 import { Texto } from "@/componentes/Texto";
 import { usePreferencias } from "@/estado/preferencias";
@@ -16,7 +17,7 @@ import { useApariencia } from "@/tema/apariencia";
 const MITAD = { flexGrow: 1, flexBasis: "45%" } as const;
 const dia = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short" });
 
-/** Social (C-46, mockups 2, 6 y 7): sin activar explica qué es; activo, es el feed. */
+/** Social (C-46, mockups 2, 6 y 7), pestaña desde C-56: sin activar explica qué es; activo, es el feed. */
 export default function PantallaSocial() {
   const { tokens } = useApariencia();
   const { preferencias } = usePreferencias();
@@ -28,8 +29,8 @@ export default function PantallaSocial() {
   const yo = perfil.data;
 
   return (
-    <PantallaEjercicios testID="pantalla-social">
-      <BarraNavegacion titulo={t("social.titulo")} respaldo="/perfil" />
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: tokens.colorBg }} testID="pantalla-social">
+      <BarraNavegacion titulo={t("social.titulo")} izquierda={<View style={{ width: tokens.touchMin }} />} />
       <ScrollView contentContainerStyle={{ padding: tokens.space4, gap: tokens.space3 }}>
         {perfil.data === undefined ? <EstadoLectura consulta={perfil} /> : null}
 
@@ -115,6 +116,6 @@ export default function PantallaSocial() {
         <Boton etiqueta={t("social.borrarPublicacion")} variante="peligro" cargando={borrar.isPending} onPress={() => borrar.mutate(aBorrar!)} testID="confirmar-borrar" />
         <Boton etiqueta={t("social.cancelar")} variante="fantasma" onPress={() => setABorrar(null)} />
       </Hoja>
-    </PantallaEjercicios>
+    </SafeAreaView>
   );
 }

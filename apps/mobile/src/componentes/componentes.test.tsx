@@ -69,6 +69,13 @@ describe("TabBar", () => {
   ] as const;
   const routes = [{ key: "a", name: "inicio" }, { key: "b", name: "nutricion" }];
 
+  it("usa la etiqueta corta a la vista y la completa para accesibilidad", async () => {
+    const corta = [{ nombre: "inicio", etiqueta: "Entrenamiento", etiquetaCorta: "Entrenar", icono: "dumbbell" }] as const;
+    await render(conApariencia(<TabBar pestanas={corta} state={{ index: 0, routes: [{ key: "a", name: "inicio" }] }} irA={jest.fn()} />));
+    expect(screen.getByText("Entrenar")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Entrenamiento" })).toBeTruthy();
+  });
+
   it("marca la pestaña activa y navega al tocar otra", async () => {
     const navigate = jest.fn();
     await render(conApariencia(<TabBar pestanas={pestanas} state={{ index: 0, routes }} irA={navigate} />));

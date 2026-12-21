@@ -33,7 +33,7 @@
 
 ### IN-06 — Navegación con "tres o cuatro" pestañas
 **Diseño dice**: "tres o cuatro pestañas: Inicio, Entrenamiento, Nutrición y Perfil" (enumera cuatro).
-**Resolución propuesta**: cuatro pestañas.
+**Resolución propuesta**: cuatro pestañas. **Actualizada el 2026-12-21 (C-56)**: cinco pestañas, con Social entre Nutrición y Perfil; «Entrenamiento» se muestra como «Entrenar».
 
 ## Preguntas abiertas (priorizadas)
 

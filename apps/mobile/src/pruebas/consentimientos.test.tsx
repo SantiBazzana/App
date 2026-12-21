@@ -127,13 +127,13 @@ describe("Requirement: Términos y privacidad obligatorios", () => {
   it("Al día: entra directo a las pestañas", async () => {
     mockEstado.vigentes = legalAlDia();
     await abrir();
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 
   it("Cadena suspendida sin aceptar: pestañas en solo lectura (no se puede otorgar)", async () => {
     mockEstado.servicio = "suspendido";
     await abrir();
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 
   it("Texto completo: abre los términos con la marca de provisorio y la versión", async () => {
@@ -151,7 +151,7 @@ describe("Requirement: Consentimientos separados y opcionales", () => {
     await abrir();
     await fireEvent.press(await screen.findByTestId("acepto-legal"));
     await fireEvent.press(screen.getByRole("button", { name: "Empezar" }));
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
     expect(otorgados()).toEqual(["terminos", "privacidad"]);
   });
 

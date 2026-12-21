@@ -26,8 +26,7 @@ test("activar, seguir, compartir, verlo y bloquear", async ({ page }) => {
   expect(alta.error).toBeNull();
 
   await ingresar(page, EMAIL);
-  await pestana(page, "Perfil");
-  await page.getByText("Seguí a otros socios y compartí tus avances").click();
+  await pestana(page, "Social");
   await boton(page, "Activar Social").click();
   await expect(page.getByText(/No puede ser ofensivo/)).toBeVisible();
   await campo(page, "Tu alias").fill("Sofi.e2e");

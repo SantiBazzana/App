@@ -172,7 +172,7 @@ describe("Requirement: Canje de un código válido", () => {
     await fireEvent.changeText(await screen.findByLabelText("Código de invitación"), "CNTRA226");
     await fireEvent.press(screen.getByRole("button", { name: "Unirme" }));
     expect(mockInv.canjearCodigo).toHaveBeenCalledWith("CNTRA226");
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 });
 
@@ -194,7 +194,7 @@ describe("Requirement: Código de mostrador temporal", () => {
     expect(screen.getByTestId("qr-mostrador")).toBeTruthy();
     expect(screen.getByText("Activo · usos ilimitados")).toBeTruthy();
     await fireEvent.press(screen.getAllByRole("button", { name: "Cerrar código" }).at(-1)!);
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
     expect(mockInv.cerrarCodigoMostrador).toHaveBeenCalledWith("inv-1");
   });
 

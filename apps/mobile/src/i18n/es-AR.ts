@@ -139,7 +139,9 @@ export const textos = {
   pestanas: {
     inicio: "Inicio",
     entrenamiento: "Entrenamiento",
+    entrenamientoCorta: "Entrenar",
     nutricion: "Nutrición",
+    social: "Social",
     perfil: "Perfil",
   },
   inicio: {
