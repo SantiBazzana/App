@@ -90,7 +90,6 @@ function Navegacion() {
           <Stack.Screen name="desafios/index" />
           <Stack.Screen name="desafios/[id]" />
           <Stack.Screen name="logros" />
-          <Stack.Screen name="social/index" />
           <Stack.Screen name="social/activar" />
           <Stack.Screen name="social/buscar" />
           <Stack.Screen name="social/perfil/[id]" />

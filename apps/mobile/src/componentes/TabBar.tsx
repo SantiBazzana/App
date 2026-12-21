@@ -7,6 +7,8 @@ import { Texto } from "./Texto";
 export interface PestanaDef {
   nombre: string;
   etiqueta: string;
+  /** Texto a la vista cuando la completa no entra (C-56); `etiqueta` sigue siendo la accesible. */
+  etiquetaCorta?: string;
   icono: keyof typeof MaterialCommunityIcons.glyphMap;
 }
 
@@ -49,7 +51,7 @@ export function TabBar({ pestanas, state, irA }: EstadoTabs & { pestanas: readon
           >
             <MaterialCommunityIcons name={p.icono} size={24} color={color} />
             <Texto tamanio="xs" peso={seleccionada ? "semibold" : "regular"} style={{ color }}>
-              {p.etiqueta}
+              {p.etiquetaCorta ?? p.etiqueta}
             </Texto>
           </Pressable>
         );

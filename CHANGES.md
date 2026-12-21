@@ -1139,6 +1139,12 @@ Notas del plan: los pasos 10 a 12 tienen agentes libres porque la Fase 1 termina
 
 ---
 
+### [C-56] `social-pestana`
+- **Estado**: `[ ]` en curso (2026-12-21, rama `change/c-56-social-pestana`; mockup aprobado con la opción B). Social pasa de fila en Perfil a quinta pestaña de la barra inferior, siempre visible; «Entrenamiento» se muestra como «Entrenar» para que entren cinco etiquetas.
+- **Dependencias**: `C-46`
+- **Governance**: BAJO
+- **Visual: SI** — mockup aprobado.
+
 ## Resumen
 
 | Fase | Changes | Rango |

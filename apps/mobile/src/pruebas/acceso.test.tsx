@@ -107,7 +107,7 @@ describe("Requirement: Inicio de sesión con email y contraseña", () => {
     await fireEvent.changeText(screen.getByLabelText("Contraseña"), "Entrena2026");
     await fireEvent.press(screen.getByRole("button", { name: "Ingresar" }));
     expect(mockAuth.ingresar).toHaveBeenCalledWith("dolores@ejemplo.test", "Entrena2026");
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 
   it("Contraseña incorrecta y email inexistente: el mismo mensaje", async () => {
@@ -141,7 +141,7 @@ describe("Requirement: Verificación del email con un código", () => {
     await fireEvent.changeText(await screen.findByLabelText("Código de 6 dígitos"), "482913");
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
     expect(mockAuth.verificarCodigo).toHaveBeenCalledWith("dolores@ejemplo.test", "482913");
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 
   it("Código incorrecto: avisa y deja pedir otro", async () => {
@@ -210,7 +210,7 @@ describe("Requirement: Recuperación de la contraseña", () => {
     await fireEvent.changeText(screen.getByLabelText("Contraseña nueva"), "Nueva2026x");
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar contraseña" }));
     expect(mockAuth.cambiarContrasenaConCodigo).toHaveBeenCalledWith("dolores@ejemplo.test", "917305", "Nueva2026x");
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
   });
 
   it("Contraseña nueva débil: no se envía", async () => {

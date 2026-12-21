@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Slot } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { HojaCompartir } from "@/componentes/social/HojaCompartir";
-import Social from "@/app/social";
+import Social from "@/app/(tabs)/social";
 import Activar from "@/app/social/activar";
 import Ajustes from "@/app/social/ajustes";
 import Buscar from "@/app/social/buscar";
@@ -85,7 +85,7 @@ function abrir(url: string, extra: Record<string, () => React.ReactElement> = {}
         </QueryClientProvider>
       ),
       perfil: () => <></>,
-      "social/index": Social,
+      social: Social,
       "social/activar": Activar,
       "social/ajustes": Ajustes,
       "social/buscar": Buscar,

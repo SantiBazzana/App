@@ -3,6 +3,7 @@
 - Mode: system-and-mockups
 - Revision: 1
 - Approval: approved (2026-11-24, by user) — con nombre, logo y acento por defecto provisorios (TBD)
+- Nota C-56 (2026-12-21): la barra inferior pasó de 4 a 5 pestañas (Social entre Nutrición y Perfil) y «Entrenamiento» se muestra como «Entrenar». No cambia ningún token: la revisión sigue en 1.
 - Decisión de política: elegida por el usuario el 2026-11-24 (fase visual-design de active-orchestrator).
 
 ## Fuentes

@@ -6,12 +6,13 @@ import { t } from "@/i18n/t";
 
 export const PESTANAS: readonly PestanaDef[] = [
   { nombre: "inicio", etiqueta: t("pestanas.inicio"), icono: "home-outline" },
-  { nombre: "entrenamiento", etiqueta: t("pestanas.entrenamiento"), icono: "dumbbell" },
+  { nombre: "entrenamiento", etiqueta: t("pestanas.entrenamiento"), etiquetaCorta: t("pestanas.entrenamientoCorta"), icono: "dumbbell" },
   { nombre: "nutricion", etiqueta: t("pestanas.nutricion"), icono: "food-apple-outline" },
+  { nombre: "social", etiqueta: t("pestanas.social"), icono: "account-group-outline" },
   { nombre: "perfil", etiqueta: t("pestanas.perfil"), icono: "account-outline" },
 ];
 
-/** Cuatro pestañas (IN-06). Sin sesión no existen: las protege Stack.Protected en el layout raíz. */
+/** Cinco pestañas (IN-06, C-56: Social entre Nutrición y Perfil). Sin sesión no existen: las protege Stack.Protected en el layout raíz. */
 export default function TabsLayout() {
   return (
     <Tabs

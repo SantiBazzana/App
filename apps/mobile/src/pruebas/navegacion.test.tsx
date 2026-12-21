@@ -122,7 +122,7 @@ describe("Requirement: Sesión que se renueva y vence", () => {
   it("Sesión revocada: la app vuelve a la bienvenida", async () => {
     socioDeNorte();
     await abrir();
-    expect(await screen.findAllByRole("tab")).toHaveLength(4);
+    expect(await screen.findAllByRole("tab")).toHaveLength(5);
     // La renovación falla del lado del servidor: Supabase emite SIGNED_OUT sin sesión.
     await act(async () => {
       mockEstado.sesion = null;
@@ -144,13 +144,26 @@ describe("Requirement: Arranque sin respuesta del servidor", () => {
   });
 });
 
-describe("Requirement: Cuatro pestañas principales", () => {
+describe("Requirement: Cuatro pestañas principales (hoy cinco, C-56)", () => {
   it("Pestañas visibles, con Inicio seleccionada", async () => {
     socioDeNorte();
     await abrir();
     const tabs = await screen.findAllByRole("tab");
-    expect(tabs.map((t) => t.props.accessibilityLabel)).toEqual(["Inicio", "Entrenamiento", "Nutrición", "Perfil"]);
+    expect(tabs.map((t) => t.props.accessibilityLabel)).toEqual(["Inicio", "Entrenamiento", "Nutrición", "Social", "Perfil"]);
+    // C-56: la etiqueta visible de Entrenamiento es corta para que entre en cinco columnas.
+    expect(screen.getByText("Entrenar")).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Inicio" }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it("Social es una pestaña y Perfil ya no tiene la fila Social", async () => {
+    socioDeNorte();
+    await abrir();
+    await fireEvent.press(await screen.findByRole("tab", { name: "Perfil" }));
+    await screen.findByTestId("cerrar-sesion");
+    expect(screen.queryByTestId("ir-social")).toBeNull();
+    await fireEvent.press(screen.getByRole("tab", { name: "Social" }));
+    expect(await screen.findByTestId("pantalla-social")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Social" }).props.accessibilityState.selected).toBe(true);
   });
 
   it("Cambio de pestaña", async () => {
@@ -263,6 +276,6 @@ describe("Requirement: Servicio suspendido", () => {
     mockEstado.servicio = "suspendido";
     await abrir();
     expect(await screen.findByText("Servicio suspendido")).toBeTruthy();
-    expect(screen.getAllByRole("tab")).toHaveLength(4);
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
   });
 });
